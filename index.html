@@ -3,531 +3,529 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#08091b">
-<title>ARASH AI | دنیای هوش مصنوعی</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09091d">
+<title>ARASH AI</title>
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#08091b;
-  --panel:rgba(17,20,48,.88);
-  --line:rgba(133,120,255,.27);
-  --cyan:#34e9ff;
-  --purple:#a46bff;
-  --pink:#ff56c8;
-  --text:#f5f2ff;
-  --muted:#aaa8ca;
+ --cyan:#35eaff;--pink:#ff45ce;--purple:#a46aff;
+ --gold:#ffc65b;--text:#f8f5ff;--muted:#b8b3d5;
+ --panel:rgba(17,19,48,.91);
+ --border:rgba(150,117,255,.34);
 }
 html,body{
-  width:100%;height:100%;margin:0;
-  overflow:hidden;
-  background:var(--bg);color:var(--text);
-  font-family:Tahoma,Arial,sans-serif;
+ margin:0;width:100%;height:100%;
+ overflow:hidden;background:#08091b;color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;
 }
 body{
-  background:
-   radial-gradient(ellipse at 50% 45%,rgba(79,37,160,.24),transparent 50%),
-   radial-gradient(ellipse at 5% 5%,rgba(0,180,255,.16),transparent 35%),
-   radial-gradient(ellipse at 95% 90%,rgba(255,40,180,.13),transparent 35%),
-   linear-gradient(135deg,#08091b,#10102b 55%,#08091b);
+ background:
+ radial-gradient(ellipse at 50% 48%,#3a176a66,transparent 52%),
+ radial-gradient(ellipse at 8% 10%,#006d9b55,transparent 38%),
+ radial-gradient(ellipse at 95% 90%,#8e176b44,transparent 38%),
+ linear-gradient(135deg,#08091b,#11102d,#08091b);
 }
 body:before{
  content:"";position:fixed;inset:0;pointer-events:none;
  background-image:
- radial-gradient(2px 2px at 10% 20%,#fff 50%,transparent 100%),
- radial-gradient(1px 1px at 30% 70%,#9beaff 50%,transparent 100%),
- radial-gradient(2px 2px at 70% 15%,#fff 50%,transparent 100%),
- radial-gradient(1px 1px at 85% 60%,#d9a5ff 50%,transparent 100%),
- radial-gradient(2px 2px at 45% 40%,#fff 50%,transparent 100%);
- background-size:280px 240px;opacity:.65;
+ radial-gradient(2px 2px at 15% 20%,white 50%,transparent),
+ radial-gradient(1px 1px at 45% 75%,#9ceeff 50%,transparent),
+ radial-gradient(2px 2px at 75% 25%,white 50%,transparent),
+ radial-gradient(1px 1px at 90% 65%,#d9aaff 50%,transparent);
+ background-size:260px 230px;
  animation:stars 18s linear infinite;
 }
-@keyframes stars{to{transform:translateY(-25px)}}
+@keyframes stars{to{transform:translateY(-35px)}}
 button,input,textarea{font:inherit}
-button{cursor:pointer;color:inherit}
+button{color:inherit;cursor:pointer}
 .app{
- height:100dvh;width:100%;max-width:1900px;margin:auto;
- position:relative;z-index:1;
+ width:min(100%,1500px);
+ height:100dvh;
+ margin:auto;
+ padding:9px;
  display:grid;
- grid-template-rows:58px minmax(0,1fr) 38px;
- gap:8px;padding:9px;
+ grid-template-rows:52px minmax(0,1fr) 34px;
+ gap:8px;
+ position:relative;z-index:1;
+}
+header,footer,.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ box-shadow:0 0 20px #9d60ff18,inset 0 0 20px #503d8517;
 }
 header{
+ border-radius:14px;padding:0 13px;
  display:flex;align-items:center;justify-content:space-between;
- gap:10px;padding:0 13px;border:1px solid var(--line);
- border-radius:15px;background:rgba(10,12,32,.85);
- box-shadow:0 0 22px #673b9a20;
- min-width:0;
+ gap:10px;min-width:0;
 }
 .brand{display:flex;align-items:center;gap:9px;white-space:nowrap}
 .logo{
- width:38px;height:38px;border-radius:50%;
- display:grid;place-items:center;font-size:24px;font-weight:bold;
- color:white;border:2px solid var(--cyan);
- text-shadow:0 0 12px var(--cyan);
- box-shadow:0 0 15px var(--cyan),inset 0 0 12px #a46bff;
- animation:logoGlow 4s linear infinite;
+ width:37px;height:37px;border:2px solid var(--cyan);
+ border-radius:12px;display:grid;place-items:center;
+ font-size:24px;font-weight:900;
+ background:linear-gradient(135deg,#18204b,#672b92);
+ transform-style:preserve-3d;
+ animation:A3D 5s ease-in-out infinite,neonColor 8s linear infinite;
 }
-@keyframes logoGlow{
- 50%{border-color:var(--pink);box-shadow:0 0 20px var(--pink),inset 0 0 12px var(--purple)}
+@keyframes A3D{
+ 0%,100%{transform:perspective(350px) rotateY(0deg) scale(1)}
+ 50%{transform:perspective(350px) rotateY(180deg) scale(1.08)}
 }
-.brand strong{font-size:17px;letter-spacing:1px}
-.brand small{display:block;color:var(--cyan);font-size:9px;margin-top:3px}
-.nav{display:flex;align-items:center;gap:6px}
-.nav button,.lang{
- border:1px solid transparent;background:transparent;
- padding:8px 10px;border-radius:9px;font-size:11px;color:#d9d5f5;
+@keyframes neonColor{
+ 0%{filter:hue-rotate(0deg);box-shadow:0 0 12px #00eaff}
+ 50%{filter:hue-rotate(180deg);box-shadow:0 0 24px #ff42d6}
+ 100%{filter:hue-rotate(360deg);box-shadow:0 0 12px #00eaff}
 }
-.nav button:hover,.lang:hover{border-color:var(--cyan);background:#2a2450}
-.lang{border:1px solid var(--line)}
-.workspace{
- display:grid;direction:ltr;
- grid-template-columns:minmax(145px,.82fr) minmax(0,2.15fr) minmax(165px,.92fr);
- gap:9px;min-height:0;min-width:0;
+.brand strong{font-size:16px;letter-spacing:1px}
+.brand small{display:block;font-size:8px;color:var(--cyan);margin-top:3px}
+nav{display:flex;gap:5px;align-items:center}
+nav button{
+ background:transparent;border:1px solid transparent;
+ padding:7px 9px;border-radius:8px;font-size:10px;
+}
+nav button:hover{border-color:var(--cyan);background:#28214b}
+.layout{
+ direction:ltr;min-height:0;min-width:0;
+ display:grid;
+ grid-template-columns:minmax(0,.9fr) minmax(0,2.05fr) minmax(0,.92fr);
+ gap:8px;
 }
 .panel{
- direction:rtl;min-width:0;min-height:0;overflow:hidden;
- border:1px solid var(--line);border-radius:17px;
- background:linear-gradient(145deg,rgba(24,25,61,.92),rgba(10,13,34,.94));
- box-shadow:0 0 22px #8b5cff12,inset 0 0 24px #392b7020;
+ direction:rtl;min-width:0;min-height:0;
+ overflow:hidden;border-radius:15px;
 }
-.left,.right{padding:11px;display:flex;flex-direction:column;gap:10px}
-.panel-title{
- display:flex;align-items:center;justify-content:space-between;
- font-size:13px;font-weight:bold;color:#fff;
- padding-bottom:9px;border-bottom:1px solid var(--line);
+.left,.right{padding:10px;display:flex;flex-direction:column;gap:9px}
+.panel-heading{
+ display:flex;justify-content:space-between;align-items:center;
+ padding-bottom:8px;border-bottom:1px solid var(--border);
+ font-size:12px;font-weight:bold;
 }
-.panel-title span{color:var(--cyan);font-size:10px}
+.panel-heading span{font-size:9px;color:var(--cyan)}
 .features{
- display:grid;grid-template-columns:1fr 1fr;gap:8px;
- overflow-y:auto;min-height:0;padding:2px;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:7px;overflow-y:auto;min-height:0;flex:1;padding:2px;
 }
 .feature{
- min-width:0;position:relative;overflow:hidden;
- height:105px;border-radius:12px;
- border:1px solid #7865ba55;
- background:#171a3c;
- padding:0;text-align:center;
+ padding:0;position:relative;overflow:hidden;
+ border:1px solid #846bd077;border-radius:11px;
+ background:#151733;min-width:0;height:103px;
  transition:.25s;
 }
 .feature:hover,.feature.active{
  border-color:var(--cyan);
- box-shadow:0 0 14px #36e9ff55;
+ box-shadow:0 0 15px #35eaff66;
  transform:translateY(-2px);
 }
 .feature img{
- width:100%;height:72px;display:block;object-fit:cover;
- opacity:.85;transition:.3s;
+ width:100%;height:72px;object-fit:cover;display:block;
 }
-.feature:hover img{opacity:1;transform:scale(1.05)}
 .feature b{
- display:block;font-size:10px;padding:6px 2px;
- background:linear-gradient(90deg,#151637,#28204e);
+ display:block;font-size:9px;padding:6px 1px;
+ background:linear-gradient(90deg,#171936,#31204d);
 }
-.feature:after{
- content:"";position:absolute;inset:0;
- background:linear-gradient(transparent 45%,#090b20aa);
- pointer-events:none;
-}
-.feature b{position:relative;z-index:1}
 .special{
- width:100%;padding:11px;border-radius:11px;
- border:1px solid #ffb44e88;
- background:linear-gradient(100deg,#512b76,#a53b85);
- font-size:11px;font-weight:bold;
+ border:1px solid #ffc65b88;border-radius:10px;
+ background:linear-gradient(100deg,#593078,#a33c83);
+ padding:10px 4px;font-size:10px;font-weight:bold;
  box-shadow:0 0 13px #ff56c844;
 }
 .center{
- display:flex;flex-direction:column;position:relative;
- padding:13px;gap:10px;
+ display:flex;flex-direction:column;gap:9px;padding:12px;
+ position:relative;
 }
-.center-head{
- display:flex;align-items:center;justify-content:space-between;
- gap:8px;border-bottom:1px solid var(--line);padding-bottom:9px;
+.center-heading{
+ display:flex;justify-content:space-between;align-items:center;
+ padding-bottom:8px;border-bottom:1px solid var(--border);
+ font-size:13px;
 }
-.center-head strong{font-size:14px}
-.online{font-size:10px;color:#7dffb3}
+.online{color:#73ffb3;font-size:9px}
 .welcome{
- border:1px solid #8064ce66;border-radius:13px;
+ display:flex;align-items:center;gap:10px;padding:9px;
+ border:1px solid #8064ce66;border-radius:12px;
  background:linear-gradient(110deg,#20204b,#29204d99);
- padding:10px;display:flex;align-items:center;gap:10px;
 }
 .welcome img{
- width:57px;height:57px;object-fit:cover;border-radius:50%;
- border:2px solid var(--cyan);box-shadow:0 0 13px #36e9ff77;
+ width:55px;height:55px;object-fit:cover;
+ border-radius:50%;border:2px solid var(--cyan);
+ box-shadow:0 0 14px #36e9ff77;
 }
-.welcome strong{font-size:12px}
-.welcome p{font-size:10px;color:#c8c3e7;margin:5px 0 0;line-height:1.7}
-.tool-stage{
- flex:1;min-height:0;border:1px solid #6553a655;
- border-radius:14px;background:rgba(7,10,29,.62);
- padding:13px;display:flex;flex-direction:column;overflow:auto;
+.welcome b{font-size:11px}
+.welcome p{font-size:9px;color:#ccc5eb;line-height:1.7;margin:5px 0 0}
+.stage{
+ flex:1;min-height:0;overflow:auto;
+ border:1px solid #6553a655;border-radius:13px;
+ background:#090d27a8;padding:11px;
+ display:flex;flex-direction:column;
 }
-.stage-title{font-size:14px;color:var(--cyan);margin:0 0 9px}
-.stage-desc{font-size:11px;color:var(--muted);line-height:1.9;margin:0 0 10px}
-.stage-content{font-size:12px;line-height:1.8}
-.stage-content input,.stage-content textarea{
- width:100%;border:1px solid var(--line);border-radius:9px;
- padding:10px;background:#10132d;color:white;outline:none;
- margin:5px 0;
-}
-.stage-content textarea{resize:vertical;min-height:70px}
-.action{
- background:linear-gradient(100deg,#6445d8,#b34cb5);
- border:1px solid #b68cff88;border-radius:10px;
- padding:10px 14px;font-size:11px;font-weight:bold;
- box-shadow:0 0 12px #995cff33;
-}
-.action:hover{filter:brightness(1.2)}
+.stage h3{font-size:13px;color:var(--cyan);margin:0 0 7px}
+.stage p{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 9px}
 .chat-log{
- flex:1;min-height:90px;overflow:auto;
- display:flex;flex-direction:column;gap:8px;margin-bottom:9px;
+ flex:1;min-height:75px;overflow:auto;
+ display:flex;flex-direction:column;gap:8px;padding:3px;
 }
 .msg{
- max-width:88%;padding:9px 11px;border-radius:12px;
- font-size:11px;line-height:1.8;
+ max-width:88%;font-size:10px;line-height:1.8;
+ padding:8px 10px;border-radius:11px;
 }
 .msg.ai{align-self:flex-start;background:#25204b;border:1px solid #8065bb66}
 .msg.user{align-self:flex-end;background:#173b52;border:1px solid #34d9e955}
-.chat-entry{
- display:flex;gap:7px;align-items:center;
- border:1px solid var(--line);border-radius:12px;
- background:#0b1028;padding:6px;
+.entry{
+ display:flex;align-items:center;gap:6px;
+ border:1px solid var(--border);border-radius:11px;
+ padding:5px;background:#0b1028;margin-top:8px;
 }
-.chat-entry input{
- flex:1;min-width:0;background:transparent;border:0;outline:0;
- color:white;padding:8px;font-size:11px;
+.entry input{
+ min-width:0;flex:1;background:transparent;border:0;
+ outline:0;color:white;padding:7px;font-size:10px;
 }
 .round{
- width:35px;height:35px;border-radius:10px;
- border:1px solid var(--line);background:#25204b;
- display:grid;place-items:center;font-size:17px;
+ width:34px;height:34px;border-radius:9px;
+ border:1px solid var(--border);background:#25204b;
+ display:grid;place-items:center;font-size:16px;
 }
-.mic-wrap{position:relative;display:flex;align-items:center;gap:7px}
-.mic-main{
- width:42px;height:42px;border-radius:50%;
- border:1px solid var(--cyan);background:linear-gradient(140deg,#173b68,#712b9b);
- box-shadow:0 0 15px #34e9ff66;position:relative;
+.mic-area{display:flex;align-items:center;gap:8px;position:relative;margin-top:8px}
+.mic{
+ width:39px;height:39px;border-radius:50%;
+ border:1px solid var(--cyan);
+ background:linear-gradient(140deg,#173b68,#712b9b);
+ box-shadow:0 0 14px #34e9ff66;font-size:19px;
 }
-.mic-main:before{content:"🎙";font-size:19px}
-.mic-main.listening{animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 25px #ff56c8,0 0 40px #34e9ff}}
-.wave{display:flex;align-items:center;gap:3px;height:30px}
+.mic.active{animation:micPulse 1s infinite}
+@keyframes micPulse{50%{box-shadow:0 0 24px var(--pink),0 0 40px var(--cyan)}}
+.wave{display:none;gap:3px;align-items:center;height:30px}
+.wave.show{display:flex}
 .wave i{
- display:block;width:3px;height:8px;border-radius:5px;
- background:var(--cyan);box-shadow:0 0 7px var(--cyan);
+ width:3px;height:9px;border-radius:5px;background:var(--cyan);
  animation:wave .8s ease-in-out infinite alternate;
 }
 .wave i:nth-child(2n){animation-delay:.2s}
 .wave i:nth-child(3n){animation-delay:.4s}
 @keyframes wave{to{height:25px;background:var(--pink)}}
 .mic-menu{
- position:absolute;bottom:50px;right:0;width:min(270px,75vw);
- z-index:10;padding:11px;border-radius:13px;
- background:#11132f;border:1px solid var(--cyan);
- box-shadow:0 0 25px #34e9ff55;display:none;
+ display:none;position:absolute;bottom:47px;right:0;z-index:10;
+ width:min(270px,80vw);padding:10px;border-radius:12px;
+ border:1px solid var(--cyan);background:#11132f;
+ box-shadow:0 0 24px #34e9ff55;
 }
 .mic-menu.show{display:block}
-.mic-menu h4{font-size:12px;margin:0 0 9px}
-.voice-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mic-menu h4{font-size:11px;margin:0 0 8px}
+.voices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .voice{
- font-size:10px;padding:9px 5px;border-radius:8px;
- background:#24234b;border:1px solid #685aa2;
+ padding:8px 3px;border-radius:8px;
+ border:1px solid #685aa2;background:#24234b;font-size:9px;
 }
-.voice.locked:after{content:" 🔒";color:#ffc46a}
 .voice.selected{border-color:var(--cyan);background:#174052}
-.right .main-character{
+.voice.locked:after{content:" 🔒"}
+.right .hero{
  flex:1;min-height:0;position:relative;overflow:hidden;
- border-radius:14px;border:1px solid #7b65c977;
+ border-radius:12px;border:1px solid #7b65c977;
  background:#171536;
 }
-.main-character img{
- width:100%;height:100%;position:absolute;inset:0;
- object-fit:cover;object-position:center top;
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.hero-caption{
+ position:absolute;bottom:0;left:0;right:0;text-align:center;
+ padding:12px 4px;background:linear-gradient(transparent,#08091bf0);
 }
-.character-label{
- position:absolute;bottom:0;right:0;left:0;padding:12px 7px;
- background:linear-gradient(transparent,#08091beF);
- text-align:center;
+.hero-caption b{font-size:11px}
+.hero-caption small{display:block;color:var(--cyan);font-size:8px;margin-top:4px}
+.characters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.character{
+ border:1px solid var(--border);border-radius:9px;
+ overflow:hidden;background:#151735;padding:0;min-width:0;
 }
-.character-label b{font-size:12px}
-.character-label small{display:block;color:var(--cyan);font-size:9px;margin-top:4px}
-.char-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.char{
- border:1px solid var(--line);border-radius:10px;overflow:hidden;
- background:#151735;padding:0;min-width:0;
-}
-.char img{width:100%;height:65px;object-fit:cover;display:block}
-.char span{display:block;font-size:9px;padding:6px 1px}
+.character img{width:100%;height:65px;object-fit:cover;display:block}
+.character span{display:block;font-size:8px;padding:5px 1px}
 .upload{
- display:block;text-align:center;border:1px dashed #a48bff;
- padding:9px;border-radius:10px;font-size:10px;color:#d8ccff;
+ border:1px dashed #a48bff;border-radius:9px;
+ text-align:center;padding:9px;font-size:9px;color:#d8ccff;
 }
 .upload input{display:none}
-footer{
- border:1px solid var(--line);border-radius:13px;
- background:rgba(10,12,32,.88);
- display:flex;align-items:center;justify-content:space-between;
- padding:0 12px;gap:8px;font-size:10px;color:#c4c0df;
+.tool-area{display:flex;flex-direction:column;gap:8px}
+.tool-area textarea,.tool-area input{
+ width:100%;border:1px solid var(--border);border-radius:9px;
+ background:#10132d;color:white;padding:10px;outline:none;
+ font-size:10px;
 }
-.foot-left,.foot-right{display:flex;align-items:center;gap:12px}
-footer button{background:transparent;border:0;font-size:17px}
-.heart{color:#ff4cbd;text-shadow:0 0 9px #ff4cbd}
+.tool-area textarea{min-height:80px;resize:vertical}
+.action{
+ padding:10px;border-radius:9px;border:1px solid #b68cff88;
+ background:linear-gradient(100deg,#6445d8,#b34cb5);
+ font-size:10px;font-weight:bold;
+}
+footer{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 10px;border-radius:11px;font-size:9px;color:#c4c0df;
+}
+footer button{border:0;background:transparent;font-size:16px}
+.foot-group{display:flex;align-items:center;gap:10px}
+.heart{color:#ff4cbd;text-shadow:0 0 10px #ff4cbd}
 .modal-bg{
- position:fixed;inset:0;background:#020313cc;z-index:30;
- display:none;align-items:center;justify-content:center;padding:15px;
+ display:none;position:fixed;inset:0;z-index:50;
+ background:#020313d9;align-items:center;justify-content:center;padding:12px;
 }
 .modal-bg.show{display:flex}
 .modal{
- width:min(440px,100%);background:#141632;
- border:1px solid var(--purple);border-radius:18px;
- padding:18px;box-shadow:0 0 35px #9d54ff66;
+ width:min(420px,100%);padding:18px;border-radius:16px;
+ border:1px solid var(--purple);background:#141632;
+ box-shadow:0 0 35px #9d54ff66;
 }
-.modal h2{font-size:17px;color:var(--cyan);margin:0 0 8px}
-.modal p{font-size:11px;color:var(--muted);line-height:1.8}
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.modal h2{font-size:16px;color:var(--cyan)}
+.modal p{font-size:10px;color:var(--muted);line-height:1.8}
+.close{float:left;background:none;border:0;font-size:20px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .plan{
- border:1px solid #7865bb;border-radius:11px;padding:12px 5px;
- text-align:center;background:#202047;font-size:11px;
+ background:#202047;border:1px solid #7865bb;
+ border-radius:10px;padding:12px 3px;font-size:10px;
 }
-.plan strong{display:block;margin-bottom:7px;color:#fff}
-.plan small{color:#c7b9ff;font-size:9px}
-.close{float:left;background:transparent;border:0;font-size:20px}
-.notice{font-size:10px;color:#ffc66d!important;margin-top:12px}
-::-webkit-scrollbar{width:4px}
-::-webkit-scrollbar-thumb{background:#6651a3;border-radius:8px}
+.plan b{display:block;margin-bottom:6px}
+.plan small{font-size:8px;color:#c7b9ff}
+#planStatus{color:var(--gold)}
 
-/* موبایل: سه ستون همچنان کنار هم باقی می‌مانند */
 @media(max-width:700px){
- .app{padding:5px;gap:5px;grid-template-rows:48px minmax(0,1fr) 32px}
+ .app{padding:5px;gap:5px;grid-template-rows:43px minmax(0,1fr) 29px}
  header{padding:0 6px;border-radius:10px}
- .logo{width:30px;height:30px;font-size:18px}
- .brand{gap:5px}
- .brand strong{font-size:11px}
- .brand small{font-size:7px}
- .nav{gap:1px}
- .nav button,.lang{padding:6px 4px;font-size:8px}
- .workspace{
-  grid-template-columns:minmax(76px,.8fr) minmax(0,2.1fr) minmax(84px,.9fr);
-  gap:4px;
- }
- .panel{border-radius:10px}
+ .logo{width:29px;height:29px;font-size:18px}
+ .brand{gap:5px}.brand strong{font-size:11px}.brand small{font-size:6px}
+ nav{gap:1px}nav button{font-size:7px;padding:6px 3px}
+ .layout{grid-template-columns:minmax(0,.86fr) minmax(0,2fr) minmax(0,.9fr);gap:4px}
+ .panel{border-radius:9px}
  .left,.right{padding:5px;gap:6px}
  .center{padding:7px;gap:6px}
- .panel-title{font-size:9px;padding-bottom:6px}
- .panel-title span{font-size:7px}
+ .panel-heading{font-size:8px;padding-bottom:5px}
+ .panel-heading span{font-size:6px}
  .features{gap:4px}
- .feature{height:75px;border-radius:7px}
- .feature img{height:49px}
- .feature b{font-size:7px;padding:5px 1px}
- .special{font-size:8px;padding:8px 2px}
- .center-head strong{font-size:10px}
- .online{font-size:7px}
- .welcome{padding:6px;gap:6px;border-radius:8px}
- .welcome img{width:37px;height:37px}
- .welcome strong{font-size:9px}
- .welcome p{font-size:8px;margin-top:2px}
- .stage-title{font-size:11px}
- .stage-desc{font-size:9px}
- .tool-stage{padding:8px;border-radius:9px}
- .stage-content{font-size:10px}
- .msg{font-size:9px;padding:7px}
- .chat-entry{gap:3px;padding:3px}
- .chat-entry input{font-size:9px;padding:5px}
- .round{width:27px;height:27px;font-size:13px}
- .mic-main{width:32px;height:32px}
- .mic-main:before{font-size:15px}
+ .feature{height:72px;border-radius:7px}
+ .feature img{height:48px}
+ .feature b{font-size:7px;padding:4px 0}
+ .special{font-size:7px;padding:7px 1px}
+ .center-heading{font-size:9px;padding-bottom:6px}
+ .online{font-size:6px}
+ .welcome{padding:5px;gap:5px}
+ .welcome img{width:34px;height:34px}
+ .welcome b{font-size:8px}
+ .welcome p{font-size:7px;margin-top:2px}
+ .stage{padding:7px}
+ .stage h3{font-size:10px}
+ .stage p{font-size:8px}
+ .msg{font-size:8px;padding:6px}
+ .entry{gap:3px;padding:3px}
+ .entry input{font-size:8px;padding:5px}
+ .round{width:25px;height:25px;font-size:12px}
+ .mic{width:30px;height:30px;font-size:15px}
  .wave{gap:2px}
  .wave i{width:2px}
- .right .main-character{min-height:100px}
- .character-label{padding:7px 2px}
- .character-label b{font-size:9px}
- .character-label small{font-size:7px}
- .char-grid{gap:3px}
- .char img{height:40px}
- .char span{font-size:7px;padding:4px 0}
- .upload{font-size:8px;padding:7px 2px}
- footer{padding:0 6px;font-size:8px}
- footer button{font-size:14px}
- .foot-left,.foot-right{gap:5px}
+ .right .hero{min-height:90px}
+ .hero-caption{padding:6px 2px}
+ .hero-caption b{font-size:8px}
+ .hero-caption small{font-size:6px}
+ .characters{gap:3px}
+ .character img{height:39px}
+ .character span{font-size:6px;padding:3px 0}
+ .upload{font-size:7px;padding:6px 1px}
+ footer{font-size:7px;padding:0 5px}
+ footer button{font-size:13px}
+ .foot-group{gap:5px}
 }
-@media(max-height:560px){
- .app{grid-template-rows:42px minmax(0,1fr) 28px;padding:4px;gap:4px}
- .feature{height:66px}
- .feature img{height:41px}
- .welcome img{width:32px;height:32px}
- .right .main-character{min-height:80px}
- .char img{height:35px}
+@media(max-height:520px){
+ .app{grid-template-rows:38px minmax(0,1fr) 25px;padding:3px;gap:3px}
+ .feature{height:60px}.feature img{height:38px}
+ .welcome img{width:28px;height:28px}
+ .right .hero{min-height:70px}
+ .character img{height:30px}
 }
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header>
  <div class="brand">
   <div class="logo">A</div>
   <div><strong>ARASH AI</strong><small>THE WORLD OF INTELLIGENCE</small></div>
  </div>
- <nav class="nav">
-  <button onclick="showHome()">خانه</button>
-  <button onclick="showFavorites()">♥</button>
-  <button onclick="openSettings()">تنظیمات</button>
-  <button onclick="openAbout()">درباره</button>
-  <button class="lang" onclick="changeLanguage()">FA ▾</button>
+ <nav>
+  <button onclick="home()">خانه</button>
+  <button onclick="alert('علاقه‌مندی‌ها')">♥</button>
+  <button onclick="alert('تنظیمات')">تنظیمات</button>
+  <button onclick="alert('درباره ARASH AI')">درباره</button>
+  <button onclick="alert('انتخاب زبان')">FA ▾</button>
  </nav>
 </header>
 
-<main class="workspace">
+<main class="layout">
 
-<!-- ستون چپ: قابلیت‌ها -->
 <aside class="panel left">
- <div class="panel-title">قابلیت‌ها <span>AI TOOLS</span></div>
+ <div class="panel-heading">قابلیت‌ها <span>AI TOOLS</span></div>
  <div class="features">
-  <button class="feature active" data-tool="chat" onclick="selectTool('chat',this)">
-   <img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=400&q=85" alt="دستیار پزشکی">
+  <button class="feature active" onclick="tool('chat',this)">
+   <img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=400&q=85" alt="پزشک">
    <b>دستیار پزشک</b>
   </button>
-  <button class="feature" data-tool="video" onclick="selectTool('video',this)">
-   <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?w=400&q=85" alt="ساخت ویدئو">
+  <button class="feature" onclick="tool('video',this)">
+   <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?w=400&q=85" alt="ویدئو">
    <b>ساخت ویدئو</b>
   </button>
-  <button class="feature" data-tool="anime" onclick="selectTool('anime',this)">
-   <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&q=85" alt="انیمیشن">
-   <b>انیمیشن و کارتون</b>
+  <button class="feature" onclick="tool('anime',this)">
+   <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&q=85" alt="انیمه">
+   <b>انیمیشن</b>
   </button>
-  <button class="feature" data-tool="music" onclick="selectTool('music',this)">
+  <button class="feature" onclick="tool('music',this)">
    <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&q=85" alt="موسیقی">
    <b>ساخت موسیقی</b>
   </button>
-  <button class="feature" data-tool="image" onclick="selectTool('image',this)">
-   <img src="https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=400&q=85" alt="ساخت تصویر">
+  <button class="feature" onclick="tool('image',this)">
+   <img src="https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=400&q=85" alt="تصویر">
    <b>ساخت تصویر</b>
   </button>
-  <button class="feature" data-tool="translate" onclick="selectTool('translate',this)">
+  <button class="feature" onclick="tool('translate',this)">
    <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=400&q=85" alt="ترجمه">
    <b>ترجمه زبان</b>
   </button>
-  <button class="feature" data-tool="search" onclick="selectTool('search',this)">
-   <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&q=85" alt="جستجو">
+  <button class="feature" onclick="tool('search',this)">
+   <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&q=85" alt="وب">
    <b>جستجوی وب</b>
   </button>
-  <button class="feature" data-tool="tech" onclick="selectTool('tech',this)">
-   <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=85" alt="فناوری">
+  <button class="feature" onclick="tool('tech',this)">
+   <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=85" alt="فنی">
    <b>ابزار فنی</b>
   </button>
  </div>
- <button class="special" onclick="openPlans()">✦ امکانات ویژه و اشتراک</button>
+ <button class="special" onclick="plans()">✦ امکانات ویژه و اشتراک</button>
 </aside>
 
-<!-- ستون وسط: گفت‌وگو و ابزار -->
 <section class="panel center">
- <div class="center-head">
-  <strong id="centerHeading">اتاق گفت‌وگوی هوشمند</strong>
-  <span class="online">● رابط کاربری آماده</span>
+ <div class="center-heading">
+  <strong id="heading">اتاق گفت‌وگوی هوشمند</strong>
+  <span class="online">● آنلاین</span>
  </div>
-
  <div class="welcome">
-  <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=300&q=85" alt="شخصیت مرد هوش مصنوعی">
+  <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=85" alt="آرش">
   <div>
-   <strong>سلام! به دنیای ARASH AI خوش آمدی ✨</strong>
-   <p>من همراه هوشمند تو هستم. از پنل قابلیت‌ها ابزار موردنظرت را انتخاب کن.</p>
+   <b>سلام! به دنیای ARASH AI خوش آمدی ✨</b>
+   <p>من دستیار هوشمند تو هستم. چه کاری برایت انجام بدهم؟</p>
   </div>
  </div>
-
- <div class="tool-stage" id="toolStage">
-  <h3 class="stage-title">گفت‌وگوی هوشمند</h3>
-  <p class="stage-desc">پیام خود را بنویس و با دستیار هوشمند گفتگو کن.</p>
+ <div class="stage" id="stage">
+  <h3>گفت‌وگوی هوشمند</h3>
+  <p>پیامت را بنویس یا از میکروفون استفاده کن.</p>
   <div class="chat-log" id="chatLog">
    <div class="msg ai">سلام! خوشحالم اینجایی. چطور می‌توانم کمکت کنم؟</div>
   </div>
-  <div class="chat-entry">
-   <button class="round" title="انتخاب میکروفون" onclick="toggleMic()">🎙</button>
-   <input id="chatInput" placeholder="پیام خود را بنویس..." onkeydown="if(event.key==='Enter')sendMessage()">
-   <button class="round" title="ارسال" onclick="sendMessage()">➤</button>
+  <div class="entry">
+   <input id="chatInput" placeholder="پیام خود را بنویس..." onkeydown="if(event.key==='Enter')send()">
+   <button class="round" onclick="send()">➤</button>
   </div>
-  <div class="mic-wrap">
-   <button class="mic-main" id="micButton" title="شروع یا توقف گفتار" onclick="toggleListening()"></button>
-   <div class="wave" id="soundWave" style="display:none">
-    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-   </div>
-   <span style="font-size:9px;color:#aaa">ورودی صوتی</span>
+  <div class="mic-area">
+   <button class="mic" id="mic" onclick="listen()">🎙</button>
+   <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <span style="font-size:8px;color:#aaa">میکروفون صوتی</span>
    <div class="mic-menu" id="micMenu">
-    <h4>انتخاب سبک میکروفون</h4>
-    <div class="voice-list" id="voiceList"></div>
+    <h4>انتخاب سبک صدا</h4>
+    <div class="voices" id="voices"></div>
    </div>
+   <button class="round" onclick="document.getElementById('micMenu').classList.toggle('show')">☷</button>
   </div>
  </div>
 </section>
 
-<!-- ستون راست: شخصیت‌ها -->
 <aside class="panel right">
- <div class="panel-title">شخصیت‌های AI <span>AVATARS</span></div>
- <div class="main-character" id="mainCharacter">
-  <img id="mainAvatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=90" alt="شخصیت مرد">
-  <div class="character-label">
-   <b id="avatarName">آرش | دستیار اصلی</b>
-   <small id="avatarStatus">آماده گفت‌وگو با تو</small>
+ <div class="panel-heading">شخصیت‌های هوشمند <span>AVATARS</span></div>
+ <div class="hero">
+  <img id="heroImg" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=90" alt="شخصیت مرد">
+  <div class="hero-caption">
+   <b id="heroName">آرش | دستیار اصلی</b>
+   <small id="heroStatus">آماده گفت‌وگو</small>
   </div>
  </div>
- <div class="char-grid">
-  <button class="char" onclick="chooseCharacter('آوا | دستیار زن','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&q=85')">
-   <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=85" alt="شخصیت زن">
+ <div class="characters">
+  <button class="character" onclick="avatar('آوا | دستیار زن','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&q=85')">
+   <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=85" alt="زن">
    <span>آوا ♀</span>
   </button>
-  <button class="char" onclick="chooseCharacter('آرین | دستیار مرد','https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&q=85')">
-   <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&q=85" alt="شخصیت مرد">
+  <button class="character" onclick="avatar('آرین | دستیار مرد','https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&q=85')">
+   <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&q=85" alt="مرد">
    <span>آرین ♂</span>
   </button>
-  <button class="char" onclick="chooseCharacter('شخصیت انیمه‌ای','https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=85')">
-   <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?w=300&q=85" alt="شخصیت انیمه">
+  <button class="character" onclick="avatar('شخصیت انیمه‌ای','https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=85')">
+   <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?w=300&q=85" alt="انیمه">
    <span>انیمه 🔒</span>
   </button>
  </div>
- <label class="upload">
-  + بارگذاری تصویر شخصیت دلخواه
-  <input type="file" accept="image/*" onchange="uploadCharacter(event)">
+ <label class="upload">＋ بارگذاری عکس شخصیت
+  <input type="file" accept="image/*" onchange="upload(event)">
  </label>
 </aside>
-
 </main>
 
 <footer>
- <div class="foot-left">
-  <button onclick="toggleMusic()" id="musicButton" title="موسیقی پس‌زمینه">♫</button>
-  <span id="musicStatus">موسیقی: خاموش</span>
+ <div class="foot-group">
+  <button onclick="music()">♫</button>
+  <span id="musicStatus">موسیقی پس‌زمینه: خاموش</span>
  </div>
- <div class="foot-right">
-  <span>🛡 امنیت رابط</span>
-  <span>✦ کیفیت نمایشی</span>
-  <button class="heart" onclick="this.style.textShadow='0 0 22px #ff4cbd';this.style.transform='scale(1.3)'">♥</button>
+ <div class="foot-group">
+  <span>🛡 امنیت</span><span>✦ کیفیت</span>
+  <button class="heart" onclick="this.style.transform='scale(1.5)'">♥</button>
  </div>
 </footer>
 </div>
 
-<!-- پنجره اشتراک -->
-<div class="modal-bg" id="plansModal" onclick="if(event.target===this)closeModal()">
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closePlans()">
  <div class="modal">
-  <button class="close" onclick="closeModal()">×</button>
+  <button class="close" onclick="closePlans()">×</button>
   <h2>✦ اشتراک ویژه ARASH AI</h2>
-  <p>با انتخاب طرح، امکانات ویژه برای حساب کاربری فعال می‌شوند. اتصال درگاه پرداخت و سرور برای خرید واقعی لازم است.</p>
+  <p>طرح موردنظر خود را انتخاب کن.</p>
   <div class="plans">
-   <button class="plan" onclick="choosePlan('ماهانه')"><strong>ماهانه</strong><small>اشتراک ۳۰ روزه</small></button>
-   <button class="plan" onclick="choosePlan('سالانه')"><strong>سالانه</strong><small>اشتراک ۳۶۵ روزه</small></button>
-   <button class="plan" onclick="choosePlan('مادام‌العمر')"><strong>مادام‌العمر</strong><small>یک‌بار خرید</small></button>
+   <button class="plan" onclick="pick('ماهانه')"><b>ماهانه</b><small>۳۰ روز</small></button>
+   <button class="plan" onclick="pick('سالانه')"><b>سالانه</b><small>۳۶۵ روز</small></button>
+   <button class="plan" onclick="pick('مادام‌العمر')"><b>مادام‌العمر</b><small>یک‌بار خرید</small></button>
   </div>
-  <p class="notice" id="planNotice">درگاه بانکی هنوز به این نسخه متصل نیست.</p>
+  <p id="planStatus">درگاه پرداخت هنوز متصل نشده است.</p>
  </div>
 </div>
 
 <script>
-const stage=document.getElementById('toolStage');
-const heading=document.getElementById('centerHeading');
-
-const toolData={
- chat:['گفت‌وگوی هوشمند','گفت‌وگو با دستیار اصلی. برای پاسخ واقعی هوش مصنوعی باید API و سرور متصل شود.'],
- video:['ساخت ویدئو','توضیح ویدئوی موردنظرت را وارد کن. تولید واقعی ویدئو به سرویس تولید ویدئو نیاز دارد.'],
- anime:['ساخت انیمیشن و کارتون','شخصیت، سبک و داستان انیمیشن خود را توصیف کن.'],
- music:['ساخت موسیقی','سبک، موضوع و حال‌وهوای موسیقی را مش
+const descriptions={
+ chat:['گفت‌وگوی هوشمند','با دستیار هوشمند گفتگو کن.'],
+ video:['ساخت ویدئو','موضوع، داستان و جزئیات ویدئوی موردنظرت را بنویس.'],
+ anime:['انیمیشن و کارتون','شخصیت و داستان کارتونی دلخواهت را توصیف کن.'],
+ music:['ساخت موسیقی','سبک، موضوع و حال‌وهوای موسیقی را مشخص کن.'],
+ image:['ساخت تصویر','تصویر موردنظرت را با جزئیات توصیف کن.'],
+ translate:['مترجم چندزبانه','متن و زبان مقصد را وارد کن.'],
+ search:['جستجوی وب','عبارت موردنظرت را وارد کن.'],
+ tech:['ابزارهای فنی','درخواست برنامه‌نویسی یا تحلیل فنی خود را بنویس.']
+};
+function tool(key,btn){
+ document.querySelectorAll('.feature').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ document.getElementById('heading').textContent=descriptions[key][0];
+ const stage=document.getElementById('stage');
+ if(key==='chat'){
+ stage.innerHTML=`<h3>${descriptions.chat[0]}</h3><p>${descriptions.chat[1]}</p>
+ <div class="chat-log" id="chatLog"><div class="msg ai">سلام! چطور می‌توانم کمکت کنم؟</div></div>
+ <div class="entry"><input id="chatInput" placeholder="پیام خود را بنویس..." onkeydown="if(event.key==='Enter')send()"><button class="round" onclick="send()">➤</button></div>`;
+ return;
+ }
+ stage.innerHTML=`<h3>${descriptions[key][0]}</h3><p>${descriptions[key][1]}</p>
+ <div class="tool-area"><textarea id="prompt" placeholder="اینجا توضیحات خود را بنویس..."></textarea>
+ ${key==='translate'?'<input id="target" placeholder="زبان مقصد">':''}
+ <button class="action" onclick="runTool('${key}')">شروع ${descriptions[key][0]}</button>
+ <p id="result">اتصال سرویس واقعی این ابزار به سرور لازم است.</p></div>`;
+}
+function runTool(key){
+ const prompt=document.getElementById('prompt')?.value.trim();
+ const result=document.getElementById('result');
+ if(!prompt){result.textContent='ابتدا توضیحات را وارد کن.';return}
+ result.textContent='درخواست آماده شد؛ موتور واقعی '+descriptions[key][0]+' هنوز به API متصل نشده است.';
+}
+function send(){
+ const input=document.getElementById('chatInput'),log=document.getElementById('chatLog');
+ if(!input||!log||!input.value.trim())return;
+ const msg=document.createElement('div');msg.className='msg user';msg.textContent=input.value;
+ log.appendChild(msg);input.value='';
+ const reply=document.createElement('div');reply.className='msg ai';
+ reply.textContent='پیامت ثبت شد. برای پاسخ هوشمند واقعی باید API مکالمه به سرور متصل شود.';
+ log.appendChild(reply);log.scrollTop=log.scrollHeight;
+}
+function home(){tool('chat',document.querySelector('.feature'))}
+function avatar(name,url){
+ document.getElementById('heroImg').src=
