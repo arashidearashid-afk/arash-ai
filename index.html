@@ -1,8 +1,6 @@
 
 <head>
   <style>
-    /* کدهای CSS سایت اینجا قرار می‌گیرند */
-
     .main {
       height: 300px !important;
       min-height: 0 !important;
@@ -12,11 +10,16 @@
     .main > .panel {
       height: 300px !important;
       max-height: 300px !important;
+      min-height: 0 !important;
       overflow-y: auto !important;
+      overflow-x: hidden !important;
     }
 
     @media (max-width: 600px) {
-      .main,
+      .main {
+        height: 260px !important;
+      }
+
       .main > .panel {
         height: 260px !important;
         max-height: 260px !important;
