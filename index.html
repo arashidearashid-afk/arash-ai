@@ -1,27 +1,26 @@
 
-/* اصلاح نهایی ارتفاع سه پنل */
-.main {
-  height: 300px !important;
-  min-height: 0 !important;
-  align-items: start !important;
-  overflow: hidden !important;
-}
+<head>
+  <style>
+    /* کدهای CSS سایت اینجا قرار می‌گیرند */
 
-.main > .panel {
-  height: 300px !important;
-  max-height: 300px !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-}
+    .main {
+      height: 300px !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
 
-@media (max-width: 600px) {
-  .main {
-    height: 260px !important;
-  }
+    .main > .panel {
+      height: 300px !important;
+      max-height: 300px !important;
+      overflow-y: auto !important;
+    }
 
-  .main > .panel {
-    height: 260px !important;
-    max-height: 260px !important;
-  }
-}
+    @media (max-width: 600px) {
+      .main,
+      .main > .panel {
+        height: 260px !important;
+        max-height: 260px !important;
+      }
+    }
+  </style>
+</head>
