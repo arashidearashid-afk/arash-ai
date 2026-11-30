@@ -13,7 +13,7 @@ body{font-family:Tahoma,Arial,sans-serif;background:#08091c;color:white}
 button,input,textarea,select{font-family:inherit}
 button{cursor:pointer;color:white}
 #app{height:100dvh;width:100%;overflow:hidden;position:relative;background:#08091c}
-#app:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff8 1px,transparent 1px);background-size:45px 45px;opacity:.13}
+#app:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff8 1px,transparent 1px);background-size:45px 45px;opacity:.13;z-index:2}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;min-height:0;z-index:1;padding:8px;gap:7px}
 .screen.active{display:flex}
 .topbar,.bottom{background:#090c25eF;border:1px solid #ffffff40;border-radius:17px;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;flex-shrink:0;gap:6px}
@@ -21,17 +21,18 @@ button{cursor:pointer;color:white}
 .logo{font-size:clamp(19px,3vw,29px);font-weight:900;background:linear-gradient(90deg,#00eaff,#c34bff,#ff45a5,#ffe15b);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pill{background:#171d49;border:1px solid #ffffff45;border-radius:10px;padding:8px;font-size:11px;color:white}
 .homebg{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08091c66,#08091c55),url("background.png") center center/cover no-repeat}
-.homebg:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07091ceF 0%,transparent 55%,#08091c55 100%)}
+.homebg:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07091ceF 0%,#07091c33 55%,#08091c55 100%)}
 #home{background:transparent}
 .homecontent{position:relative;z-index:1;display:flex;flex-direction:column;flex:1;min-height:0;gap:7px}
 .hero{text-align:center;flex-shrink:0;padding:2px;text-shadow:0 2px 8px #000}
 .hero h1{font-size:clamp(17px,3vw,27px);margin:3px 0;background:linear-gradient(90deg,#fff,#00eaff,#ff7de8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{font-size:11px;color:#fff;margin:3px}
-.welcome{align-self:flex-end;width:min(56%,520px);background:#101747d9;border:1px solid #00eaff;border-radius:18px;padding:10px 13px;box-shadow:0 0 20px #00bfff66;font-size:clamp(11px,1.8vw,15px);line-height:1.9;text-align:center}
+.welcome{align-self:flex-end;width:min(56%,520px);background:#101747e8;border:1px solid #00eaff;border-radius:18px;padding:10px 13px;box-shadow:0 0 20px #00bfff66;font-size:clamp(11px,1.8vw,15px);line-height:1.9;text-align:center}
 .welcome strong{color:#ffe66c}
 .voicebar{display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0}
 .mic{border:2px solid #8e75ff;border-radius:50%;width:58px;height:58px;background:radial-gradient(circle,#673aff,#10134a);font-size:27px;box-shadow:0 0 22px #8c4cff}
 .mic.listening{animation:pulse .8s infinite alternate;box-shadow:0 0 30px #00eaff}
+.mic.speaking{animation:pulse .35s infinite alternate;border-color:#ff38d0}
 @keyframes pulse{to{transform:scale(1.1);box-shadow:0 0 35px #00eaff}}
 .tools{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,9px)}
 .tile{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #8c8bff;border-radius:14px;background:linear-gradient(145deg,#101d42ed,#090e2bed);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:3px;box-shadow:inset 0 0 18px #8c4cff33,0 0 9px #8c4cff55}
@@ -74,7 +75,6 @@ textarea.field{resize:vertical;min-height:100px}
 </head>
 <body>
 <div id="app">
-
 <section class="screen active" id="home">
 <div class="homebg"></div>
 <div class="homecontent">
@@ -107,7 +107,6 @@ textarea.field{resize:vertical;min-height:100px}
 </footer>
 </div>
 </section>
-
 <section class="screen workspace" id="workspace">
 <div class="workhead">
 <button class="back" onclick="goHome()">➜ بازگشت</button>
@@ -132,34 +131,42 @@ b.innerHTML=`<span class="ico">${t[1]}</span><strong>${t[2]}</strong><small>${t[
 b.onclick=()=>openTool(t[0]);grid.appendChild(b);
 });
 const names=Object.fromEntries(tools.map(t=>[t[0],t[2]]));
-let current="";
-let recognition=null;
-let listening=false;
+let current="",recognition=null,listening=false;
 let voices=[];
 
-function getUser(){
-return localStorage.getItem("arash_ai_username")||"دوست من";
-}
+function getUser(){return localStorage.getItem("arash_ai_username")||"دوست من";}
 function escapeHTML(s){
 return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function setStatus(mode){
+const mic=document.getElementById("mainMic");
+if(!mic)return;
+mic.classList.toggle("listening",mode==="listening");
+mic.classList.toggle("speaking",mode==="speaking");
+mic.textContent=mode==="listening"?"🔴":mode==="speaking"?"💜":"🎙️";
+}
 function speak(text){
-if(!("speechSynthesis" in window)){alert("مرورگر شما از گفتار پشتیبانی نمی‌کند.");return;}
+if(!("speechSynthesis" in window)){
+alert("مرورگر شما از پخش گفتار پشتیبانی نمی‌کند.");return;
+}
 speechSynthesis.cancel();
 const u=new SpeechSynthesisUtterance(text);
-u.lang="fa-IR";u.rate=0.92;u.pitch=1.08;
+u.lang="fa-IR";u.rate=.92;u.pitch=1.12;u.volume=1;
 voices=speechSynthesis.getVoices();
 const v=voices.find(x=>x.lang.toLowerCase().startsWith("fa"));
 if(v)u.voice=v;
+u.onstart=()=>setStatus("speaking");
+u.onend=()=>setStatus("idle");
+u.onerror=()=>setStatus("idle");
 speechSynthesis.speak(u);
 }
 function speakWelcome(){
 const n=getUser();
-speak("سلام "+n+"! خوش آمدی به دنیای آرش ای آی. من دستیار هوشمند تو هستم. چطور می‌توانم کمکت کنم؟");
+speak("سلام "+n+"! خوش اومدی به دنیای آرش ای آی. من دستیار هوشمند تو هستم. دوست داری درباره چی صحبت کنیم؟");
 }
 function showWelcome(){
 const n=getUser();
-document.getElementById("welcomeText").innerHTML=`سلام <strong>${escapeHTML(n)}</strong>! به دنیای ARASH AI خوش آمدی. من دستیار هوشمند تو هستم 💜`;
+document.getElementById("welcomeText").innerHTML=`سلام <strong>${escapeHTML(n)}</strong>! به دنیای ARASH AI خوش اومدی. من دستیار هوشمند تو هستم 💜`;
 }
 function saveUser(){
 const el=document.getElementById("username");
@@ -168,33 +175,36 @@ if(!n){showDemo("خطا","لطفاً نام خود را وارد کن.");return;
 localStorage.setItem("arash_ai_username",n);
 showWelcome();
 showDemo("ذخیره شد","نام شما ذخیره شد.");
-speak("سلام "+n+"! خوش آمدی به دنیای آرش ای آی.");
+speak("سلام "+n+"! خوش اومدی به دنیای آرش ای آی. من منتظر صحبت با تو هستم.");
 }
 function toggleListening(){
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SpeechRecognition){
-alert("تشخیص صدا در این مرورگر پشتیبانی نمی‌شود. از Chrome استفاده کن یا پیام را تایپ کن.");
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){
+alert("تشخیص صدا در این مرورگر پشتیبانی نمی‌شود. در Chrome اجازه میکروفون را فعال کن.");
 return;
 }
 if(listening&&recognition){recognition.stop();return;}
-recognition=new SpeechRecognition();
+if("speechSynthesis" in window)speechSynthesis.cancel();
+recognition=new SR();
 recognition.lang="fa-IR";recognition.continuous=false;recognition.interimResults=false;
-recognition.onstart=()=>{listening=true;document.getElementById("mainMic").classList.add("listening");document.getElementById("mainMic").textContent="🔴";};
-recognition.onend=()=>{listening=false;document.getElementById("mainMic").classList.remove("listening");document.getElementById("mainMic").textContent="🎙️";};
-recognition.onerror=()=>{listening=false;document.getElementById("mainMic").classList.remove("listening");document.getElementById("mainMic").textContent="🎙️";};
+recognition.onstart=()=>{listening=true;setStatus("listening");document.getElementById("welcomeText").textContent="دارم گوش می‌دم... صحبت کن 💜";};
+recognition.onend=()=>{listening=false;setStatus("idle");};
+recognition.onerror=()=>{listening=false;setStatus("idle");document.getElementById("welcomeText").textContent="مشکلی در شنیدن صدا پیش آمد. دوباره امتحان کن.";};
 recognition.onresult=e=>{
 const said=e.results[0][0].transcript;
-document.getElementById("welcomeText").textContent="شما گفتید: "+said;
+document.getElementById("welcomeText").textContent="شنیدم: "+said;
 answerUser(said);
 };
 recognition.start();
 }
 function answerUser(message){
 const n=getUser();
-let answer="صدایت را شنیدم. برای پاسخ دقیق و هوشمند باید موتور هوش مصنوعی به سرور ARASH AI متصل شود.";
-if(message.includes("سلام"))answer="سلام "+n+" عزیز! خیلی خوش آمدی. خوشحالم که اینجایی.";
+let answer="صدایت را شنیدم. برای پاسخ‌های آزاد و هوشمند باید موتور هوش مصنوعی واقعی به سرور ARASH AI متصل شود.";
+if(message.includes("سلام"))answer="سلام "+n+" عزیز! خوش اومدی. از صحبت با تو خوشحالم.";
 else if(message.includes("اسمت"))answer="من دستیار هوشمند ARASH AI هستم.";
 else if(message.includes("خوبی"))answer="ممنونم، خوبم! تو چطوری؟";
+else if(message.includes("خداحافظ"))answer="فعلاً خداحافظ "+n+" عزیز. هر وقت خواستی من اینجا هستم.";
+else if(message.includes("ممنون")||message.includes("مرسی"))answer="خواهش می‌کنم "+n+" جان. خوشحالم که می‌تونم کمکت کنم.";
 document.getElementById("welcomeText").textContent=answer;
 speak(answer);
 }
@@ -215,7 +225,7 @@ const hints={chat:"با دستیار هوشمند گفتگو کن.",doctor:"پر
 body.innerHTML=`<div class="workintro"><div class="big">${tools.find(t=>t[0]===id)[1]}</div><h2>${names[id]}</h2><p>${hints[id]}</p></div>
 <div class="chatmessages" id="messages"><div class="bubble">سلام ${escapeHTML(getUser())}! به ARASH AI خوش آمدی. چه کمکی از من برمی‌آید؟</div></div>
 <div class="chatentry"><input class="field" id="message" placeholder="پیام خود را بنویس..." onkeydown="if(event.key==='Enter')sendChat()"><button class="action" onclick="sendChat()">ارسال</button></div>
-<p class="note">پاسخ هوشمند کامل با اتصال API فعال می‌شود.</p>`;return;
+<p class="note">برای پاسخ هوشمند واقعی، اتصال سرویس AI و سرور لازم است.</p>`;return;
 }
 if(id==="translate"){
 body.innerHTML=`<div class="workintro"><div class="big">🌐</div><h2>مترجم چندزبانه</h2><p>زبان مبدأ و مقصد را انتخاب کن.</p></div>
@@ -241,7 +251,7 @@ if(id==="subscription"){
 body.innerHTML=`<div class="workintro"><div class="big">💎</div><h2>اشتراک‌های ARASH AI</h2></div><div class="cards"><button class="choice" onclick="showDemo('اشتراک','یک‌ماهه انتخاب شد.')">⭐ یک‌ماهه</button><button class="choice" onclick="showDemo('اشتراک','یک‌ساله انتخاب شد.')">💎 یک‌ساله</button><button class="choice" onclick="showDemo('اشتراک','مادام‌العمر انتخاب شد.')">👑 مادام‌العمر</button></div><div class="output" id="result">درگاه پرداخت هنوز متصل نیست.</div>`;return;
 }
 if(id==="account"){
-body.innerHTML=`<div class="workintro"><div class="big">👤</div><h2>حساب کاربری</h2><p>نامی که می‌خواهی دستیار با آن صدایت کند وارد کن.</p></div><input class="field" id="username" value="${escapeHTML(localStorage.getItem("arash_ai_username")||"")}" placeholder="نام شما"><button class="action" onclick="saveUser()">ذخیره نام</button><div class="output" id="result">نام در همین مرورگر ذخیره می‌شود.</div>`;return;
+body.innerHTML=`<div class="workintro"><div class="big">👤</div><h2>حساب کاربری</h2><p>نامی که می‌خواهی دستیار با آن صدایت کند وارد کن.</p></div><input class="field" id="username" value="${escapeHTML(localStorage.getItem("arash_ai_username")||"")}" placeholder="نام شما"><button class="action" onclick="saveUser()">ذخیره نام</button><div class="output" id="result">نام در همین مرورگر ذخیره می‌شود؛ ثبت‌نام سراسری هنوز فعال نیست.</div>`;return;
 }
 if(id==="settings"){
 body.innerHTML=`<div class="workintro"><div class="big">⚙️</div><h2>تنظیمات</h2></div><label class="note">زبان</label><select class="field" onchange="document.getElementById('lang').value=this.value"><option value="fa">فارسی</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select><button class="action" onclick="speakWelcome()">🔊 آزمایش صدای دستیار</button>`;return;
@@ -252,7 +262,7 @@ const input=document.getElementById("message");if(!input||!input.value.trim())re
 const value=input.value.trim(),m=document.getElementById("messages");
 m.innerHTML+=`<div class="bubble user">${escapeHTML(value)}</div>`;
 let answer="پیامت را دریافت کردم. برای پاسخ هوشمند کامل باید سرویس هوش مصنوعی متصل شود.";
-if(value.includes("سلام"))answer="سلام "+getUser()+" عزیز! خوش آمدی.";
+if(value.includes("سلام"))answer="سلام "+getUser()+" عزیز! خوش اومدی.";
 m.innerHTML+=`<div class="bubble">${escapeHTML(answer)}</div>`;
 m.scrollTop=m.scrollHeight;input.value="";speak(answer);
 }
@@ -260,7 +270,10 @@ function showDemo(title,msg){const r=document.getElementById("result");if(r)r.te
 window.addEventListener("load",()=>{
 showWelcome();
 if(!localStorage.getItem("arash_ai_username")){
-setTimeout(()=>{const n=prompt("سلام! خوش آمدی به ARASH AI. دوست داری با چه نامی صدایت کنم؟");if(n&&n.trim()){localStorage.setItem("arash_ai_username",n.trim());showWelcome();}},700);
+setTimeout(()=>{
+const n=prompt("سلام! خوش آمدی به ARASH AI. دوست داری با چه نامی صدایت کنم؟");
+if(n&&n.trim()){localStorage.setItem("arash_ai_username",n.trim());showWelcome();speakWelcome();}
+},700);
 }else{
 setTimeout(()=>speakWelcome(),1200);
 }
@@ -268,4 +281,3 @@ setTimeout(()=>speakWelcome(),1200);
 </script>
 </body>
 </html>
-  
