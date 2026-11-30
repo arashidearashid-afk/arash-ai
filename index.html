@@ -1,163 +1,217 @@
 
-/* ARASH AI - MOBILE SIZE FIX */
-@media (max-width:480px) {
-
-  .app {
-    width:100%;
-    height:100dvh;
-    max-height:none;
-    padding:3px;
-    gap:3px;
-    grid-template-rows:35px minmax(0,1fr) 21px;
-  }
-
-  .main {
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    grid-template-rows:minmax(0,1fr) minmax(0,1fr);
-    grid-template-areas:
-      "center center"
-      "tools avatars";
-    gap:4px;
-    min-height:0;
-  }
-
-  .center {
-    grid-area:center;
-    min-height:0;
-    gap:4px;
-  }
-
-  .main > aside:first-child {
-    grid-area:tools;
-  }
-
-  .main > aside:last-child {
-    grid-area:avatars;
-  }
-
-  .panel {
-    padding:4px;
-    min-height:0;
-    overflow:hidden;
-  }
-
-  .tools {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:3px;
-  }
-
-  .tool {
-    height:clamp(32px,5.5dvh,43px);
-    border-radius:7px;
-    gap:2px;
-  }
-
-  .art {
-    width:27px;
-    height:26px;
-    border-radius:7px;
-  }
-
-  .art svg {
-    width:20px;
-    height:20px;
-  }
-
-  .tool b {
-    font-size:7px;
-  }
-
-  .tool small {
-    display:none;
-  }
-
-  .heading {
-    font-size:8px;
-    margin-bottom:4px;
-  }
-
-  .wide {
-    padding:6px 2px;
-    font-size:7px;
-    margin-top:3px;
-  }
-
-  .welcome {
-    min-height:43px;
-    padding:4px;
-  }
-
-  .main-face {
-    width:34px;
-    height:34px;
-  }
-
-  .chat {
-    flex:1;
-    min-height:0;
-    padding:5px;
-  }
-
-  .characters {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:3px;
-  }
-
-  .character {
-    padding:2px;
-    min-width:0;
-  }
-
-  .character img {
-    width:100%;
-    height:clamp(35px,7dvh,55px);
-    object-fit:cover;
-  }
-
-  .character b {
-    font-size:7px;
-  }
-
-  .character small {
-    font-size:6px;
-  }
-
-  .upload {
-    padding:6px 1px;
-    font-size:7px;
-    margin-top:4px;
-  }
-
-  .voice {
-    padding:4px;
-  }
-
-  .mic {
-    width:31px;
-    height:31px;
-  }
-
-  footer {
-    padding:0 4px;
-    font-size:6px;
-  }
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#08071b">
+<title>ARASH AI</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#08071b;--panel:#11132b;--cyan:#00eaff;--pink:#ff35c8;--purple:#925cff;--white:#f5f3ff}
+body{
+ margin:0;width:100%;height:100dvh;overflow:hidden;
+ color:var(--white);font-family:Tahoma,Arial,sans-serif;
+ background:radial-gradient(ellipse at 20% 15%,#30205b 0,transparent 38%),
+ radial-gradient(ellipse at 85% 80%,#123d59 0,transparent 40%),#08071b;
 }
-
-@media (max-width:480px) and (max-height:620px) {
-  .main {
-    grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr);
-  }
-
-  .tool {
-    height:32px;
-  }
-
-  .character img {
-    height:34px;
-  }
-
-  .welcome {
-    min-height:38px;
-  }
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+ background-image:radial-gradient(#fff 1px,transparent 1px);
+ background-size:35px 35px;
 }
+.app{
+ position:relative;width:100%;height:100dvh;max-width:1100px;
+ margin:auto;padding:8px;display:grid;
+ grid-template-rows:48px minmax(0,1fr) 24px;gap:7px;
+}
+header{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 10px;border:1px solid #5141a0;border-radius:14px;
+ background:#11132bd9;box-shadow:0 0 15px #713cff44;
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px;
+ color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+.logo span{color:var(--pink)}
+.status{font-size:10px;color:#a9ffe5}
+.main{
+ min-height:0;display:grid;gap:7px;
+ grid-template-columns: minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);
+}
+.panel{
+ min-width:0;min-height:0;overflow:hidden;
+ border:1px solid #5141a0;border-radius:15px;
+ background:linear-gradient(145deg,#171632ed,#0d1025ed);
+ padding:8px;box-shadow:0 0 13px #6a39ff20;
+}
+.heading{font-size:12px;text-align:center;color:var(--cyan);margin:2px 0 9px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tool{
+ min-width:0;height:66px;border:1px solid #5141a0;border-radius:11px;
+ background:#171a38;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;gap:5px;
+ color:white;font-size:10px;cursor:pointer;
+}
+.tool:active{transform:scale(.96);border-color:var(--cyan)}
+.art{font-size:23px;filter:drop-shadow(0 0 6px #00dfff)}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.welcome{font-size:17px;font-weight:bold;color:white;margin:8px 0}
+.subtitle{font-size:10px;color:#b7b5d7;line-height:1.8}
+.avatar{
+ width:82px;height:82px;margin:9px auto;border-radius:50%;
+ display:grid;place-items:center;font-size:45px;
+ border:2px solid var(--cyan);
+ box-shadow:0 0 18px #00dfff88, inset 0 0 15px #00dfff33;
+ animation:glow 3s infinite alternate;
+}
+@keyframes glow{to{box-shadow:0 0 25px #ff35c899,inset 0 0 18px #925cff66;border-color:var(--pink)}}
+.chat{
+ width:100%;flex:1;min-height:55px;max-height:110px;overflow:auto;
+ margin:7px 0;padding:9px;text-align:right;
+ border:1px solid #393866;border-radius:12px;
+ background:#080b20;font-size:11px;line-height:1.8;
+}
+.chat p{margin:3px 0}
+.inputrow{width:100%;display:flex;gap:5px}
+.inputrow input{
+ flex:1;min-width:0;border:1px solid #5141a0;border-radius:10px;
+ background:#080b20;color:white;padding:10px;font-size:11px;outline:none;
+}
+button{
+ border:1px solid #00cde8;border-radius:10px;background:#12334a;
+ color:white;padding:8px 11px;font-size:11px;cursor:pointer;
+}
+.mic{margin-top:8px;width:53px;height:53px;border-radius:50%;
+ font-size:23px;background:linear-gradient(135deg,#163c62,#4a1762);
+ box-shadow:0 0 14px #00dfff66}
+.characters{display:grid;grid-template-columns:1fr;gap:8px}
+.character{
+ border:1px solid #5141a0;border-radius:12px;padding:8px 3px;
+ background:#171a38;text-align:center;font-size:10px;
+}
+.character b{display:block;font-size:25px;margin-bottom:4px}
+footer{text-align:center;font-size:9px;color:#8586b5;padding:5px}
+@media(max-width:600px){
+ .app{padding:5px;grid-template-rows:42px minmax(0,1fr) 18px;gap:5px}
+ .main{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:5px}
+ .panel{padding:5px;border-radius:12px}
+ .heading{font-size:10px;margin:3px 0 7px}
+ .tool{height:58px;font-size:9px;gap:3px}
+ .art{font-size:20px}
+ .welcome{font-size:14px;margin:5px 0}
+ .avatar{width:65px;height:65px;font-size:36px;margin:7px auto}
+ .subtitle{font-size:9px}
+ .characters{gap:6px}
+ .character{padding:7px 2px;font-size:9px}
+ .character b{font-size:21px}
+ .chat{font-size:10px;padding:6px}
+ .inputrow input{padding:8px;font-size:10px}
+ button{padding:7px 8px}
+ .mic{width:45px;height:45px;font-size:20px}
+}
+@media(max-height:600px){
+ .app{grid-template-rows:36px minmax(0,1fr) 15px;gap:4px;padding:4px}
+ .tool{height:48px}
+ .avatar{width:50px;height:50px;font-size:29px;margin:4px auto}
+ .welcome{margin:3px 0}
+ .chat{max-height:75px;margin:4px 0}
+ .mic{width:38px;height:38px;margin-top:4px}
+ .character{padding:4px 2px}
+ .character b{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">ARASH <span>AI</span></div>
+ <div class="status">● هوش مصنوعی آماده است</div>
+</header>
+
+<main class="main">
+ <section class="panel">
+  <div class="heading">ابزارهای هوشمند</div>
+  <div class="tools">
+   <button class="tool" onclick="choose('گفتگوی هوشمند')"><span class="art">💬</span>چت هوشمند</button>
+   <button class="tool" onclick="choose('ساخت تصویر')"><span class="art">🎨</span>ساخت تصویر</button>
+   <button class="tool" onclick="choose('ساخت ویدیو')"><span class="art">🎬</span>ساخت ویدیو</button>
+   <button class="tool" onclick="choose('ساخت موسیقی')"><span class="art">🎵</span>ساخت موزیک</button>
+   <button class="tool" onclick="choose('ترجمه')"><span class="art">🌐</span>ترجمه</button>
+   <button class="tool" onclick="choose('برنامه نویسی')"><span class="art">💻</span>کدنویسی</button>
+   <button class="tool" onclick="choose('جستجوی وب')"><span class="art">🔎</span>جستجو</button>
+   <button class="tool" onclick="document.getElementById('file').click()"><span class="art">📁</span>آپلود فایل</button>
+   <button class="tool" onclick="choose('ساخت انیمیشن')"><span class="art">🪄</span>انیمیشن</button>
+   <button class="tool" onclick="choose('دستیار صوتی')"><span class="art">🎙️</span>دستیار صوتی</button>
+  </div>
+  <input id="file" type="file" hidden onchange="showFile(this)">
+ </section>
+
+ <section class="panel center">
+  <div class="welcome">به دنیای ARASH AI خوش آمدی</div>
+  <div class="subtitle">دستیار هوشمند تو برای خلاقیت، گفتگو و ایده‌های تازه</div>
+  <div class="avatar">🤖</div>
+  <div class="subtitle" id="mode">آماده دریافت پیام شما هستم</div>
+  <div class="chat" id="chat">
+   <p>🤖 سلام! من دستیار Arash AI هستم.</p>
+   <p>چه کاری می‌توانم برایت انجام دهم؟</p>
+  </div>
+  <div class="inputrow">
+   <input id="message" placeholder="پیامت را بنویس..." onkeydown="if(event.key==='Enter')send()">
+   <button onclick="send()">ارسال</button>
+  </div>
+  <button class="mic" onclick="voice()" title="فرمان صوتی">🎙️</button>
+ </section>
+
+ <section class="panel">
+  <div class="heading">شخصیت‌های هوشمند</div>
+  <div class="characters">
+   <div class="character" onclick="choose('دستیار مردانه')"><b>🧑🏻‍🚀</b>دستیار مرد</div>
+   <div class="character" onclick="choose('دستیار زنانه')"><b>👩🏻‍🚀</b>دستیار زن</div>
+   <div class="character" onclick="choose('ربات همراه')"><b>🤖</b>ربات همراه</div>
+   <label class="character" style="display:block;cursor:pointer">
+    <b>📷</b>افزودن تصویر
+    <input type="file" accept="image/*" hidden onchange="showFile(this)">
+   </label>
+  </div>
+ </section>
+</main>
+<footer>ARASH AI · دنیای هوش مصنوعی</footer>
+</div>
+
+<script>
+function choose(name){
+ document.getElementById('mode').textContent='ابزار انتخاب‌شده: '+name;
+}
+function send(){
+ const input=document.getElementById('message');
+ const chat=document.getElementById('chat');
+ const value=input.value.trim();
+ if(!value)return;
+ const p=document.createElement('p');
+ p.textContent='👤 '+value;
+ chat.appendChild(p);
+ const reply=document.createElement('p');
+ reply.textContent='🤖 پیام دریافت شد. برای پاسخ هوشمند واقعی باید سرویس هوش مصنوعی به سایت متصل شود.';
+ chat.appendChild(reply);
+ input.value='';
+ chat.scrollTop=chat.scrollHeight;
+}
+function showFile(input){
+ if(input.files && input.files[0]){
+ document.getElementById('mode').textContent='فایل انتخاب شد: '+input.files[0].name;
+ }
+}
+function voice(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){alert('تشخیص صدا در این مرورگر پشتیبانی نمی‌شود.');return;}
+ const recognition=new Speech();
+ recognition.lang='fa-IR';
+ recognition.onresult=e=>{
+ document.getElementById('message').value=e.results[0][0].transcript;
+ };
+ recognition.start();
+}
+</script>
+</body>
+                                                                           </html>
+     
