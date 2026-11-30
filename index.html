@@ -1,66 +1,25 @@
 
-/* اصلاح اندازه نوشته‌ها و ارتفاع پنل‌ها */
-.panel {
-  padding: 7px;
-  border-radius: 13px;
+/* کوتاه‌سازی واقعی هر سه پنل */
+.main {
+  display: grid !important;
+  grid-template-columns: 1fr 1.8fr 1fr;
+  align-items: start !important;
+  height: auto !important;
+  min-height: 0 !important;
 }
 
-.heading {
-  font-size: 14px;
-  margin: 3px 0 7px;
+.main > .panel {
+  height: 350px !important;
+  max-height: 350px !important;
+  min-height: 0 !important;
+  align-self: start !important;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
-.tool {
-  height: 54px;
-  font-size: 12px;
-  gap: 3px;
-}
-
-.art {
-  font-size: 23px;
-}
-
-.welcome {
-  font-size: 19px;
-  margin: 5px 0;
-}
-
-.subtitle {
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.character {
-  padding: 5px;
-  font-size: 12px;
-}
-
-.character b {
-  font-size: 25px;
-}
-
-.chat {
-  font-size: 13px;
-  line-height: 1.7;
-  max-height: 90px;
-}
-
-.inputrow input {
-  font-size: 13px;
-  padding: 10px;
-}
-
-button {
-  font-size: 12px;
-}
-
-/* جلوگیری از کشیدگی در گوشی */
 @media(max-width:600px) {
-  .panel { padding: 5px; }
-  .heading { font-size: 12px; }
-  .tool { height: 48px; font-size: 11px; }
-  .welcome { font-size: 16px; }
-  .subtitle { font-size: 11px; }
-  .character { font-size: 11px; }
-  .chat { font-size: 12px; max-height: 75px; }
+  .main > .panel {
+    height: 300px !important;
+    max-height: 300px !important;
+  }
 }
