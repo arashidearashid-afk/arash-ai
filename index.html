@@ -1,25 +1,27 @@
 
-/* کوتاه‌سازی واقعی هر سه پنل */
+/* اصلاح نهایی ارتفاع سه پنل */
 .main {
-  display: grid !important;
-  grid-template-columns: 1fr 1.8fr 1fr;
-  align-items: start !important;
-  height: auto !important;
+  height: 300px !important;
   min-height: 0 !important;
+  align-items: start !important;
+  overflow: hidden !important;
 }
 
 .main > .panel {
-  height: 350px !important;
-  max-height: 350px !important;
+  height: 300px !important;
+  max-height: 300px !important;
   min-height: 0 !important;
-  align-self: start !important;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 
-@media(max-width:600px) {
+@media (max-width: 600px) {
+  .main {
+    height: 260px !important;
+  }
+
   .main > .panel {
-    height: 300px !important;
-    max-height: 300px !important;
+    height: 260px !important;
+    max-height: 260px !important;
   }
 }
