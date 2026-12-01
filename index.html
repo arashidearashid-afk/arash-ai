@@ -383,3 +383,284 @@ document.getElementById("music").onclick=()=>{
 </body>
   </html>
   
+
+/* ARASH AI - RESPONSIVE PROPORTIONAL DASHBOARD */
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden !important;
+}
+
+#app {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px;
+  gap: 7px;
+}
+
+#home {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.grid {
+  direction: rtl;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 0.95fr)
+    minmax(0, 1.5fr)
+    minmax(0, 0.8fr);
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assistant,
+.tools,
+.side {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assistant {
+  display: flex;
+  flex-direction: column;
+}
+
+.avatar-zone {
+  flex: 1;
+  min-height: 0;
+}
+
+.avatar {
+  width: min(72%, 160px);
+  height: auto;
+  aspect-ratio: 0.78;
+  min-height: 0;
+  max-height: 75%;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  flex: 1;
+  min-height: 0;
+  gap: 7px;
+}
+
+.tool {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  justify-content: center;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebox {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 850px) {
+  #app {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  header {
+    height: 42px;
+    flex-basis: 42px;
+    min-width: 0;
+    padding: 3px 5px;
+  }
+
+  .brand {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .actions {
+    gap: 3px;
+  }
+
+  .actions button,
+  .actions select {
+    padding: 4px;
+    font-size: 8px;
+  }
+
+  .hero {
+    height: 32px;
+    flex-basis: 32px;
+    padding: 0 3px;
+  }
+
+  .hero h1 {
+    font-size: clamp(9px, 3vw, 13px);
+  }
+
+  .hero p {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns:
+      minmax(0, 0.9fr)
+      minmax(0, 1.4fr)
+      minmax(0, 0.75fr);
+    gap: 3px;
+  }
+
+  .panel {
+    border-radius: 9px;
+  }
+
+  .assistant {
+    padding: 4px;
+    gap: 3px;
+  }
+
+  .avatar {
+    width: 82%;
+    max-height: 65%;
+    aspect-ratio: 0.78;
+  }
+
+  .phones {
+    border-width: 4px;
+  }
+
+  .caption b {
+    font-size: 9px;
+  }
+
+  .caption small {
+    font-size: 6px;
+  }
+
+  .controls {
+    gap: 3px;
+  }
+
+  .controls button,
+  .upload {
+    padding: 5px 1px;
+    font-size: clamp(6px, 1.8vw, 8px);
+  }
+
+  .assist-head,
+  .note {
+    font-size: 6px;
+  }
+
+  .tools {
+    gap: 3px;
+  }
+
+  .tools-title {
+    height: 25px;
+    flex-basis: 25px;
+  }
+
+  .tools-title h2 {
+    font-size: 10px;
+  }
+
+  .tool-grid {
+    gap: 3px;
+  }
+
+  .tool {
+    padding: 2px;
+    border-radius: 6px;
+    gap: 1px;
+  }
+
+  .ico {
+    font-size: clamp(10px, 3vw, 15px);
+  }
+
+  .tool b {
+    font-size: clamp(6px, 1.8vw, 8px);
+  }
+
+  .tool small {
+    font-size: 6px;
+  }
+
+  .plan {
+    height: 23px;
+    flex-basis: 23px;
+    padding: 2px;
+    font-size: 6px;
+    gap: 2px;
+  }
+
+  .plan button {
+    font-size: 6px;
+    padding: 3px;
+  }
+
+  .side {
+    gap: 3px;
+  }
+
+  .sidebox {
+    padding: 4px 2px;
+    gap: 4px;
+  }
+
+  .sidebox h3 {
+    font-size: 7px;
+  }
+
+  .sidebox p {
+    font-size: 6px;
+  }
+
+  .sidebox button {
+    padding: 4px 2px;
+    font-size: clamp(5px, 1.5vw, 7px);
+    overflow-wrap: anywhere;
+  }
+
+  footer {
+    height: 12px;
+    flex-basis: 12px;
+    font-size: 6px;
+  }
+}
+
+@media (max-height: 500px) {
+  header {
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .hero {
+    height: 23px;
+    flex-basis: 23px;
+  }
+
+  .assistant {
+    padding: 3px;
+  }
+}
