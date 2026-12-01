@@ -4,560 +4,387 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ARASH AI</title>
+<title>ARASH AI | دنیای هوش مصنوعی</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 
 :root{
- --bg:#07091c;
- --panel:rgba(18,20,53,.88);
- --border:rgba(139,119,255,.35);
- --cyan:#50eaff;
- --pink:#ff58cf;
- --purple:#9871ff;
- --gold:#ffd477;
- --white:#f8f6ff;
- --muted:#aaa9cc;
+ --bg:#070817;--panel:rgba(17,19,48,.84);
+ --line:rgba(153,130,255,.25);
+ --purple:#a855f7;--blue:#36baff;
+ --pink:#ff48c8;--cyan:#32f3e5;--gold:#ffcf70;
+ --text:#f6f1ff;--muted:#a9a8c8;
 }
 *{box-sizing:border-box}
-html,body{
- width:100%;height:100%;margin:0;overflow:hidden;
- background:var(--bg);color:var(--white);
- font-family:Vazirmatn,Tahoma,sans-serif;
-}
-button{font-family:inherit;color:inherit;cursor:pointer}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{
+ font-family:Vazirmatn,sans-serif;color:var(--text);
  background:
- radial-gradient(ellipse at 50% 45%,#34216e 0%,#17183e 38%,#08091c 78%);
+ radial-gradient(ellipse at 50% 45%,#20205a 0%,transparent 42%),
+ radial-gradient(ellipse at 5% 10%,#35104d 0%,transparent 35%),
+ radial-gradient(ellipse at 95% 85%,#092c50 0%,transparent 35%),#070817;
 }
-.stars{
- position:fixed;inset:0;pointer-events:none;opacity:.65;
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
  background-image:
- radial-gradient(2px 2px at 15% 20%,white 50%,transparent 60%),
- radial-gradient(1px 1px at 40% 70%,#a9dfff 50%,transparent 60%),
- radial-gradient(2px 2px at 80% 30%,white 50%,transparent 60%),
- radial-gradient(1px 1px at 70% 80%,#e8aaff 50%,transparent 60%);
- background-size:290px 260px;
- animation:stars 70s linear infinite;
+ radial-gradient(2px 2px at 10% 20%,white 50%,transparent),
+ radial-gradient(1px 1px at 30% 70%,#8cecff 50%,transparent),
+ radial-gradient(2px 2px at 75% 15%,#f8a5ff 50%,transparent),
+ radial-gradient(1px 1px at 90% 60%,white 50%,transparent),
+ radial-gradient(2px 2px at 50% 90%,#8cecff 50%,transparent);
+ background-size:190px 160px;
+ animation:stars 18s linear infinite;
 }
-@keyframes stars{to{transform:translate(80px,-60px)}}
+@keyframes stars{to{background-position:190px 160px}}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
 .app{
- position:relative;z-index:1;
- width:100%;height:100dvh;
- max-width:1800px;margin:auto;
- padding:10px;
- display:grid;
- grid-template-rows:66px minmax(0,1fr) 100px;
- gap:10px;
+ position:relative;width:100%;height:100dvh;
+ max-width:1900px;margin:auto;padding:10px;
+ display:grid;grid-template-rows:64px minmax(0,1fr) 78px;gap:10px;
 }
 .glass{
- background:linear-gradient(145deg,rgba(30,31,77,.88),rgba(10,13,39,.91));
- border:1px solid var(--border);
- border-radius:19px;
- box-shadow:0 10px 35px #0007,inset 0 1px #ffffff12;
+ background:linear-gradient(145deg,rgba(30,27,73,.88),rgba(10,14,37,.88));
+ border:1px solid var(--line);border-radius:17px;
+ box-shadow:0 0 25px rgba(104,65,255,.10),inset 0 0 18px rgba(95,85,255,.04);
  backdrop-filter:blur(16px);
 }
-
-/* Header and original infinity-style logo */
-.header{
- display:flex;align-items:center;justify-content:space-between;
- padding:7px 17px;gap:12px;min-width:0;
-}
-.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.logo-ring{
- width:48px;height:48px;position:relative;
- display:grid;place-items:center;
-}
-.logo-ring:before{
- content:"";position:absolute;inset:1px;border-radius:50%;
- border:2px solid transparent;
- border-top-color:var(--cyan);
- border-right-color:var(--pink);
- border-bottom-color:var(--purple);
- filter:drop-shadow(0 0 8px var(--cyan));
- animation:spin 4s linear infinite;
-}
-.logo-ring:after{
- content:"";position:absolute;inset:6px;border-radius:50%;
- border:1px solid #ffd477aa;border-left-color:transparent;
- animation:spin 7s linear infinite reverse;
-}
-.infinity{
- font-family:Arial,sans-serif;font-size:33px;font-weight:bold;
- background:linear-gradient(90deg,var(--cyan),white,var(--pink));
- color:transparent;background-clip:text;
- filter:drop-shadow(0 0 8px #61eaff);
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:7px 15px;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{
+ width:45px;height:45px;border-radius:50%;display:grid;place-items:center;
+ border:2px solid var(--cyan);color:white;font-size:30px;
+ text-shadow:0 0 12px var(--cyan);
+ box-shadow:0 0 12px var(--cyan),inset 0 0 12px var(--purple);
+ animation:spin 12s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
-.brand-name{
- font-family:Arial,sans-serif;font-size:22px;font-weight:900;
- letter-spacing:1.5px;white-space:nowrap;
+.brand-name{font-weight:800;letter-spacing:1px;font-size:clamp(15px,2vw,23px)}
+.brand-name span{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+.top-actions{display:flex;align-items:center;gap:7px}
+.top-btn,.small-btn{
+ border:1px solid var(--line);background:#ffffff0b;border-radius:11px;
+ padding:8px 12px;font-size:12px;transition:.2s;white-space:nowrap
 }
-.brand-name span{color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
-.nav{display:flex;align-items:center;justify-content:center;gap:5px}
-.nav button{
- border:1px solid transparent;background:transparent;
- padding:9px 11px;border-radius:11px;font-size:12px;
-}
-.nav button:hover{background:#8771ff25;border-color:var(--border)}
-.nav b{color:var(--cyan);font-size:16px;margin-left:4px}
-.header-tools{display:flex;gap:7px}
-.small-btn{
- border:1px solid var(--border);background:#ffffff09;
- border-radius:11px;padding:8px 11px;font-size:11px;
-}
-
-/* Main three-column composition */
+.top-btn:hover,.small-btn:hover,.tool:hover{border-color:var(--cyan);box-shadow:0 0 14px #32f3e544}
 .main{
- min-height:0;display:grid;
- grid-template-columns:minmax(220px,.9fr) minmax(350px,1.55fr) minmax(220px,.9fr);
+ min-height:0;display:grid;direction:ltr;
+ grid-template-columns:minmax(190px, .82fr) minmax(320px,1.65fr) minmax(190px,.82fr);
  gap:10px;
 }
-.panel{padding:13px;min-height:0}
-.heading{
- display:flex;align-items:center;justify-content:space-between;
- font-size:14px;font-weight:800;margin-bottom:12px;
-}
-.heading small{font-size:10px;color:var(--muted);font-weight:400}
-
-/* Left tools */
-.tools{display:flex;flex-direction:column}
-.tool-grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px;align-content:start;
-}
+.side,.center{direction:rtl;min-height:0;min-width:0}
+.side{padding:12px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.section-title{font-size:13px;font-weight:700;color:#e8d9ff;margin:0 0 3px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .tool{
- min-height:91px;position:relative;overflow:hidden;
- border:1px solid #a48aff40;border-radius:15px;
- background:linear-gradient(145deg,#29265e,#111633);
- display:flex;flex-direction:column;align-items:center;
- justify-content:center;gap:6px;
- transition:.2s;
+ min-width:0;min-height:65px;border:1px solid #8e75dd33;
+ border-radius:12px;background:linear-gradient(145deg,#24214c99,#10142c);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ font-size:11px;transition:.2s;padding:5px;text-align:center
 }
-.tool:before{
- content:"";position:absolute;width:90px;height:70px;
- top:-45px;background:#a98cff55;filter:blur(25px);
+.tool .ico{font-size:22px;filter:drop-shadow(0 0 7px var(--blue))}
+.tool:hover{transform:translateY(-2px);background:#30275e}
+.premium-card{
+ border:1px solid #e8b65b66;border-radius:14px;padding:12px;
+ background:linear-gradient(135deg,#4c2868aa,#16152e);
+ box-shadow:inset 0 0 20px #ffc45b0c;
 }
-.tool:hover{
- transform:translateY(-3px);border-color:var(--cyan);
- box-shadow:0 0 18px #51eaff33;
+.premium-card h3{margin:0 0 5px;color:var(--gold);font-size:14px}
+.premium-card p{font-size:10px;color:#ded5ed;line-height:1.8;margin:0 0 8px}
+.gold-btn{
+ border:0;border-radius:10px;padding:8px 12px;width:100%;
+ background:linear-gradient(90deg,#d58b39,#ffdb8a);color:#28152d;
+ font-size:11px;font-weight:800
 }
-.tool-icon{font-size:27px;filter:drop-shadow(0 0 8px #9d7cff)}
-.tool-label{font-size:11px;z-index:1}
-
-/* Central character area */
+.info-card{padding:10px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff13}
+.info-card h3{font-size:12px;margin:0 0 5px}
+.info-card p{font-size:10px;line-height:1.7;color:var(--muted);margin:0}
 .center{
- position:relative;overflow:hidden;
- display:flex;flex-direction:column;align-items:center;
- justify-content:space-between;padding:15px 12px 10px;
+ position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ overflow:hidden;padding:13px;gap:8px;
  background:
- radial-gradient(ellipse at 50% 50%,#6246a555,transparent 58%),
- linear-gradient(145deg,#171b4bbb,#0b102b);
+ radial-gradient(ellipse at 50% 48%,#53317c40,transparent 58%),
+ linear-gradient(150deg,#171534dd,#0b1029e8);
+ border:1px solid #a68aff45;border-radius:20px;
 }
-.center:before{
- content:"";position:absolute;width:80%;aspect-ratio:1;
- border-radius:50%;background:#a36cff30;
- filter:blur(60px);pointer-events:none;
-}
-.welcome{position:relative;z-index:2;text-align:center}
-.welcome h2{
- font-size:clamp(16px,1.6vw,23px);margin:0;
- text-shadow:0 0 15px #ae8cff;
-}
-.welcome p{font-size:11px;color:#c5c3e6;margin:4px 0 0}
+.center-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.welcome{font-size:clamp(13px,1.6vw,19px);font-weight:700}
+.welcome span{color:var(--cyan)}
+.status{font-size:10px;color:#7df8d6;white-space:nowrap}
 .avatar-stage{
- position:relative;z-index:1;flex:1;min-height:0;
- width:100%;display:flex;align-items:center;justify-content:center;
+ position:relative;min-height:0;display:flex;align-items:center;justify-content:center;
+ overflow:hidden;border-radius:17px;
+ background:radial-gradient(ellipse at 50% 55%,#7d48b54a,transparent 55%);
 }
-.portal{
- position:absolute;height:84%;aspect-ratio:1;border-radius:50%;
- border:1px solid #8e7dff99;
- background:radial-gradient(circle,#9a75ff25,transparent 68%);
- box-shadow:0 0 30px #8c6cff66,inset 0 0 50px #6b4cff55;
+.avatar-stage:before{
+ content:"";position:absolute;width:min(70%,340px);aspect-ratio:1;border-radius:50%;
+ border:1px solid #9a6cff55;
+ box-shadow:0 0 30px #a855f733,inset 0 0 30px #a855f722;
+ animation:pulse 4s ease-in-out infinite;
 }
-.portal:before,.portal:after{
- content:"";position:absolute;inset:7%;border-radius:50%;
- border:2px solid transparent;border-top-color:#52eaff;
- border-bottom-color:#ff65d6;
- animation:spin 13s linear infinite;
+.avatar-stage:after{
+ content:"";position:absolute;width:min(84%,410px);aspect-ratio:1;border-radius:50%;
+ border:1px dashed #36e9f566;animation:spin 28s linear infinite;
 }
-.portal:after{
- inset:14%;border-top-color:#ffd477;
- border-bottom-color:#a783ff;
- animation-duration:19s;animation-direction:reverse;
-}
+@keyframes pulse{50%{transform:scale(1.05);opacity:.5}}
 .avatar{
- position:relative;height:94%;max-width:76%;aspect-ratio:.77;
- filter:drop-shadow(0 12px 28px #0009);
- animation:float 5s ease-in-out infinite;
+ position:relative;z-index:2;height:90%;max-height:440px;max-width:80%;
+ aspect-ratio:3/4;object-fit:cover;object-position:center 30%;
+ border-radius:48% 48% 25% 25%;
+ border:2px solid #b78affaa;
+ box-shadow:0 0 25px #a855f766,0 0 65px #36baff33;
 }
-@keyframes float{50%{transform:translateY(-7px)}}
-.avatar svg{width:100%;height:100%;overflow:visible}
-
-/* Detailed illustrated female AI avatar with headphones */
-.speech{
- position:absolute;z-index:3;bottom:3%;right:4%;
- max-width:78%;padding:8px 13px;
- border:1px solid #78eaff70;border-radius:14px 14px 4px 14px;
- background:#111a3def;font-size:11px;
- box-shadow:0 0 20px #5deaff25;
+.avatar-label{
+ position:absolute;z-index:3;bottom:8px;left:50%;transform:translateX(-50%);
+ padding:7px 18px;border:1px solid #a88aff66;border-radius:30px;
+ background:#11152bdc;white-space:nowrap;font-size:11px;
 }
-.speech strong{color:var(--cyan)}
-.wave{height:17px;display:flex;gap:4px;align-items:center;justify-content:center}
-.wave i{
- width:3px;height:7px;border-radius:5px;
- background:linear-gradient(var(--cyan),var(--pink));
- animation:wave .7s ease-in-out infinite alternate;
+.sound-bars{display:flex;align-items:center;justify-content:center;gap:4px;height:30px}
+.sound-bars i{display:block;width:4px;height:8px;border-radius:5px;
+ background:linear-gradient(var(--pink),var(--cyan));box-shadow:0 0 8px var(--cyan)}
+.sound-bars.active i{animation:wave .55s ease-in-out infinite alternate}
+.sound-bars i:nth-child(2n){animation-delay:.15s}
+.sound-bars i:nth-child(3n){animation-delay:.3s}
+@keyframes wave{to{height:27px}}
+.character-row{display:flex;align-items:center;gap:7px;justify-content:center;min-width:0}
+.character{
+ width:43px;height:43px;border-radius:50%;object-fit:cover;cursor:pointer;
+ border:2px solid #8e75dd88;transition:.2s
 }
-.wave i:nth-child(2n){animation-delay:.2s}
-.wave i:nth-child(3n){animation-delay:.4s}
-@keyframes wave{to{height:17px}}
-.center-caption{z-index:2;font-size:10px;color:#b8b6df}
-
-/* Right side cards */
-.right{display:flex;flex-direction:column;gap:10px;min-height:0}
-.premium{
- padding:14px;min-height:145px;position:relative;overflow:hidden;
- background:linear-gradient(130deg,#4a2677,#171942 65%,#3b2355);
- border-color:#ffcf6b70;
-}
-.premium:after{
- content:"✦";position:absolute;left:15px;top:0;
- font-size:90px;color:#ffda7a22;
-}
-.premium-title{display:flex;align-items:center;gap:11px}
-.crown{font-size:35px;filter:drop-shadow(0 0 12px var(--gold))}
-.premium h3{margin:0;color:#ffe4a0;font-size:15px}
-.premium p{font-size:10px;color:#ddd2fa;line-height:1.8}
-.gold-button{
- border:0;border-radius:10px;padding:8px 13px;
- background:linear-gradient(90deg,#ffcf68,#ff9e7a);
- color:#28153e;font-size:11px;font-weight:800;
-}
-.specialists{flex:1;display:flex;flex-direction:column}
-.special-card{
- flex:1;min-height:80px;margin-bottom:9px;
- border:1px solid #7a9cff44;border-radius:15px;
- background:linear-gradient(115deg,#183a67,#17183f);
- display:flex;align-items:center;padding:11px;gap:12px;
- transition:.2s;
-}
-.special-card:hover{border-color:var(--cyan);box-shadow:0 0 17px #54dfff25}
-.special-icon{
- width:47px;height:47px;border-radius:14px;
- display:grid;place-items:center;font-size:26px;
- background:linear-gradient(145deg,#4ce4ed33,#7d73ff44);
- border:1px solid #70e8ff55;
-}
-.special-card h4{margin:0;font-size:13px}
-.special-card small{font-size:9px;color:#aaaed5}
-
-/* Bottom dock */
+.character.active,.character:hover{border-color:var(--cyan);box-shadow:0 0 13px var(--cyan)}
 .bottom{
- display:grid;grid-template-columns:180px minmax(0,1fr) 235px;
- gap:10px;min-height:0;
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;
+ align-items:center;gap:9px;padding:9px 12px;min-width:0
 }
-.profile,.composer,.gallery{
- display:flex;align-items:center;gap:9px;padding:9px 11px;min-width:0;
+.profile{display:flex;align-items:center;gap:7px;font-size:11px;white-space:nowrap}
+.profile img{width:37px;height:37px;border-radius:50%;object-fit:cover;border:1px solid var(--cyan)}
+.chat-input{width:100%;min-width:0;background:#090e27;border:1px solid #8271c655;
+ color:white;border-radius:12px;padding:11px 13px;outline:none;font-size:12px}
+.chat-input:focus{border-color:var(--cyan);box-shadow:0 0 12px #32f3e522}
+.mic{
+ width:44px;height:44px;border-radius:50%;border:1px solid #ff69d5;
+ background:radial-gradient(circle,#632b81,#19142e);
+ font-size:20px;box-shadow:0 0 16px #ff48c855
 }
-.profile{justify-content:center}
-.profile-avatar{
- width:38px;height:38px;border-radius:50%;
- display:grid;place-items:center;
- background:linear-gradient(135deg,#a67cff,#4ceaff);font-size:19px;
+.mic.listening{background:#a3235b;animation:pulse 1s infinite}
+.send{
+ height:42px;padding:0 16px;border:0;border-radius:12px;
+ background:linear-gradient(90deg,#7045d8,#168cba);font-size:12px
 }
-.profile-text{font-size:11px;font-weight:700}
-.profile-text small{display:block;color:var(--muted);font-size:9px;font-weight:400}
-.composer{gap:8px}
-.message{
- flex:1;min-width:0;border:1px solid #9a8cff55;
- border-radius:12px;background:#080d27;color:white;
- padding:11px 13px;font:12px Vazirmatn,Tahoma,sans-serif;outline:none;
+.panel{
+ position:absolute;z-index:20;inset:8%;display:none;overflow:auto;
+ padding:20px;background:#10132af2;border:1px solid #a78aff77;
+ border-radius:20px;box-shadow:0 0 55px #000b,0 0 30px #a855f733;
+ backdrop-filter:blur(20px)
 }
-.message:focus{border-color:var(--cyan)}
-.round{
- width:39px;height:39px;flex:none;border-radius:12px;
- border:1px solid #8e7cff66;background:#242252;font-size:18px;
+.panel.open{display:block}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.panel-head h2{font-size:17px;margin:0}
+.close{background:#ffffff12;border:1px solid #ffffff22;border-radius:9px;padding:7px 12px}
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.panel-item{padding:12px;background:#ffffff0a;border:1px solid #ffffff1a;border-radius:12px}
+.panel-item h3{font-size:12px;margin:0 0 6px}
+.panel-item p{font-size:10px;color:var(--muted);line-height:1.7;margin:0}
+.panel-item button{margin-top:9px}
+.landscape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.landscape-grid img{width:100%;height:95px;object-fit:cover;border-radius:11px;border:1px solid #ffffff33;cursor:pointer}
+.chat-log{height:180px;overflow:auto;background:#080d22;border-radius:12px;padding:10px;font-size:12px;line-height:2;margin-bottom:10px}
+.message{padding:5px 9px;margin:5px 0;border-radius:9px;background:#28204b}
+.message.me{background:#12354c}
+.note{font-size:10px;color:var(--muted);line-height:1.8;margin-top:12px}
+@media(max-width:760px){
+ .app{padding:5px;grid-template-rows:49px minmax(0,1fr) 60px;gap:5px}
+ .topbar{padding:4px 8px}.brand-mark{width:34px;height:34px;font-size:23px}
+ .top-btn{font-size:9px;padding:6px 7px}.brand-name{font-size:14px}
+ .main{grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr) minmax(0,.78fr);gap:5px}
+ .side{padding:6px;gap:5px;border-radius:11px}
+ .tools{grid-template-columns:1fr 1fr;gap:4px}
+ .tool{min-height:48px;font-size:8px;border-radius:8px}
+ .tool .ico{font-size:16px}
+ .section-title{font-size:9px}
+ .premium-card{padding:7px;border-radius:9px}
+ .premium-card h3{font-size:10px}.premium-card p{font-size:8px}
+ .gold-btn{font-size:8px;padding:6px}
+ .info-card{padding:6px}.info-card h3{font-size:9px}.info-card p{font-size:8px}
+ .center{padding:6px;gap:4px;border-radius:12px}
+ .welcome{font-size:11px}.status{font-size:8px}
+ .avatar{max-width:92%;height:83%}
+ .avatar-label{font-size:8px;padding:5px 9px}
+ .character{width:28px;height:28px}
+ .bottom{padding:5px;gap:4px;border-radius:10px}
+ .profile{font-size:8px;gap:3px}.profile img{width:27px;height:27px}
+ .chat-input{font-size:9px;padding:8px 6px}
+ .mic{width:32px;height:32px;font-size:15px}
+ .send{height:32px;padding:0 8px;font-size:9px}
+ .panel{inset:3%;padding:12px}
+ .panel-head h2{font-size:14px}
+ .landscape-grid img{height:60px}
 }
-.send{background:linear-gradient(135deg,#6e5cff,#e052c8);border:0}
-.gallery{justify-content:space-around}
-.thumb{
- width:49px;height:65px;flex:none;border-radius:11px;
- border:1px solid #b69bff66;position:relative;overflow:hidden;
- cursor:pointer;
-}
-.thumb:after{
- content:attr(data-name);position:absolute;bottom:0;left:0;right:0;
- text-align:center;background:#090c25bb;font-size:8px;padding:3px;
-}
-.scene1{background:radial-gradient(circle at 50% 35%,#ffd1f2,#8555bd 40%,#10194a)}
-.scene2{background:radial-gradient(circle at 50% 30%,#74edff,#4553a6 45%,#10142f)}
-.scene3{background:radial-gradient(circle at 50% 30%,#ffe39a,#9657ac 45%,#151638)}
-.scene4{background:radial-gradient(circle at 50% 30%,#b1ffdf,#267e9e 45%,#141633)}
-.toast{
- position:fixed;z-index:9;bottom:15px;left:50%;
- transform:translate(-50%,20px);opacity:0;pointer-events:none;
- background:#171b42;border:1px solid #7f74ff;
- border-radius:12px;padding:9px 15px;font-size:11px;
- transition:.25s;box-shadow:0 0 22px #8a6cff55;
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-
-/* Tablet */
-@media(max-width:950px){
- .app{padding:7px;grid-template-rows:55px minmax(0,1fr) 85px;gap:7px}
- .main{grid-template-columns:190px minmax(0,1fr)}
- .right{display:none}
- .brand-name{font-size:17px}
- .nav button{font-size:10px;padding:7px}
- .tool{min-height:75px}
- .bottom{grid-template-columns:125px minmax(0,1fr) 0}
- .gallery{display:none}
-}
-
-/* Phone: fixed viewport, no page scrolling */
-@media(max-width:600px){
- html,body{overflow:hidden}
- .app{
-  height:100dvh;min-height:0;padding:5px;gap:5px;
-  grid-template-rows:49px minmax(0,1fr) 66px;
- }
- .header{padding:4px 7px;gap:4px}
- .logo-ring{width:34px;height:34px}
- .infinity{font-size:24px}
- .brand-name{font-size:14px}
- .nav{gap:1px}
- .nav button{font-size:8px;padding:5px 4px}
- .nav b{font-size:12px}
- .header-tools .small-btn{font-size:8px;padding:6px}
- .main{
-  grid-template-columns:34% minmax(0,66%);
-  grid-template-rows:minmax(0,1fr);
-  gap:5px;min-height:0;
- }
- .tools{padding:7px}
- .heading{font-size:10px;margin-bottom:7px}
- .heading small{display:none}
- .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
- .tool{min-height:0;height:clamp(53px,10.5vh,78px);border-radius:10px;gap:3px}
- .tool-icon{font-size:21px}
- .tool-label{font-size:8px}
- .center{padding:8px 4px}
- .welcome h2{font-size:13px}
- .welcome p{font-size:8px}
- .avatar{height:84%;max-width:90%}
- .portal{height:75%}
- .speech{font-size:8px;padding:5px 7px;right:1%;bottom:2%}
- .wave{height:10px}
- .wave i{height:5px}
- .center-caption{font-size:8px}
- .bottom{grid-template-columns:1fr;gap:0}
- .profile,.gallery{display:none}
- .composer{padding:5px;gap:5px}
- .round{width:35px;height:35px}
- .message{font-size:10px;padding:9px}
-}
-@media(max-height:620px){
- .app{grid-template-rows:52px minmax(0,1fr) 75px}
- .tool{min-height:60px}
- .center{padding-top:7px}
- .avatar{height:85%}
+@media(max-width:390px){
+ .top-actions .top-btn:nth-child(2){display:none}
+ .app{padding:3px;grid-template-rows:43px minmax(0,1fr) 54px}
+ .main{gap:3px}
+ .side{padding:4px}.tool{min-height:42px;font-size:7px}
+ .tool .ico{font-size:14px}
+ .premium-card p{display:none}
+ .center{padding:4px}
+ .brand-mark{width:30px;height:30px}
+ .brand-name{font-size:12px}
+ .profile span{display:none}
 }
 </style>
 </head>
 <body>
-<div class="stars"></div>
-
 <div class="app">
 
-<header class="header glass">
+<header class="topbar glass">
  <div class="brand">
-  <div class="logo-ring"><span class="infinity">∞</span></div>
+  <div class="brand-mark">∞</div>
   <div class="brand-name">ARASH <span>AI</span></div>
  </div>
-
- <nav class="nav">
-  <button onclick="notify('صفحه اصلی')"><b>⌂</b> خانه</button>
-  <button onclick="notify('اشتراک ویژه')"><b>♛</b> ویژه</button>
-  <button onclick="notify('حساب کاربری')"><b>◉</b> حساب</button>
-  <button onclick="notify('تنظیمات')"><b>⚙</b> تنظیمات</button>
-  <button onclick="changeLanguage()"><b>文</b> <span id="language">فارسی</span></button>
- </nav>
-
- <div class="header-tools">
-  <button class="small-btn" id="music" onclick="toggleMusic()">♫ موسیقی</button>
+ <div class="top-actions">
+  <button class="top-btn" onclick="home()">⌂ خانه</button>
+  <button class="top-btn" onclick="openPanel('premium')">✦ اشتراک ویژه</button>
+  <button class="top-btn" onclick="openPanel('account')">◉ حساب کاربری</button>
+  <button class="top-btn" onclick="openPanel('settings')">⚙</button>
  </div>
 </header>
 
 <main class="main">
 
-<!-- LEFT TOOL PANEL -->
-<aside class="tools panel glass">
- <div class="heading">✦ ابزارهای هوشمند <small>ARASH AI</small></div>
- <div class="tool-grid">
-  <button class="tool" onclick="openTool('چت هوشمند')">
-   <span class="tool-icon">💬</span><span class="tool-label">چت هوشمند</span>
-  </button>
-  <button class="tool" onclick="openTool('ساخت تصویر')">
-   <span class="tool-icon">🎨</span><span class="tool-label">ساخت تصویر</span>
-  </button>
-  <button class="tool" onclick="openTool('ساخت ویدئو')">
-   <span class="tool-icon">🎬</span><span class="tool-label">ساخت ویدئو</span>
-  </button>
-  <button class="tool" onclick="openTool('موسیقی')">
-   <span class="tool-icon">🎵</span><span class="tool-label">موسیقی</span>
-  </button>
-  <button class="tool" onclick="openTool('ترجمه')">
-   <span class="tool-icon">🌐</span><span class="tool-label">ترجمه</span>
-  </button>
-  <button class="tool" onclick="openTool('صدا و گویندگی')">
-   <span class="tool-icon">🎙</span><span class="tool-label">صدا و گویندگی</span>
-  </button>
-  <button class="tool" onclick="openTool('انیمیشن و سینما')">
-   <span class="tool-icon">✨</span><span class="tool-label">انیمیشن و سینما</span>
-  </button>
-  <button class="tool" onclick="openTool('شخصیت‌های هوشمند')">
-   <span class="tool-icon">🧑‍🚀</span><span class="tool-label">شخصیت‌های هوشمند</span>
-  </button>
-  <button class="tool" onclick="openTool('پزشک هوشمند')">
-   <span class="tool-icon">🩺</span><span class="tool-label">پزشک هوشمند</span>
-  </button>
-  <button class="tool" onclick="openTool('پرستار هوشمند')">
-   <span class="tool-icon">👩‍⚕️</span><span class="tool-label">پرستار هوشمند</span>
-  </button>
+<!-- ستون ابزارها -->
+<aside class="side glass">
+ <h3 class="section-title">✧ ابزارهای هوشمند</h3>
+ <div class="tools">
+  <button class="tool" onclick="openPanel('chat')"><span class="ico">✧</span>چت هوشمند</button>
+  <button class="tool" onclick="openPanel('image')"><span class="ico">▧</span>ساخت تصویر</button>
+  <button class="tool" onclick="openPanel('video')"><span class="ico">▶</span>ساخت ویدئو</button>
+  <button class="tool" onclick="openPanel('music')"><span class="ico">♫</span>ساخت موسیقی</button>
+  <button class="tool" onclick="openPanel('translate')"><span class="ico">文</span>مترجم</button>
+  <button class="tool" onclick="openPanel('voice')"><span class="ico">♬</span>صدا و گویندگی</button>
+  <button class="tool" onclick="openPanel('animation')"><span class="ico">◈</span>انیمیشن</button>
+  <button class="tool" onclick="openPanel('cinema')"><span class="ico">▣</span>سینما و فیلم</button>
+  <button class="tool" onclick="openPanel('characters')"><span class="ico">♙</span>شخصیت‌ها</button>
+  <button class="tool" onclick="openPanel('scenes')"><span class="ico">❖</span>منظره‌ها</button>
+ </div>
+ <div class="premium-card">
+  <h3>✦ ARASH AI PREMIUM</h3>
+  <p>دسترسی به امکانات ویژه، شخصیت‌های بیشتر و ابزارهای پیشرفته.</p>
+  <button class="gold-btn" onclick="openPanel('premium')">مشاهده اشتراک</button>
+ </div>
+ <div class="info-card">
+  <h3>✧ فضای خلاقیت</h3>
+  <p>دنیای ساخت تصویر، صدا، ویدئو و گفت‌وگوی هوشمند.</p>
  </div>
 </aside>
 
-<!-- CENTRAL HERO -->
-<section class="center glass">
- <div class="welcome">
-  <h2>سلام، به دنیای ARASH AI خوش آمدی</h2>
-  <p>همراه هوشمند تو، آماده گفت‌وگو و خلق ایده‌های تازه</p>
+<!-- مرکز صفحه -->
+<section class="center">
+ <div class="center-head">
+  <div class="welcome">سلام <span id="userName">دوست من</span>، خوش آمدی!</div>
+  <div class="status">● سامانه آماده است</div>
  </div>
 
  <div class="avatar-stage">
-  <div class="portal"></div>
+  <img id="mainAvatar" class="avatar"
+   src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&auto=format&fit=crop"
+   alt="شخصیت هوشمند اصلی">
+  <div class="avatar-label" id="avatarName">دستیار هوشمند ARASH AI</div>
+ </div>
 
-  <div class="avatar">
-   <svg viewBox="0 0 340 440" role="img" aria-label="دختر هوشمند هدفون‌دار">
-    <defs>
-     <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#17133b"/><stop offset=".5" stop-color="#65428d"/>
-      <stop offset="1" stop-color="#171b42"/>
-     </linearGradient>
-     <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#f3b8b6"/><stop offset=".5" stop-color="#ffe0d2"/>
-      <stop offset="1" stop-color="#d994a6"/>
-     </linearGradient>
-     <linearGradient id="clothes" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#48dff2"/><stop offset=".5" stop-color="#7556d9"/>
-      <stop offset="1" stop-color="#e45bbd"/>
-     </linearGradient>
-     <linearGradient id="headphones" x1="0" y1="0" x2="1" y2="0">
-      <stop stop-color="#4deaff"/><stop offset=".5" stop-color="#a57aff"/>
-      <stop offset="1" stop-color="#ff69d5"/>
-     </linearGradient>
-     <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-     </filter>
-    </defs>
-
-    <!-- shoulders and futuristic outfit -->
-    <path d="M47 440 Q60 340 118 322 L222 322 Q282 345 293 440Z"
-      fill="url(#clothes)" stroke="#9ceeff" stroke-width="2"/>
-    <path d="M135 320 Q170 350 205 320 L226 440 H114Z"
-      fill="#171c4b" opacity=".8"/>
-    <path d="M143 296 L143 339 Q170 363 199 339 L197 292Z" fill="url(#skin)"/>
-
-    <!-- long hair behind face -->
-    <path d="M75 186 Q53 48 171 34 Q293 40 270 192
-      L300 335 Q268 374 246 304 L236 187 L102 195
-      L94 322 Q55 360 42 307Z"
-      fill="url(#hair)" stroke="#a27cff" stroke-width="2"/>
-
-    <!-- face -->
-    <path d="M103 153 Q105 82 171 76 Q237 82 238 154
-      L226 245 Q211 290 171 299 Q130 289 115 245Z"
-      fill="url(#skin)" stroke="#f8c5d0" stroke-width="1.5"/>
-
-    <!-- fringe -->
-    <path d="M97 160 Q80 70 153 52 Q225 38 251 114
-      Q221 91 199 103 Q164 116 143 96 Q128 133 97 160Z"
-      fill="url(#hair)"/>
-    <path d="M144 91 Q150 126 131 149 Q157 137 165 111"
-      fill="#39245e"/>
-
-    <!-- ears -->
-    <ellipse cx="104" cy="197" rx="13" ry="22" fill="#e9aeb0"/>
-    <ellipse cx="238" cy="197" rx="13" ry="22" fill="#e9aeb0"/>
-
-    <!-- eyes -->
-    <path d="M127 190 Q145 176 159 190" fill="none"
-      stroke="#573d55" stroke-width="4" stroke-linecap="round"/>
-    <path d="M183 190 Q199 176 215 190" fill="none"
-      stroke="#573d55" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="145" cy="197" rx="5" ry="7" fill="#40305d"/>
-    <ellipse cx="199" cy="197" rx="5" ry="7" fill="#40305d"/>
-    <circle cx="147" cy="194" r="2" fill="white"/>
-    <circle cx="201" cy="194" r="2" fill="white"/>
-
-    <!-- nose and smile -->
-    <path d="M171 202 Q164 224 173 226" fill="none"
-      stroke="#c9828b" stroke-width="2" stroke-linecap="round"/>
-    <path d="M151 247 Q171 264 192 246" fill="none"
-      stroke="#b65c7d" stroke-width="3" stroke-linecap="round"/>
-    <path d="M153 247 Q171 256 190 247" fill="none"
-      stroke="#fff0e9" stroke-width="2"/>
-    <ellipse cx="126" cy="228" rx="13" ry="7" fill="#f18f9f" opacity=".28"/>
-    <ellipse cx="215" cy="228" rx="13" ry="7" fill="#f18f9f" opacity=".28"/>
-
-    <!-- luminous headphones -->
-    <path d="M91 203 L91 160 Q91 55 171 55 Q251 55 251 160 L251 203"
-      fill="none" stroke="url(#headphones)" stroke-width="13" filter="url(#glow)"/>
-    <rect x="77" y="174" width="31" height="65" rx="14"
-      fill="#23275b" stroke="#5ceaff" stroke-width="4"/>
-    <rect x="234" y="174" width="31" height="65" rx="14"
-      fill="#23275b" stroke="#ff6bd8" stroke-width="4"/>
-    <circle cx="92" cy="205" r="7" fill="#6deeff"/>
-    <circle cx="249" cy="205" r="7" fill="#ff75da"/>
-
-    <!-- microphone -->
-    <path d="M250 225 Q267 260 231 270" fill="none"
-      stroke="#8beaff" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="228" cy="270" r="6" fill="#ff75d9" filter="url(#glow)"/>
-
-    <!-- hair highlights -->
-    <path d="M104 120 Q118 75 153 69" fill="none"
-      stroke="#b38aff" stroke-width="5" opacity=".5" stroke-linecap="round"/>
-    <path d="M228 116 Q245 152 243 166" fill="none"
-      stroke="#54eaff" stroke-width="3" opacity=".5" stroke-linecap="round"/>
-
-    <!-- necklace -->
-    <path d="M144 319 Q171 343 198 319" fill="none"
-      stroke="#ffe29a" stroke-width="2"/>
-    <path d="M171 337 l-7 9 7 9 7-9Z" fill="#ffe18b" filter="url(#glow)"/>
-   </svg>
+ <div>
+  <div class="sound-bars" id="soundBars">
+   <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+   <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
   </div>
-
-  <div class="speech">
-   <strong>دستیار هوشمند:</strong>
-   خوشحالم که اینجایی! از کجا شروع کنیم؟
-   <div class="wave">
-    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-   </div>
+  <div class="character-row">
+   <img class="character active"
+    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop"
+    alt="شخصیت زن" onclick="selectCharacter(this,'دستیار زن','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&auto=format&fit=crop')">
+   <img class="character"
+    src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop"
+    alt="شخصیت مرد" onclick="selectCharacter(this,'دستیار مرد','https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800&auto=format&fit=crop')">
+   <img class="character"
+    src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop"
+    alt="شخصیت زن دوم" onclick="selectCharacter(this,'دستیار ویژه','https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&auto=format&fit=crop')">
+   <img class="character"
+    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop"
+    alt="شخصیت مرد دوم" onclick="selectCharacter(this,'دستیار مرد دوم','https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&auto=format&fit=crop')">
+   <button class="small-btn" onclick="openPanel('characters')">＋ بیشتر</button>
   </div>
  </div>
- <div class="center-caption">✧ گفت‌وگوی هوشمند • خلاقیت • همراهی ✧</div>
 </section>
 
-<!-- RIGHT SIDE -->
-<aside class="right">
- <section class="premium glass">
-  <div class="premium-title">
-   <div class="crown">♛</div>
-   <div><h3>اشتراک ویژه</h3>
-    <small style="font-size:9px;color:#e2c9ff">امکانات حرفه‌ای و اختصاصی</small>
-   </div>
-  </div>
-  <p>به ابزارها و شخصیت‌های ویژه دسترسی پیدا کن و تجربه خودت را ارتقا بده.</p>
-  <button class="gold-button" onclick="openTool('اشتراک وی
+<!-- ستون امکانات ویژه -->
+<aside class="side glass">
+ <h3 class="section-title">✧ مرکز امکانات</h3>
+ <div class="premium-card">
+  <h3>اشتراک ویژه</h3>
+  <p>شخصیت‌های اختصاصی و دسترسی به ابزارهای پیشرفته.</p>
+  <button class="gold-btn" onclick="openPanel('premium')">ورود به پنل اشتراک</button>
+ </div>
+ <button class="tool" onclick="openPanel('doctor')"><span class="ico">✚</span>پزشک هوشمند</button>
+ <button class="tool" onclick="openPanel('nurse')"><span class="ico">♡</span>پرستار هوشمند</button>
+ <button class="tool" onclick="openPanel('account')"><span class="ico">◉</span>پروفایل و حساب من</button>
+ <button class="tool" onclick="openPanel('scenes')"><span class="ico">✧</span>گالری پس‌زمینه</button>
+ <div class="info-card">
+  <h3>ARASH AI</h3>
+  <p>یک فضای خلاقانه برای تجربه ابزارهای هوش مصنوعی.</p>
+ </div>
+</aside>
+</main>
+
+<!-- نوار پایین -->
+<footer class="bottom glass">
+ <div class="profile">
+  <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop" alt="پروفایل">
+  <span id="profileName">کاربر مهمان</span>
+ </div>
+ <input id="chatInput" class="chat-input" placeholder="پیام خود را بنویسید..." onkeydown="if(event.key==='Enter')sendMessage()">
+ <button class="mic" id="micButton" onclick="toggleMic()" title="میکروفون">🎙</button>
+ <button class="send" onclick="sendMessage()">ارسال</button>
+</footer>
+
+<!-- پنل‌های داخلی -->
+<div class="panel" id="panel">
+ <div class="panel-head">
+  <h2 id="panelTitle">پنل ARASH AI</h2>
+  <button class="close" onclick="closePanel()">✕ بستن</button>
+ </div>
+ <div id="panelContent"></div>
+</div>
+
+</div>
+
+<script>
+const panels={
+ premium:{
+  title:"✦ اشتراک ویژه ARASH AI",
+  html:`<div class="panel-grid">
+   <div class="panel-item"><h3>اشتراک رایگان</h3><p>استفاده از امکانات پایه و ابزارهای رایگان.</p><button class="small-btn">پلن فعلی</button></div>
+   <div class="panel-item"><h3>اشتراک ویژه</h3><p>شخصیت‌های بیشتر، امکانات پیشرفته و ابزارهای ویژه.</p><button class="gold-btn" onclick="alert('برای فعال‌سازی اشتراک، اتصال درگاه پرداخت و سرور لازم است.')">انتخاب پلن</button></div>
+   <div class="panel-item"><h3>اشتراک نامحدود مالک</h3><p>دسترسی رایگان مالک باید با احراز هویت امن سمت سرور فعال شود.</p></div>
+  </div><p class="note">این نسخه رابط کاربری اشتراک را نمایش می‌دهد؛ پرداخت واقعی هنوز به درگاه و بک‌اند متصل نشده است.</p>`
+ },
+ account:{
+  title:"◉ پنل حساب کاربری",
+  html:`<div class="panel-grid">
+   <div class="panel-item"><h3>نام کاربری</h3><input id="nameField" class="chat-input" placeholder="نام خود را وارد کنید"><button class="small-btn" onclick="saveName()">ذخیره نام</button></div>
+   <div class="panel-item"><h3>پروفایل</h3><p>مدیریت اطلاعات و تنظیمات حساب کاربری.</p></div>
+   <div class="panel-item"><h3>وضعیت اشتراک</h3><p>اشتراک رایگان - قابل ارتقا به ویژه.</p></div>
+  </div><p class="note">ذخیره دائمی اطلاعات و ورود امن، نیازمند پایگاه داده و سرور است.</p>`
+ },
+ settings:{
+  title:"⚙ تنظیمات",
+  html:`<div class="panel-grid">
+   <div class="panel-item"><h3>زبان</h3><select class="chat-input" id="language"><option>فارسی</option><option>English</option><option>Español</option><option>Deutsch</option><option>العربية</option><option>Français</option></select></div>
+   <div class="panel-item"><h3>موسیقی پس‌زمینه</h3><p>موسیقی آزمایشی با صدای مرورگر.</p><button class="small-btn" onclick="toggleMusic()">روشن / خاموش</button></div>
+   <div class="panel-item"><h3>نمایش</h3><p>پس‌زمینه و جلوه‌های بصری.</p><button class="small-btn" onclick="document.body.classList.toggle('calm')">تغییر جلوه</button></div>
+  </div>`
+ },
+ chat:{title:"✧ گفت‌وگوی هوشمند",html:`<div class="chat-log" id="chatLog">به فضای گفت‌وگوی ARASH AI خوش آمدی.</div><input class="chat-input" id="panelChat" placeholder="پیام بنویس..." onkeydown="if(event.key==='Enter')panelSend()"><p class="note">برای پاسخ هوشمند واقعی باید API مدل هوش مصنوعی به سرور متصل شود.</p>`},
+ image:{title:"▧ ساخت تصویر",html:`<div class="panel-item"><h3>تولید تصویر با هوش مصنوعی</h3><p>توضیحات تصویر موردنظر را بنویس.</p><input class="chat-input" placeholder="مثلاً یک شهر آینده‌نگر در کهکشان..."><button class="small-btn" onclick="alert('تولید تصویر به API سرویس تصویر نیاز دارد.')">ساخت تصویر</button></div>`},
+ video:{title:"▶ ساخت ویدئو",html:`<div class="panel-item"><h3>ساخت ویدئو با هوش مصنوعی</h3><p>ایده ویدئوی خود را وارد کن.</p><input class="chat-input" placeholder="توضیح ویدئو..."><button class="small-btn" onclick="alert('برای تولید ویدئو باید سرویس ویدئوساز متصل شود.')">ساخت ویدئو</button></div>`},
+ music:{title:"♫ استودیوی موسیقی",html:`<div class="panel-item"><h3>ساخت موسیقی</h3><p>سبک موسیقی و موضوع را مشخص کن.</p><input class="chat-input" placeholder="سبک موسیقی و توضیحات..."><button class="small-btn" onclick="alert('تولید موسیقی واقعی به سرویس موسیقی نیاز دارد.')">تولید موسیقی</button></div>`},
+ translate:{title:"文 مترجم هوشمند",html:`<div class="panel-item"><h3>ترجمه متن</h3><textarea id="translateText" class="chat-input" style="height:90px" placeholder="متن برای ترجمه..."></textarea><select class="chat-input"><option>English</option><option>فارسی</option><option>Español</option><option>Deutsch</option></select><button class="small-btn" onclick="alert('برای ترجمه هوشمند باید سرویس ترجمه متصل شود.')">ترجمه</button></div>`},
+ voice:{title:"♬ 
