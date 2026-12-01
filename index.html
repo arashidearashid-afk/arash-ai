@@ -1,427 +1,385 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#090817">
-  <title>ARASH AI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Vazirmatn, Tahoma, sans-serif;
-      color: #fff;
-      background:
-        radial-gradient(ellipse at 50% 40%, #29205b 0%, transparent 60%),
-        linear-gradient(135deg,#080719,#11102d,#09091c);
-    }
-    button { font-family: inherit; cursor: pointer; color: inherit; }
-    .app-shell { width: 100%; min-height: 100vh; padding: 12px; }
-    .topbar {
-      height: 66px; display:flex; align-items:center;
-      justify-content:space-between; gap:12px;
-      padding: 8px 18px; border:1px solid #55418a;
-      border-radius:18px; background:#15132de8;
-      margin-bottom:12px;
-    }
-    .brand { display:flex; align-items:center; gap:10px; background:none; border:0; }
-    .brand-mark { font-size:30px; color:#d5a5ff; font-weight:900; }
-    .brand-mark span { color:#43e8ff; }
-    .brand-name { font-size:20px; font-weight:900; letter-spacing:2px; }
-    .brand-name b { color:#50dfff; }
-    .brand-name small { display:block; font-size:8px; letter-spacing:3px; color:#a99bcf; }
-    .top-actions { display:flex; align-items:center; gap:9px; }
-    .top-actions button,.top-actions select {
-      border:1px solid #59468a; border-radius:11px;
-      padding:9px 12px; background:#211d43; color:white;
-    }
-    .premium-btn { background:linear-gradient(110deg,#823dd6,#286fce)!important; }
-    .profile-dot,.live-dot,.pulse {
-      display:inline-block; width:8px; height:8px;
-      border-radius:50%; background:#4df2cf;
-      box-shadow:0 0 12px #4df2cf;
-    }
-    .viewport { width:100%; }
-    .page { display:none; }
-    .page.active { display:block; }
-    #page-home { height:calc(100vh - 92px); min-height:540px; }
-    .hero-copy {
-      height:75px; display:flex; align-items:center;
-      justify-content:space-between; padding:0 12px;
-    }
-    .hero-copy h1 { margin:0; font-size:23px; }
-    .hero-copy h1 span { color:#62dfff; text-shadow:0 0 18px #3b8cff; }
-    .hero-copy p { margin:0; color:#b9b0d7; font-size:13px; }
-    .eyebrow { color:#62dfff; font-size:11px; letter-spacing:1px; }
-    .dashboard-grid {
-      direction:rtl;
-      height:calc(100% - 125px);
-      display:grid;
-      grid-template-columns:minmax(230px, .95fr) minmax(350px, 1.5fr) minmax(220px, .8fr);
-      gap:14px;
-      align-items:stretch;
-    }
-    .glass {
-      background:linear-gradient(145deg,#211b45eF,#11152feF);
-      border:1px solid #59458d;
-      border-radius:20px;
-      box-shadow:0 0 25px #7143a522,inset 0 0 25px #ffffff08;
-      backdrop-filter:blur(16px);
-    }
-    .assistant-card {
-      grid-column:1; grid-row:1;
-      min-width:0; display:flex; flex-direction:column;
-      padding:14px; overflow:hidden;
-    }
-    .assistant-heading {
-      display:flex; justify-content:space-between;
-      align-items:center; gap:6px; font-size:11px;
-    }
-    .assistant-tag { color:#a99bd0; font-size:9px; }
-    .avatar-stage {
-      flex:1; min-height:0; position:relative;
-      display:flex; align-items:center; justify-content:center;
-      overflow:hidden;
-      background:radial-gradient(ellipse,#44316e55,transparent 65%);
-    }
-    .avatar-halo {
-      position:absolute; width:min(80%,230px); aspect-ratio:1;
-      border-radius:50%; background:#9e4fff22;
-      box-shadow:0 0 60px #9e4fff55;
-    }
-    .orbit {
-      position:absolute; width:90%; height:58%;
-      border:1px solid #9a70e966; border-radius:50%;
-    }
-    .orbit-one { transform:rotate(-25deg); }
-    .orbit-two { transform:rotate(25deg); border-color:#3bdcf477; }
-    .avatar {
-      position:relative; z-index:2;
-      width:175px; height:220px; border-radius:90px 90px 45px 45px;
-      background:linear-gradient(140deg,#d9a2c6,#8b5a9e 60%,#30284f);
-      box-shadow:0 0 35px #b15fff66;
-      overflow:hidden;
-    }
-    .hair-back {
-      position:absolute; top:0; left:12px; right:12px;
-      height:150px; border-radius:80px 80px 40px 40px;
-      background:linear-gradient(100deg,#19142e,#42305e,#171329);
-    }
-    .face {
-      position:absolute; z-index:2; width:112px; height:137px;
-      top:35px; left:31px; border-radius:48% 48% 45% 45%;
-      background:linear-gradient(120deg,#ffe0d6,#e8b3b4);
-    }
-    .hair-top {
-      position:absolute; top:-7px; left:-2px; width:115px;
-      height:43px; border-radius:60% 60% 35% 20%;
-      background:#241934;
-    }
-    .headphones {
-      position:absolute; z-index:4; left:16px; top:25px;
-      width:143px; height:110px;
-      border:9px solid #55dfff; border-bottom:0;
-      border-radius:90px 90px 0 0;
-      filter:drop-shadow(0 0 8px #48cfff);
-    }
-    .headphones i,.headphones b {
-      position:absolute; top:60px; width:15px; height:35px;
-      border-radius:8px; background:#49dfff;
-    }
-    .headphones i { left:-12px; }
-    .headphones b { right:-12px; }
-    .brows,.eyes {
-      position:absolute; left:17px; right:17px;
-      display:flex; justify-content:space-between;
-    }
-    .brows { top:49px; }
-    .brows i { width:22px; height:4px; background:#51313c; border-radius:8px; }
-    .eyes { top:62px; padding:0 3px; }
-    .eyes i {
-      width:17px; height:8px; background:#30243c;
-      border-radius:50%; box-shadow:0 0 4px #30243c;
-    }
-    .nose {
-      position:absolute; top:72px; left:53px;
-      width:7px; height:17px; border-right:2px solid #bd858d;
-    }
-    .mouth {
-      position:absolute; left:43px; top:103px;
-      width:25px; height:7px; border-bottom:2px solid #a34f72;
-      border-radius:50%;
-    }
-    .cheek { position:absolute; top:91px; width:15px; height:8px; background:#ed8e9d55; border-radius:50%; }
-    .cheek-a { left:12px; } .cheek-b { right:12px; }
-    .neck { position:absolute; z-index:1; top:155px; left:68px; width:40px; height:35px; background:#dca2a8; }
-    .shoulders {
-      position:absolute; z-index:1; bottom:-50px; left:5px;
-      width:165px; height:100px; border-radius:60% 60% 0 0;
-      background:linear-gradient(120deg,#4c3b9c,#25244e);
-    }
-    .neck-glow { position:absolute; z-index:3; top:188px; width:90px; height:3px; background:#55eaff; box-shadow:0 0 12px #55eaff; }
-    .avatar-caption {
-      position:absolute; z-index:5; bottom:10px;
-      display:flex; flex-direction:column; align-items:center;
-      text-shadow:0 2px 6px #000;
-    }
-    .avatar-caption b { color:#fff; font-size:20px; }
-    .avatar-caption span { color:#d4c5ef; font-size:11px; }
-    .voice-wave { display:flex; gap:4px; justify-content:center; height:18px; }
-    .voice-wave i { width:3px; height:8px; background:#50eaff; border-radius:5px; }
-    .voice-wave i:nth-child(2n) { height:15px; }
-    .assistant-controls { display:grid; gap:7px; }
-    .assistant-controls button,.upload-btn {
-      display:block; text-align:center; border-radius:11px;
-      padding:10px; border:1px solid #65509a;
-      background:#29234d; font-size:12px;
-    }
-    .primary-btn { background:linear-gradient(100deg,#883cdb,#287bd9)!important; border:0!important; }
-    .assistant-note { text-align:center; color:#a99dc8; font-size:10px; padding-top:7px; }
-    .tools-area {
-      grid-column:2; grid-row:1; min-width:0;
-      display:flex; flex-direction:column; gap:12px;
-    }
-    .section-heading {
-      display:flex; align-items:center; justify-content:space-between;
-      padding:8px 4px;
-    }
-    .section-heading h2 { margin:2px 0 0; font-size:21px; }
-    .section-count { background:#31265a; border:1px solid #6850a1; padding:6px 12px; border-radius:20px; font-size:11px; }
-    .tools-grid {
-      flex:1; min-height:0;
-      display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-      grid-template-rows:repeat(5,minmax(0,1fr)); gap:9px;
-    }
-    .tool-card {
-      position:relative; min-width:0; border-radius:14px;
-      border:1px solid #56458a; padding:8px;
-      background:linear-gradient(145deg,#28234f,#171b38);
-      display:flex; flex-direction:column;
-      justify-content:center; align-items:center; gap:3px;
-      transition:.2s;
-    }
-    .tool-card:hover { border-color:#5cecff; transform:translateY(-2px); box-shadow:0 0 15px #48cfff33; }
-    .tool-icon { font-size:23px; color:#65e8ff; text-shadow:0 0 12px #43bfff; }
-    .tool-card b { font-size:12px; }
-    .tool-card small { font-size:9px; color:#b8aed5; }
-    .tool-arrow { position:absolute; top:5px; left:8px; color:#8f7dbb; font-size:12px; }
-    .plan-strip {
-      min-height:53px; border:1px solid #59468b;
-      border-radius:13px; background:#251e49;
-      display:flex; align-items:center; gap:9px; padding:7px 10px;
-    }
-    .plan-gem { color:#f3cb68; font-size:22px; }
-    .plan-strip div { flex:1; min-width:0; }
-    .plan-strip b,.plan-strip small { display:block; font-size:10px; }
-    .plan-strip small { color:#b5a9d2; }
-    .plan-strip button { border:0; background:#6e42b5; border-radius:9px; padding:7px; font-size:10px; }
-    .side-panel {
-      grid-column:3; grid-row:1; display:flex; flex-direction:column;
-      gap:10px; min-width:0;
-    }
-    .side-box {
-      flex:1; border-radius:17px; border:1px solid #59468b;
-      background:linear-gradient(145deg,#211c46,#151a34);
-      padding:14px; display:flex; flex-direction:column; justify-content:center;
-      gap:9px;
-    }
-    .side-box h3 { margin:0; font-size:15px; color:#e7d9ff; }
-    .side-box p { margin:0; font-size:10px; color:#aaa0c8; }
-    .side-link {
-      text-align:right; padding:9px 10px; border-radius:10px;
-      background:#302957; border:1px solid #554481;
-      font-size:11px;
-    }
-    .home-footer {
-      height:34px; display:flex; align-items:center;
-      justify-content:space-between; color:#8f84ad; font-size:10px;
-      padding:0 10px;
-    }
-    .subpage { min-height:calc(100vh - 100px); }
-    .page-head { display:flex; justify-content:space-between; align-items:center; margin:15px 5px; }
-    .back-btn { padding:9px 14px; border:1px solid #59468b; border-radius:10px; background:#211d43; }
-    .studio-panel {
-      max-width:900px; margin:20px auto; padding:25px;
-      background:#191735; border:1px solid #59468b; border-radius:20px;
-    }
-    .studio-panel h2 { margin-top:0; }
-    textarea { width:100%; min-height:100px; background:#0d0d24; color:white; border:1px solid #554481; border-radius:12px; padding:13px; }
-    .studio-actions,.inline-fields,.chat-compose { display:flex; gap:10px; margin-top:12px; }
-    .studio-actions button,.inline-fields button,.chat-compose button { padding:11px 18px; border-radius:10px; }
-    .result-frame,.output-box {
-      margin-top:18px; min-height:120px; padding:18px;
-      border:1px dashed #665397; border-radius:14px; color:#b7a9d5;
-    }
-    .chat-log { min-height:260px; max-height:50vh; overflow:auto; padding:12px; }
-    .chat-bubble { margin:8px 0; padding:12px; border-radius:12px; background:#29234e; }
-    .chat-compose input { flex:1; min-width:0; padding:12px; border-radius:10px; background:#0d0d24; color:white; border:1px solid #554481; }
-    .field-label { display:block; margin:12px 0 6px; }
-    .text-field { display:block; width:100%; margin-bottom:12px; padding:12px; background:#0d0d24; color:white; border:1px solid #554481; border-radius:10px; }
-    .coming { text-align:center; padding:60px 20px; }
-    @media(max-width:850px) {
-      .app-shell { padding:7px; }
-      .topbar { height:auto; flex-wrap:wrap; }
-      .top-actions { flex-wrap:wrap; }
-      #page-home { height:auto; min-height:0; }
-      .hero-copy { height:auto; padding:14px 5px; display:block; }
-      .hero-copy p { margin-top:7px; }
-      .dashboard-grid { height:auto; grid-template-columns:minmax(0,1fr); }
-      .assistant-card,.tools-area,.side-panel { grid-column:1; grid-row:auto; }
-      .assistant-card { min-height:450px; }
-      .tools-grid { grid-template-rows:none; grid-auto-rows:100px; }
-      .side-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .side-box { min-height:150px; }
-      .home-footer { margin-top:12px; }
-    }
-    @media(max-width:420px) {
-      .brand-name { font-size:16px; }
-      .top-actions select { max-width:100px; }
-      .premium-btn { font-size:10px; }
-      .profile-btn { font-size:10px; }
-      .side-panel { grid-template-columns:1fr 1fr; }
-      .plan-strip button { font-size:9px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090817">
+<title>ARASH AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090817;--panel:#17152f;--line:#57458c;--cyan:#54e5ff;--muted:#b9afd5}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden!important}
+body{font-family:Vazirmatn,Tahoma,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 40%,#29205b 0%,transparent 60%),linear-gradient(135deg,#080719,#11102d,#09091c)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{width:100%;height:100dvh;padding:8px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+header{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:16px;background:#15132de8;min-width:0}
+.brand{font-weight:900;font-size:clamp(13px,2vw,20px);letter-spacing:1px;white-space:nowrap}
+.brand span{color:var(--cyan)}
+.actions{display:flex;align-items:center;gap:6px;min-width:0}
+.actions button,.actions select{background:#211d43;border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:clamp(9px,1.3vw,12px);white-space:nowrap}
+.premium{background:linear-gradient(110deg,#823dd6,#286fce)!important}
+#home{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.hero{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;min-width:0}
+.hero h1{font-size:clamp(12px,2vw,21px);margin:0}
+.hero h1 span{color:var(--cyan)}
+.hero p{font-size:clamp(8px,1.2vw,12px);color:var(--muted);margin:0}
+.eyebrow{font-size:clamp(7px,1vw,10px);color:var(--cyan);letter-spacing:1px}
+.grid{direction:rtl;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.5fr) minmax(0,.8fr);gap:8px;overflow:hidden}
+.panel{min-width:0;min-height:0;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#211b45ee,#11152fee);box-shadow:0 0 20px #7143a522,inset 0 0 20px #ffffff08;overflow:hidden}
+.assistant{display:flex;flex-direction:column;padding:9px;gap:5px}
+.assist-head{font-size:clamp(8px,1.1vw,11px);display:flex;justify-content:space-between;gap:3px}
+.status{color:#4df2cf}
+.avatar-zone{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse,#44316e55,transparent 65%)}
+.halo{position:absolute;width:min(78%,220px);aspect-ratio:1;border-radius:50%;background:#9e4fff22;box-shadow:0 0 55px #9e4fff55}
+.avatar{position:relative;width:min(72%,160px);height:min(75%,205px);min-height:105px;border-radius:90px 90px 35px 35px;background:linear-gradient(140deg,#d9a2c6,#8b5a9e 60%,#30284f);box-shadow:0 0 35px #b15fff66;overflow:hidden}
+.hair{position:absolute;top:0;left:8%;right:8%;height:68%;border-radius:80px 80px 40px 40px;background:linear-gradient(100deg,#19142e,#42305e,#171329)}
+.face{position:absolute;z-index:2;width:64%;height:62%;top:19%;left:18%;border-radius:48%;background:linear-gradient(120deg,#ffe0d6,#e8b3b4)}
+.fringe{position:absolute;top:0;left:0;width:100%;height:25%;background:#241934;border-radius:60% 60% 35% 20%}
+.eyes{position:absolute;top:47%;left:15%;right:15%;display:flex;justify-content:space-between}
+.eyes i{width:15px;height:7px;background:#30243c;border-radius:50%}
+.mouth{position:absolute;top:75%;left:40%;width:22px;height:7px;border-bottom:2px solid #a34f72;border-radius:50%}
+.phones{position:absolute;z-index:4;left:7%;top:13%;width:86%;height:55%;border:7px solid var(--cyan);border-bottom:0;border-radius:90px 90px 0 0;filter:drop-shadow(0 0 8px #48cfff)}
+.phones:before,.phones:after{content:"";position:absolute;top:65%;width:12px;height:30px;background:var(--cyan);border-radius:8px}
+.phones:before{left:-12px}
+.phones:after{right:-12px}
+.caption{position:absolute;bottom:5px;z-index:5;text-align:center;text-shadow:0 2px 6px #000}
+.caption b{display:block;font-size:clamp(11px,1.8vw,18px)}
+.caption small{font-size:clamp(7px,1vw,10px);color:#ddd}
+.wave{height:12px;display:flex;justify-content:center;gap:3px}
+.wave i{width:3px;height:8px;background:var(--cyan);border-radius:4px}
+.controls{display:grid;gap:5px}
+.controls button,.upload{width:100%;padding:7px 3px;border:1px solid #65509a;border-radius:9px;background:#29234d;font-size:clamp(8px,1.1vw,11px);text-align:center}
+.primary{background:linear-gradient(100deg,#883cdb,#287bd9)!important;border:0!important}
+.note{text-align:center;color:var(--muted);font-size:clamp(7px,1vw,9px)}
+.tools{display:flex;flex-direction:column;gap:5px;min-width:0}
+.tools-title{height:35px;flex:0 0 35px;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.tools-title h2{margin:0;font-size:clamp(12px,1.8vw,19px)}
+.count{font-size:9px;background:#31265a;border:1px solid #6850a1;padding:4px 8px;border-radius:18px}
+.tool-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:6px}
+.tool{position:relative;min-width:0;min-height:0;border-radius:12px;border:1px solid #56458a;padding:3px;background:linear-gradient(145deg,#28234f,#171b38);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.tool:active{border-color:var(--cyan)}
+.ico{font-size:clamp(13px,2.1vw,22px);color:#65e8ff}
+.tool b{font-size:clamp(8px,1.2vw,11px)}
+.tool small{font-size:clamp(6px,.9vw,9px);color:var(--muted)}
+.plan{height:35px;flex:0 0 35px;border:1px solid var(--line);border-radius:10px;background:#251e49;display:flex;align-items:center;gap:7px;padding:4px 8px;font-size:clamp(7px,1vw,9px)}
+.plan strong{color:#f3cb68;font-size:16px}
+.plan span{flex:1;color:#d9d0ed}
+.plan button{background:#6e42b5;border:0;border-radius:7px;padding:5px;font-size:8px}
+.side{display:flex;flex-direction:column;gap:7px;min-height:0}
+.sidebox{flex:1;min-height:0;padding:8px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.sidebox h3{margin:0;font-size:clamp(9px,1.3vw,13px)}
+.sidebox p{margin:0;color:var(--muted);font-size:clamp(7px,.9vw,9px)}
+.sidebox button{width:100%;text-align:right;padding:6px;border-radius:8px;background:#302957;border:1px solid #554481;font-size:clamp(7px,1vw,10px)}
+footer{height:18px;flex:0 0 18px;display:flex;justify-content:space-between;align-items:center;padding:0 7px;color:#8f84ad;font-size:8px}
+.page{display:none;flex:1;min-height:0;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:15px;background:#191735}
+.page.active{display:block}
+.back{background:#211d43;border:1px solid var(--line);padding:7px 12px;border-radius:8px}
+.studio{max-width:760px;margin:12px auto;padding:15px;border:1px solid var(--line);border-radius:14px;background:#211b45}
+textarea,input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#0d0d24;color:#fff}
+textarea{min-height:100px;resize:vertical}
+.result{padding:12px;margin-top:10px;border:1px dashed #665397;border-radius:10px;color:#ddd;white-space:pre-wrap}
+@media(max-width:850px){
+ #app{padding:4px;gap:4px}
+ header{height:42px;flex-basis:42px;padding:4px 7px;gap:3px;border-radius:10px}
+ .brand{font-size:11px;letter-spacing:0}
+ .actions{gap:3px}
+ .actions button,.actions select{padding:4px;font-size:8px}
+ #home{gap:3px}
+ .hero{height:30px;flex-basis:30px;padding:0 3px}
+ .hero h1{font-size:11px}
+ .hero p{display:none}
+ .grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr) minmax(0,.75fr);gap:3px}
+ .panel{border-radius:9px}
+ .assistant{padding:4px;gap:3px}
+ .assist-head{font-size:7px}
+ .avatar{width:83%;height:62%;min-height:75px}
+ .phones{border-width:4px}
+ .phones:before,.phones:after{width:7px;height:20px}
+ .phones:before{left:-7px}
+ .phones:after{right:-7px}
+ .eyes i{width:8px;height:4px}
+ .mouth{width:12px;height:4px}
+ .caption b{font-size:10px}
+ .caption small{font-size:6px}
+ .controls{gap:3px}
+ .controls button,.upload{font-size:7px;padding:5px 1px}
+ .note{font-size:6px}
+ .tools{gap:3px}
+ .tools-title{height:24px;flex-basis:24px}
+ .tools-title h2{font-size:10px}
+ .eyebrow{font-size:6px}
+ .count{font-size:6px;padding:2px 4px}
+ .tool-grid{gap:3px}
+ .tool{border-radius:7px}
+ .ico{font-size:13px}
+ .tool b{font-size:7px}
+ .tool small{font-size:6px}
+ .plan{height:25px;flex-basis:25px;padding:2px 4px;gap:3px;font-size:6px}
+ .plan strong{font-size:11px}
+ .plan button{font-size:6px;padding:3px}
+ .side{gap:3px}
+ .sidebox{padding:4px;gap:4px}
+ .sidebox h3{font-size:7px}
+ .sidebox p{font-size:6px}
+ .sidebox button{font-size:6px;padding:4px 2px}
+ footer{height:12px;flex-basis:12px;font-size:6px}
+}
+@media(max-height:500px){
+ header{height:36px;flex-basis:36px}
+ .hero{height:24px;flex-basis:24px}
+ .grid{gap:3px}
+ .assistant{padding:3px}
+ .controls button,.upload{padding:3px}
+}
+</style>
 </head>
 <body>
-<div class="app-shell">
+<div id="app">
+<header>
+ <div class="brand">A✦ ARASH <span>AI</span></div>
+ <div class="actions">
+  <select id="lang"><option value="fa-IR">فارسی</option><option value="en-US">English</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="fr-FR">Français</option><option value="tr-TR">Türkçe</option></select>
+  <button id="music">♫</button>
+  <button class="premium" data-page="premium">✦ ویژه</button>
+  <button data-page="account" id="profile">مهمان</button>
+ </div>
+</header>
 
-  <header class="topbar">
-    <button class="brand" data-page="home">
-      <span class="brand-mark">A<span>✦</span></span>
-      <span class="brand-name">ARASH <b>AI</b><small>YOUR AI UNIVERSE</small></span>
-    </button>
-    <div class="top-actions">
-      <select id="languageSelect">
-        <option value="fa-IR">فارسی</option>
-        <option value="en-US">English</option>
-        <option value="de-DE">Deutsch</option>
-        <option value="es-ES">Español</option>
-        <option value="fr-FR">Français</option>
-        <option value="tr-TR">Türkçe</option>
-      </select>
-      <button class="icon-btn" id="musicButton">♫</button>
-      <button class="premium-btn" data-page="premium">✦ اشتراک ویژه</button>
-      <button class="profile-btn" data-page="account">
-        <span class="profile-dot"></span>
-        <span id="profileName">مهمان</span>
-      </button>
+<section id="home">
+ <div class="hero">
+  <div>
+   <div class="eyebrow">● نسل جدید دستیار هوشمند</div>
+   <h1>به جهان <span>ARASH AI</span> خوش آمدی</h1>
+  </div>
+  <p>خلق کن، گفتگو کن و ایده‌هایت را واقعی کن.</p>
+ </div>
+
+ <div class="grid">
+  <section class="panel assistant">
+   <div class="assist-head"><span class="status">● آماده گفتگو</span><span>AI COMPANION</span></div>
+   <div class="avatar-zone">
+    <div class="halo"></div>
+    <div class="avatar" id="avatar">
+     <div class="hair"></div>
+     <div class="phones"></div>
+     <div class="face">
+      <div class="fringe"></div>
+      <div class="eyes"><i></i><i></i></div>
+      <div class="mouth" id="mouth"></div>
+     </div>
     </div>
-  </header>
+    <div class="caption"><b>آریا</b><small>دستیار هوشمند شما</small></div>
+   </div>
+   <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="controls">
+    <button class="primary" id="talk">🎙 شروع گفتگو</button>
+    <button id="stop">توقف صدا</button>
+    <label class="upload">＋ تصویر شخصیت<input id="character" type="file" accept="image/*" hidden></label>
+   </div>
+   <div class="note" id="note">برای شروع دکمه گفتگو را بزن.</div>
+  </section>
 
-  <main class="viewport">
+  <section class="tools">
+   <div class="tools-title">
+    <div><div class="eyebrow">CREATIVE STUDIO</div><h2>استودیو هوشمند</h2></div>
+    <span class="count">۱۰ ابزار</span>
+   </div>
+   <div class="tool-grid">
+    <button class="tool" data-page="image"><span class="ico">▧</span><b>ساخت تصویر</b><small>تصویر از متن</small></button>
+    <button class="tool" data-page="video"><span class="ico">▶</span><b>ساخت ویدئو</b><small>ویدئوی خلاقانه</small></button>
+    <button class="tool" data-page="musicpage"><span class="ico">♫</span><b>ساخت موسیقی</b><small>آهنگ و ملودی</small></button>
+    <button class="tool" data-page="animation"><span class="ico">✧</span><b>انیمیشن</b><small>حرکت و جان‌بخشی</small></button>
+    <button class="tool" data-page="translate"><span class="ico">文</span><b>مترجم</b><small>ترجمه چندزبانه</small></button>
+    <button class="tool" data-page="chat"><span class="ico">◉</span><b>گفتگوی هوشمند</b><small>پرسش و پاسخ</small></button>
+    <button class="tool" data-page="design"><span class="ico">◇</span><b>طراحی گرافیک</b><small>ایده تا طرح</small></button>
+    <button class="tool" data-page="audio"><span class="ico">◖</span><b>ابزار صوتی</b><small>گفتار و صدا</small></button>
+    <button class="tool" data-page="library"><span class="ico">▤</span><b>کتابخانه من</b><small>خروجی‌های شما</small></button>
+    <button class="tool" data-page="account"><span class="ico">♙</span><b>حساب کاربری</b><small>پروفایل و تنظیمات</small></button>
+   </div>
+   <div class="plan"><strong>✦</strong><span>جهان خلاقیت بدون مرز | امکانات بیشتر با اشتراک ویژه</span><button data-page="premium">پلن‌ها</button></div>
+  </section>
 
-    <section class="page active" id="page-home">
-      <div class="hero-copy">
-        <div>
-          <div class="eyebrow"><span class="pulse"></span> نسل جدید دستیار هوشمند</div>
-          <h1>به جهان <span>ARASH AI</span> خوش آمدی</h1>
-        </div>
-        <p>خلق کن، گفتگو کن و ایده‌هایت را به واقعیت تبدیل کن.</p>
-      </div>
+  <aside class="side">
+   <div class="panel sidebox">
+    <h3>✦ فضای شخصی</h3><p>مدیریت حساب و فایل‌ها</p>
+    <button data-page="account">♙ حساب کاربری</button>
+    <button data-page="library">▤ کتابخانه من</button>
+   </div>
+   <div class="panel sidebox">
+    <h3>🌐 ارتباط و امکانات</h3><p>ابزارهای هوشمند روزانه</p>
+    <button data-page="translate">文 مترجم چندزبانه</button>
+    <button data-page="audio">◖ ابزارهای صوتی</button>
+    <button data-page="premium">✧ اشتراک ویژه</button>
+   </div>
+  </aside>
+ </div>
+ <footer><span>© 2026 ARASH AI</span><span>ساخته‌شده برای خیال‌های بزرگ</span><span>✦ ✧ ✦</span></footer>
+</section>
 
-      <div class="dashboard-grid">
+<section class="page" id="subpage">
+ <button class="back" id="back">← بازگشت به داشبورد</button>
+ <div class="studio">
+  <h2 id="pageTitle">استودیو</h2>
+  <p id="pageDesc">درخواست خود را وارد کنید.</p>
+  <textarea id="prompt" placeholder="اینجا بنویس..."></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+   <button class="primary" id="run">اجرا</button>
+   <select id="target">
+    <option value="English">English</option>
+    <option value="Persian">فارسی</option>
+    <option value="German">Deutsch</option>
+    <option value="Spanish">Español</option>
+    <option value="French">Français</option>
+    <option value="Turkish">Türkçe</option>
+   </select>
+  </div>
+  <div class="result" id="result">خروجی در این قسمت نمایش داده می‌شود.</div>
+ </div>
+</section>
+</div>
 
-        <!-- ستون راست: دستیار -->
-        <section class="assistant-card glass">
-          <div class="assistant-heading">
-            <div><span class="live-dot"></span> <span id="assistantStatus">دستیار آماده گفتگو است</span></div>
-            <span class="assistant-tag">AI COMPANION</span>
-          </div>
+<script>
+const pages={
+ image:["ساخت تصویر","توضیحات تصویر موردنظرت را بنویس."],
+ chat:["گفتگوی هوشمند","پیام خود را بنویس تا دستیار پاسخ دهد."],
+ translate:["مترجم چندزبانه","متن و زبان مقصد را انتخاب کن."],
+ video:["ساخت ویدئو","این ابزار هنوز به موتور ساخت ویدئو متصل نشده است."],
+ musicpage:["ساخت موسیقی","این ابزار هنوز به موتور ساخت موسیقی متصل نشده است."],
+ animation:["انیمیشن","این ابزار هنوز به موتور انیمیشن متصل نشده است."],
+ design:["طراحی گرافیک","این ابزار هنوز به موتور طراحی متصل نشده است."],
+ audio:["ابزار صوتی","امکانات صوتی مرورگر در دستگاه شما قابل استفاده است."],
+ library:["کتابخانه من","خروجی‌های ذخیره‌شده در این نسخه نمایش داده نمی‌شوند."],
+ account:["حساب کاربری","نام نمایشی خود را وارد کن."],
+ premium:["اشتراک ویژه","بخش اشتراک در این نسخه نمایشی است."]
+};
+let current="";
+const home=document.getElementById("home");
+const sub=document.getElementById("subpage");
 
-          <div class="avatar-stage">
-            <div class="orbit orbit-one"></div>
-            <div class="orbit orbit-two"></div>
-            <div class="avatar-halo"></div>
-            <div class="avatar" id="avatar">
-              <div class="hair-back"></div>
-              <div class="headphones"><i></i><b></b></div>
-              <div class="face">
-                <div class="hair-top"></div>
-                <div class="brows"><i></i><i></i></div>
-                <div class="eyes"><i></i><i></i></div>
-                <div class="nose"></div>
-                <div class="mouth" id="avatarMouth"></div>
-                <div class="cheek cheek-a"></div>
-                <div class="cheek cheek-b"></div>
-              </div>
-              <div class="neck"></div>
-              <div class="shoulders"></div>
-              <div class="neck-glow"></div>
-            </div>
-            <div class="avatar-caption"><b>آریا</b><span>دستیار هوشمند شما</span></div>
-          </div>
+function openPage(p){
+ if(!pages[p])return;
+ current=p;
+ home.style.display="none";
+ sub.classList.add("active");
+ document.getElementById("pageTitle").textContent=pages[p][0];
+ document.getElementById("pageDesc").textContent=pages[p][1];
+ document.getElementById("prompt").value="";
+ document.getElementById("result").textContent="خروجی در این قسمت نمایش داده می‌شود.";
+ document.getElementById("target").style.display=p==="translate"?"block":"none";
+ document.getElementById("run").style.display=["chat","image","translate"].includes(p)?"inline-block":"none";
+}
+function goHome(){
+ sub.classList.remove("active");
+ home.style.display="flex";
+ current="";
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-page]");
+ if(b)openPage(b.dataset.page);
+});
+document.getElementById("back").onclick=goHome;
 
-          <div class="voice-wave" id="voiceWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+async function api(action,promptText){
+ const r=await fetch("/api",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+   action,
+   prompt:promptText,
+   targetLanguage:document.getElementById("target").value
+  })
+ });
+ const d=await r.json();
+ if(!r.ok||!d.success)throw new Error(d.error||"درخواست انجام نشد");
+ return d;
+}
 
-          <div class="assistant-controls">
-            <button class="primary-btn" id="talkButton">🎙 شروع گفتگو</button>
-            <button class="soft-btn" id="stopVoiceButton">توقف صدا</button>
-            <label class="upload-btn">＋ تصویر شخصیت
-              <input id="characterUpload" type="file" accept="image/*" hidden>
-            </label>
-          </div>
-          <div class="assistant-note" id="assistantNote">برای شروع، دکمه گفتگو را بزن.</div>
-        </section>
+document.getElementById("run").onclick=async()=>{
+ const p=document.getElementById("prompt").value.trim();
+ const out=document.getElementById("result");
+ if(!p){out.textContent="لطفاً ابتدا متن را وارد کن.";return}
+ if(!["chat","image","translate"].includes(current)){
+  out.textContent="این ابزار هنوز به سرویس تولید متصل نشده است.";
+  return;
+ }
+ out.textContent="در حال پردازش...";
+ try{
+  const d=await api(current,p);
+  if(current==="image"){
+   out.innerHTML="";
+   const im=document.createElement("img");
+   im.src=d.image;
+   im.style.maxWidth="100%";
+   im.style.borderRadius="10px";
+   out.appendChild(im);
+  }else{
+   out.textContent=d.reply||"پاسخی دریافت نشد.";
+  }
+ }catch(e){
+  out.textContent=e.message+" (اتصال سرور /api را بررسی کن)";
+ }
+};
 
-        <!-- ستون وسط: استودیو -->
-        <section class="tools-area">
-          <div class="section-heading">
-            <div><span class="eyebrow">CREATIVE STUDIO</span><h2>استودیو هوشمند</h2></div>
-            <span class="section-count">۱۰ ابزار</span>
-          </div>
-          <div class="tools-grid">
-            <button class="tool-card tool-image" data-page="image"><span class="tool-icon">▧</span><b>ساخت تصویر</b><small>تصویر از متن</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-video" data-page="video"><span class="tool-icon">▶</span><b>ساخت ویدئو</b><small>ویدئوی خلاقانه</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-music" data-page="music"><span class="tool-icon">♫</span><b>ساخت موسیقی</b><small>آهنگ و ملودی</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-motion" data-page="animation"><span class="tool-icon">✧</span><b>انیمیشن</b><small>حرکت و جان‌بخشی</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-translate" data-page="translate"><span class="tool-icon">文</span><b>مترجم</b><small>ترجمه چندزبانه</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-chat" data-page="chat"><span class="tool-icon">◉</span><b>گفتگوی هوشمند</b><small>پرسش و پاسخ</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-design" data-page="design"><span class="tool-icon">◇</span><b>طراحی گرافیک</b><small>ایده تا طرح</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-audio" data-page="audio"><span class="tool-icon">◖</span><b>ابزار صوتی</b><small>گفتار و صدا</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-library" data-page="library"><span class="tool-icon">▤</span><b>کتابخانه من</b><small>خروجی‌های شما</small><span class="tool-arrow">↗</span></button>
-            <button class="tool-card tool-account" data-page="account"><span class="tool-icon">♙</span><b>حساب کاربری</b><small>پروفایل و تنظیمات</small><span class="tool-arrow">↗</span></button>
-          </div>
-          <div class="plan-strip">
-            <span class="plan-gem">✦</span>
-            <div><b>جهان خلاقیت بدون مرز</b><small>امکانات بیشتر با اشتراک ویژه فعال می‌شوند.</small></div>
-            <button data-page="premium">مشاهده پلن‌ها ←</button>
-          </div>
-        </section>
+document.getElementById("talk").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  document.getElementById("note").textContent="تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.";
+  return;
+ }
+ const rec=new SR();
+ rec.lang=document.getElementById("lang").value;
+ rec.onresult=async e=>{
+  const said=e.results[0][0].transcript;
+  document.getElementById("note").textContent="در حال دریافت پاسخ...";
+  try{
+   const d=await api("chat",said);
+   document.getElementById("note").textContent=d.reply;
+   const u=new SpeechSynthesisUtterance(d.reply);
+   u.lang=document.getElementById("lang").value;
+   const voices=speechSynthesis.getVoices();
+   const v=voices.find(x=>x.lang.toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));
+   if(v)u.voice=v;
+   speechSynthesis.speak(u);
+  }catch(err){
+   document.getElementById("note").textContent=err.message;
+  }
+ };
+ rec.onerror=()=>{
+  document.getElementById("note").textContent="دسترسی میکروفون یا تشخیص گفتار مشکل دارد.";
+ };
+ rec.start();
+};
 
-        <!-- ستون چپ: دسترسی‌های سریع -->
-        <aside class="side-panel">
-          <div class="side-box">
-            <h3>✦ فضای شخصی</h3>
-            <p>مدیریت حساب و فایل‌های ساخته‌شده</p>
-            <button class="side-link" data-page="account">♙ حساب کاربری</button>
-            <button class="side-link" data-page="library">▤ کتابخانه من</button>
-          </div>
-          <div class="side-box">
-            <h3>🌐 ارتباط و امکانات</h3>
-            <p>ابزارهای هوشمند برای کارهای روزانه</p>
-            <button class="side-link" data-page="translate">文 مترجم چندزبانه</button>
-            <button class="side-link" data-page="audio">◖ ابزارهای صوتی</button>
-            <button class="side-link" data-page="premium">✧ اشتراک ویژه</button>
-          </div>
-        </aside>
+document.getElementById("stop").onclick=()=>speechSynthesis.cancel();
 
-      </div>
-      <footer class="home-footer">
-        <span>© 2026 ARASH AI</span>
-        <span>ساخته‌شده برای خیال‌های بزرگ</span>
-        <span class="footer-stars">✦ ✧ ✦</span>
-      </footer>
-    </section>
+document.getElementById("character").onchange=e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ const u=URL.createObjectURL(f);
+ document.getElementById("avatar").style.backgroundImage=`url(${u})`;
+ document.getElementById("avatar").style.backgroundSize="cover";
+ document.getElementById("avatar").style.backgroundPosition="center";
+ document.getElementById("note").textContent="تصویر فقط در همین مرورگر نمایش داده می‌شود.";
+};
 
-    <section class="page subpage" id="page-image">
-      <div class="page-head"><button class="back-btn" data-page="home">← بازگشت به داشبورد</button><span class="eyebrow">IMAGE GENERATOR</span></div>
-      <div class="studio-panel glass">
-        <h2>استودیو ساخت تصویر</h2><p>توضیحات تصویر موردنظرت را وارد کن.</p>
-        <textarea id="imagePrompt" placeholder="توضیحات تصویر..."></textarea>
-        <div class="studio-actions"><button class="primary-btn" id="generateImageButton">✦ ساخت تصویر</button><span id="imageStatus" class="muted">آماده دریافت درخواست</span></div>
-        <div cl
+const saved=localStorage.getItem("arashName");
+if(saved)document.getElementById("profile").textContent=saved;
+
+document.getElementById("profile").onclick=()=>{
+ const n=prompt("نام نمایشی شما چیست؟",localStorage.getItem("arashName")||"");
+ if(n){
+  localStorage.setItem("arashName",n);
+  document.getElementById("profile").textContent=n;
+ }
+};
+
+document.getElementById("music").onclick=()=>{
+ alert("برای پخش موسیقی پس‌زمینه باید فایل صوتی به پروژه اضافه شود.");
+};
+</script>
+</body>
+  </html>
+  
