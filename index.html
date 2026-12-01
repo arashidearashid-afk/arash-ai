@@ -1,35 +1,301 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#090817">
   <title>ARASH AI</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Vazirmatn, Tahoma, sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 50% 40%, #29205b 0%, transparent 60%),
+        linear-gradient(135deg,#080719,#11102d,#09091c);
+    }
+    button { font-family: inherit; cursor: pointer; color: inherit; }
+    .app-shell { width: 100%; min-height: 100vh; padding: 12px; }
+    .topbar {
+      height: 66px; display:flex; align-items:center;
+      justify-content:space-between; gap:12px;
+      padding: 8px 18px; border:1px solid #55418a;
+      border-radius:18px; background:#15132de8;
+      margin-bottom:12px;
+    }
+    .brand { display:flex; align-items:center; gap:10px; background:none; border:0; }
+    .brand-mark { font-size:30px; color:#d5a5ff; font-weight:900; }
+    .brand-mark span { color:#43e8ff; }
+    .brand-name { font-size:20px; font-weight:900; letter-spacing:2px; }
+    .brand-name b { color:#50dfff; }
+    .brand-name small { display:block; font-size:8px; letter-spacing:3px; color:#a99bcf; }
+    .top-actions { display:flex; align-items:center; gap:9px; }
+    .top-actions button,.top-actions select {
+      border:1px solid #59468a; border-radius:11px;
+      padding:9px 12px; background:#211d43; color:white;
+    }
+    .premium-btn { background:linear-gradient(110deg,#823dd6,#286fce)!important; }
+    .profile-dot,.live-dot,.pulse {
+      display:inline-block; width:8px; height:8px;
+      border-radius:50%; background:#4df2cf;
+      box-shadow:0 0 12px #4df2cf;
+    }
+    .viewport { width:100%; }
+    .page { display:none; }
+    .page.active { display:block; }
+    #page-home { height:calc(100vh - 92px); min-height:540px; }
+    .hero-copy {
+      height:75px; display:flex; align-items:center;
+      justify-content:space-between; padding:0 12px;
+    }
+    .hero-copy h1 { margin:0; font-size:23px; }
+    .hero-copy h1 span { color:#62dfff; text-shadow:0 0 18px #3b8cff; }
+    .hero-copy p { margin:0; color:#b9b0d7; font-size:13px; }
+    .eyebrow { color:#62dfff; font-size:11px; letter-spacing:1px; }
+    .dashboard-grid {
+      direction:rtl;
+      height:calc(100% - 125px);
+      display:grid;
+      grid-template-columns:minmax(230px, .95fr) minmax(350px, 1.5fr) minmax(220px, .8fr);
+      gap:14px;
+      align-items:stretch;
+    }
+    .glass {
+      background:linear-gradient(145deg,#211b45eF,#11152feF);
+      border:1px solid #59458d;
+      border-radius:20px;
+      box-shadow:0 0 25px #7143a522,inset 0 0 25px #ffffff08;
+      backdrop-filter:blur(16px);
+    }
+    .assistant-card {
+      grid-column:1; grid-row:1;
+      min-width:0; display:flex; flex-direction:column;
+      padding:14px; overflow:hidden;
+    }
+    .assistant-heading {
+      display:flex; justify-content:space-between;
+      align-items:center; gap:6px; font-size:11px;
+    }
+    .assistant-tag { color:#a99bd0; font-size:9px; }
+    .avatar-stage {
+      flex:1; min-height:0; position:relative;
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden;
+      background:radial-gradient(ellipse,#44316e55,transparent 65%);
+    }
+    .avatar-halo {
+      position:absolute; width:min(80%,230px); aspect-ratio:1;
+      border-radius:50%; background:#9e4fff22;
+      box-shadow:0 0 60px #9e4fff55;
+    }
+    .orbit {
+      position:absolute; width:90%; height:58%;
+      border:1px solid #9a70e966; border-radius:50%;
+    }
+    .orbit-one { transform:rotate(-25deg); }
+    .orbit-two { transform:rotate(25deg); border-color:#3bdcf477; }
+    .avatar {
+      position:relative; z-index:2;
+      width:175px; height:220px; border-radius:90px 90px 45px 45px;
+      background:linear-gradient(140deg,#d9a2c6,#8b5a9e 60%,#30284f);
+      box-shadow:0 0 35px #b15fff66;
+      overflow:hidden;
+    }
+    .hair-back {
+      position:absolute; top:0; left:12px; right:12px;
+      height:150px; border-radius:80px 80px 40px 40px;
+      background:linear-gradient(100deg,#19142e,#42305e,#171329);
+    }
+    .face {
+      position:absolute; z-index:2; width:112px; height:137px;
+      top:35px; left:31px; border-radius:48% 48% 45% 45%;
+      background:linear-gradient(120deg,#ffe0d6,#e8b3b4);
+    }
+    .hair-top {
+      position:absolute; top:-7px; left:-2px; width:115px;
+      height:43px; border-radius:60% 60% 35% 20%;
+      background:#241934;
+    }
+    .headphones {
+      position:absolute; z-index:4; left:16px; top:25px;
+      width:143px; height:110px;
+      border:9px solid #55dfff; border-bottom:0;
+      border-radius:90px 90px 0 0;
+      filter:drop-shadow(0 0 8px #48cfff);
+    }
+    .headphones i,.headphones b {
+      position:absolute; top:60px; width:15px; height:35px;
+      border-radius:8px; background:#49dfff;
+    }
+    .headphones i { left:-12px; }
+    .headphones b { right:-12px; }
+    .brows,.eyes {
+      position:absolute; left:17px; right:17px;
+      display:flex; justify-content:space-between;
+    }
+    .brows { top:49px; }
+    .brows i { width:22px; height:4px; background:#51313c; border-radius:8px; }
+    .eyes { top:62px; padding:0 3px; }
+    .eyes i {
+      width:17px; height:8px; background:#30243c;
+      border-radius:50%; box-shadow:0 0 4px #30243c;
+    }
+    .nose {
+      position:absolute; top:72px; left:53px;
+      width:7px; height:17px; border-right:2px solid #bd858d;
+    }
+    .mouth {
+      position:absolute; left:43px; top:103px;
+      width:25px; height:7px; border-bottom:2px solid #a34f72;
+      border-radius:50%;
+    }
+    .cheek { position:absolute; top:91px; width:15px; height:8px; background:#ed8e9d55; border-radius:50%; }
+    .cheek-a { left:12px; } .cheek-b { right:12px; }
+    .neck { position:absolute; z-index:1; top:155px; left:68px; width:40px; height:35px; background:#dca2a8; }
+    .shoulders {
+      position:absolute; z-index:1; bottom:-50px; left:5px;
+      width:165px; height:100px; border-radius:60% 60% 0 0;
+      background:linear-gradient(120deg,#4c3b9c,#25244e);
+    }
+    .neck-glow { position:absolute; z-index:3; top:188px; width:90px; height:3px; background:#55eaff; box-shadow:0 0 12px #55eaff; }
+    .avatar-caption {
+      position:absolute; z-index:5; bottom:10px;
+      display:flex; flex-direction:column; align-items:center;
+      text-shadow:0 2px 6px #000;
+    }
+    .avatar-caption b { color:#fff; font-size:20px; }
+    .avatar-caption span { color:#d4c5ef; font-size:11px; }
+    .voice-wave { display:flex; gap:4px; justify-content:center; height:18px; }
+    .voice-wave i { width:3px; height:8px; background:#50eaff; border-radius:5px; }
+    .voice-wave i:nth-child(2n) { height:15px; }
+    .assistant-controls { display:grid; gap:7px; }
+    .assistant-controls button,.upload-btn {
+      display:block; text-align:center; border-radius:11px;
+      padding:10px; border:1px solid #65509a;
+      background:#29234d; font-size:12px;
+    }
+    .primary-btn { background:linear-gradient(100deg,#883cdb,#287bd9)!important; border:0!important; }
+    .assistant-note { text-align:center; color:#a99dc8; font-size:10px; padding-top:7px; }
+    .tools-area {
+      grid-column:2; grid-row:1; min-width:0;
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .section-heading {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:8px 4px;
+    }
+    .section-heading h2 { margin:2px 0 0; font-size:21px; }
+    .section-count { background:#31265a; border:1px solid #6850a1; padding:6px 12px; border-radius:20px; font-size:11px; }
+    .tools-grid {
+      flex:1; min-height:0;
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+      grid-template-rows:repeat(5,minmax(0,1fr)); gap:9px;
+    }
+    .tool-card {
+      position:relative; min-width:0; border-radius:14px;
+      border:1px solid #56458a; padding:8px;
+      background:linear-gradient(145deg,#28234f,#171b38);
+      display:flex; flex-direction:column;
+      justify-content:center; align-items:center; gap:3px;
+      transition:.2s;
+    }
+    .tool-card:hover { border-color:#5cecff; transform:translateY(-2px); box-shadow:0 0 15px #48cfff33; }
+    .tool-icon { font-size:23px; color:#65e8ff; text-shadow:0 0 12px #43bfff; }
+    .tool-card b { font-size:12px; }
+    .tool-card small { font-size:9px; color:#b8aed5; }
+    .tool-arrow { position:absolute; top:5px; left:8px; color:#8f7dbb; font-size:12px; }
+    .plan-strip {
+      min-height:53px; border:1px solid #59468b;
+      border-radius:13px; background:#251e49;
+      display:flex; align-items:center; gap:9px; padding:7px 10px;
+    }
+    .plan-gem { color:#f3cb68; font-size:22px; }
+    .plan-strip div { flex:1; min-width:0; }
+    .plan-strip b,.plan-strip small { display:block; font-size:10px; }
+    .plan-strip small { color:#b5a9d2; }
+    .plan-strip button { border:0; background:#6e42b5; border-radius:9px; padding:7px; font-size:10px; }
+    .side-panel {
+      grid-column:3; grid-row:1; display:flex; flex-direction:column;
+      gap:10px; min-width:0;
+    }
+    .side-box {
+      flex:1; border-radius:17px; border:1px solid #59468b;
+      background:linear-gradient(145deg,#211c46,#151a34);
+      padding:14px; display:flex; flex-direction:column; justify-content:center;
+      gap:9px;
+    }
+    .side-box h3 { margin:0; font-size:15px; color:#e7d9ff; }
+    .side-box p { margin:0; font-size:10px; color:#aaa0c8; }
+    .side-link {
+      text-align:right; padding:9px 10px; border-radius:10px;
+      background:#302957; border:1px solid #554481;
+      font-size:11px;
+    }
+    .home-footer {
+      height:34px; display:flex; align-items:center;
+      justify-content:space-between; color:#8f84ad; font-size:10px;
+      padding:0 10px;
+    }
+    .subpage { min-height:calc(100vh - 100px); }
+    .page-head { display:flex; justify-content:space-between; align-items:center; margin:15px 5px; }
+    .back-btn { padding:9px 14px; border:1px solid #59468b; border-radius:10px; background:#211d43; }
+    .studio-panel {
+      max-width:900px; margin:20px auto; padding:25px;
+      background:#191735; border:1px solid #59468b; border-radius:20px;
+    }
+    .studio-panel h2 { margin-top:0; }
+    textarea { width:100%; min-height:100px; background:#0d0d24; color:white; border:1px solid #554481; border-radius:12px; padding:13px; }
+    .studio-actions,.inline-fields,.chat-compose { display:flex; gap:10px; margin-top:12px; }
+    .studio-actions button,.inline-fields button,.chat-compose button { padding:11px 18px; border-radius:10px; }
+    .result-frame,.output-box {
+      margin-top:18px; min-height:120px; padding:18px;
+      border:1px dashed #665397; border-radius:14px; color:#b7a9d5;
+    }
+    .chat-log { min-height:260px; max-height:50vh; overflow:auto; padding:12px; }
+    .chat-bubble { margin:8px 0; padding:12px; border-radius:12px; background:#29234e; }
+    .chat-compose input { flex:1; min-width:0; padding:12px; border-radius:10px; background:#0d0d24; color:white; border:1px solid #554481; }
+    .field-label { display:block; margin:12px 0 6px; }
+    .text-field { display:block; width:100%; margin-bottom:12px; padding:12px; background:#0d0d24; color:white; border:1px solid #554481; border-radius:10px; }
+    .coming { text-align:center; padding:60px 20px; }
+    @media(max-width:850px) {
+      .app-shell { padding:7px; }
+      .topbar { height:auto; flex-wrap:wrap; }
+      .top-actions { flex-wrap:wrap; }
+      #page-home { height:auto; min-height:0; }
+      .hero-copy { height:auto; padding:14px 5px; display:block; }
+      .hero-copy p { margin-top:7px; }
+      .dashboard-grid { height:auto; grid-template-columns:minmax(0,1fr); }
+      .assistant-card,.tools-area,.side-panel { grid-column:1; grid-row:auto; }
+      .assistant-card { min-height:450px; }
+      .tools-grid { grid-template-rows:none; grid-auto-rows:100px; }
+      .side-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .side-box { min-height:150px; }
+      .home-footer { margin-top:12px; }
+    }
+    @media(max-width:420px) {
+      .brand-name { font-size:16px; }
+      .top-actions select { max-width:100px; }
+      .premium-btn { font-size:10px; }
+      .profile-btn { font-size:10px; }
+      .side-panel { grid-template-columns:1fr 1fr; }
+      .plan-strip button { font-size:9px; }
+    }
+  </style>
 </head>
-
 <body>
-
 <div class="app-shell">
 
-  <!-- نوار بالای سایت -->
   <header class="topbar">
-
     <button class="brand" data-page="home">
       <span class="brand-mark">A<span>✦</span></span>
-
-      <span class="brand-name">
-        ARASH <b>AI</b>
-        <small>YOUR AI UNIVERSE</small>
-      </span>
+      <span class="brand-name">ARASH <b>AI</b><small>YOUR AI UNIVERSE</small></span>
     </button>
-
     <div class="top-actions">
-
       <select id="languageSelect">
         <option value="fa-IR">فارسی</option>
         <option value="en-US">English</option>
@@ -38,488 +304,124 @@
         <option value="fr-FR">Français</option>
         <option value="tr-TR">Türkçe</option>
       </select>
-
       <button class="icon-btn" id="musicButton">♫</button>
-
-      <button class="premium-btn" data-page="premium">
-        ✦ اشتراک ویژه
-      </button>
-
+      <button class="premium-btn" data-page="premium">✦ اشتراک ویژه</button>
       <button class="profile-btn" data-page="account">
         <span class="profile-dot"></span>
         <span id="profileName">مهمان</span>
       </button>
-
     </div>
   </header>
 
-  <!-- محتوای اصلی -->
   <main class="viewport">
 
-    <!-- صفحه اصلی -->
     <section class="page active" id="page-home">
-
       <div class="hero-copy">
-
-        <div class="eyebrow">
-          <span class="pulse"></span>
-          نسل جدید دستیار هوشمند
+        <div>
+          <div class="eyebrow"><span class="pulse"></span> نسل جدید دستیار هوشمند</div>
+          <h1>به جهان <span>ARASH AI</span> خوش آمدی</h1>
         </div>
-
-        <h1>
-          به جهان
-          <span>ARASH AI</span>
-          خوش آمدی
-        </h1>
-
-        <p>
-          خلق کن، گفتگو کن و ایده‌هایت را به واقعیت تبدیل کن.
-        </p>
-
+        <p>خلق کن، گفتگو کن و ایده‌هایت را به واقعیت تبدیل کن.</p>
       </div>
 
       <div class="dashboard-grid">
 
-        <!-- دستیار هوشمند -->
+        <!-- ستون راست: دستیار -->
         <section class="assistant-card glass">
-
           <div class="assistant-heading">
-            <div>
-              <span class="live-dot"></span>
-              <span id="assistantStatus">
-                دستیار آماده گفتگو است
-              </span>
-            </div>
-
-            <span class="assistant-tag">
-              AI COMPANION
-            </span>
+            <div><span class="live-dot"></span> <span id="assistantStatus">دستیار آماده گفتگو است</span></div>
+            <span class="assistant-tag">AI COMPANION</span>
           </div>
 
           <div class="avatar-stage">
-
             <div class="orbit orbit-one"></div>
             <div class="orbit orbit-two"></div>
             <div class="avatar-halo"></div>
-
             <div class="avatar" id="avatar">
-
               <div class="hair-back"></div>
-
-              <div class="headphones">
-                <i></i>
-                <b></b>
-              </div>
-
+              <div class="headphones"><i></i><b></b></div>
               <div class="face">
-
                 <div class="hair-top"></div>
-
-                <div class="brows">
-                  <i></i>
-                  <i></i>
-                </div>
-
-                <div class="eyes">
-                  <i></i>
-                  <i></i>
-                </div>
-
+                <div class="brows"><i></i><i></i></div>
+                <div class="eyes"><i></i><i></i></div>
                 <div class="nose"></div>
-
                 <div class="mouth" id="avatarMouth"></div>
-
                 <div class="cheek cheek-a"></div>
                 <div class="cheek cheek-b"></div>
-
               </div>
-
               <div class="neck"></div>
               <div class="shoulders"></div>
               <div class="neck-glow"></div>
-
             </div>
-
-            <div class="avatar-caption">
-              <b>آریا</b>
-              <span>دستیار هوشمند شما</span>
-            </div>
-
-            <div class="voice-wave" id="voiceWave">
-              <i></i><i></i><i></i><i></i>
-              <i></i><i></i><i></i>
-            </div>
-
+            <div class="avatar-caption"><b>آریا</b><span>دستیار هوشمند شما</span></div>
           </div>
+
+          <div class="voice-wave" id="voiceWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
           <div class="assistant-controls">
-
-            <button class="primary-btn" id="talkButton">
-              🎙 شروع گفتگو
-            </button>
-
-            <button class="soft-btn" id="stopVoiceButton">
-              توقف صدا
-            </button>
-
-            <label class="upload-btn">
-              ＋ تصویر شخصیت
-              <input
-                id="characterUpload"
-                type="file"
-                accept="image/*"
-                hidden
-              >
+            <button class="primary-btn" id="talkButton">🎙 شروع گفتگو</button>
+            <button class="soft-btn" id="stopVoiceButton">توقف صدا</button>
+            <label class="upload-btn">＋ تصویر شخصیت
+              <input id="characterUpload" type="file" accept="image/*" hidden>
             </label>
-
           </div>
-
-          <div class="assistant-note" id="assistantNote">
-            برای شروع، دکمه گفتگو را بزن.
-          </div>
-
+          <div class="assistant-note" id="assistantNote">برای شروع، دکمه گفتگو را بزن.</div>
         </section>
 
-        <!-- ابزارها -->
+        <!-- ستون وسط: استودیو -->
         <section class="tools-area">
-
           <div class="section-heading">
-
-            <div>
-              <span class="eyebrow">CREATIVE STUDIO</span>
-              <h2>استودیو هوشمند</h2>
-            </div>
-
-            <span class="section-count">
-              ۱۰ ابزار
-            </span>
-
+            <div><span class="eyebrow">CREATIVE STUDIO</span><h2>استودیو هوشمند</h2></div>
+            <span class="section-count">۱۰ ابزار</span>
           </div>
-
           <div class="tools-grid">
-
-            <button class="tool-card tool-image" data-page="image">
-              <span class="tool-icon">▧</span>
-              <b>ساخت تصویر</b>
-              <small>تصویر از متن</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-video" data-page="video">
-              <span class="tool-icon">▶</span>
-              <b>ساخت ویدئو</b>
-              <small>ویدئوی خلاقانه</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-music" data-page="music">
-              <span class="tool-icon">♫</span>
-              <b>ساخت موسیقی</b>
-              <small>آهنگ و ملودی</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-motion" data-page="animation">
-              <span class="tool-icon">✧</span>
-              <b>انیمیشن</b>
-              <small>حرکت و جان‌بخشی</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-translate" data-page="translate">
-              <span class="tool-icon">文</span>
-              <b>مترجم</b>
-              <small>ترجمه چندزبانه</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-chat" data-page="chat">
-              <span class="tool-icon">◉</span>
-              <b>گفتگوی هوشمند</b>
-              <small>پرسش و پاسخ</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-design" data-page="design">
-              <span class="tool-icon">◇</span>
-              <b>طراحی گرافیک</b>
-              <small>ایده تا طرح</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-audio" data-page="audio">
-              <span class="tool-icon">◖</span>
-              <b>ابزار صوتی</b>
-              <small>گفتار و صدا</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-library" data-page="library">
-              <span class="tool-icon">▤</span>
-              <b>کتابخانه من</b>
-              <small>خروجی‌های شما</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
-            <button class="tool-card tool-account" data-page="account">
-              <span class="tool-icon">♙</span>
-              <b>حساب کاربری</b>
-              <small>پروفایل و تنظیمات</small>
-              <span class="tool-arrow">↗</span>
-            </button>
-
+            <button class="tool-card tool-image" data-page="image"><span class="tool-icon">▧</span><b>ساخت تصویر</b><small>تصویر از متن</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-video" data-page="video"><span class="tool-icon">▶</span><b>ساخت ویدئو</b><small>ویدئوی خلاقانه</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-music" data-page="music"><span class="tool-icon">♫</span><b>ساخت موسیقی</b><small>آهنگ و ملودی</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-motion" data-page="animation"><span class="tool-icon">✧</span><b>انیمیشن</b><small>حرکت و جان‌بخشی</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-translate" data-page="translate"><span class="tool-icon">文</span><b>مترجم</b><small>ترجمه چندزبانه</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-chat" data-page="chat"><span class="tool-icon">◉</span><b>گفتگوی هوشمند</b><small>پرسش و پاسخ</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-design" data-page="design"><span class="tool-icon">◇</span><b>طراحی گرافیک</b><small>ایده تا طرح</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-audio" data-page="audio"><span class="tool-icon">◖</span><b>ابزار صوتی</b><small>گفتار و صدا</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-library" data-page="library"><span class="tool-icon">▤</span><b>کتابخانه من</b><small>خروجی‌های شما</small><span class="tool-arrow">↗</span></button>
+            <button class="tool-card tool-account" data-page="account"><span class="tool-icon">♙</span><b>حساب کاربری</b><small>پروفایل و تنظیمات</small><span class="tool-arrow">↗</span></button>
           </div>
-
           <div class="plan-strip">
-
             <span class="plan-gem">✦</span>
-
-            <div>
-              <b>جهان خلاقیت بدون مرز</b>
-              <small>
-                امکانات بیشتر با اشتراک ویژه فعال می‌شوند.
-              </small>
-            </div>
-
-            <button data-page="premium">
-              مشاهده پلن‌ها ←
-            </button>
-
+            <div><b>جهان خلاقیت بدون مرز</b><small>امکانات بیشتر با اشتراک ویژه فعال می‌شوند.</small></div>
+            <button data-page="premium">مشاهده پلن‌ها ←</button>
           </div>
-
         </section>
+
+        <!-- ستون چپ: دسترسی‌های سریع -->
+        <aside class="side-panel">
+          <div class="side-box">
+            <h3>✦ فضای شخصی</h3>
+            <p>مدیریت حساب و فایل‌های ساخته‌شده</p>
+            <button class="side-link" data-page="account">♙ حساب کاربری</button>
+            <button class="side-link" data-page="library">▤ کتابخانه من</button>
+          </div>
+          <div class="side-box">
+            <h3>🌐 ارتباط و امکانات</h3>
+            <p>ابزارهای هوشمند برای کارهای روزانه</p>
+            <button class="side-link" data-page="translate">文 مترجم چندزبانه</button>
+            <button class="side-link" data-page="audio">◖ ابزارهای صوتی</button>
+            <button class="side-link" data-page="premium">✧ اشتراک ویژه</button>
+          </div>
+        </aside>
 
       </div>
-
       <footer class="home-footer">
         <span>© 2026 ARASH AI</span>
         <span>ساخته‌شده برای خیال‌های بزرگ</span>
         <span class="footer-stars">✦ ✧ ✦</span>
       </footer>
-
     </section>
 
-    <!-- صفحه ساخت تصویر -->
     <section class="page subpage" id="page-image">
-
-      <div class="page-head">
-        <button class="back-btn" data-page="home">
-          ← بازگشت به داشبورد
-        </button>
-        <span class="eyebrow">IMAGE GENERATOR</span>
-      </div>
-
+      <div class="page-head"><button class="back-btn" data-page="home">← بازگشت به داشبورد</button><span class="eyebrow">IMAGE GENERATOR</span></div>
       <div class="studio-panel glass">
-
-        <h2>استودیو ساخت تصویر</h2>
-
-        <p>
-          توضیحات تصویر موردنظرت را وارد کن.
-        </p>
-
-        <textarea
-          id="imagePrompt"
-          placeholder="توضیحات تصویر..."
-        ></textarea>
-
-        <div class="studio-actions">
-
-          <button class="primary-btn" id="generateImageButton">
-            ✦ ساخت تصویر
-          </button>
-
-          <span id="imageStatus" class="muted">
-            آماده دریافت درخواست
-          </span>
-
-        </div>
-
-        <div class="result-frame" id="imageResult">
-          پیش‌نمایش تصویر
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- صفحه گفتگو -->
-    <section class="page subpage" id="page-chat">
-
-      <div class="page-head">
-        <button class="back-btn" data-page="home">
-          ← بازگشت به داشبورد
-        </button>
-        <span class="eyebrow">AI CHAT</span>
-      </div>
-
-      <div class="studio-panel glass chat-studio">
-
-        <h2>گفتگوی هوشمند</h2>
-
-        <div class="chat-log" id="chatLog">
-          <div class="chat-bubble bot">
-            سلام! من دستیار ARASH AI هستم.
-            چه کاری برات انجام بدم؟
-          </div>
-        </div>
-
-        <div class="chat-compose">
-          <input
-            id="chatInput"
-            placeholder="پیامت را بنویس..."
-          >
-
-          <button class="primary-btn" id="chatSendButton">
-            ارسال ↑
-          </button>
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- صفحه مترجم -->
-    <section class="page subpage" id="page-translate">
-
-      <div class="page-head">
-        <button class="back-btn" data-page="home">
-          ← بازگشت به داشبورد
-        </button>
-        <span class="eyebrow">TRANSLATOR</span>
-      </div>
-
-      <div class="studio-panel glass">
-
-        <h2>مترجم چندزبانه</h2>
-
-        <textarea
-          id="translateInput"
-          placeholder="متن برای ترجمه..."
-        ></textarea>
-
-        <div class="inline-fields">
-
-          <select id="translateLanguage">
-            <option value="English">انگلیسی</option>
-            <option value="German">آلمانی</option>
-            <option value="Spanish">اسپانیایی</option>
-            <option value="French">فرانسوی</option>
-            <option value="Persian">فارسی</option>
-            <option value="Turkish">ترکی</option>
-          </select>
-
-          <button class="primary-btn" id="translateButton">
-            ترجمه کن
-          </button>
-
-        </div>
-
-        <div id="translateOutput" class="output-box">
-          ترجمه اینجا نمایش داده می‌شود.
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- صفحات ابزارهای دیگر -->
-    <section class="page subpage" id="page-video">
-      <div class="page-head">
-        <button class="back-btn" data-page="home">← بازگشت</button>
-        <span class="eyebrow">VIDEO STUDIO</span>
-      </div>
-      <div class="studio-panel glass coming">
-        <h2>استودیو ساخت ویدئو</h2>
-        <p>برای فعال شدن، باید سرویس واقعی تولید ویدئو متصل شود.</p>
-      </div>
-    </section>
-
-    <section class="page subpage" id="page-music">
-      <div class="page-head">
-        <button class="back-btn" data-page="home">← بازگشت</button>
-        <span class="eyebrow">MUSIC STUDIO</span>
-      </div>
-      <div class="studio-panel glass coming">
-        <h2>استودیو ساخت موسیقی</h2>
-        <p>برای ساخت آهنگ باید سرویس تولید موسیقی متصل شود.</p>
-      </div>
-    </section>
-
-    <section class="page subpage" id="page-animation">
-      <div class="page-head">
-        <button class="back-btn" data-page="home">← بازگشت</button>
-        <span class="eyebrow">ANIMATION</span>
-      </div>
-      <div class="studio-panel glass coming">
-        <h2>استودیو انیمیشن</h2>
-        <p>ابزار انیمیشن پس از اتصال موتور تولیدی فعال می‌شود.</p>
-      </div>
-    </section>
-
-    <section class="page subpage" id="page-design">
-      <div class="page-head">
-        <button class="back-btn" data-page="home">← بازگشت</button>
-        <span class="eyebrow">DESIGN</span>
-      </div>
-      <div class="studio-panel glass coming">
-        <h2>طراحی گرافیک</h2>
-        <p>این بخش پس از اتصال ابزار طراحی فعال می‌شود.</p>
-      </div>
-    </section>
-
-    <section class="page subpage" id="page-audio">
-      <div class="page-head">
-        <button class="back-btn" data-page="home">← بازگشت</button>
-        <span class="eyebrow">AUDIO TOOLS</span>
-      </div>
-      <div class="studio-panel glass coming">
-        <h2>ابزارهای صوتی</h2>
-        <p>تشخیص گفتار و صدای مرورگر به دستگاه و مرورگر بستگی دارد.</p>
-      </div>
-    </section>
-
-    <section class="page subpage" id="page-library">
-      <div class="page-head">
-        <button class="back-btn" data-page="home">← بازگشت</button>
-        <span class="eyebrow">MY LIBRARY</span>
-      </div>
-      <div class="studio-panel glass coming">
-        <h2>کتابخانه من</h2>
-        <p>ذخیره دائمی فایل‌ها بعد از راه‌اندازی حساب کاربری فعال می‌شود.</p>
-      </div>
-    </section>
-
-    <section class="page subpage" id="page-account">
-      <div class="page-head">
-        <button class="back-btn" data-page="home">← بازگشت</button>
-        <span class="eyebrow">ACCOUNT</span>
-      </div>
-      <div class="studio-panel glass">
-        <h2>حساب کاربری</h2>
-        <label class="field-label" for="userNameInput">نام نمایشی شما</label>
-        <input id="userNameInput" class="text-field" placeholder="نام خود را وارد کن">
-        <button class="primary-btn" id="saveNameButton">ذخیره نام</button>
-      </div>
-    </section>
-
-    <section class="page subpage" id="page-premium">
-      <div class="page-head">
-        <button class="back-btn" data-page="home">← بازگشت</button>
-        <span class="eyebrow">MEMBERSHIP</span>
-      </div>
-      <div class="studio-panel glass">
-        <h2>اشتراک ویژه</h2>
-        <p>بخش پرداخت و فعال‌سازی اشتراک هنوز به درگاه پرداخت و احراز هویت متصل نشده است.</p>
-      </div>
-    </section>
-
-  </main>
-
-</div>
-
-<audio id="backgroundMusic" src="/assets/background.mp3" loop></audio>
-
-<script src="/app.js"></script>
-
-</body>
-  </html>
+        <h2>استودیو ساخت تصویر</h2><p>توضیحات تصویر موردنظرت را وارد کن.</p>
+        <textarea id="imagePrompt" placeholder="توضیحات تصویر..."></textarea>
+        <div class="studio-actions"><button class="primary-btn" id="generateImageButton">✦ ساخت تصویر</button><span id="imageStatus" class="muted">آماده دریافت درخواست</span></div>
+        <div cl
