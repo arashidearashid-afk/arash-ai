@@ -1,206 +1,525 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#090817">
-  <title>ARASH AI | هوش مصنوعی شخصی تو</title>
-  <link rel="stylesheet" href="style.css">
+  <title>ARASH AI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
 
-<header class="topbar">
-  <a class="logo" href="#">
-    <span class="logo-symbol">A</span>
-    <span>ARASH <b>AI</b></span>
-  </a>
+<div class="app-shell">
 
-  <div class="top-actions">
-    <select id="language" aria-label="انتخاب زبان">
-      <option value="fa">فارسی</option>
-      <option value="en">English</option>
-      <option value="ru">Русский</option>
-      <option value="de">Deutsch</option>
-      <option value="fr">Français</option>
-      <option value="es">Español</option>
-      <option value="ar">العربية</option>
-      <option value="tr">Türkçe</option>
-      <option value="it">Italiano</option>
-      <option value="pl">Polski</option>
-      <option value="hi">हिन्दी</option>
-      <option value="zh">中文</option>
-      <option value="ja">日本語</option>
-      <option value="ko">한국어</option>
-    </select>
+  <!-- نوار بالای سایت -->
+  <header class="topbar">
 
-    <button class="music-button" id="musicButton">♫ موسیقی</button>
-    <button class="premium-button">✦ اشتراک ویژه</button>
-    <button class="account-button">حساب من</button>
-  </div>
-</header>
+    <button class="brand" data-page="home">
+      <span class="brand-mark">A<span>✦</span></span>
 
-<main class="main-content">
-
-  <section class="welcome">
-    <span class="eyebrow">نسل جدید دستیار هوشمند</span>
-    <h1>به دنیای <span>ARASH AI</span> خوش آمدی</h1>
-    <p>ایده‌هایت را به تصویر، صدا، فیلم و تجربه تبدیل کن.</p>
-  </section>
-
-  <section class="assistant-area">
-
-    <div class="assistant-glow"></div>
-
-    <div class="assistant-avatar">
-      <div class="avatar-orbit"></div>
-      <div class="avatar-face" id="avatarFace">
-        <span>AI</span>
-      </div>
-      <span class="online-dot"></span>
-    </div>
-
-    <div class="assistant-info">
-      <h2>دستیار هوشمند آرش</h2>
-      <p id="assistantStatus">آماده‌ام با تو صحبت کنم</p>
-    </div>
-
-    <div class="character-list">
-      <button class="character active" data-character="دستیار زن">
-        <span>👩🏻</span>
-        <small>شخصیت زن</small>
-      </button>
-      <button class="character" data-character="دستیار مرد">
-        <span>👨🏻</span>
-        <small>شخصیت مرد</small>
-      </button>
-      <button class="character" data-character="شخصیت کارتونی">
-        <span>🧑‍🎨</span>
-        <small>کارتونی</small>
-      </button>
-      <button class="character" data-character="شخصیت من">
-        <span>＋</span>
-        <small>عکس خودم</small>
-      </button>
-    </div>
-
-    <button class="create-avatar" id="uploadButton">
-      ✧ ساخت شخصیت زنده من
+      <span class="brand-name">
+        ARASH <b>AI</b>
+        <small>YOUR AI UNIVERSE</small>
+      </span>
     </button>
-    <input type="file" id="avatarUpload" accept="image/*" hidden>
 
-  </section>
+    <div class="top-actions">
 
-  <section class="tools-section">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">همه ابزارها در یک جا</span>
-        <h2>استودیو هوشمند تو</h2>
+      <select id="languageSelect">
+        <option value="fa-IR">فارسی</option>
+        <option value="en-US">English</option>
+        <option value="de-DE">Deutsch</option>
+        <option value="es-ES">Español</option>
+        <option value="fr-FR">Français</option>
+        <option value="tr-TR">Türkçe</option>
+      </select>
+
+      <button class="icon-btn" id="musicButton">♫</button>
+
+      <button class="premium-btn" data-page="premium">
+        ✦ اشتراک ویژه
+      </button>
+
+      <button class="profile-btn" data-page="account">
+        <span class="profile-dot"></span>
+        <span id="profileName">مهمان</span>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- محتوای اصلی -->
+  <main class="viewport">
+
+    <!-- صفحه اصلی -->
+    <section class="page active" id="page-home">
+
+      <div class="hero-copy">
+
+        <div class="eyebrow">
+          <span class="pulse"></span>
+          نسل جدید دستیار هوشمند
+        </div>
+
+        <h1>
+          به جهان
+          <span>ARASH AI</span>
+          خوش آمدی
+        </h1>
+
+        <p>
+          خلق کن، گفتگو کن و ایده‌هایت را به واقعیت تبدیل کن.
+        </p>
+
       </div>
-      <span class="tool-count">ابزارهای ARASH AI</span>
-    </div>
 
-    <div class="tools-grid">
+      <div class="dashboard-grid">
 
-      <button class="tool-card" data-tool="ساخت تصویر">
-        <span class="tool-icon">🎨</span>
-        <strong>ساخت تصویر</strong>
-        <small>خلق تصاویر با هوش مصنوعی</small>
-      </button>
+        <!-- دستیار هوشمند -->
+        <section class="assistant-card glass">
 
-      <button class="tool-card" data-tool="ساخت فیلم">
-        <span class="tool-icon">🎬</span>
-        <strong>فیلم و ویدئو</strong>
-        <small>ساخت ویدئوهای خلاقانه</small>
-      </button>
+          <div class="assistant-heading">
+            <div>
+              <span class="live-dot"></span>
+              <span id="assistantStatus">
+                دستیار آماده گفتگو است
+              </span>
+            </div>
 
-      <button class="tool-card" data-tool="موسیقی">
-        <span class="tool-icon">🎹</span>
-        <strong>استودیو موسیقی</strong>
-        <small>ساخت آهنگ و صدا</small>
-      </button>
+            <span class="assistant-tag">
+              AI COMPANION
+            </span>
+          </div>
 
-      <button class="tool-card" data-tool="انیمیشن">
-        <span class="tool-icon">🪄</span>
-        <strong>انیمیشن</strong>
-        <small>ساخت شخصیت متحرک</small>
-      </button>
+          <div class="avatar-stage">
 
-      <button class="tool-card" data-tool="مترجم">
-        <span class="tool-icon">🌐</span>
-        <strong>مترجم هوشمند</strong>
-        <small>ترجمه چندین زبان</small>
-      </button>
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="avatar-halo"></div>
 
-      <button class="tool-card" data-tool="گفتگو">
-        <span class="tool-icon">💬</span>
-        <strong>گفتگو با AI</strong>
-        <small>دستیار گفتگوی هوشمند</small>
-      </button>
+            <div class="avatar" id="avatar">
 
-      <button class="tool-card" data-tool="طراحی گرافیک">
-        <span class="tool-icon">🖌️</span>
-        <strong>طراحی گرافیک</strong>
-        <small>طراحی و خلق آثار هنری</small>
-      </button>
+              <div class="hair-back"></div>
 
-      <button class="tool-card" data-tool="صدا">
-        <span class="tool-icon">🎙️</span>
-        <strong>استودیو صدا</strong>
-        <small>تبدیل متن و صدا</small>
-      </button>
+              <div class="headphones">
+                <i></i>
+                <b></b>
+              </div>
 
-      <button class="tool-card" data-tool="پزشک">
-        <span class="tool-icon">🩺</span>
-        <strong>دستیار سلامت</strong>
-        <small>اطلاعات عمومی سلامت</small>
-      </button>
+              <div class="face">
 
-      <button class="tool-card" data-tool="پرستار">
-        <span class="tool-icon">🧑‍⚕️</span>
-        <strong>دستیار مراقبت</strong>
-        <small>راهنمای مراقبت عمومی</small>
-      </button>
+                <div class="hair-top"></div>
 
-    </div>
-  </section>
+                <div class="brows">
+                  <i></i>
+                  <i></i>
+                </div>
 
-  <section class="free-plan">
-    <div>
-      <span class="free-label">هدیه روزانه ARASH AI</span>
-      <h2>هر روز ۱۰ تصویر رایگان</h2>
-      <p>عکس خودت را انتخاب کن و برای ساخت تصویرهای جدید آماده شو.</p>
-    </div>
-    <div class="daily-counter">
-      <strong id="dailyCount">۱۰</strong>
-      <span>تصویر رایگان</span>
-    </div>
-  </section>
+                <div class="eyes">
+                  <i></i>
+                  <i></i>
+                </div>
 
-  <section class="chat-box">
-    <div class="chat-title">
-      <span class="chat-status"></span>
-      با دستیار خود صحبت کن
-    </div>
-    <div class="chat-input-row">
-      <input id="chatInput" type="text"
-        placeholder="پیام خود را بنویس...">
-      <button id="micButton" aria-label="میکروفون">🎙️</button>
-      <button id="sendButton">ارسال</button>
-    </div>
-    <p class="prototype-note">
-      اتصال گفتگوی هوشمند و میکروفون در مرحله اتصال سرویس‌ها فعال می‌شود.
-    </p>
-  </section>
+                <div class="nose"></div>
 
-</main>
+                <div class="mouth" id="avatarMouth"></div>
 
-<footer>
-  <div class="nature-scene">
-    <div class="nature-text">دنیایی از خلاقیت، فقط با یک انتخاب</div>
-  </div>
-  <p>© 2026 ARASH AI — تمام حقوق محفوظ است.</p>
-</footer>
+                <div class="cheek cheek-a"></div>
+                <div class="cheek cheek-b"></div>
 
-<script src="app.js"></script>
+              </div>
+
+              <div class="neck"></div>
+              <div class="shoulders"></div>
+              <div class="neck-glow"></div>
+
+            </div>
+
+            <div class="avatar-caption">
+              <b>آریا</b>
+              <span>دستیار هوشمند شما</span>
+            </div>
+
+            <div class="voice-wave" id="voiceWave">
+              <i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i>
+            </div>
+
+          </div>
+
+          <div class="assistant-controls">
+
+            <button class="primary-btn" id="talkButton">
+              🎙 شروع گفتگو
+            </button>
+
+            <button class="soft-btn" id="stopVoiceButton">
+              توقف صدا
+            </button>
+
+            <label class="upload-btn">
+              ＋ تصویر شخصیت
+              <input
+                id="characterUpload"
+                type="file"
+                accept="image/*"
+                hidden
+              >
+            </label>
+
+          </div>
+
+          <div class="assistant-note" id="assistantNote">
+            برای شروع، دکمه گفتگو را بزن.
+          </div>
+
+        </section>
+
+        <!-- ابزارها -->
+        <section class="tools-area">
+
+          <div class="section-heading">
+
+            <div>
+              <span class="eyebrow">CREATIVE STUDIO</span>
+              <h2>استودیو هوشمند</h2>
+            </div>
+
+            <span class="section-count">
+              ۱۰ ابزار
+            </span>
+
+          </div>
+
+          <div class="tools-grid">
+
+            <button class="tool-card tool-image" data-page="image">
+              <span class="tool-icon">▧</span>
+              <b>ساخت تصویر</b>
+              <small>تصویر از متن</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-video" data-page="video">
+              <span class="tool-icon">▶</span>
+              <b>ساخت ویدئو</b>
+              <small>ویدئوی خلاقانه</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-music" data-page="music">
+              <span class="tool-icon">♫</span>
+              <b>ساخت موسیقی</b>
+              <small>آهنگ و ملودی</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-motion" data-page="animation">
+              <span class="tool-icon">✧</span>
+              <b>انیمیشن</b>
+              <small>حرکت و جان‌بخشی</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-translate" data-page="translate">
+              <span class="tool-icon">文</span>
+              <b>مترجم</b>
+              <small>ترجمه چندزبانه</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-chat" data-page="chat">
+              <span class="tool-icon">◉</span>
+              <b>گفتگوی هوشمند</b>
+              <small>پرسش و پاسخ</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-design" data-page="design">
+              <span class="tool-icon">◇</span>
+              <b>طراحی گرافیک</b>
+              <small>ایده تا طرح</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-audio" data-page="audio">
+              <span class="tool-icon">◖</span>
+              <b>ابزار صوتی</b>
+              <small>گفتار و صدا</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-library" data-page="library">
+              <span class="tool-icon">▤</span>
+              <b>کتابخانه من</b>
+              <small>خروجی‌های شما</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+            <button class="tool-card tool-account" data-page="account">
+              <span class="tool-icon">♙</span>
+              <b>حساب کاربری</b>
+              <small>پروفایل و تنظیمات</small>
+              <span class="tool-arrow">↗</span>
+            </button>
+
+          </div>
+
+          <div class="plan-strip">
+
+            <span class="plan-gem">✦</span>
+
+            <div>
+              <b>جهان خلاقیت بدون مرز</b>
+              <small>
+                امکانات بیشتر با اشتراک ویژه فعال می‌شوند.
+              </small>
+            </div>
+
+            <button data-page="premium">
+              مشاهده پلن‌ها ←
+            </button>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <footer class="home-footer">
+        <span>© 2026 ARASH AI</span>
+        <span>ساخته‌شده برای خیال‌های بزرگ</span>
+        <span class="footer-stars">✦ ✧ ✦</span>
+      </footer>
+
+    </section>
+
+    <!-- صفحه ساخت تصویر -->
+    <section class="page subpage" id="page-image">
+
+      <div class="page-head">
+        <button class="back-btn" data-page="home">
+          ← بازگشت به داشبورد
+        </button>
+        <span class="eyebrow">IMAGE GENERATOR</span>
+      </div>
+
+      <div class="studio-panel glass">
+
+        <h2>استودیو ساخت تصویر</h2>
+
+        <p>
+          توضیحات تصویر موردنظرت را وارد کن.
+        </p>
+
+        <textarea
+          id="imagePrompt"
+          placeholder="توضیحات تصویر..."
+        ></textarea>
+
+        <div class="studio-actions">
+
+          <button class="primary-btn" id="generateImageButton">
+            ✦ ساخت تصویر
+          </button>
+
+          <span id="imageStatus" class="muted">
+            آماده دریافت درخواست
+          </span>
+
+        </div>
+
+        <div class="result-frame" id="imageResult">
+          پیش‌نمایش تصویر
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- صفحه گفتگو -->
+    <section class="page subpage" id="page-chat">
+
+      <div class="page-head">
+        <button class="back-btn" data-page="home">
+          ← بازگشت به داشبورد
+        </button>
+        <span class="eyebrow">AI CHAT</span>
+      </div>
+
+      <div class="studio-panel glass chat-studio">
+
+        <h2>گفتگوی هوشمند</h2>
+
+        <div class="chat-log" id="chatLog">
+          <div class="chat-bubble bot">
+            سلام! من دستیار ARASH AI هستم.
+            چه کاری برات انجام بدم؟
+          </div>
+        </div>
+
+        <div class="chat-compose">
+          <input
+            id="chatInput"
+            placeholder="پیامت را بنویس..."
+          >
+
+          <button class="primary-btn" id="chatSendButton">
+            ارسال ↑
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- صفحه مترجم -->
+    <section class="page subpage" id="page-translate">
+
+      <div class="page-head">
+        <button class="back-btn" data-page="home">
+          ← بازگشت به داشبورد
+        </button>
+        <span class="eyebrow">TRANSLATOR</span>
+      </div>
+
+      <div class="studio-panel glass">
+
+        <h2>مترجم چندزبانه</h2>
+
+        <textarea
+          id="translateInput"
+          placeholder="متن برای ترجمه..."
+        ></textarea>
+
+        <div class="inline-fields">
+
+          <select id="translateLanguage">
+            <option value="English">انگلیسی</option>
+            <option value="German">آلمانی</option>
+            <option value="Spanish">اسپانیایی</option>
+            <option value="French">فرانسوی</option>
+            <option value="Persian">فارسی</option>
+            <option value="Turkish">ترکی</option>
+          </select>
+
+          <button class="primary-btn" id="translateButton">
+            ترجمه کن
+          </button>
+
+        </div>
+
+        <div id="translateOutput" class="output-box">
+          ترجمه اینجا نمایش داده می‌شود.
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- صفحات ابزارهای دیگر -->
+    <section class="page subpage" id="page-video">
+      <div class="page-head">
+        <button class="back-btn" data-page="home">← بازگشت</button>
+        <span class="eyebrow">VIDEO STUDIO</span>
+      </div>
+      <div class="studio-panel glass coming">
+        <h2>استودیو ساخت ویدئو</h2>
+        <p>برای فعال شدن، باید سرویس واقعی تولید ویدئو متصل شود.</p>
+      </div>
+    </section>
+
+    <section class="page subpage" id="page-music">
+      <div class="page-head">
+        <button class="back-btn" data-page="home">← بازگشت</button>
+        <span class="eyebrow">MUSIC STUDIO</span>
+      </div>
+      <div class="studio-panel glass coming">
+        <h2>استودیو ساخت موسیقی</h2>
+        <p>برای ساخت آهنگ باید سرویس تولید موسیقی متصل شود.</p>
+      </div>
+    </section>
+
+    <section class="page subpage" id="page-animation">
+      <div class="page-head">
+        <button class="back-btn" data-page="home">← بازگشت</button>
+        <span class="eyebrow">ANIMATION</span>
+      </div>
+      <div class="studio-panel glass coming">
+        <h2>استودیو انیمیشن</h2>
+        <p>ابزار انیمیشن پس از اتصال موتور تولیدی فعال می‌شود.</p>
+      </div>
+    </section>
+
+    <section class="page subpage" id="page-design">
+      <div class="page-head">
+        <button class="back-btn" data-page="home">← بازگشت</button>
+        <span class="eyebrow">DESIGN</span>
+      </div>
+      <div class="studio-panel glass coming">
+        <h2>طراحی گرافیک</h2>
+        <p>این بخش پس از اتصال ابزار طراحی فعال می‌شود.</p>
+      </div>
+    </section>
+
+    <section class="page subpage" id="page-audio">
+      <div class="page-head">
+        <button class="back-btn" data-page="home">← بازگشت</button>
+        <span class="eyebrow">AUDIO TOOLS</span>
+      </div>
+      <div class="studio-panel glass coming">
+        <h2>ابزارهای صوتی</h2>
+        <p>تشخیص گفتار و صدای مرورگر به دستگاه و مرورگر بستگی دارد.</p>
+      </div>
+    </section>
+
+    <section class="page subpage" id="page-library">
+      <div class="page-head">
+        <button class="back-btn" data-page="home">← بازگشت</button>
+        <span class="eyebrow">MY LIBRARY</span>
+      </div>
+      <div class="studio-panel glass coming">
+        <h2>کتابخانه من</h2>
+        <p>ذخیره دائمی فایل‌ها بعد از راه‌اندازی حساب کاربری فعال می‌شود.</p>
+      </div>
+    </section>
+
+    <section class="page subpage" id="page-account">
+      <div class="page-head">
+        <button class="back-btn" data-page="home">← بازگشت</button>
+        <span class="eyebrow">ACCOUNT</span>
+      </div>
+      <div class="studio-panel glass">
+        <h2>حساب کاربری</h2>
+        <label class="field-label" for="userNameInput">نام نمایشی شما</label>
+        <input id="userNameInput" class="text-field" placeholder="نام خود را وارد کن">
+        <button class="primary-btn" id="saveNameButton">ذخیره نام</button>
+      </div>
+    </section>
+
+    <section class="page subpage" id="page-premium">
+      <div class="page-head">
+        <button class="back-btn" data-page="home">← بازگشت</button>
+        <span class="eyebrow">MEMBERSHIP</span>
+      </div>
+      <div class="studio-panel glass">
+        <h2>اشتراک ویژه</h2>
+        <p>بخش پرداخت و فعال‌سازی اشتراک هنوز به درگاه پرداخت و احراز هویت متصل نشده است.</p>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<audio id="backgroundMusic" src="/assets/background.mp3" loop></audio>
+
+<script src="/app.js"></script>
+
 </body>
-</html>
+  </html>
