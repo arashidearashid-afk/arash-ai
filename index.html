@@ -16,11 +16,11 @@ button{cursor:pointer;color:white}
 #app:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff8 1px,transparent 1px);background-size:45px 45px;opacity:.13;z-index:2}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;min-height:0;z-index:1;padding:8px;gap:7px}
 .screen.active{display:flex}
-.topbar,.bottom{background:#090c25eF;border:1px solid #ffffff40;border-radius:17px;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;flex-shrink:0;gap:6px}
+.topbar,.bottom{background:#090c25ed;border:1px solid #ffffff40;border-radius:17px;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;flex-shrink:0;gap:6px}
 .topbar{min-height:45px}
 .logo{font-size:clamp(19px,3vw,29px);font-weight:900;background:linear-gradient(90deg,#00eaff,#c34bff,#ff45a5,#ffe15b);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pill{background:#171d49;border:1px solid #ffffff45;border-radius:10px;padding:8px;font-size:11px;color:white}
-.homebg{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08091c66,#08091c55),url("background.png") center center/cover no-repeat}
+.homebg{position:absolute;inset:0;z-index:0;background-color:#08091c;background-image:linear-gradient(90deg,#08091c66,#08091c55),url("./background.png");background-position:center;background-size:cover;background-repeat:no-repeat}
 .homebg:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07091ceF 0%,#07091c33 55%,#08091c55 100%)}
 #home{background:transparent}
 .homecontent{position:relative;z-index:1;display:flex;flex-direction:column;flex:1;min-height:0;gap:7px}
@@ -76,7 +76,7 @@ textarea.field{resize:vertical;min-height:100px}
 <body>
 <div id="app">
 <section class="screen active" id="home">
-<div class="homebg"></div>
+<div class="homebg" id="homeBackground"></div>
 <div class="homecontent">
 <header class="topbar">
 <div class="logo">✦ ARASH AI</div>
@@ -97,7 +97,7 @@ textarea.field{resize:vertical;min-height:100px}
 <button class="pill" onclick="speakWelcome()">🔊 صدای من</button>
 <button class="pill" onclick="openTool('chat')">💬 گفتگو</button>
 </div>
-<div class="section-label" style="text-align:center;font-size:11px">✦ ابزارهای هوش مصنوعی ✦</div>
+<div style="text-align:center;font-size:11px">✦ ابزارهای هوش مصنوعی ✦</div>
 <main class="tools" id="toolGrid"></main>
 <footer class="bottom">
 <button onclick="openTool('characters')">👥 شخصیت‌ها</button>
@@ -116,7 +116,6 @@ textarea.field{resize:vertical;min-height:100px}
 <div class="workbody" id="workBody"></div>
 </section>
 </div>
-
 <script>
 const tools=[
 ["chat","🤖","گفتگوی هوشمند","AI Chat"],["doctor","🩺","پزشک هوشمند","Health AI"],["nurse","👩‍⚕️","پرستار هوشمند","Care Assistant"],["translate","🌐","مترجم زبان","Translator"],
@@ -131,24 +130,20 @@ b.innerHTML=`<span class="ico">${t[1]}</span><strong>${t[2]}</strong><small>${t[
 b.onclick=()=>openTool(t[0]);grid.appendChild(b);
 });
 const names=Object.fromEntries(tools.map(t=>[t[0],t[2]]));
-let current="",recognition=null,listening=false;
-let voices=[];
+let current="",recognition=null,listening=false,voices=[];
 
 function getUser(){return localStorage.getItem("arash_ai_username")||"دوست من";}
 function escapeHTML(s){
 return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function setStatus(mode){
-const mic=document.getElementById("mainMic");
-if(!mic)return;
+const mic=document.getElementById("mainMic");if(!mic)return;
 mic.classList.toggle("listening",mode==="listening");
 mic.classList.toggle("speaking",mode==="speaking");
 mic.textContent=mode==="listening"?"🔴":mode==="speaking"?"💜":"🎙️";
 }
 function speak(text){
-if(!("speechSynthesis" in window)){
-alert("مرورگر شما از پخش گفتار پشتیبانی نمی‌کند.");return;
-}
+if(!("speechSynthesis" in window)){alert("مرورگر شما از پخش گفتار پشتیبانی نمی‌کند.");return;}
 speechSynthesis.cancel();
 const u=new SpeechSynthesisUtterance(text);
 u.lang="fa-IR";u.rate=.92;u.pitch=1.12;u.volume=1;
@@ -169,44 +164,32 @@ const n=getUser();
 document.getElementById("welcomeText").innerHTML=`سلام <strong>${escapeHTML(n)}</strong>! به دنیای ARASH AI خوش اومدی. من دستیار هوشمند تو هستم 💜`;
 }
 function saveUser(){
-const el=document.getElementById("username");
-const n=el.value.trim();
+const el=document.getElementById("username"),n=el.value.trim();
 if(!n){showDemo("خطا","لطفاً نام خود را وارد کن.");return;}
-localStorage.setItem("arash_ai_username",n);
-showWelcome();
-showDemo("ذخیره شد","نام شما ذخیره شد.");
-speak("سلام "+n+"! خوش اومدی به دنیای آرش ای آی. من منتظر صحبت با تو هستم.");
+localStorage.setItem("arash_ai_username",n);showWelcome();
+showDemo("ذخیره شد","نام شما در همین مرورگر ذخیره شد.");
+speak("سلام "+n+"! خوش اومدی به دنیای آرش ای آی.");
 }
 function toggleListening(){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){
-alert("تشخیص صدا در این مرورگر پشتیبانی نمی‌شود. در Chrome اجازه میکروفون را فعال کن.");
-return;
-}
+if(!SR){alert("تشخیص صدا در این مرورگر پشتیبانی نمی‌شود. در Chrome اجازه میکروفون را فعال کن.");return;}
 if(listening&&recognition){recognition.stop();return;}
 if("speechSynthesis" in window)speechSynthesis.cancel();
-recognition=new SR();
-recognition.lang="fa-IR";recognition.continuous=false;recognition.interimResults=false;
+recognition=new SR();recognition.lang="fa-IR";recognition.continuous=false;recognition.interimResults=false;
 recognition.onstart=()=>{listening=true;setStatus("listening");document.getElementById("welcomeText").textContent="دارم گوش می‌دم... صحبت کن 💜";};
 recognition.onend=()=>{listening=false;setStatus("idle");};
 recognition.onerror=()=>{listening=false;setStatus("idle");document.getElementById("welcomeText").textContent="مشکلی در شنیدن صدا پیش آمد. دوباره امتحان کن.";};
-recognition.onresult=e=>{
-const said=e.results[0][0].transcript;
-document.getElementById("welcomeText").textContent="شنیدم: "+said;
-answerUser(said);
-};
+recognition.onresult=e=>{answerUser(e.results[0][0].transcript);};
 recognition.start();
 }
 function answerUser(message){
-const n=getUser();
-let answer="صدایت را شنیدم. برای پاسخ‌های آزاد و هوشمند باید موتور هوش مصنوعی واقعی به سرور ARASH AI متصل شود.";
+const n=getUser();let answer="صدایت را شنیدم. برای پاسخ‌های آزاد و هوشمند باید موتور هوش مصنوعی واقعی به سرور ARASH AI متصل شود.";
 if(message.includes("سلام"))answer="سلام "+n+" عزیز! خوش اومدی. از صحبت با تو خوشحالم.";
 else if(message.includes("اسمت"))answer="من دستیار هوشمند ARASH AI هستم.";
 else if(message.includes("خوبی"))answer="ممنونم، خوبم! تو چطوری؟";
 else if(message.includes("خداحافظ"))answer="فعلاً خداحافظ "+n+" عزیز. هر وقت خواستی من اینجا هستم.";
 else if(message.includes("ممنون")||message.includes("مرسی"))answer="خواهش می‌کنم "+n+" جان. خوشحالم که می‌تونم کمکت کنم.";
-document.getElementById("welcomeText").textContent=answer;
-speak(answer);
+document.getElementById("welcomeText").textContent=answer;speak(answer);
 }
 function goHome(){
 document.getElementById("workspace").classList.remove("active");
@@ -267,8 +250,14 @@ m.innerHTML+=`<div class="bubble">${escapeHTML(answer)}</div>`;
 m.scrollTop=m.scrollHeight;input.value="";speak(answer);
 }
 function showDemo(title,msg){const r=document.getElementById("result");if(r)r.textContent=title+" — "+msg;}
+
 window.addEventListener("load",()=>{
 showWelcome();
+const bg=document.getElementById("homeBackground");
+const testImage=new Image();
+testImage.onload=()=>{bg.style.backgroundImage='linear-gradient(90deg,#08091c66,#08091c55),url("./background.png")';};
+testImage.onerror=()=>{bg.style.backgroundImage='linear-gradient(135deg,#15113c,#08091c)';console.warn("background.png در پوشه انتشار پیدا نشد.");};
+testImage.src="./background.png";
 if(!localStorage.getItem("arash_ai_username")){
 setTimeout(()=>{
 const n=prompt("سلام! خوش آمدی به ARASH AI. دوست داری با چه نامی صدایت کنم؟");
