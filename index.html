@@ -133,15 +133,7 @@ background-position:center center;
   border-radius: 14px;
   filter: drop-shadow(0 0 8px #a855ff);
 }/* اندازه دکمه‌های تصویری در حالت افقی گوشی */
-@media (max-height: 560px) and (orientation: landscape) {
-  .art-tool,
-  .video-tool {
-    width: 68px;
-    height: 68px;
-    min-height: 68px;
-    aspect-ratio: 1 / 1;
-    padding: 3px;
-    flex-shrink: 0;
+
   }
 
   .art-tool img,
@@ -149,8 +141,25 @@ background-position:center center;
     width: 100%;
     height: 100%;
     object-fit: contain;
+  @media (orientation: landscape) {
+  .art-tool,
+  .video-tool {
+    width: 110px !important;
+    height: 110px !important;
+    min-width: 110px !important;
+    min-height: 110px !important;
+    flex: 0 0 110px !important;
+    padding: 3px;
+    aspect-ratio: 1 / 1;
   }
-}
+
+  .art-tool img,
+  .video-tool img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+  }
+  }
 
 </style>
 </head>
