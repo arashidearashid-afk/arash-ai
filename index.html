@@ -60,19 +60,26 @@ main{position:absolute;inset:74px 0 0;display:grid;grid-template-columns:minmax(
 }
 @media(max-height:560px) and (orientation:landscape){
  header{height:48px}main{inset:48px 0 0;grid-template-rows:minmax(0,1fr) 55px}.avatar{height:45vh;width:min(28vw,230px)}.tools-left,.tools-right{gap:5px}.tool{min-height:39px}.tool.right{min-height:46px}.bottom-gallery{bottom:55px}.thumb{height:32px}.chatbar{height:45px}.mic,.send{width:32px;height:32px}
-} @media (orientation:portrait){
-body{
-background-size:cover;
-background-position:center center;
+} 
+html,body{
+min-height:100%;
+background-color:#09051d;
 }
+
+body{
+background-image:
+linear-gradient(rgba(5,2,20,.12),rgba(5,2,20,.12)),
+url("./background.png");
+background-position:center center;
+background-repeat:no-repeat;
+background-size:cover;
 }
 
 @media (orientation:landscape){
 body{
-background-size:100% 100%;
-background-position:center center;
+background-size:cover;
 }
-}
+ }
 </style>
 </head>
 <body>
