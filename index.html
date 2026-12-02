@@ -142,24 +142,26 @@ background-position:center center;
     height: 100%;
     object-fit: contain;
   @media (orientation: landscape) {
-  .art-tool,
-  .video-tool {
+  .tools-left .art-tool,
+  .tools-left .video-tool {
     width: 110px !important;
     height: 110px !important;
     min-width: 110px !important;
     min-height: 110px !important;
+    max-width: 110px !important;
+    max-height: 110px !important;
     flex: 0 0 110px !important;
-    padding: 3px;
-    aspect-ratio: 1 / 1;
+    align-self: center !important;
   }
 
   .art-tool img,
   .video-tool img {
     width: 100% !important;
     height: 100% !important;
-    object-fit: contain;
+    object-fit: contain !important;
   }
   }
+  
 
 </style>
 </head>
