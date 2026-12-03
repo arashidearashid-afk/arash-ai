@@ -474,6 +474,149 @@ button.tool:active img {
         flex-basis: 58px !important;
     }
 }
+
+/* ===== ARASH AI - UNIFIED BUTTON DESIGN ===== */
+
+/* یکسان‌سازی تمام دکمه‌های ابزار */
+.tools-left button,
+.tools-right button {
+    width: 104px !important;
+    height: 112px !important;
+    min-width: 104px !important;
+    min-height: 112px !important;
+    max-width: 104px !important;
+    max-height: 112px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+
+    padding: 5px !important;
+    margin: 5px !important;
+
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 14px !important;
+
+    overflow: visible !important;
+    flex: 0 0 104px !important;
+    cursor: pointer;
+}
+
+/* حذف قاب‌های تزئینی قبلی */
+.tools-left button::before,
+.tools-left button::after,
+.tools-right button::before,
+.tools-right button::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* نمایش کامل تصاویر تمام دکمه‌ها */
+.tools-left button img,
+.tools-right button img {
+    display: block !important;
+    width: 78px !important;
+    height: 78px !important;
+    max-width: 100% !important;
+    max-height: 78px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow:
+        0 0 8px rgba(0, 225, 255, .45),
+        0 0 16px rgba(160, 60, 255, .35) !important;
+}
+
+/* تصاویر انیمیشن و فیلم */
+.tools-left .art-tool img,
+.tools-left .video-tool img {
+    width: 94px !important;
+    height: 94px !important;
+    max-width: 94px !important;
+    max-height: 94px !important;
+}
+
+/* نوشته زیر دکمه‌ها */
+.tools-left button span,
+.tools-right button span {
+    display: block !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    text-align: center !important;
+    color: #fff !important;
+    text-shadow: 0 0 6px #8b35ff !important;
+}
+
+/* افکت لمس */
+.tools-left button:active,
+.tools-right button:active {
+    transform: translateY(3px) scale(.94) !important;
+    filter: brightness(1.35) !important;
+}
+
+/* موبایل عمودی */
+@media (max-width: 700px) and (orientation: portrait) {
+    .tools-left button,
+    .tools-right button {
+        width: 94px !important;
+        height: 104px !important;
+        min-width: 94px !important;
+        min-height: 104px !important;
+        max-width: 94px !important;
+        max-height: 104px !important;
+        flex-basis: 94px !important;
+    }
+
+    .tools-left button img,
+    .tools-right button img {
+        width: 72px !important;
+        height: 72px !important;
+        max-height: 72px !important;
+    }
+
+    .tools-left .art-tool img,
+    .tools-left .video-tool img {
+        width: 86px !important;
+        height: 86px !important;
+        max-width: 86px !important;
+        max-height: 86px !important;
+    }
+}
+
+/* موبایل افقی */
+@media (max-width: 1000px) and (orientation: landscape) {
+    .tools-left button,
+    .tools-right button {
+        width: 96px !important;
+        height: 106px !important;
+        min-width: 96px !important;
+        min-height: 106px !important;
+        max-width: 96px !important;
+        max-height: 106px !important;
+        flex-basis: 96px !important;
+    }
+
+    .tools-left button img,
+    .tools-right button img {
+        width: 74px !important;
+        height: 74px !important;
+        max-height: 74px !important;
+    }
+
+    .tools-left .art-tool img,
+    .tools-left .video-tool img {
+        width: 88px !important;
+        height: 88px !important;
+        max-width: 88px !important;
+        max-height: 88px !important;
+    }
+ }
  
 
     
