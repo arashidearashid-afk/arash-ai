@@ -403,6 +403,30 @@ main {
     max-height: 74px !important;
   }
 }
+
+/* حذف قاب اضافه دور دکمه‌ها */
+.tools-left button.tool,
+.tools-right button.tool {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* بزرگ کردن تصویر داخل دکمه */
+.tools-left button.tool img,
+.tools-right button.tool img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+  display: block !important;
+}
  
 
 
