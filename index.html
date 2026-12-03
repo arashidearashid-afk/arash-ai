@@ -167,7 +167,41 @@ background-repeat:no-repeat;
     height: 42px;
   }
 }  
-  
+  /* اصلاح جایگاه تصویر شخصیت اصلی */
+main {
+  direction: ltr !important;
+  grid-template-columns: minmax(0,25%) minmax(0,1fr) minmax(0,20%) !important;
+}
+
+.tools-left,
+.tools-right,
+.center {
+  direction: rtl;
+}
+
+.center {
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
+  align-items: center;
+}
+
+.avatar {
+  width: min(100%, 440px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 700px) {
+  main {
+    grid-template-columns: minmax(0,27%) minmax(0,1fr) minmax(0,22%) !important;
+  }
+
+  .avatar {
+    width: min(100%, 270px);
+  }
+ }
 
 </style>
 </head>
