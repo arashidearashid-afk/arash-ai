@@ -653,23 +653,121 @@ flex: 0 0 76px !important;
 const titles={art:"ساخت انیمیشن، کارتون و عکس",video:"ساخت فیلم",music:"ساخت موسیقی",chat:"چت و ترجمه",doctor:"دکتر هوشمند",nurse:"پرستار هوشمند",premium:"اشتراک ویژه ◇",account:"ورود و ثبت‌نام",scenes:"انتخاب پس‌زمینه‌ها",characters:"انتخاب شخصیت‌ها",myphoto:"عکس خودم"};
 const descriptions={art:"ایده یا متن خود را برای ساخت تصویر و انیمیشن وارد کنید.",video:"ایده و توضیحات فیلم موردنظر خود را وارد کنید.",music:"سبک و حال‌وهوای موسیقی دلخواهتان را مشخص کنید.",chat:"پیام خود را بنویسید یا با میکروفون صحبت کنید.",doctor:"اطلاعات عمومی سلامت؛ این ابزار جایگزین پزشک نیست.",nurse:"راهنمایی عمومی مراقبت و سلامت.",premium:"امکانات ویژه و سطح دسترسی اشتراک.",account:"ورود یا ساخت حساب کاربری.",scenes:"انتخاب مناظر و پس‌زمینه‌ها.",characters:"انتخاب شخصیت‌های جایگزین.",myphoto:"بارگذاری عکس برای ساخت شخصیت متحرک."};
 const content=document.getElementById('workspaceContent');
-function openWorkspace(key){
- document.getElementById('workspaceTitle').textContent=titles[key]||'ARASH AI';
- document.getElementById('workspaceText').textContent=descriptions[key]||'';
- content.innerHTML='';
- if(key==='account'){
-  content.innerHTML=`<input placeholder="نام کاربری یا ایمیل"><br><br><input type="password" placeholder="رمز عبور"><br><br><button class="back" style="position:static" onclick="alert('ثبت‌نام امن باید به سرور متصل شود')">ادامه</button>`;
- }else if(key==='myphoto'){
-  content.innerHTML='<input type="file" accept="image/*">';
- }else if(['art','video','music','chat','doctor','nurse'].includes(key)){
-  content.innerHTML=`<textarea rows="4" placeholder="اینجا بنویسید..."></textarea><br><br><button class="back" style="position:static" onclick="alert('برای اجرای هوش مصنوعی باید سرویس مربوط متصل شود')">شروع</button>`;
- }else if(key==='premium'){
-  content.innerHTML='<p>◇ اشتراک ویژه برای قابلیت‌های پیشرفته</p><p>دسترسی رایگان مالک باید با احراز هویت امن سمت سرور انجام شود.</p>';
- }else{
-  content.innerHTML='<p>این بخش پس از اتصال گالری فعال می‌شود.</p>';
- }
- document.getElementById('workspace').classList.add('open');
+
+// مسیر تصاویر گالری
+const galleryPath = './gallery/gallery/';
+
+function makeImages(prefix, count) {
+  return Array.from({length: count}, (_, i) =>
+    `${galleryPath}${prefix}_${String(i + 1).padStart(2, '0')}.png`
+  );
 }
+
+const galleryImages = {
+  real: [
+    ...makeImages('realistic_girl', 10),
+    ...makeImages('realistic_boy', 10)
+  ],
+  anime: [
+    ...makeImages('anime_girl', 10),
+    ...makeImages('anime_boy', 10)
+  ],
+  animation: makeImages('cartoon', 10),
+  cartoon: makeImages('cartoon', 10),
+  fantasy: makeImages('fantasy', 10),
+  scenes: [
+    ...makeImages('forest', 5),
+    ...makeImages('mountain', 5),
+    ...makeImages('sea', 5),
+    ...makeImages('castle', 5)
+  ]
+};
+
+function selectGalleryImage(src, type) {
+  if (type === 'scenes') {
+    document.body.style.backgroundImage =
+      `linear-gradient(rgba(5,5,20,.25), rgba(5,5,20,.25)), url("${src}")`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.getElementById('workspaceText').textContent = 'پس‌زمینه انتخاب شد.';
+    return;
+  }
+
+  const avatarImage = document.querySelector('.avatar-image');
+
+  if (avatarImage) {
+    avatarImage.src = src;
+    avatarImage.alt = 'شخصیت انتخاب‌شده';
+  }
+
+  document.getElementById('workspaceText').textContent = 'شخصیت جدید انتخاب شد.';
+}
+
+function openWorkspace(key) {
+  document.getElementById('workspaceTitle').textContent =
+    titles[key] || 'ARASH AI';
+
+  document.getElementById('workspaceText').textContent =
+    descriptions[key] || '';
+
+  content.innerHTML = '';
+
+  if (key === 'account') {
+    content.innerHTML = `<input placeholder="نام کاربری یا ایمیل"><br><br>
+      <input type="password" placeholder="رمز عبور"><br><br>
+      <button class="back" style="position:static"
+      onclick="alert('ثبت‌نام امن باید به سرور متصل شود')">ادامه</button>`;
+
+  } else if (key === 'myphoto') {
+    content.innerHTML =
+      '<p>عکس دلخواهت را انتخاب کن:</p><input type="file" id="galleryPhotoUpload" accept="image/*">';
+
+    document.getElementById('galleryPhotoUpload').addEventListener('change', event => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('لطفاً یک عکس انتخاب کن.');
+        return;
+      }
+
+      const imageUrl = URL.createObjectURL(file);
+      const avatarImage = document.querySelector('.avatar-image');
+
+      if (avatarImage) avatarImage.src = imageUrl;
+
+      document.getElementById('workspaceText').textContent = 'عکس شما انتخاب شد.';
+    });
+
+  } else if (galleryImages[key]) {
+    const images = galleryImages[key];
+
+    content.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:12px;padding:10px;">
+        ${images.map((src, index) => `
+          <button onclick="selectGalleryImage('${src}','${key}')"
+            style="padding:4px;border:1px solid rgba(190,100,255,.8);border-radius:14px;background:rgba(30,10,60,.75);cursor:pointer;overflow:hidden;">
+            <img src="${src}" alt="تصویر ${index + 1}"
+              style="width:100%;height:125px;object-fit:cover;border-radius:10px;display:block;">
+          </button>
+        `).join('')}
+      </div>`;
+
+  } else if (['art','video','music','chat','doctor','nurse'].includes(key)) {
+    content.innerHTML = `<textarea rows="4" placeholder="اینجا بنویسید..."></textarea><br><br>
+      <button class="back" style="position:static"
+      onclick="alert('برای اجرای هوش مصنوعی باید سرویس مربوط متصل شود')">شروع</button>`;
+
+  } else if (key === 'premium') {
+    content.innerHTML = '<p>◇ اشتراک ویژه برای قابلیت‌های پیشرفته</p><p>دسترسی رایگان مالک باید با احراز هویت امن سمت سرور انجام شود.</p>';
+
+  } else {
+    content.innerHTML = '<p>این بخش هنوز فعال نشده است.</p>';
+  }
+
+  document.getElementById('workspace').classList.add('open');
+ }
+ 
 function closeWorkspace(){document.getElementById('workspace').classList.remove('open')}
 function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
