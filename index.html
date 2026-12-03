@@ -319,7 +319,22 @@ main {
     padding: 5px 7px;
   }
    }
-                                 
+   /* بزرگ‌تر شدن تصویر دکمه‌های اصلی */
+.tool-character-image {
+  width: 58px !important;
+  height: 58px !important;
+  flex: 0 0 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 9px var(--glow));
+}
+
+@media (max-width: 700px) {
+  .tool-character-image {
+    width: 48px !important;
+    height: 48px !important;
+    flex-basis: 48px;
+  }
+ }                              
 </style>
 </head>
 <body>
