@@ -203,6 +203,123 @@ main {
   }
  }
 
+/* ظاهر کریستالی و سه‌بعدی همه دکمه‌ها */
+.tool {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid hsla(var(--hue, 275), 100%, 82%, .9);
+  border-radius: 25px;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.24), transparent 35%),
+    linear-gradient(135deg, rgba(25,12,75,.88), rgba(75,20,115,.58));
+  box-shadow:
+    0 7px 0 rgba(30,10,75,.75),
+    0 0 18px var(--glow, #a94cff),
+    0 0 32px rgba(170,70,255,.35),
+    inset 0 1px 5px rgba(255,255,255,.4),
+    inset 0 -7px 14px rgba(0,0,0,.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+/* درخشش متحرک روی سطح دکمه */
+.tool::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255,255,255,.28) 45%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: crystal-shine 5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes crystal-shine {
+  0%, 65% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* لمس و فشرده شدن */
+.tool:active {
+  transform: translateY(5px) scale(.96);
+  filter: brightness(1.45);
+  box-shadow:
+    0 2px 0 rgba(30,10,75,.8),
+    0 0 30px var(--glow, #c45cff),
+    0 0 48px rgba(200,80,255,.65),
+    inset 0 2px 12px rgba(255,255,255,.3);
+}
+
+/* تصاویر داخل دکمه‌ها */
+.tool-character-image,
+.tool-art-image,
+.tool-video-image {
+  position: relative;
+  z-index: 1;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 7px rgba(255,255,255,.65))
+    drop-shadow(0 0 12px var(--glow, #b34cff));
+  transition: transform .2s ease, filter .2s ease;
+}
+
+.tool:hover img {
+  transform: scale(1.07);
+  filter:
+    drop-shadow(0 0 10px white)
+    drop-shadow(0 0 19px var(--glow, #c45cff));
+}
+
+/* دکمه‌های انیمیشن و فیلم */
+.art-tool,
+.video-tool {
+  border-radius: 25px;
+  box-shadow:
+    0 7px 0 rgba(30,10,75,.75),
+    0 0 22px var(--glow, #a94cff),
+    inset 0 1px 6px rgba(255,255,255,.45);
+}
+
+/* رنگ مستقل دکمه‌ها */
+.art-tool { --hue: 275; --glow: #b34cff; }
+.video-tool { --hue: 195; --glow: #28cfff; }
+.tool[onclick*="music"] { --hue: 325; --glow: #ff42c8; }
+.tool[onclick*="chat"] { --hue: 195; --glow: #35caff; }
+
+/* حالت افقی: کمی بزرگ‌تر */
+@media (orientation: landscape) and (min-width: 701px) {
+  .tool {
+    min-height: 82px;
+    padding: 12px 16px;
+    font-size: 15px;
+  }
+  .tool.right { min-height: 105px; }
+}
+
+/* موبایل عمودی: حفظ اندازه و جلوگیری از به‌هم‌ریختگی */
+@media (max-width: 700px) and (orientation: portrait) {
+  .tool {
+    border-radius: 18px;
+    min-height: 54px;
+  }
+}
+
+/* موبایل افقی */
+@media (max-width: 700px) and (orientation: landscape) {
+  .tool {
+    min-height: 48px;
+    padding: 5px 7px;
+  }
+   }
+                                 
 </style>
 </head>
 <body>
