@@ -427,6 +427,64 @@ main {
   border-radius: 12px !important;
   display: block !important;
 }
+
+/* یکسان‌سازی نهایی تمام شش دکمه */
+.tools-left button.tool,
+.tools-right button.tool {
+  width: 76px !important;
+  height: 82px !important;
+  min-width: 76px !important;
+  min-height: 82px !important;
+  max-height: 82px !important;
+  flex: 0 0 82px !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+}
+
+/* تصویر خودش تمام دکمه باشد */
+.tools-left button.tool img,
+.tools-right button.tool img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 18px !important;
+}
+
+/* حذف قاب و لایه اضافه */
+.tools-left button.tool::before,
+.tools-left button.tool::after,
+.tools-right button.tool::before,
+.tools-right button.tool::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* اندازه در حالت افقی */
+@media (max-width: 1000px) and (orientation: landscape) {
+  .tools-left button.tool,
+  .tools-right button.tool {
+    width: 84px !important;
+    height: 88px !important;
+    min-width: 84px !important;
+    min-height: 88px !important;
+    max-height: 88px !important;
+    flex: 0 0 88px !important;
+  }
+}
  
 
 
