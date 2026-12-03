@@ -168,8 +168,15 @@ background-repeat:no-repeat;
   <div class="welcome" id="welcome">سلام! به ARASH AI خوش آمدید</div>
  </section>
  <aside class="tools-right">
-  <button class="tool right" onclick="openWorkspace('doctor')"><span class="ico">🩺</span><span>دکتر هوشمند</span></button>
-  <button class="tool right" onclick="openWorkspace('nurse')"><span class="ico">👩‍⚕️</span><span>پرستار هوشمند</span></button>
+  <button class="tool right doctor-tool" onclick="openWorkspace('doctor')">
+    <img class="tool-character-image" src="./doctor-ai.png" alt="دکتر هوشمند">
+    <span>دکتر هوشمند</span>
+  </button>
+
+  <button class="tool right nurse-tool" onclick="openWorkspace('nurse')">
+    <img class="tool-character-image" src="./nurse-ai.png" alt="پرستار هوشمند">
+    <span>پرستار هوشمند</span>
+  </button>
  </aside>
  <section class="chatbar">
   <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت">🎙</button>
