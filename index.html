@@ -403,52 +403,40 @@ main {
     max-height: 74px !important;
   }
 }
-
-/* حذف قاب اضافه دور دکمه‌ها */
-.tools-left button.tool,
-.tools-right button.tool {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-
-/* بزرگ کردن تصویر داخل دکمه */
-.tools-left button.tool img,
-.tools-right button.tool img {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 12px !important;
-  display: block !important;
-}
-
-/* یکسان‌سازی نهایی تمام شش دکمه */
+/* ظاهر یکسان و کریستالی شش دکمه */
 .tools-left button.tool,
 .tools-right button.tool {
   width: 76px !important;
   height: 82px !important;
   min-width: 76px !important;
   min-height: 82px !important;
+  max-width: 76px !important;
   max-height: 82px !important;
   flex: 0 0 82px !important;
 
-  padding: 0 !important;
+  padding: 3px !important;
   margin: 0 !important;
-  border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  border: 1px solid hsla(var(--hue, 275), 100%, 82%, .9) !important;
+  border-radius: 20px !important;
+
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.25), transparent 40%),
+    linear-gradient(135deg, rgba(25,12,75,.88), rgba(75,20,115,.58)) !important;
+
+  box-shadow:
+    0 7px 0 rgba(30,10,75,.75),
+    0 0 20px var(--glow, #a94cff),
+    inset 0 1px 6px rgba(255,255,255,.4) !important;
+
   overflow: hidden !important;
-  border-radius: 18px !important;
+  position: relative !important;
 }
 
-/* تصویر خودش تمام دکمه باشد */
+/* تصویر داخل دکمه */
 .tools-left button.tool img,
 .tools-right button.tool img {
   display: block !important;
@@ -456,24 +444,58 @@ main {
   height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
+  flex: 1 1 auto !important;
   object-fit: contain !important;
+  border: none !important;
+  border-radius: 15px !important;
   padding: 0 !important;
   margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 18px !important;
+  position: relative;
+  z-index: 1;
+  filter:
+    drop-shadow(0 0 7px white)
+    drop-shadow(0 0 12px var(--glow, #b34cff));
 }
 
-/* حذف قاب و لایه اضافه */
+/* نور متحرک کریستالی */
 .tools-left button.tool::before,
-.tools-left button.tool::after,
-.tools-right button.tool::before,
-.tools-right button.tool::after {
-  display: none !important;
-  content: none !important;
+.tools-right button.tool::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255,255,255,.3) 45%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: crystal-shine 5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
 }
 
-/* اندازه در حالت افقی */
+/* فشرده شدن هنگام لمس */
+.tools-left button.tool:active,
+.tools-right button.tool:active {
+  transform: translateY(5px) scale(.96) !important;
+  filter: brightness(1.4);
+  box-shadow:
+    0 2px 0 rgba(30,10,75,.8),
+    0 0 30px var(--glow),
+    inset 0 2px 12px rgba(255,255,255,.3) !important;
+}
+
+/* رنگ نور اختصاصی */
+.art-tool { --glow: #b34cff; --hue: 275; }
+.video-tool { --glow: #28cfff; --hue: 195; }
+.music-tool { --glow: #ff42c8; --hue: 325; }
+.chat-tool { --glow: #35caff; --hue: 195; }
+.doctor-tool { --glow: #54ff9a; --hue: 135; }
+.nurse-tool { --glow: #ff70cf; --hue: 325; }
+
+/* اندازه کمی بزرگ‌تر در موبایل افقی */
 @media (max-width: 1000px) and (orientation: landscape) {
   .tools-left button.tool,
   .tools-right button.tool {
@@ -481,13 +503,11 @@ main {
     height: 88px !important;
     min-width: 84px !important;
     min-height: 88px !important;
+    max-width: 84px !important;
     max-height: 88px !important;
     flex: 0 0 88px !important;
   }
 }
- 
-
-
 </style>
 </head>
 <body>
@@ -531,13 +551,11 @@ main {
  <aside class="tools-right">
   <button class="tool right doctor-tool" onclick="openWorkspace('doctor')">
     <img class="tool-character-image" src="./doctor-ai.png" alt="دکتر هوشمند">
-    <span>دکتر هوشمند</span>
-  </button>
+</button>
 
-  <button class="tool right nurse-tool" onclick="openWorkspace('nurse')">
+<button class="tool right nurse-tool" onclick="openWorkspace('nurse')">
     <img class="tool-character-image" src="./nurse-ai.png" alt="پرستار هوشمند">
-    <span>پرستار هوشمند</span>
-  </button>
+</button>
  </aside>
  <section class="chatbar">
   <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت">🎙</button>
