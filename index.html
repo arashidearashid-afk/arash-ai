@@ -436,8 +436,7 @@ flex: 0 0 76px !important;
   overflow: hidden !important;
   position: relative !important;
 }
-
-/* تصویر داخل دکمه */
+/* تصویر تمام فضای دکمه را پر کند */
 .tools-left button.tool img,
 .tools-right button.tool img {
   display: block !important;
@@ -445,18 +444,16 @@ flex: 0 0 76px !important;
   height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
-  flex: 1 1 auto !important;;
- object-fit: cover !important;
+  object-fit: cover !important;
+  flex: 1 1 auto !important;
   border: none !important;
-  border-radius: 15px !important;
   padding: 0 !important;
   margin: 0 !important;
-  position: relative;
+  border-radius: 18px !important;
+  position: relative !important;
   z-index: 1;
-  filter:
-    drop-shadow(0 0 7px white)
-    drop-shadow(0 0 12px var(--glow, #b34cff));
 }
+
 
 /* نور متحرک کریستالی */
 .tools-left button.tool::before,
