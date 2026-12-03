@@ -129,7 +129,44 @@ background-repeat:no-repeat;
     align-self: center !important;
   }
 }
-  
+/* تصاویر شخصیت‌های دکمه‌ها */
+.tool-character-image {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 14px;
+  filter: drop-shadow(0 0 9px var(--glow));
+  transition: .25s ease;
+}
+
+/* ظاهر شیشه‌ای */
+.tool {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transform-style: preserve-3d;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+/* افکت لمس */
+.tool:active {
+  transform: scale(.94);
+  box-shadow: 0 0 30px var(--glow),
+              inset 0 0 20px rgba(255,255,255,.2);
+}
+
+/* رنگ اختصاصی */
+.tool[onclick*="music"] { --hue: 275; }
+.tool[onclick*="chat"] { --hue: 195; }
+.doctor-tool { --hue: 135; }
+.nurse-tool { --hue: 325; }
+
+/* اندازه موبایل */
+@media(max-width:700px) {
+  .tool-character-image {
+    width: 42px;
+    height: 42px;
+  }
+}  
   
 
 </style>
