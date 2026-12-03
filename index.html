@@ -506,6 +506,87 @@ flex: 0 0 76px !important;
     flex: 0 0 88px !important;
   }
 }
+ 
+/* گالری پایین؛ هولوگرام شناور کریستالی */
+.bottom-gallery {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(5px, 1vw, 14px);
+}
+
+.bottom-gallery .thumb {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: clamp(42px, 8vw, 95px);
+  height: clamp(40px, 8vh, 72px);
+  padding: 0;
+  border: 1px solid rgba(190, 225, 255, .75);
+  border-radius: 16px;
+  background: linear-gradient(145deg,
+    rgba(255,255,255,.22),
+    rgba(80,35,150,.48),
+    rgba(15,30,75,.8));
+  box-shadow:
+    0 5px 0 rgba(20,10,55,.65),
+    0 0 13px rgba(90,190,255,.35),
+    inset 0 1px 8px rgba(255,255,255,.35);
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+
+/* درخشش متحرک */
+.bottom-gallery .thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255,255,255,.28) 48%,
+    transparent 68%
+  );
+  transform: translateX(-120%);
+  animation: gallery-shine 5s ease-in-out infinite;
+}
+
+@keyframes gallery-shine {
+  0%, 65% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* افکت لمس */
+.bottom-gallery .thumb:active {
+  transform: translateY(4px) scale(.94);
+  filter: brightness(1.4);
+  box-shadow:
+    0 1px 0 rgba(20,10,55,.7),
+    0 0 25px rgba(100,190,255,.85),
+    inset 0 3px 12px rgba(255,255,255,.4);
+}
+
+.bottom-gallery .thumb.upload {
+  background: linear-gradient(145deg,
+    rgba(100,35,180,.8),
+    rgba(25,15,85,.9));
+  border-color: rgba(210,160,255,.9);
+}
+
+@media (max-width: 700px) {
+  .bottom-gallery .thumb {
+    border-radius: 11px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .bottom-gallery .thumb {
+    height: 40px;
+  }
+}
+ 
 </style>
 </head>
 <body>
