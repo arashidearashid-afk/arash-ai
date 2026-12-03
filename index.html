@@ -483,30 +483,57 @@ main {
     }
 }
 
+/* نمایش مناسب در موبایل عمودی */
+@media (max-width: 600px) and (orientation: portrait) {
+    .tool-art-image,
+    .tool-video-image {
+        width: 72px;
+        max-height: 80px;
+    }
+
+    .tool img {
+        max-width: 100%;
+        max-height: 80px;
+    }
+}
+
 /* نمایش مناسب در موبایل افقی */
 @media (max-height: 500px) and (orientation: landscape) {
     .tools-left .tool,
     .tools-right .tool,
     .tool {
-        min-height: 68px;
+        min-height: 82px !important;
         padding: 4px;
     }
 
     .tool-character-image {
-        width: 58px;
-        max-height: 62px;
+        width: 70px !important;
+        max-height: 76px !important;
     }
 
     .tool-art-image,
     .tool-video-image {
-        width: 64px;
-        max-height: 66px;
+        width: 82px !important;
+        max-height: 82px !important;
     }
 
     .tool img {
-        max-height: 66px;
+        max-height: 82px !important;
+    }
+
+    .art-tool,
+    .video-tool {
+        width: 82px !important;
+        height: 82px !important;
+        min-width: 82px !important;
+        min-height: 82px !important;
+        flex-basis: 82px !important;
     }
 }
+ 
+
+
+  
  
 </style>
 </head>
