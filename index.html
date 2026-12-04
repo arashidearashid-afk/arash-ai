@@ -772,94 +772,86 @@ main{
 }
 
 
-/* Seven gallery frames — castle-inspired crystal glass finish.
-   The artwork inside each frame and the existing gallery layout stay unchanged. */
-@keyframes galleryFrameNeon {
-  0%,100% { filter:hue-rotate(0deg); opacity:.58; }
-  50% { filter:hue-rotate(115deg); opacity:.9; }
+/* Stronger, clearly visible crystal frames for the seven existing gallery tiles */
+@keyframes galleryFramePulse {
+  0%,100% { filter:hue-rotate(0deg) brightness(1); }
+  50% { filter:hue-rotate(100deg) brightness(1.35); }
 }
 .bottom-gallery .thumb {
   position:relative!important;
-  isolation:isolate!important;
-  box-sizing:border-box!important;
-  padding:4px!important;
-  border:2px solid transparent!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:5px!important;
+  border:3px solid transparent!important;
   border-radius:17px!important;
   background:
-    linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.045) 38%,rgba(8,5,30,.58)) padding-box,
-    linear-gradient(135deg,#f5eaff 0%,#9b65ff 18%,#42dfff 38%,#ff65d4 58%,#83ffd5 78%,#e8caff 100%) border-box!important;
+    linear-gradient(145deg,rgba(255,255,255,.28),rgba(22,9,65,.58)) padding-box,
+    linear-gradient(135deg,#fff1ff,#b66aff 18%,#45eaff 38%,#ff58d4 58%,#8dffdb 78%,#fff0bd) border-box!important;
   box-shadow:
-    0 6px 0 rgba(4,2,24,.78),
-    0 9px 16px rgba(0,0,0,.4),
-    0 0 14px color-mix(in srgb,var(--glow) 72%,transparent),
-    0 0 30px color-mix(in srgb,var(--glow) 42%,transparent),
-    inset 0 2px 3px rgba(255,255,255,.78),
-    inset 0 -6px 10px rgba(0,0,0,.3)!important;
-  transform:perspective(700px) rotateX(2deg)!important;
-  transform-style:preserve-3d!important;
+    0 5px 0 rgba(5,2,28,.9),
+    0 8px 18px rgba(0,0,0,.5),
+    0 0 10px #d66bff,
+    0 0 22px rgba(76,220,255,.8),
+    0 0 34px rgba(211,82,255,.48),
+    inset 0 2px 5px rgba(255,255,255,.9),
+    inset 0 -5px 9px rgba(0,0,0,.42)!important;
+  transform:perspective(650px) rotateX(3deg)!important;
   transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
-  overflow:hidden!important;
+  overflow:visible!important;
 }
 .bottom-gallery .thumb::before {
   content:""!important;
   position:absolute!important;
-  inset:-3px!important;
-  z-index:0!important;
-  border:1px solid rgba(255,255,255,.72)!important;
-  border-radius:inherit!important;
-  background:conic-gradient(from 25deg,#b96aff,#55dcff,#ff72d5,#8bffda,#ffe2a8,#b96aff)!important;
-  opacity:.64!important;
-  filter:blur(8px)!important;
-  animation:galleryFrameNeon 6s ease-in-out infinite!important;
+  inset:-4px!important;
+  z-index:-1!important;
+  border-radius:20px!important;
+  background:conic-gradient(#ff63d8,#58eaff,#b978ff,#8dffbd,#ffe08a,#ff63d8)!important;
+  opacity:.9!important;
+  filter:blur(9px)!important;
+  animation:galleryFramePulse 5s ease-in-out infinite!important;
   pointer-events:none!important;
 }
 .bottom-gallery .thumb::after {
   content:""!important;
   position:absolute!important;
   inset:2px!important;
-  z-index:2!important;
-  border:1px solid rgba(255,255,255,.42)!important;
-  border-radius:12px!important;
-  background:
-    linear-gradient(135deg,rgba(255,255,255,.22),transparent 25%,transparent 72%,rgba(175,210,255,.13))!important;
-  box-shadow:inset 0 1px 3px rgba(255,255,255,.38),inset 0 -3px 7px rgba(0,0,0,.2)!important;
+  z-index:3!important;
+  border:1px solid rgba(255,255,255,.78)!important;
+  border-radius:10px!important;
+  box-shadow:inset 0 0 8px rgba(255,255,255,.48),0 0 8px rgba(255,255,255,.25)!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 30%,transparent 72%,rgba(154,220,255,.18))!important;
   pointer-events:none!important;
 }
 .bottom-gallery .thumb img {
   position:relative!important;
-  z-index:1!important;
+  z-index:2!important;
   display:block!important;
   width:100%!important;
   height:100%!important;
   border:0!important;
-  border-radius:10px!important;
+  border-radius:8px!important;
   object-fit:cover!important;
   object-position:center!important;
   filter:none!important;
 }
 .bottom-gallery .thumb:active {
-  transform:perspective(700px) rotateX(0deg) translateY(5px) scale(.95)!important;
-  filter:brightness(1.16)!important;
+  transform:perspective(650px) translateY(5px) scale(.94)!important;
+  filter:brightness(1.22)!important;
   box-shadow:
-    0 1px 0 rgba(4,2,24,.9),
-    0 3px 9px rgba(0,0,0,.42),
-    0 0 25px var(--glow),
-    0 0 44px color-mix(in srgb,var(--glow) 72%,transparent),
-    inset 0 4px 14px rgba(255,255,255,.62)!important;
+    0 1px 0 rgba(5,2,28,.95),
+    0 2px 8px rgba(0,0,0,.5),
+    0 0 22px #fff,
+    0 0 36px #56eaff,
+    0 0 48px #d65bff,
+    inset 0 5px 14px rgba(255,255,255,.72)!important;
 }
-.bottom-gallery .thumb.upload {
-  font-size:34px!important;
-  text-shadow:0 0 9px #fff,0 0 20px var(--glow)!important;
-}
+.bottom-gallery .thumb.upload { text-shadow:0 0 10px #fff,0 0 24px #d65bff!important; }
 @media(max-width:700px) and (orientation:portrait) {
-  .bottom-gallery .thumb { padding:3px!important; border-radius:14px!important; }
-  .bottom-gallery .thumb::after { border-radius:9px!important; }
-  .bottom-gallery .thumb img { border-radius:7px!important; }
+  .bottom-gallery .thumb {padding:4px!important;border-width:2px!important;border-radius:14px!important;}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px) {
-  .bottom-gallery .thumb { padding:2px!important; border-radius:12px!important; }
-  .bottom-gallery .thumb::after { border-radius:8px!important; }
-  .bottom-gallery .thumb img { border-radius:6px!important; }
+  .bottom-gallery .thumb {padding:3px!important;border-width:2px!important;border-radius:12px!important;}
 }
 
 </style>
