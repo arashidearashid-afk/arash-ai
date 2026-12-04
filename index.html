@@ -734,6 +734,81 @@ flex: 0 0 76px !important;
 
 
     
+
+/* ===== ARASH AI: final responsive crystal-tool corrections ===== */
+.tool,
+.tools-left button.tool,
+.tools-right button.tool {
+  animation: none !important;
+  filter: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateZ(0);
+  will-change: transform, box-shadow;
+}
+.tools-left button.tool img,
+.tools-right button.tool img,
+.tool-character-image,
+.tool-art-image,
+.tool-video-image {
+  object-fit: contain !important;
+  filter: drop-shadow(0 0 7px rgba(255,255,255,.55))
+          drop-shadow(0 0 10px var(--glow, #b34cff)) !important;
+}
+@keyframes toolCrystalGlow {
+  0%,100% {
+    box-shadow: 0 5px 0 rgba(30,10,75,.72),
+      0 0 15px var(--glow, #b34cff),
+      0 0 25px color-mix(in srgb, var(--glow, #b34cff) 38%, transparent),
+      inset 0 1px 6px rgba(255,255,255,.38);
+  }
+  50% {
+    box-shadow: 0 5px 0 rgba(30,10,75,.72),
+      0 0 22px var(--glow, #b34cff),
+      0 0 34px color-mix(in srgb, var(--glow, #b34cff) 48%, transparent),
+      inset 0 1px 8px rgba(255,255,255,.48);
+  }
+}
+.tools-left button.tool,
+.tools-right button.tool {
+  animation: toolCrystalGlow 4.5s ease-in-out infinite !important;
+}
+.tools-left button.tool:active,
+.tools-right button.tool:active {
+  animation: none !important;
+  transform: translateY(4px) scale(.96) !important;
+  filter: brightness(1.22) !important;
+  box-shadow: 0 1px 0 rgba(30,10,75,.8),
+    0 0 30px var(--glow, #c45cff),
+    0 0 42px color-mix(in srgb, var(--glow, #c45cff) 55%, transparent),
+    inset 0 2px 12px rgba(255,255,255,.35) !important;
+}
+@media (max-width: 1000px) and (orientation: landscape) {
+  .tools-left, .tools-right {
+    gap: clamp(4px, 1.3vh, 9px) !important;
+    justify-content: center !important;
+  }
+  .tools-left button.tool, .tools-right button.tool {
+    width: clamp(54px, 17vh, 78px) !important;
+    height: clamp(54px, 17vh, 78px) !important;
+    min-width: clamp(54px, 17vh, 78px) !important;
+    min-height: clamp(54px, 17vh, 78px) !important;
+    max-width: clamp(54px, 17vh, 78px) !important;
+    max-height: clamp(54px, 17vh, 78px) !important;
+    flex: 0 0 clamp(54px, 17vh, 78px) !important;
+  }
+  .tools-left button.tool img, .tools-right button.tool img {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+  }
+}
+@media (hover: none) {
+  .tools-left button.tool:hover, .tools-right button.tool:hover {
+    transform: none !important;
+  }
+}
+
 </style>
 </head>
 <body>
