@@ -538,6 +538,42 @@ main{position:absolute;inset:74px 0 0;display:grid;direction:ltr;grid-template-c
   }
 }
 
+
+/* Wider tool columns: let all six buttons use a genuinely larger frame */
+main{
+  grid-template-columns:minmax(120px,min(22vw,210px)) minmax(0,1fr) minmax(120px,min(22vw,210px))!important;
+  column-gap:clamp(3px,.8vw,10px)!important;
+}
+.tools-left,.tools-right{
+  width:100%!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  gap:clamp(8px,1.3vh,14px)!important;
+}
+.tools-left .tool,.tools-right .tool{
+  width:100%!important;
+  height:clamp(100px,14vh,124px)!important;
+  max-height:124px!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  main{
+    grid-template-columns:minmax(120px,34vw) minmax(0,1fr) minmax(120px,34vw)!important;
+  }
+  .tools-left .tool,.tools-right .tool{
+    height:clamp(96px,12vh,108px)!important;
+    max-height:108px!important;
+  }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  main{
+    grid-template-columns:minmax(120px,22vw) minmax(0,1fr) minmax(120px,22vw)!important;
+  }
+  .tools-left .tool,.tools-right .tool{
+    height:clamp(64px,18vh,84px)!important;
+    max-height:84px!important;
+  }
+}
+
 </style>
 </head>
 <body>
