@@ -868,7 +868,26 @@ flex: 0 0 76px !important;
     height: clamp(36px, 10vh, 54px) !important;
     max-width: 58px !important;
   }
-                        }
+  /* اندازه و ظاهر نوار تصاویر در حالت افقی */
+@media (max-width: 1000px) and (orientation: landscape) {
+  .bottom-gallery .thumb {
+    height: clamp(42px, 12vh, 62px) !important;
+    max-width: 68px !important;
+  }
+}
+
+/* دکمه انتخاب عکس شخصی */
+.bottom-gallery .thumb.upload {
+  color: white !important;
+  font-size: 38px !important;
+  font-weight: 300 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-shadow:
+    0 0 8px #d45cff,
+    0 0 18px #a000ff !important;
+ }                      }
 </style>
 </head>
 <body>
