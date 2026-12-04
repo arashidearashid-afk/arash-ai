@@ -586,6 +586,218 @@ flex: 0 0 76px !important;
     height: 40px;
   }
 }
+
+/* =====================================
+   ARASH AI - هفت خانه هولوگرامی پایین
+   ===================================== */
+
+.bottom-gallery {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 78px !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+
+  gap: clamp(4px, 1.2vw, 11px) !important;
+  padding: 5px clamp(5px, 2vw, 16px) !important;
+
+  overflow: visible !important;
+  direction: ltr !important;
+  z-index: 20 !important;
+}
+
+/* قاب کریستالی هر هفت خانه */
+.bottom-gallery .thumb {
+  position: relative !important;
+  isolation: isolate !important;
+
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  max-width: 82px !important;
+
+  height: clamp(49px, 8vw, 76px) !important;
+  aspect-ratio: 1 / 1 !important;
+
+  box-sizing: border-box !important;
+  padding: 3px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  border: 1px solid rgba(220, 235, 255, .8) !important;
+  border-radius: 17px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.28),
+      rgba(100,65,190,.35),
+      rgba(12,20,65,.82)
+    ) !important;
+
+  box-shadow:
+    0 5px 0 rgba(15,8,45,.75),
+    0 0 13px rgba(100,170,255,.45),
+    inset 0 1px 7px rgba(255,255,255,.5),
+    inset 0 -4px 9px rgba(10,5,45,.45) !important;
+
+  cursor: pointer;
+  overflow: hidden !important;
+
+  animation: galleryFloat 4s ease-in-out infinite;
+  transition:
+    transform .16s ease,
+    box-shadow .2s ease,
+    border-color .2s ease !important;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* نور نئونی متغیر فقط روی قاب */
+.bottom-gallery .thumb::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 2;
+  pointer-events: none;
+
+  border: 2px solid rgba(160,210,255,.7);
+  border-radius: 15px;
+
+  box-shadow:
+    0 0 8px rgba(100,180,255,.6),
+    inset 0 0 8px rgba(160,200,255,.25);
+
+  animation: galleryNeon 9s linear infinite;
+}
+
+/* انعکاس شیشه‌ای */
+.bottom-gallery .thumb::after {
+  content: "";
+  position: absolute;
+  top: -70%;
+  left: -70%;
+  width: 45%;
+  height: 220%;
+  z-index: 3;
+
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,.22),
+    transparent
+  );
+
+  transform: rotate(25deg);
+  animation: galleryShine 6s ease-in-out infinite;
+}
+
+/* عکس داخل خانه؛ بدون فیلتر رنگی */
+.bottom-gallery .thumb img {
+  position: relative;
+  z-index: 1;
+
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+
+  object-fit: contain !important;
+  object-position: center !important;
+
+  border-radius: 12px;
+  filter: none !important;
+}
+
+/* لمس: فرو رفتن دکمه */
+.bottom-gallery .thumb:active {
+  animation-play-state: paused !important;
+  transform: translateY(4px) scale(.96) !important;
+
+  box-shadow:
+    0 1px 0 rgba(15,8,45,.8),
+    0 0 25px rgba(130,100,255,.9),
+    inset 0 4px 12px rgba(255,255,255,.35),
+    inset 0 0 16px rgba(100,160,255,.4) !important;
+}
+
+/* حرکت شناور */
+@keyframes galleryFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* تغییر رنگ نور قاب */
+@keyframes galleryNeon {
+  0% {
+    filter: hue-rotate(0deg);
+    opacity: .7;
+  }
+  50% {
+    filter: hue-rotate(180deg);
+    opacity: 1;
+  }
+  100% {
+    filter: hue-rotate(360deg);
+    opacity: .7;
+  }
+}
+
+/* انعکاس نور روی شیشه */
+@keyframes galleryShine {
+  0%, 65% { left: -70%; }
+  100% { left: 140%; }
+}
+
+/* موبایل عمودی */
+@media (max-width: 700px) {
+  .bottom-gallery {
+    bottom: 64px !important;
+    gap: 4px !important;
+    padding: 5px 5px !important;
+  }
+
+  .bottom-gallery .thumb {
+    height: clamp(48px, 13vw, 64px) !important;
+    max-width: 64px !important;
+    border-radius: 13px !important;
+  }
+
+  .bottom-gallery .thumb img {
+    border-radius: 9px;
+  }
+}
+
+/* موبایل افقی */
+@media (max-height: 560px) and (orientation: landscape) {
+  .bottom-gallery {
+    bottom: 55px !important;
+    gap: 5px !important;
+    padding: 2px 8px !important;
+  }
+
+  .bottom-gallery .thumb {
+    height: clamp(38px, 11vh, 52px) !important;
+    max-width: 58px !important;
+    border-radius: 11px !important;
+  }
+}
+
+/* جلوگیری از بزرگ شدن ناخواسته در لمس */
+@media (hover: none) {
+  .bottom-gallery .thumb:hover {
+    transform: none;
+  }
+ }
  
 </style>
 </head>
