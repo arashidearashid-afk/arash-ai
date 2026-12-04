@@ -344,25 +344,24 @@ main{position:absolute;inset:74px 0 0;display:grid;direction:ltr;grid-template-c
 }
 
 
-/* Keep all six tool buttons exactly equal in size in portrait and landscape */
+/* Final responsive sizing: keep all six crystal buttons readable and consistent */
 .tools-left,.tools-right{
   align-items:center!important;
   justify-items:center!important;
 }
 .tools-left .tool,.tools-right .tool{
   box-sizing:border-box!important;
-  width:82px!important;
-  height:82px!important;
-  min-width:82px!important;
-  min-height:82px!important;
-  max-width:82px!important;
-  max-height:82px!important;
-  flex:0 0 82px!important;
-  padding:4px!important;
-  border-radius:19px!important;
+  width:clamp(96px,10vw,112px)!important;
+  height:clamp(96px,12vh,112px)!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:112px!important;
+  flex:0 0 auto!important;
+  padding:5px!important;
+  border-radius:21px!important;
 }
-.tools-left{gap:9px!important}
-.tools-right{gap:9px!important}
+.tools-left,.tools-right{gap:8px!important}
 .tool>img{
   width:100%!important;
   height:calc(100% - 21px)!important;
@@ -370,63 +369,76 @@ main{position:absolute;inset:74px 0 0;display:grid;direction:ltr;grid-template-c
   object-fit:contain!important;
 }
 .tool-label{
-  flex:0 0 17px!important;
-  height:17px!important;
-  line-height:17px!important;
-  font-size:11px!important;
+  flex:0 0 18px!important;
+  height:18px!important;
+  line-height:18px!important;
+  font-size:12px!important;
 }
 @media(max-width:700px) and (orientation:portrait){
-  main{
-    grid-template-columns:minmax(86px,25vw) minmax(0,1fr) minmax(86px,25vw)!important;
-  }
   .tools-left,.tools-right{
     display:flex!important;
     flex-direction:column!important;
     justify-content:center!important;
-    gap:9px!important;
+    gap:8px!important;
     min-width:0!important;
     overflow:visible!important;
   }
   .tools-left .tool,.tools-right .tool{
-    width:82px!important;height:82px!important;
-    min-width:82px!important;min-height:82px!important;
-    max-width:82px!important;max-height:82px!important;
-    flex:0 0 82px!important;
+    width:min(100%,90px)!important;
+    height:clamp(84px,11vh,94px)!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-height:94px!important;
+    flex:0 0 auto!important;
   }
+  .tool-label{font-size:clamp(10px,2.8vw,12px)!important}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  main{
+    grid-template-columns:minmax(0,24vw) minmax(0,1fr) minmax(0,19vw)!important;
+    grid-template-rows:minmax(0,1fr) 47px!important;
+    column-gap:3px!important;
+  }
   .tools-left{
     display:grid!important;
-    grid-template-columns:repeat(2,82px)!important;
-    grid-template-rows:repeat(2,82px)!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:repeat(2,minmax(0,1fr))!important;
     justify-content:center!important;
     align-content:center!important;
-    gap:8px!important;
+    justify-items:center!important;
+    align-items:center!important;
+    gap:6px!important;
+    padding:5px 2px!important;
+    height:100%!important;
   }
   .tools-right{
     display:grid!important;
-    grid-template-columns:82px!important;
-    grid-template-rows:repeat(2,82px)!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:repeat(2,minmax(0,1fr))!important;
     justify-content:center!important;
     align-content:center!important;
-    gap:8px!important;
+    justify-items:center!important;
+    align-items:center!important;
+    gap:6px!important;
+    padding:5px 2px!important;
+    height:100%!important;
   }
   .tools-left .tool,.tools-right .tool{
-    width:82px!important;height:82px!important;
-    min-width:82px!important;min-height:82px!important;
-    max-width:82px!important;max-height:82px!important;
+    width:min(100%,94px)!important;
+    height:clamp(70px,21vh,86px)!important;
+    max-width:94px!important;
+    max-height:86px!important;
+    min-width:0!important;
+    min-height:0!important;
     flex:none!important;
+    padding:3px!important;
   }
+  .tool-label{font-size:clamp(10px,1.9vh,12px)!important}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:380px){
-  .tools-left,.tools-right{gap:5px!important}
-  .tools-left{grid-template-columns:repeat(2,76px)!important;grid-template-rows:repeat(2,76px)!important}
-  .tools-right{grid-template-columns:76px!important;grid-template-rows:repeat(2,76px)!important}
   .tools-left .tool,.tools-right .tool{
-    width:76px!important;height:76px!important;
-    min-width:76px!important;min-height:76px!important;
-    max-width:76px!important;max-height:76px!important;
-    flex:none!important;
+    height:clamp(64px,19vh,74px)!important;
+    max-height:74px!important;
   }
 }
 
@@ -645,9 +657,28 @@ function openWorkspace(key) {
       </div>`;
 
   } else if (['art','video','music','chat','doctor','nurse'].includes(key)) {
-    content.innerHTML = `<textarea rows="4" placeholder="اینجا بنویسید..."></textarea><br><br>
-      <button class="back" style="position:static"
-      onclick="alert('برای اجرای هوش مصنوعی باید سرویس مربوط متصل شود')">شروع</button>`;
+    const placeholders = {
+      art: 'توضیح تصویر یا صحنه انیمیشنی دلخواهت را بنویس...',
+      video: 'ایده و جزئیات فیلم موردنظر را بنویس...',
+      music: 'سبک، حال‌وهوا و سازهای موسیقی دلخواهت را بنویس...',
+      chat: 'پیامت را بنویس...',
+      doctor: 'سؤال عمومی سلامتت را بنویس...',
+      nurse: 'درباره مراقبت عمومی یا کمک‌های اولیه سؤال کن...'
+    };
+    content.innerHTML = `
+      <textarea id="workspacePrompt" rows="4" placeholder="${placeholders[key]}" style="width:min(600px,90vw);"></textarea>
+      ${key === 'chat' ? `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
+          <select id="chatMode" style="padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff">
+            <option value="chat">گفتگو</option><option value="translate">ترجمه</option>
+          </select>
+          <select id="translateTarget" style="padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff">
+            <option value="English">English</option><option value="Persian">فارسی</option><option value="Spanish">Español</option><option value="Arabic">العربية</option><option value="German">Deutsch</option><option value="French">Français</option>
+          </select>
+        </div>` : ''}
+      <button id="workspaceRun" class="back" style="position:static;margin:8px">شروع</button>
+      <div id="workspaceResult" style="width:min(700px,90vw);max-height:35vh;overflow:auto;white-space:pre-wrap;line-height:1.9;color:#fff;text-align:center"></div>`;
+    document.getElementById('workspaceRun').addEventListener('click', () => runWorkspaceTool(key));
 
   } else if (key === 'premium') {
     content.innerHTML = '<p>◇ اشتراک ویژه برای قابلیت‌های پیشرفته</p><p>دسترسی رایگان مالک باید با احراز هویت امن سمت سرور انجام شود.</p>';
@@ -676,11 +707,55 @@ function toggleMic(){
   recognition.start();
  }else if(micOn){micOn=false;wave.classList.remove('active');document.getElementById('mic').textContent='🎙';alert('مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند.')}
 }
-function sendChat(){
- const value=document.getElementById('chatInput').value.trim();if(!value)return;
- openWorkspace('chat');content.innerHTML='<p>پیام شما:</p><p>'+escapeHtml(value)+'</p><p>برای پاسخ هوشمند باید سرویس گفتگو متصل شود.</p>';
+async function requestARASH(action, prompt, targetLanguage=''){
+ const response=await fetch('/api',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({action,prompt,targetLanguage})
+ });
+ let data;
+ try{data=await response.json()}catch(_){throw new Error('پاسخ سرور قابل خواندن نیست.')}
+ if(!response.ok||data.success===false)throw new Error(data.error||'ارتباط با ARASH AI ناموفق بود.');
+ return data;
 }
-function escapeHtml(value){return value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+async function runWorkspaceTool(key){
+ const prompt=document.getElementById('workspacePrompt')?.value.trim();
+ const output=document.getElementById('workspaceResult');
+ const button=document.getElementById('workspaceRun');
+ if(!prompt){if(output)output.textContent='ابتدا متن درخواست را وارد کن.';return}
+ if(button)button.disabled=true;
+ if(output)output.textContent='در حال پردازش درخواست...';
+ try{
+  if(key==='video'||key==='music'){
+   throw new Error(key==='video'?'موتور تولید ویدئو هنوز به سرور متصل نشده است.':'موتور تولید موسیقی هنوز به سرور متصل نشده است.');
+  }
+  let action=key==='art'?'image':(key==='chat'?(document.getElementById('chatMode')?.value||'chat'):'chat');
+  let promptToSend=prompt;
+  if(key==='doctor')promptToSend='به‌عنوان راهنمای اطلاعات عمومی سلامت، با احتیاط پاسخ بده، تشخیص قطعی یا تجویز دارو نده و در موارد اورژانسی مراجعه فوری را توصیه کن. پرسش: '+prompt;
+  if(key==='nurse')promptToSend='به‌عنوان راهنمای مراقبت عمومی و کمک‌های اولیه، پاسخ ایمن و روشن بده و در موارد خطر توصیه به دریافت کمک پزشکی فوری کن. پرسش: '+prompt;
+  const target=document.getElementById('translateTarget')?.value||'English';
+  const data=await requestARASH(action,promptToSend,target);
+  if(action==='image'){
+   const src=data.image||data.imageUrl||data.result;
+   if(!src)throw new Error('تصویری از سرور دریافت نشد.');
+   output.textContent='';
+   const img=document.createElement('img');img.src=src;img.alt='تصویر ساخته‌شده با ARASH AI';img.style.cssText='display:block;max-width:100%;max-height:32vh;margin:12px auto;border-radius:16px';
+   output.appendChild(img);
+  }else{
+   output.textContent=data.reply||data.translation||data.result||'پاسخی دریافت نشد.';
+  }
+ }catch(error){if(output)output.textContent='خطا: '+error.message}
+ finally{if(button)button.disabled=false}
+}
+async function sendChat(){
+ const input=document.getElementById('chatInput');
+ const value=input?.value.trim();if(!value)return;
+ input.value='';
+ openWorkspace('chat');
+ const prompt=document.getElementById('workspacePrompt');
+ if(prompt)prompt.value=value;
+ await runWorkspaceTool('chat');
+}
 let musicOn=false,audioCtx=null,osc=null,gain=null;
 function toggleMusic(){
  if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return}
