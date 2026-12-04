@@ -442,6 +442,102 @@ main{position:absolute;inset:74px 0 0;display:grid;direction:ltr;grid-template-c
   }
 }
 
+
+/* Final tool finish: remove the separate-looking colored rim and let each
+   crystal button occupy its available frame area. Keep each tool's own hue. */
+@keyframes toolNeonShift{
+  0%,100%{opacity:.42}
+  50%{opacity:.82}
+}
+.tools-left,.tools-right{
+  width:100%!important;
+  min-width:0!important;
+}
+.tools-left .tool,.tools-right .tool{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  height:clamp(88px,13vh,116px)!important;
+  max-height:116px!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:3px!important;
+  gap:0!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:20px!important;
+  background:
+    radial-gradient(ellipse at 18% 7%,rgba(255,255,255,.38),transparent 40%),
+    linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.045) 34%,rgba(15,8,42,.36) 100%)!important;
+  box-shadow:
+    0 7px 0 rgba(5,2,24,.76),
+    0 10px 20px rgba(0,0,0,.36),
+    0 0 16px color-mix(in srgb,var(--glow) 58%,transparent),
+    0 0 32px color-mix(in srgb,var(--glow) 38%,transparent),
+    inset 0 2px 3px rgba(255,255,255,.7),
+    inset 0 -6px 12px rgba(0,0,0,.28)!important;
+}
+.tools-left .tool>img,.tools-right .tool>img{
+  width:100%!important;
+  height:calc(100% - 18px)!important;
+  max-width:100%!important;
+  max-height:calc(100% - 18px)!important;
+  min-height:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  filter:drop-shadow(0 0 5px rgba(255,255,255,.34))!important;
+}
+.tools-left .tool .tool-label,.tools-right .tool .tool-label{
+  position:absolute!important;
+  left:2px!important;
+  right:2px!important;
+  bottom:2px!important;
+  width:auto!important;
+  height:17px!important;
+  line-height:17px!important;
+  flex:none!important;
+  border-radius:0 0 15px 15px!important;
+  background:linear-gradient(180deg,transparent,rgba(5,3,22,.72))!important;
+  font-size:clamp(10px,1.8vw,12px)!important;
+  font-weight:900!important;
+  text-shadow:0 1px 3px #000,0 0 7px var(--glow)!important;
+}
+.tools-left .tool::after,.tools-right .tool::after{
+  inset:-16%!important;
+  opacity:.7!important;
+  filter:blur(10px)!important;
+  animation:crystalOrbit 8s linear infinite,toolNeonShift 3.8s ease-in-out infinite!important;
+}
+.tools-left .tool:active,.tools-right .tool:active{
+  transform:perspective(850px) rotateX(0deg) translateY(6px) scale(.96)!important;
+  filter:brightness(1.16)!important;
+  box-shadow:
+    0 1px 0 rgba(5,2,24,.9),
+    0 3px 10px rgba(0,0,0,.42),
+    0 0 28px var(--glow),
+    0 0 48px color-mix(in srgb,var(--glow) 70%,transparent),
+    inset 0 4px 15px rgba(255,255,255,.58)!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .tools-left .tool,.tools-right .tool{
+    width:100%!important;
+    height:clamp(86px,12vh,104px)!important;
+    max-height:104px!important;
+  }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .tools-left .tool,.tools-right .tool{
+    width:100%!important;
+    height:clamp(64px,18vh,84px)!important;
+    max-height:84px!important;
+  }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:380px){
+  .tools-left .tool,.tools-right .tool{
+    height:clamp(58px,17vh,68px)!important;
+    max-height:68px!important;
+  }
+}
+
 </style>
 </head>
 <body>
