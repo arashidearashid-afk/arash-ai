@@ -100,6 +100,59 @@ main{position:absolute;inset:74px 0 0;display:grid;direction:ltr;grid-template-c
 @media(prefers-reduced-motion:reduce){
  .tool,.tool::before,.tool::after,.bottom-gallery .thumb::before,.avatar{animation:none!important}
 }
+
+/* Focused crystal-tool and bottom-gallery refinement */
+.tool{
+  border:1px solid rgba(255,255,255,.32);
+  box-shadow:0 7px 0 rgba(12,5,38,.78),0 0 18px var(--glow),0 0 34px color-mix(in srgb,var(--glow) 42%,transparent),inset 0 1px 9px rgba(255,255,255,.48);
+  animation:neonPulse 3.2s ease-in-out infinite;
+}
+.tool::after{
+  inset:-24%;
+  opacity:.62;
+  filter:blur(10px);
+  background:conic-gradient(from 0deg,transparent 0deg,var(--glow) 48deg,rgba(255,255,255,.95) 76deg,transparent 112deg,var(--glow) 190deg,rgba(255,255,255,.65) 225deg,transparent 270deg);
+}
+.tool img{filter:none!important}
+.tool:active{
+  transform:translateY(5px) scale(.95);
+  box-shadow:0 1px 0 rgba(12,5,38,.9),0 0 28px var(--glow),0 0 48px color-mix(in srgb,var(--glow) 65%,transparent),inset 0 3px 14px rgba(255,255,255,.5);
+}
+.bottom-gallery .thumb{
+  border-color:rgba(255,255,255,.3);
+  box-shadow:0 4px 0 rgba(12,5,38,.72),0 0 15px var(--glow),0 0 28px color-mix(in srgb,var(--glow) 40%,transparent),inset 0 1px 8px rgba(255,255,255,.36);
+}
+.bottom-gallery .thumb::before{opacity:.62;filter:blur(8px)}
+.bottom-gallery .thumb:active{transform:translateY(3px) scale(.96)}
+@media(max-width:700px) and (orientation:portrait){
+  .tools-left button.tool,.tools-right button.tool{
+    width:min(100%,104px);height:clamp(88px,12vh,108px);max-height:108px;
+  }
+  .tool-label{font-size:clamp(10px,2.9vw,12px);height:18px;line-height:18px;flex-basis:18px}
+  .bottom-gallery{height:60px}
+  .bottom-gallery .thumb{height:56px;max-width:80px}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .tools-left button.tool{
+    width:min(100%,104px);height:clamp(54px,17vh,66px);max-height:66px;
+  }
+  .tools-right button.tool{
+    width:min(100%,104px);height:clamp(74px,22vh,90px);max-height:90px;
+  }
+  .tools-left,.tools-right{gap:2px}
+  .tool-label{font-size:clamp(10px,2vh,12px);height:17px;line-height:17px;flex-basis:17px}
+  .chatbar{
+    position:fixed;left:50%;bottom:3px;transform:translateX(-50%);
+    width:min(72%,600px);height:43px;z-index:12;
+  }
+  .bottom-gallery{bottom:51px;height:46px}
+  .bottom-gallery .thumb{height:44px;max-width:96px}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:380px){
+  .tools-left button.tool{height:clamp(48px,15vh,56px)}
+  .tools-right button.tool{height:clamp(66px,20vh,76px)}
+}
+
 </style>
 </head>
 <body>
