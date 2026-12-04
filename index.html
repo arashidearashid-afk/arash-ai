@@ -771,6 +771,97 @@ main{
   .tools-left .art-tool,.tools-left .video-tool{height:clamp(68px,19vh,78px)!important;max-height:78px!important}
 }
 
+
+/* Seven gallery frames — castle-inspired crystal glass finish.
+   The artwork inside each frame and the existing gallery layout stay unchanged. */
+@keyframes galleryFrameNeon {
+  0%,100% { filter:hue-rotate(0deg); opacity:.58; }
+  50% { filter:hue-rotate(115deg); opacity:.9; }
+}
+.bottom-gallery .thumb {
+  position:relative!important;
+  isolation:isolate!important;
+  box-sizing:border-box!important;
+  padding:4px!important;
+  border:2px solid transparent!important;
+  border-radius:17px!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.045) 38%,rgba(8,5,30,.58)) padding-box,
+    linear-gradient(135deg,#f5eaff 0%,#9b65ff 18%,#42dfff 38%,#ff65d4 58%,#83ffd5 78%,#e8caff 100%) border-box!important;
+  box-shadow:
+    0 6px 0 rgba(4,2,24,.78),
+    0 9px 16px rgba(0,0,0,.4),
+    0 0 14px color-mix(in srgb,var(--glow) 72%,transparent),
+    0 0 30px color-mix(in srgb,var(--glow) 42%,transparent),
+    inset 0 2px 3px rgba(255,255,255,.78),
+    inset 0 -6px 10px rgba(0,0,0,.3)!important;
+  transform:perspective(700px) rotateX(2deg)!important;
+  transform-style:preserve-3d!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+  overflow:hidden!important;
+}
+.bottom-gallery .thumb::before {
+  content:""!important;
+  position:absolute!important;
+  inset:-3px!important;
+  z-index:0!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  border-radius:inherit!important;
+  background:conic-gradient(from 25deg,#b96aff,#55dcff,#ff72d5,#8bffda,#ffe2a8,#b96aff)!important;
+  opacity:.64!important;
+  filter:blur(8px)!important;
+  animation:galleryFrameNeon 6s ease-in-out infinite!important;
+  pointer-events:none!important;
+}
+.bottom-gallery .thumb::after {
+  content:""!important;
+  position:absolute!important;
+  inset:2px!important;
+  z-index:2!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  border-radius:12px!important;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.22),transparent 25%,transparent 72%,rgba(175,210,255,.13))!important;
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.38),inset 0 -3px 7px rgba(0,0,0,.2)!important;
+  pointer-events:none!important;
+}
+.bottom-gallery .thumb img {
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  border:0!important;
+  border-radius:10px!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  filter:none!important;
+}
+.bottom-gallery .thumb:active {
+  transform:perspective(700px) rotateX(0deg) translateY(5px) scale(.95)!important;
+  filter:brightness(1.16)!important;
+  box-shadow:
+    0 1px 0 rgba(4,2,24,.9),
+    0 3px 9px rgba(0,0,0,.42),
+    0 0 25px var(--glow),
+    0 0 44px color-mix(in srgb,var(--glow) 72%,transparent),
+    inset 0 4px 14px rgba(255,255,255,.62)!important;
+}
+.bottom-gallery .thumb.upload {
+  font-size:34px!important;
+  text-shadow:0 0 9px #fff,0 0 20px var(--glow)!important;
+}
+@media(max-width:700px) and (orientation:portrait) {
+  .bottom-gallery .thumb { padding:3px!important; border-radius:14px!important; }
+  .bottom-gallery .thumb::after { border-radius:9px!important; }
+  .bottom-gallery .thumb img { border-radius:7px!important; }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px) {
+  .bottom-gallery .thumb { padding:2px!important; border-radius:12px!important; }
+  .bottom-gallery .thumb::after { border-radius:8px!important; }
+  .bottom-gallery .thumb img { border-radius:6px!important; }
+}
+
 </style>
 </head>
 <body>
