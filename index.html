@@ -343,6 +343,93 @@ main{position:absolute;inset:74px 0 0;display:grid;direction:ltr;grid-template-c
   }
 }
 
+
+/* Keep all six tool buttons exactly equal in size in portrait and landscape */
+.tools-left,.tools-right{
+  align-items:center!important;
+  justify-items:center!important;
+}
+.tools-left .tool,.tools-right .tool{
+  box-sizing:border-box!important;
+  width:82px!important;
+  height:82px!important;
+  min-width:82px!important;
+  min-height:82px!important;
+  max-width:82px!important;
+  max-height:82px!important;
+  flex:0 0 82px!important;
+  padding:4px!important;
+  border-radius:19px!important;
+}
+.tools-left{gap:9px!important}
+.tools-right{gap:9px!important}
+.tool>img{
+  width:100%!important;
+  height:calc(100% - 21px)!important;
+  max-height:calc(100% - 21px)!important;
+  object-fit:contain!important;
+}
+.tool-label{
+  flex:0 0 17px!important;
+  height:17px!important;
+  line-height:17px!important;
+  font-size:11px!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  main{
+    grid-template-columns:minmax(86px,25vw) minmax(0,1fr) minmax(86px,25vw)!important;
+  }
+  .tools-left,.tools-right{
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    gap:9px!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  .tools-left .tool,.tools-right .tool{
+    width:82px!important;height:82px!important;
+    min-width:82px!important;min-height:82px!important;
+    max-width:82px!important;max-height:82px!important;
+    flex:0 0 82px!important;
+  }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .tools-left{
+    display:grid!important;
+    grid-template-columns:repeat(2,82px)!important;
+    grid-template-rows:repeat(2,82px)!important;
+    justify-content:center!important;
+    align-content:center!important;
+    gap:8px!important;
+  }
+  .tools-right{
+    display:grid!important;
+    grid-template-columns:82px!important;
+    grid-template-rows:repeat(2,82px)!important;
+    justify-content:center!important;
+    align-content:center!important;
+    gap:8px!important;
+  }
+  .tools-left .tool,.tools-right .tool{
+    width:82px!important;height:82px!important;
+    min-width:82px!important;min-height:82px!important;
+    max-width:82px!important;max-height:82px!important;
+    flex:none!important;
+  }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:380px){
+  .tools-left,.tools-right{gap:5px!important}
+  .tools-left{grid-template-columns:repeat(2,76px)!important;grid-template-rows:repeat(2,76px)!important}
+  .tools-right{grid-template-columns:76px!important;grid-template-rows:repeat(2,76px)!important}
+  .tools-left .tool,.tools-right .tool{
+    width:76px!important;height:76px!important;
+    min-width:76px!important;min-height:76px!important;
+    max-width:76px!important;max-height:76px!important;
+    flex:none!important;
+  }
+}
+
 </style>
 </head>
 <body>
