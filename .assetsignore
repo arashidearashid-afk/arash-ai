@@ -1,0 +1,15 @@
+# Keep source/configuration files out of the public static asset bundle
+src/
+.github/
+node_modules/
+wrangler.toml
+style.css
+app.js
+*.md
+*.toml
+*.json
+*.yml
+*.yaml
+*.lock
+.gitignore
+.assetsignore
