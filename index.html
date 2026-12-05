@@ -1431,6 +1431,85 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
   }
 }
 
+
+/* FINAL FIX: enlarge the seven-card strip and let its black canvas disappear into the page */
+.crystal-card-row{
+  position:fixed!important;
+  left:50%!important;
+  bottom:76px!important;
+  transform:translateX(-50%)!important;
+  width:100vw!important;
+  max-width:1900px!important;
+  height:clamp(245px,29vh,310px)!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+  z-index:12!important;
+}
+.crystal-card-row>img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:fill!important;
+  object-position:center!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  mix-blend-mode:screen!important;
+  filter:brightness(1.12) contrast(1.08) saturate(1.08)!important;
+  pointer-events:none!important;
+}
+.crystal-card-hotspots{
+  position:absolute!important;
+  inset:0!important;
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  direction:ltr!important;
+  pointer-events:auto!important;
+  z-index:2!important;
+}
+.crystal-card-hotspots button{
+  display:block!important;
+  min-width:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:14px!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.crystal-card-hotspots button:active{
+  background:rgba(185,95,255,.18)!important;
+  box-shadow:inset 0 0 24px rgba(190,100,255,.75),0 0 18px rgba(65,220,255,.55)!important;
+  transform:scale(.97)!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{
+    width:100vw!important;
+    height:clamp(235px,30vh,285px)!important;
+    bottom:72px!important;
+  }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{
+    width:100vw!important;
+    height:clamp(145px,36vh,205px)!important;
+    bottom:48px!important;
+  }
+}
+
 </style>
 </head>
 <body>
