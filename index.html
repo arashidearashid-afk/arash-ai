@@ -1847,6 +1847,40 @@ main{
  .chatbar::before,.waveform i,.mic,.mic::before,.mic::after{animation:none!important}
 }
 
+
+/* Selected holographic crystal microphone + timed voice-bar cycles */
+@keyframes voiceFrameCycle{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(180deg)}}
+@keyframes micCrystalCycle{0%,100%{filter:hue-rotate(0deg) brightness(1)}50%{filter:hue-rotate(180deg) brightness(1.3)}}
+@keyframes wavePaletteCycle{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(180deg)}}
+@keyframes waveShapeCycle{
+  0%,100%{transform:scaleY(.22)}
+  25%{transform:scaleY(.78)}
+  50%{transform:scaleY(.38)}
+  75%{transform:scaleY(1)}
+}
+.chatbar::before{animation-duration:60s!important}
+.chatbar{
+ border:1px solid rgba(225,245,255,.82)!important;
+ box-shadow:0 0 12px rgba(255,255,255,.55),0 0 24px #35dfff,0 0 42px #bd45ff,inset 0 2px 12px rgba(255,255,255,.25),inset 0 -8px 18px rgba(0,0,0,.42)!important;
+}
+.mic{
+ flex:0 0 54px!important;width:54px!important;height:54px!important;
+ display:grid;place-items:center;padding:7px!important;overflow:visible;
+ border:1px solid rgba(255,255,255,.95)!important;border-radius:17px!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(70,220,255,.18) 30%,rgba(75,24,150,.9) 72%,rgba(8,10,48,.98))!important;
+ box-shadow:0 5px 0 rgba(5,8,35,.85),0 0 12px #fff,0 0 24px #45eaff,0 0 38px #bb4dff,inset 0 2px 10px rgba(255,255,255,.65),inset 0 -7px 12px rgba(0,0,0,.35)!important;
+ animation:micCrystalCycle 60s ease-in-out infinite!important;
+}
+.mic::before,.mic::after{content:none!important;display:none!important}
+.mic svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #56eaff)}
+.mic.is-listening{transform:translateY(3px) scale(.96);background:linear-gradient(145deg,#fff1ff,#fa55d6 35%,#5422a8 85%)!important}
+.waveform{animation:wavePaletteCycle 30s linear infinite;filter:drop-shadow(0 0 7px #43eaff)}
+.waveform i{animation-name:waveShapeCycle,wavePaletteCycle!important;animation-duration:1.35s,30s!important;animation-timing-function:ease-in-out,linear!important;animation-iteration-count:infinite,infinite!important;animation-direction:alternate,normal!important}
+.waveform.active i{animation-name:waveLive,wavePaletteCycle!important;animation-duration:.48s,30s!important}
+@media(max-width:700px) and (orientation:portrait){.mic{flex-basis:42px!important;width:42px!important;height:42px!important;padding:5px!important;border-radius:14px!important}}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){.mic{flex-basis:38px!important;width:38px!important;height:38px!important;padding:4px!important;border-radius:12px!important}}
+@media(prefers-reduced-motion:reduce){.chatbar::before,.mic,.waveform,.waveform i{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -1903,7 +1937,7 @@ main{
 </button>
  </aside>
  <section class="chatbar">
-  <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت">🎙</button>
+  <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت" aria-label="شروع صحبت" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="micCrystal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9dfaff"/><stop offset="1" stop-color="#e9a1ff"/></linearGradient></defs><rect x="17" y="5" width="14" height="24" rx="7" fill="url(#micCrystal)" stroke="#fff" stroke-width="1.5"/><path d="M11 22v2a13 13 0 0 0 26 0v-2M24 37v6m-8 0h16" fill="none" stroke="url(#micCrystal)" stroke-width="3" stroke-linecap="round"/></svg></button>
   <div class="waveform" id="wave"></div>
   <input class="chatinput" id="chatInput" placeholder="با من صحبت کنید...">
   <button class="send" onclick="sendChat()">➤</button>
@@ -2138,15 +2172,23 @@ for(let i=0;i<56;i++){
  wave.appendChild(bar);
 }
 let micOn=false,recognition=null;
+function setMicState(on){
+ const button=document.getElementById('mic');
+ micOn=on;wave.classList.toggle('active',on);
+ button.setAttribute('aria-pressed',String(on));
+ button.classList.toggle('is-listening',on);
+ button.title=on?'در حال شنیدن':'شروع صحبت';
+}
 function toggleMic(){
- micOn=!micOn;wave.classList.toggle('active',micOn);document.getElementById('mic').setAttribute('aria-pressed',String(micOn));document.getElementById('mic').textContent=micOn?'■':'🎙';
+ if(micOn){try{recognition?.stop()}catch(_){}setMicState(false);return}
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(micOn&&SpeechRecognition){
+ if(SpeechRecognition){
   recognition=new SpeechRecognition();recognition.lang='fa-IR';recognition.continuous=false;
   recognition.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript};
-  recognition.onend=()=>{micOn=false;wave.classList.remove('active');document.getElementById('mic').setAttribute('aria-pressed','false');document.getElementById('mic').textContent='🎙'};
-  recognition.start();
- }else if(micOn){micOn=false;wave.classList.remove('active');document.getElementById('mic').setAttribute('aria-pressed','false');document.getElementById('mic').textContent='🎙';alert('مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند.')}
+  recognition.onend=()=>setMicState(false);
+  setMicState(true);
+  try{recognition.start()}catch(_){setMicState(false)}
+ }else{alert('مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند.')}
 }
 async function requestARASH(action, prompt, targetLanguage=''){
  const response=await fetch('/api',{
