@@ -1881,6 +1881,70 @@ main{
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){.mic{flex-basis:38px!important;width:38px!important;height:38px!important;padding:4px!important;border-radius:12px!important}}
 @media(prefers-reduced-motion:reduce){.chatbar::before,.mic,.waveform,.waveform i{animation:none!important}}
 
+
+/* ARASH voice interface: ten distinct waveform silhouettes and ten glass-frame forms */
+@keyframes frameTenCycle{
+  0%,9%{border-radius:34px 34px 34px 34px;background-position:0% 50%}
+  10%,19%{border-radius:25px 42px 25px 42px;background-position:12% 50%}
+  20%,29%{border-radius:42px 24px 42px 24px;background-position:24% 50%}
+  30%,39%{border-radius:18px 38px 18px 38px;background-position:36% 50%}
+  40%,49%{border-radius:38px 18px 38px 18px;background-position:48% 50%}
+  50%,59%{border-radius:30px 30px 14px 14px;background-position:60% 50%}
+  60%,69%{border-radius:14px 14px 30px 30px;background-position:72% 50%}
+  70%,79%{border-radius:40px 18px 40px 18px;background-position:84% 50%}
+  80%,89%{border-radius:18px 40px 18px 40px;background-position:92% 50%}
+  90%,100%{border-radius:28px 44px 28px 44px;background-position:100% 50%}
+}
+.chatbar{
+  background:linear-gradient(115deg,#100b35,#18245a,#35105b,#092f50,#351044,#102d45,#24104e,#06444b,#38144f,#111b49)!important;
+  background-size:1000% 100%!important;
+  animation:frameTenCycle 60s steps(1,end) infinite!important;
+  border:2px solid rgba(220,250,255,.9)!important;
+  box-shadow:0 0 12px #fff,0 0 24px #35dfff,0 0 42px #bd45ff,inset 0 2px 12px rgba(255,255,255,.3),inset 0 -8px 18px rgba(0,0,0,.5)!important;
+}
+.chatbar::before{display:none!important}
+.mic{
+  flex:0 0 56px!important;width:56px!important;height:56px!important;
+  border-radius:17px!important;padding:4px!important;display:grid;place-items:center;
+  border:1px solid #fff!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(67,224,255,.25) 24%,rgba(62,34,142,.96) 62%,rgba(12,8,48,.98))!important;
+  box-shadow:0 6px 0 #090625,0 0 12px #fff,0 0 25px #46eaff,0 0 38px #bd4dff,inset 0 2px 9px #fff9,inset 0 -8px 12px #0008!important;
+  animation:frameTenCycle 60s steps(1,end) infinite,micCrystalCycle 18s linear infinite!important;
+}
+.mic svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px #42eaff)}
+.mic::before,.mic::after{display:none!important;content:none!important}
+.mic.is-listening{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 #090625,0 0 24px #ff5bdc,inset 0 5px 13px #090625!important}
+.waveform{animation:none!important;filter:drop-shadow(0 0 7px #43eaff)!important}
+.waveform i{
+  animation-duration:1.15s!important;animation-timing-function:ease-in-out!important;
+  animation-iteration-count:infinite!important;animation-direction:alternate!important;
+  transform-origin:center!important;
+}
+@keyframes voiceShape01{0%{transform:scaleY(.12)}100%{transform:scaleY(1)}}
+@keyframes voiceShape02{0%{transform:scaleY(.65)}100%{transform:scaleY(.18)}}
+@keyframes voiceShape03{0%{transform:scaleY(.2) skewY(-18deg)}100%{transform:scaleY(.95) skewY(18deg)}}
+@keyframes voiceShape04{0%{transform:scaleY(.12) scaleX(.7)}100%{transform:scaleY(.85) scaleX(1.35)}}
+@keyframes voiceShape05{0%{transform:scaleY(.9)}100%{transform:scaleY(.25)}}
+@keyframes voiceShape06{0%{transform:scaleY(.18) translateY(5px)}100%{transform:scaleY(1) translateY(-4px)}}
+@keyframes voiceShape07{0%{transform:scaleY(.35) scaleX(1.4)}100%{transform:scaleY(.72) scaleX(.65)}}
+@keyframes voiceShape08{0%{transform:scaleY(.08)}50%{transform:scaleY(1)}100%{transform:scaleY(.3)}}
+@keyframes voiceShape09{0%{transform:scaleY(.8) skewY(12deg)}100%{transform:scaleY(.15) skewY(-12deg)}}
+@keyframes voiceShape10{0%{transform:scaleY(.22) scaleX(.6)}50%{transform:scaleY(1.1) scaleX(1.5)}100%{transform:scaleY(.3) scaleX(.8)}}
+.waveform i:nth-child(10n+1){animation-name:voiceShape01!important}
+.waveform i:nth-child(10n+2){animation-name:voiceShape02!important}
+.waveform i:nth-child(10n+3){animation-name:voiceShape03!important}
+.waveform i:nth-child(10n+4){animation-name:voiceShape04!important}
+.waveform i:nth-child(10n+5){animation-name:voiceShape05!important}
+.waveform i:nth-child(10n+6){animation-name:voiceShape06!important}
+.waveform i:nth-child(10n+7){animation-name:voiceShape07!important}
+.waveform i:nth-child(10n+8){animation-name:voiceShape08!important}
+.waveform i:nth-child(10n+9){animation-name:voiceShape09!important}
+.waveform i:nth-child(10n){animation-name:voiceShape10!important}
+.waveform i{background:linear-gradient(180deg,#fff,#62f5ff 24%,#7a69ff 58%,#ff58d8)!important;box-shadow:0 0 5px #fff,0 0 12px #55eaff,0 0 18px #d34cff!important}
+.waveform.active i{animation-duration:.42s!important;filter:brightness(1.25) saturate(1.4)}
+@media(max-width:700px) and (orientation:portrait){.mic{width:43px!important;height:43px!important;flex-basis:43px!important}}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){.mic{width:39px!important;height:39px!important;flex-basis:39px!important}}
+
 </style>
 </head>
 <body>
@@ -1937,7 +2001,22 @@ main{
 </button>
  </aside>
  <section class="chatbar">
-  <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت" aria-label="شروع صحبت" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="micCrystal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9dfaff"/><stop offset="1" stop-color="#e9a1ff"/></linearGradient></defs><rect x="17" y="5" width="14" height="24" rx="7" fill="url(#micCrystal)" stroke="#fff" stroke-width="1.5"/><path d="M11 22v2a13 13 0 0 0 26 0v-2M24 37v6m-8 0h16" fill="none" stroke="url(#micCrystal)" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت" aria-label="شروع صحبت" aria-pressed="false">
+<svg viewBox="0 0 64 64" aria-hidden="true">
+ <defs>
+  <linearGradient id="crystalBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#9dfaff"/><stop offset=".48" stop-color="#5a8dff"/><stop offset=".72" stop-color="#c77bff"/><stop offset="1" stop-color="#fff0ff"/></linearGradient>
+  <linearGradient id="crystalSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#263b9d"/><stop offset=".5" stop-color="#f8ffff"/><stop offset="1" stop-color="#a42fff"/></linearGradient>
+  <linearGradient id="crystalStem" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#69eaff"/><stop offset="1" stop-color="#b34cff"/></linearGradient>
+ </defs>
+ <path d="M32 5 44 12 47 25 42 38 32 44 22 38 17 25 20 12Z" fill="url(#crystalBody)" stroke="#fff" stroke-width="2"/>
+ <path d="M32 5 32 44 22 38 17 25 20 12Z" fill="#42dfff" opacity=".42"/>
+ <path d="M32 5 44 12 47 25 42 38 32 44Z" fill="#e875ff" opacity=".35"/>
+ <path d="M23 14 32 9 41 14 43 25 39 34 32 39 25 34 21 25Z" fill="none" stroke="#fff" stroke-width="1.5" opacity=".9"/>
+ <path d="M25 17 39 17M23 22 41 22M23 27 41 27M26 32 38 32" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>
+ <path d="M12 27v3a20 20 0 0 0 40 0v-3" fill="none" stroke="url(#crystalStem)" stroke-width="4" stroke-linecap="round"/>
+ <path d="M32 50v7m-11 0h22" stroke="url(#crystalStem)" stroke-width="4" stroke-linecap="round"/>
+ <path d="m18 10 4-5m24 5-4-5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+</svg></button>
   <div class="waveform" id="wave"></div>
   <input class="chatinput" id="chatInput" placeholder="با من صحبت کنید...">
   <button class="send" onclick="sendChat()">➤</button>
