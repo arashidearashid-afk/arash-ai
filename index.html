@@ -1365,6 +1365,72 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
   .crystal-card-row{bottom:68px;width:99vw;height:112px}
 }
+
+/* اصلاح نهایی کارت‌های پایین: بزرگ‌تر، بدون قاب مشکی جداگانه و قابل لمس */
+.crystal-card-row{
+  left:50%!important;
+  bottom:100px!important;
+  width:100vw!important;
+  max-width:1800px!important;
+  height:230px!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+  overflow:visible!important;
+}
+.crystal-card-row>img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  mix-blend-mode:screen!important;
+  filter:drop-shadow(0 0 16px rgba(173,85,255,.62))!important;
+}
+.crystal-card-hotspots{
+  inset:0!important;
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  pointer-events:auto!important;
+}
+.crystal-card-hotspots button{
+  width:100%!important;
+  height:100%!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:12px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.crystal-card-hotspots button:active{
+  background:rgba(170,90,255,.18)!important;
+  box-shadow:inset 0 0 25px rgba(190,100,255,.8),0 0 18px rgba(65,220,255,.6)!important;
+  transform:scale(.97)!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{
+    width:100vw!important;
+    height:185px!important;
+    bottom:83px!important;
+  }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{
+    width:100vw!important;
+    height:132px!important;
+    bottom:67px!important;
+  }
+}
+
 </style>
 </head>
 <body>
