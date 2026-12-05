@@ -1329,237 +1329,76 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 }
 
 
-/* Crystal cards: larger, black background visually removed, seven touch zones. */
-.crystal-card-row{
-  position:fixed;left:50%;bottom:92px;transform:translateX(-50%);
-  z-index:10;width:min(1500px,99vw);height:190px;
-  display:block;pointer-events:none;overflow:visible;
-}
-.crystal-card-row > img{
-  display:block;width:100%;height:100%;object-fit:contain;object-position:center;
-  mix-blend-mode:screen;
-  filter:drop-shadow(0 0 13px rgba(173,85,255,.72));
-  pointer-events:none;
-}
-.crystal-card-hotspots{
-  position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
-  direction:ltr;pointer-events:auto;
-}
-.crystal-card-hotspots button{
-  min-width:0;border:1px solid transparent;border-radius:16px;
-  background:transparent;cursor:pointer;touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent;
-}
-.crystal-card-hotspots button:active{
-  background:rgba(185,95,255,.2);border-color:rgba(255,255,255,.8);
-  box-shadow:inset 0 0 22px rgba(190,90,255,.8),0 0 20px rgba(65,220,255,.7);
-  transform:scale(.96);
-}
-.crystal-card-hotspots button:focus-visible{
-  outline:2px solid #fff;outline-offset:-5px;
-  box-shadow:0 0 18px #b84dff;
-}
-@media(max-width:700px) and (orientation:portrait){
-  .crystal-card-row{bottom:88px;width:100vw;height:150px}
-}
-@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  .crystal-card-row{bottom:68px;width:99vw;height:112px}
-}
-
-/* اصلاح نهایی کارت‌های پایین: بزرگ‌تر، بدون قاب مشکی جداگانه و قابل لمس */
-.crystal-card-row{
-  left:50%!important;
-  bottom:100px!important;
-  width:100vw!important;
-  max-width:1800px!important;
-  height:230px!important;
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  pointer-events:none!important;
-  overflow:visible!important;
-}
-.crystal-card-row>img{
-  width:100%!important;
-  height:100%!important;
-  object-fit:contain!important;
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  mix-blend-mode:screen!important;
-  filter:drop-shadow(0 0 16px rgba(173,85,255,.62))!important;
-}
-.crystal-card-hotspots{
-  inset:0!important;
-  display:grid!important;
-  grid-template-columns:repeat(7,minmax(0,1fr))!important;
-  pointer-events:auto!important;
-}
-.crystal-card-hotspots button{
-  width:100%!important;
-  height:100%!important;
-  padding:0!important;
-  margin:0!important;
-  border:0!important;
-  outline:0!important;
-  border-radius:12px!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  cursor:pointer!important;
-  touch-action:manipulation!important;
-  -webkit-tap-highlight-color:transparent!important;
-}
-.crystal-card-hotspots button:active{
-  background:rgba(170,90,255,.18)!important;
-  box-shadow:inset 0 0 25px rgba(190,100,255,.8),0 0 18px rgba(65,220,255,.6)!important;
-  transform:scale(.97)!important;
-}
-@media(max-width:700px) and (orientation:portrait){
-  .crystal-card-row{
-    width:100vw!important;
-    height:185px!important;
-    bottom:83px!important;
-  }
-}
-@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  .crystal-card-row{
-    width:100vw!important;
-    height:132px!important;
-    bottom:67px!important;
-  }
-}
-
-
-/* FINAL FIX: enlarge the seven-card strip and let its black canvas disappear into the page */
+/* ARASH AI — هفت خانه تصویری مستقل، شفاف و قابل لمس */
 .crystal-card-row{
   position:fixed!important;
   left:50%!important;
-  bottom:76px!important;
+  bottom:clamp(64px,9vh,100px)!important;
   transform:translateX(-50%)!important;
-  width:100vw!important;
-  max-width:1900px!important;
-  height:clamp(245px,29vh,310px)!important;
-  padding:0!important;
-  margin:0!important;
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  overflow:hidden!important;
+  width:min(100vw,1900px)!important;
+  height:clamp(150px,27vh,270px)!important;
+  margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important;outline:0!important;
+  box-shadow:none!important;overflow:visible!important;
+  isolation:isolate!important;z-index:12!important;
   pointer-events:none!important;
-  z-index:12!important;
 }
 .crystal-card-row>img{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  object-fit:fill!important;
-  object-position:center!important;
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:fill!important;object-position:center!important;
+  background:transparent!important;border:0!important;outline:0!important;
   box-shadow:none!important;
   mix-blend-mode:screen!important;
-  filter:brightness(1.12) contrast(1.08) saturate(1.08)!important;
+  filter:brightness(1.2) contrast(1.08) saturate(1.18)
+    drop-shadow(0 0 10px rgba(173,85,255,.55))!important;
   pointer-events:none!important;
 }
 .crystal-card-hotspots{
-  position:absolute!important;
-  inset:0!important;
-  display:grid!important;
-  grid-template-columns:repeat(7,minmax(0,1fr))!important;
-  direction:ltr!important;
-  pointer-events:auto!important;
-  z-index:2!important;
+  position:absolute!important;inset:0!important;
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  direction:ltr!important;gap:clamp(2px,.45vw,8px)!important;
+  padding:1.5% 1.1%!important;
+  pointer-events:auto!important;z-index:3!important;
 }
 .crystal-card-hotspots button{
-  display:block!important;
-  min-width:0!important;
-  width:100%!important;
-  height:100%!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:14px!important;
+  position:relative!important;display:block!important;
+  min-width:0!important;width:100%!important;height:100%!important;
+  margin:0!important;padding:0!important;
+  border:1px solid rgba(226,205,255,.24)!important;
+  border-radius:clamp(10px,1.4vw,22px)!important;
   outline:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  cursor:pointer!important;
-  touch-action:manipulation!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(145,75,255,.035) 48%,rgba(4,8,35,.06))!important;
+  box-shadow:inset 0 1px 9px rgba(255,255,255,.16),
+    0 0 12px rgba(166,88,255,.13)!important;
+  cursor:pointer!important;touch-action:manipulation!important;
   -webkit-tap-highlight-color:transparent!important;
+  transition:transform .16s ease,background .16s ease,box-shadow .16s ease!important;
+}
+.crystal-card-hotspots button::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(118deg,transparent 18%,rgba(255,255,255,.22) 46%,transparent 68%);
+  opacity:.45;pointer-events:none;
 }
 .crystal-card-hotspots button:active{
-  background:rgba(185,95,255,.18)!important;
-  box-shadow:inset 0 0 24px rgba(190,100,255,.75),0 0 18px rgba(65,220,255,.55)!important;
-  transform:scale(.97)!important;
-}
-@media(max-width:700px) and (orientation:portrait){
-  .crystal-card-row{
-    width:100vw!important;
-    height:clamp(235px,30vh,285px)!important;
-    bottom:72px!important;
-  }
-}
-@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  .crystal-card-row{
-    width:100vw!important;
-    height:clamp(145px,36vh,205px)!important;
-    bottom:48px!important;
-  }
-}
-
-
-/* Corrected gallery finish: remove the dark matte against the live background */
-.crystal-card-row{
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  isolation:auto!important;
-}
-.crystal-card-row>img{
-  mix-blend-mode:lighten!important;
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  filter:brightness(1.18) saturate(1.12) drop-shadow(0 0 12px rgba(173,85,255,.55))!important;
-  object-fit:fill!important;
-}
-.crystal-card-hotspots button{
-  border:0!important;
-  outline:0!important;
-  background:transparent!important;
-  -webkit-tap-highlight-color:transparent!important;
-  touch-action:manipulation!important;
-}
-.crystal-card-hotspots button:active{
-  background:rgba(185,95,255,.22)!important;
-  box-shadow:inset 0 0 22px rgba(190,100,255,.82),0 0 20px rgba(65,220,255,.72)!important;
-  transform:scale(.965)!important;
+  transform:scale(.955)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(157,83,255,.2))!important;
+  box-shadow:inset 0 3px 14px rgba(255,255,255,.32),
+    0 0 22px rgba(180,100,255,.72)!important;
 }
 .crystal-card-hotspots button:focus-visible{
-  outline:2px solid rgba(255,255,255,.9)!important;
-  outline-offset:-5px!important;
-  box-shadow:inset 0 0 18px rgba(190,100,255,.7),0 0 18px #b84dff!important;
+  outline:2px solid rgba(255,255,255,.95)!important;
+  outline-offset:-4px!important;
+  box-shadow:0 0 20px #c46bff!important;
 }
 @media(max-width:700px) and (orientation:portrait){
-  .crystal-card-row{
-    width:100vw!important;
-    height:clamp(245px,31vh,290px)!important;
-    bottom:70px!important;
-  }
+  .crystal-card-row{width:100vw!important;height:clamp(165px,24vh,225px)!important;bottom:clamp(58px,8vh,78px)!important}
+  .crystal-card-hotspots{gap:2px!important;padding:2% 1%!important}
+  .crystal-card-hotspots button{border-radius:9px!important}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  .crystal-card-row{
-    width:100vw!important;
-    height:clamp(150px,37vh,210px)!important;
-    bottom:46px!important;
-  }
+  .crystal-card-row{width:100vw!important;height:clamp(130px,32vh,190px)!important;bottom:44px!important}
+  .crystal-card-hotspots{gap:3px!important;padding:1.2% 1%!important}
 }
-
 </style>
 </head>
 <body>
