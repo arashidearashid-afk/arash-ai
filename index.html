@@ -1454,6 +1454,36 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
   .tools-left,.tools-right{transform:none!important;z-index:40!important}
 }
 
+
+/* User adjustment: lower the gallery and chat bar slightly; restore chat/translate tool */
+.arash-chatbar{bottom:4px!important}
+.crystal-card-row{bottom:clamp(42px,6vh,72px)!important}
+.tools-left .chat-tool{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:42!important;
+  flex:0 0 auto!important;
+}
+.tools-left .chat-tool>img{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  height:calc(100% - 19px)!important;
+  object-fit:contain!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .arash-chatbar{bottom:4px!important}
+  .crystal-card-row{bottom:38px!important}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .arash-chatbar{bottom:4px!important}
+  .crystal-card-row{bottom:26px!important}
+}
+
 </style>
 </head>
 <body>
