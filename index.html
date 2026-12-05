@@ -2355,6 +2355,36 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
  .waveform{min-width:65px!important;max-width:150px!important}
 }
 
+
+/* Waveform correction: keep all ten neon bars visible even before microphone activation. */
+.waveform{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex:1 1 120px!important;min-width:76px!important;max-width:180px!important;
+ height:48px!important;gap:4px!important;overflow:visible!important;
+}
+.waveform i,
+.waveform:not(.active) i,
+.waveform.active i{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ flex:0 0 5px!important;width:5px!important;min-width:5px!important;max-width:5px!important;
+ height:var(--bar-height,20px)!important;max-height:38px!important;min-height:5px!important;
+ border-radius:99px!important;transform-origin:center!important;
+ transform:scaleY(.75)!important;
+ background:linear-gradient(180deg,
+  hsl(var(--bar-hue,190) 100% 94%),
+  hsl(calc(var(--bar-hue,190) + 35) 100% 72%),
+  hsl(calc(var(--bar-hue,190) + 100) 100% 65%))!important;
+ box-shadow:0 0 5px hsl(var(--bar-hue,190) 100% 82%),
+  0 0 11px hsl(calc(var(--bar-hue,190) + 65) 100% 65%)!important;
+ animation:arashFinalBars var(--bar-speed,.62s) ease-in-out var(--bar-delay,0s) infinite alternate!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+ .waveform{min-width:62px!important;max-width:130px!important;gap:3px!important}
+ .waveform i,.waveform:not(.active) i,.waveform.active i{
+  flex-basis:4px!important;width:4px!important;min-width:4px!important;max-width:4px!important;
+ }
+}
+
 </style>
 </head>
 <body>
@@ -2665,6 +2695,7 @@ let langIndex=0;const langs=['فارسی','English','Español','العربية']
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
 const wave=document.getElementById('wave');
 const waveBars=[];
+if(wave) wave.innerHTML='';
 for(let i=0;i<10;i++){
  const bar=document.createElement('i');
  bar.style.setProperty('--bar-hue',String((i*36+12)%360));
