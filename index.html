@@ -1328,6 +1328,45 @@ main{
   .bottom-gallery{height:40px!important;bottom:43px!important}
   .bottom-gallery .thumb{height:35px!important;max-height:35px!important}
 }
+
+/* FINAL RESTORE: keep the six original button artworks untouched.
+   Crystal treatment belongs only to the seven gallery frames. */
+.tools-left .tool,
+.tools-right .tool{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  animation:none!important;
+  transform:none!important;
+  filter:none!important;
+  padding:0!important;
+  overflow:visible!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.tools-left .tool::before,.tools-left .tool::after,
+.tools-right .tool::before,.tools-right .tool::after{
+  display:none!important;
+  content:none!important;
+  animation:none!important;
+}
+.tools-left .tool>img,.tools-right .tool>img{
+  display:block!important;
+  width:100%!important;
+  height:calc(100% - 19px)!important;
+  max-width:100%!important;
+  max-height:calc(100% - 19px)!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  filter:none!important;
+}
+.tools-left .tool:active,.tools-right .tool:active{
+  transform:scale(.97)!important;
+  filter:brightness(1.06)!important;
+  box-shadow:none!important;
+}
+
 </style>
 </head>
 <body>
