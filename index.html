@@ -1262,112 +1262,72 @@ main{
 }
 
 
-/* === Use the user's uploaded seven-crystal artwork as the actual tool-button artwork === */
-:root{--arash-crystal-art:url("./gallery/gallery/منوی کریستالی قلعه نئونی.png")}
+/* Restore the six original tool artworks; keep crystal styling confined to the bottom gallery. */
+.tools-left .tool>img,.tools-right .tool>img{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  height:calc(100% - 23px)!important;
+  max-width:100%!important;
+  max-height:calc(100% - 23px)!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
 .tools-left .tool,.tools-right .tool{
-  position:relative!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  box-sizing:border-box!important;
-  width:min(100%,138px)!important;
-  height:224px!important;
-  max-width:138px!important;
-  max-height:224px!important;
-  min-height:0!important;
-  padding:0 3px 4px!important;
-  border:0!important;
-  border-radius:0!important;
-  background-color:transparent!important;
-  background-image:var(--arash-crystal-art)!important;
-  background-repeat:no-repeat!important;
-  background-size:750% auto!important;
-  background-position-y:65.7%!important;
-  box-shadow:0 5px 16px rgba(0,0,0,.24)!important;
-  overflow:visible!important;
-  filter:drop-shadow(0 0 7px rgba(115,210,255,.55)) drop-shadow(0 7px 8px rgba(0,0,0,.42))!important;
-  animation:none!important;
-  transform:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+  background-image:initial!important;
+  overflow:hidden!important;
 }
-.tools-left .art-tool{background-position-x:50.3%!important}
-.tools-left .video-tool{background-position-x:34.5%!important}
-.tools-left .music-tool{background-position-x:18.5%!important}
-.tools-left .chat-tool{background-position-x:98.9%!important}
-.tools-right .doctor-tool{background-position-x:66.2%!important}
-.tools-right .nurse-tool{background-position-x:82.1%!important}
-.tools-left .tool>img,.tools-right .tool>img{display:none!important}
 .tools-left .tool::before,.tools-left .tool::after,
-.tools-right .tool::before,.tools-right .tool::after{display:none!important;content:none!important}
-.tools-left .tool-label,.tools-right .tool-label{
-  position:relative!important;
-  z-index:5!important;
-  flex:0 0 19px!important;
-  height:19px!important;
-  line-height:19px!important;
-  width:82%!important;
-  margin:0 auto!important;
-  border-radius:8px!important;
-  background:linear-gradient(180deg,rgba(18,8,44,.86),rgba(4,3,22,.96))!important;
-  color:#fff!important;
-  font-size:12px!important;
-  font-weight:900!important;
-  text-shadow:0 0 6px #fff,0 0 10px #b84dff!important;
-  box-shadow:0 0 9px rgba(135,91,255,.8),inset 0 1px 3px rgba(255,255,255,.45)!important;
-  pointer-events:none!important;
+.tools-right .tool::before,.tools-right .tool::after{
+  display:block!important;
+  content:""!important;
 }
-.tools-left .tool:active,.tools-right .tool:active{
-  transform:translateY(4px) scale(.97)!important;
-  filter:brightness(1.13) drop-shadow(0 0 12px rgba(255,255,255,.8))!important;
+.bottom-gallery{
+  height:68px!important;
+  bottom:68px!important;
+  padding:3px 8px!important;
+  gap:clamp(3px,1vw,8px)!important;
 }
+.bottom-gallery .thumb{
+  height:62px!important;
+  max-height:62px!important;
+  max-width:92px!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:14px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.06) 38%,rgba(15,8,48,.58))!important;
+  box-shadow:0 5px 0 rgba(5,2,24,.7),0 0 15px var(--glow),inset 0 1px 5px rgba(255,255,255,.5)!important;
+}
+.bottom-gallery .thumb img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border-radius:10px!important;
+  background:rgba(8,5,35,.22)!important;
+}
+.bottom-gallery .thumb:nth-child(1){--glow:#bd65ff!important}
+.bottom-gallery .thumb:nth-child(2){--glow:#49b9ff!important}
+.bottom-gallery .thumb:nth-child(3){--glow:#ffae45!important}
+.bottom-gallery .thumb:nth-child(4){--glow:#36d9ff!important}
+.bottom-gallery .thumb:nth-child(5){--glow:#50ffae!important}
+.bottom-gallery .thumb:nth-child(6){--glow:#fa52d5!important}
+.bottom-gallery .thumb:nth-child(7){--glow:#36bfff!important}
 @media(max-width:700px) and (orientation:portrait){
-  .tools-left .tool,.tools-right .tool{
-    width:min(100%,126px)!important;
-    height:204px!important;
-    max-width:126px!important;
-    max-height:204px!important;
-    background-size:750% auto!important;
-    background-position-y:65.7%!important;
-  }
-  .tools-left .tool-label,.tools-right .tool-label{
-    flex-basis:18px!important;height:18px!important;line-height:18px!important;
-    font-size:11px!important;
-  }
+  .bottom-gallery{height:68px!important;bottom:63px!important;padding:3px 5px!important}
+  .bottom-gallery .thumb{height:62px!important;max-height:62px!important;border-radius:11px!important;padding:2px!important}
+  .bottom-gallery .thumb img{border-radius:8px!important}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  .tools-left .tool,.tools-right .tool{
-    width:min(100%,76px)!important;
-    height:126px!important;
-    max-width:76px!important;
-    max-height:126px!important;
-    padding:0 1px 2px!important;
-    background-size:750% auto!important;
-    background-position-y:65.7%!important;
-  }
-  .tools-left .tool-label,.tools-right .tool-label{
-    flex-basis:15px!important;height:15px!important;line-height:15px!important;
-    width:84%!important;font-size:9px!important;border-radius:5px!important;
-  }
+  .bottom-gallery{height:47px!important;bottom:51px!important;padding:2px 7px!important}
+  .bottom-gallery .thumb{height:42px!important;max-height:42px!important;border-radius:9px!important;padding:1px!important}
+  .bottom-gallery .thumb img{border-radius:6px!important}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:380px){
-  .tools-left .tool,.tools-right .tool{
-    width:min(100%,66px)!important;height:110px!important;
-    max-width:66px!important;max-height:110px!important;
-  }
+  .bottom-gallery{height:40px!important;bottom:43px!important}
+  .bottom-gallery .thumb{height:35px!important;max-height:35px!important}
 }
-/* Keep portrait gallery faces fully visible instead of cutting foreheads/chins */
-@media(max-width:700px) and (orientation:portrait){
-  .bottom-gallery{height:132px!important;bottom:65px!important}
-  .bottom-gallery .thumb{height:122px!important;max-height:122px!important}
-  .bottom-gallery .thumb img{
-    object-fit:contain!important;
-    object-position:center center!important;
-    background:rgba(8,5,35,.28)!important;
-  }
-}
-
 </style>
 </head>
 <body>
