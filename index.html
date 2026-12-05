@@ -1328,6 +1328,24 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
  .arash-chatbar .chat-wave-art{height:66%}
 }
 
+
+/* Crystal-card artwork replaces the former seven separate bottom tiles. */
+.crystal-card-row{
+  position:fixed;left:50%;bottom:112px;transform:translateX(-50%);
+  z-index:4;width:min(1040px,96vw);height:104px;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;overflow:visible;
+}
+.crystal-card-row img{
+  display:block;width:100%;height:100%;object-fit:contain;object-position:center;
+  filter:drop-shadow(0 0 10px rgba(173,85,255,.55));
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{bottom:112px;width:99vw;height:76px}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{bottom:62px;width:min(850px,95vw);height:58px}
+}
 </style>
 </head>
 <body>
@@ -1385,6 +1403,10 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
  </aside>
  
 </main>
+
+<div class="crystal-card-row" aria-label="ردیف کارت‌های کریستالی نئونی">
+  <img src="./gallery/gallery/ردیف کارت_های کریستالی نئونی sci-fi.png" alt="ردیف کارت‌های کریستالی نئونی ARASH AI">
+</div>
 
 <div class="arash-chatbar" id="arash-chatbar" aria-label="نوار گفتگوی ARASH AI">
   <img class="chat-frame-art" src="./gallery/extracted/chat-frame-02.png" alt="">
