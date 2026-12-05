@@ -1484,6 +1484,37 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
   .crystal-card-row{bottom:26px!important}
 }
 
+
+/* FIX 2026-12-05: correct gallery actions, keep back control visible, lower seven tiles */
+.workspace{
+  position:fixed!important;inset:0!important;
+  display:none;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;
+  overflow-y:auto!important;
+  padding:76px 14px 28px!important;
+  box-sizing:border-box!important;
+}
+.workspace.open{display:flex!important}
+.workspace>.back{
+  position:fixed!important;top:12px!important;right:12px!important;
+  left:auto!important;z-index:1002!important;
+  display:inline-flex!important;visibility:visible!important;
+  opacity:1!important;pointer-events:auto!important;
+  min-height:42px!important;padding:9px 16px!important;
+  background:linear-gradient(135deg,#7b35dc,#176bc5)!important;
+  color:#fff!important;border:1px solid rgba(255,255,255,.8)!important;
+  border-radius:14px!important;box-shadow:0 0 18px #9d54ff!important;
+}
+.crystal-card-row{
+  bottom:clamp(8px,2vh,18px)!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{bottom:8px!important;height:clamp(145px,21vh,195px)!important}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{bottom:6px!important;height:clamp(112px,27vh,155px)!important}
+}
+
 </style>
 </head>
 <body>
@@ -1545,13 +1576,13 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 <div class="crystal-card-row" aria-label="کارت‌های خدمات ARASH AI">
   <img src="./gallery/gallery/ردیف کارت_های کریستالی نئونی sci-fi.png" alt="ردیف کارت‌های کریستالی نئونی ARASH AI">
   <div class="crystal-card-hotspots" aria-label="انتخاب بخش موردنظر">
+    <button type="button" aria-label="وارد کردن عکس کاربر" title="وارد کردن عکس کاربر" onclick="openWorkspace('myphoto')"></button>
     <button type="button" aria-label="منظره و طبیعت" title="منظره و طبیعت" onclick="openWorkspace('scenes')"></button>
-    <button type="button" aria-label="شخصیت‌های زن" title="شخصیت‌های زن" onclick="openWorkspace('women')"></button>
-    <button type="button" aria-label="شخصیت‌های مرد" title="شخصیت‌های مرد" onclick="openWorkspace('men')"></button>
+    <button type="button" aria-label="شخصیت زن و مرد" title="شخصیت زن و مرد" onclick="openWorkspace('real')"></button>
     <button type="button" aria-label="شخصیت‌های انیمه‌ای" title="شخصیت‌های انیمه‌ای" onclick="openWorkspace('anime')"></button>
     <button type="button" aria-label="شخصیت‌های انیمیشنی" title="شخصیت‌های انیمیشنی" onclick="openWorkspace('animation')"></button>
     <button type="button" aria-label="شخصیت‌های کارتونی" title="شخصیت‌های کارتونی" onclick="openWorkspace('cartoon')"></button>
-    <button type="button" aria-label="بارگذاری عکس از گوشی" title="بارگذاری عکس از گوشی" onclick="openWorkspace('myphoto')"></button>
+    <button type="button" aria-label="شخصیت‌های زن" title="شخصیت‌های زن" onclick="openWorkspace('women')"></button>
   </div>
 </div>
 
