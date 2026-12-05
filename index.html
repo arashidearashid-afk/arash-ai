@@ -1399,6 +1399,39 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
   .crystal-card-row{width:100vw!important;height:clamp(130px,32vh,190px)!important;bottom:44px!important}
   .crystal-card-hotspots{gap:3px!important;padding:1.2% 1%!important}
 }
+
+/* FINAL VISIBILITY + NO BLACK BUTTON FRAMES */
+.tools-left,.tools-right{
+  position:relative!important;
+  z-index:40!important;
+  visibility:visible!important;
+  opacity:1!important;
+  transform:none!important;
+}
+.tools-left .tool,.tools-right .tool{
+  position:relative!important;
+  z-index:41!important;
+  visibility:visible!important;
+  opacity:1!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:0 0 16px color-mix(in srgb,var(--glow) 42%,transparent),inset 0 0 8px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.tools-left .tool::before,.tools-right .tool::before{
+  border:0!important;
+  background:linear-gradient(125deg,rgba(255,255,255,.22),transparent 42%,rgba(255,255,255,.08))!important;
+}
+.tools-left .tool::after,.tools-right .tool::after{z-index:0!important;pointer-events:none!important}
+.crystal-card-row{z-index:12!important}
+.crystal-card-row>img{pointer-events:none!important}
+.crystal-card-hotspots{z-index:13!important}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .tools-left,.tools-right{transform:none!important;z-index:40!important}
+}
+
 </style>
 </head>
 <body>
