@@ -2785,88 +2785,57 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 }
 
 
-/* TRUE FRAME-02 COMPOSITION: preserve its colorful wave artwork.
-   Replace ONLY the microphone; do not paint over the center of the image. */
+/* FINAL CHATBAR REBUILD: one frame, one microphone, one live waveform. */
 #arash-chatbar{
  position:relative!important;display:block!important;isolation:isolate!important;
  width:min(760px,88%)!important;height:84px!important;min-height:84px!important;max-height:84px!important;
- padding:0!important;overflow:visible!important;
- background:transparent!important;border:0!important;outline:0!important;
- box-shadow:none!important;border-radius:0!important;animation:none!important;filter:none!important;
+ padding:0!important;overflow:visible!important;background:transparent!important;
+ border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;
 }
-#arash-chatbar>.chat-frame-art{
- display:block!important;position:absolute!important;inset:0!important;
- width:100%!important;height:100%!important;object-fit:fill!important;
- z-index:0!important;pointer-events:none!important;
+#arash-chatbar>.chat-frame-art{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;z-index:0!important;pointer-events:none!important}
+/* Hide only the mic, static wave and placeholder baked into frame-02. */
+#arash-chatbar>.chat-art-cover{
+ position:absolute!important;z-index:1!important;top:12%!important;bottom:12%!important;
+ left:4.5%!important;right:13%!important;border:0!important;border-radius:30px!important;
+ background:linear-gradient(100deg,#080b31 0%,#080d35 52%,#090b30 100%)!important;
+ box-shadow:inset 0 0 18px rgba(40,100,190,.18)!important;pointer-events:none!important;
 }
-/* Do not cover the artwork's colored wave. */
 #arash-chatbar::before,#arash-chatbar::after{content:none!important;display:none!important}
 #arash-chatbar>.mic{
- position:absolute!important;z-index:3!important;
- left:16.3%!important;top:50%!important;transform:translate(-50%,-50%)!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- width:54px!important;height:54px!important;min-width:54px!important;
- margin:0!important;padding:5px!important;flex:none!important;
- border:1px solid rgba(170,245,255,.95)!important;border-radius:50%!important;
- background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.2),rgba(8,15,53,.99) 62%,rgba(23,8,66,.99))!important;
+ position:absolute!important;z-index:4!important;left:13%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;width:54px!important;height:54px!important;min-width:54px!important;
+ margin:0!important;padding:5px!important;flex:none!important;border:1px solid rgba(170,245,255,.95)!important;
+ border-radius:50%!important;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.22),rgba(8,15,53,.99) 62%,rgba(23,8,66,.99))!important;
  box-shadow:0 0 7px #fff,0 0 15px #51eaff,0 0 25px #b74cff,inset 0 0 12px rgba(100,230,255,.35)!important;
  animation:arashMicFloat 3.8s ease-in-out infinite,arashMicHue 20s linear infinite!important;
 }
-#arash-chatbar>.mic::before{
- content:""!important;position:absolute!important;inset:-5px!important;
- border:1.5px solid rgba(130,240,255,.95)!important;border-radius:50%!important;
- pointer-events:none!important;box-shadow:0 0 7px #fff,0 0 15px #48eaff,0 0 24px #b84dff!important;
- animation:arashMicRing 4.5s ease-in-out infinite!important;
-}
-#arash-chatbar>.mic .mic-art{
- display:block!important;width:100%!important;height:100%!important;
- object-fit:contain!important;position:relative!important;z-index:2!important;
- filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #50eaff) drop-shadow(0 0 16px #c34dff)!important;
-}
-/* Ten animated spectrum bars sit over the artwork's existing colored wave. */
+#arash-chatbar>.mic::before{content:""!important;position:absolute!important;inset:-5px!important;border:1.5px solid rgba(130,240,255,.95)!important;border-radius:50%!important;pointer-events:none!important;box-shadow:0 0 7px #fff,0 0 15px #48eaff,0 0 24px #b84dff!important;animation:arashMicRing 4.5s ease-in-out infinite!important}
+#arash-chatbar>.mic .mic-art{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;position:relative!important;z-index:2!important;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #50eaff) drop-shadow(0 0 16px #c34dff)!important}
 #arash-chatbar>#wave{
- position:absolute!important;z-index:2!important;
- left:31%!important;top:50%!important;transform:translateY(-50%)!important;
- width:38%!important;max-width:none!important;min-width:0!important;
- height:44px!important;min-height:44px!important;max-height:44px!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- flex-wrap:nowrap!important;gap:clamp(2px,.5vw,5px)!important;
- padding:0!important;overflow:hidden!important;
- background:transparent!important;background-image:none!important;
+ position:absolute!important;z-index:3!important;left:29%!important;top:50%!important;transform:translateY(-50%)!important;
+ width:34%!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:nowrap!important;
+ gap:clamp(2px,.5vw,5px)!important;padding:0!important;overflow:hidden!important;background:transparent!important;
  border:0!important;border-radius:0!important;box-shadow:none!important;
 }
-#arash-chatbar>#wave i{
- display:block!important;visibility:visible!important;opacity:1!important;
- flex:1 1 4px!important;width:4px!important;min-width:2px!important;max-width:6px!important;
- height:var(--bar-height,20px)!important;min-height:5px!important;max-height:38px!important;
- border-radius:99px!important;transform-origin:center!important;
- background:linear-gradient(180deg,#fff 0%,hsl(var(--bar-hue,190) 100% 83%) 35%,hsl(calc(var(--bar-hue,190) + 65) 100% 65%) 100%)!important;
- box-shadow:0 0 5px #fff,0 0 10px hsl(var(--bar-hue,190) 100% 70%)!important;
- animation:arashFinalBars var(--bar-speed,.62s) ease-in-out var(--bar-delay,0s) infinite alternate!important;
-}
-#arash-chatbar>.chatinput{
- position:absolute!important;z-index:4!important;
- left:57%!important;top:50%!important;transform:translateY(-50%)!important;
- width:25%!important;height:36px!important;min-width:0!important;
- padding:0 5px!important;box-sizing:border-box!important;
- color:#fff!important;background:transparent!important;border:0!important;
- outline:0!important;box-shadow:none!important;border-radius:0!important;
- text-align:right!important;font-size:clamp(9px,1.3vw,13px)!important;
-}
-#arash-chatbar>.chatinput::placeholder{color:rgba(255,255,255,.8)!important}
+#arash-chatbar>#wave i{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 4px!important;width:4px!important;min-width:2px!important;max-width:6px!important;height:var(--bar-height,20px)!important;min-height:5px!important;max-height:38px!important;border-radius:99px!important;transform-origin:center!important;background:linear-gradient(180deg,#fff 0%,hsl(var(--bar-hue,190) 100% 83%) 35%,hsl(calc(var(--bar-hue,190) + 65) 100% 65%) 100%)!important;box-shadow:0 0 5px #fff,0 0 10px hsl(var(--bar-hue,190) 100% 70%)!important;animation:arashFinalBars var(--bar-speed,.62s) ease-in-out var(--bar-delay,0s) infinite alternate!important}
+#arash-chatbar>.chatinput{position:absolute!important;z-index:4!important;left:65%!important;top:50%!important;transform:translateY(-50%)!important;width:19%!important;height:34px!important;min-width:0!important;padding:0 4px!important;box-sizing:border-box!important;color:#fff!important;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;text-align:right!important;font-size:clamp(9px,1.3vw,13px)!important}
+#arash-chatbar>.chatinput::placeholder{color:rgba(255,255,255,.85)!important}
 #arash-chatbar>.send{display:none!important}
 @media(max-width:700px) and (orientation:portrait){
  #arash-chatbar{width:calc(100% - 10px)!important;height:68px!important;min-height:68px!important;max-height:68px!important}
+ #arash-chatbar>.chat-art-cover{top:12%!important;bottom:12%!important;left:4.5%!important;right:13%!important;border-radius:24px!important}
  #arash-chatbar>.mic{width:44px!important;height:44px!important;min-width:44px!important;padding:4px!important}
- #arash-chatbar>#wave{height:36px!important;min-height:36px!important;max-height:36px!important;left:31%!important;width:38%!important;gap:2px!important}
- #arash-chatbar>.chatinput{font-size:9px!important;height:30px!important}
+ #arash-chatbar>#wave{height:36px!important;min-height:36px!important;max-height:36px!important;left:29%!important;width:34%!important;gap:2px!important}
+ #arash-chatbar>.chatinput{font-size:9px!important;height:28px!important;left:65%!important;width:19%!important}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
  #arash-chatbar{height:60px!important;min-height:60px!important;max-height:60px!important}
+ #arash-chatbar>.chat-art-cover{top:12%!important;bottom:12%!important}
  #arash-chatbar>.mic{width:42px!important;height:42px!important;min-width:42px!important}
  #arash-chatbar>#wave{height:36px!important;min-height:36px!important;max-height:36px!important}
 }
-
 </style>
 </head>
 <body>
@@ -2924,6 +2893,7 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
  </aside>
  <section class="chatbar" id="arash-chatbar">
   <img class="chat-frame-art" src="./gallery/extracted/chat-frame-02.png" alt="" aria-hidden="true">
+  <div class="chat-art-cover" aria-hidden="true"></div>
   <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت" aria-label="شروع صحبت" aria-pressed="false">
    <img class="mic-art" src="./gallery/extracted/microphone-10.png" alt="" aria-hidden="true">
   </button>
