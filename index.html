@@ -1776,6 +1776,77 @@ main{
  .bottom-gallery .thumb::before{bottom:-9px!important;height:9px!important}
 }
 
+
+/* ARASH AI voice bar: animated multicolor neon glass waveform */
+.chatbar{
+  background:linear-gradient(115deg,rgba(8,5,35,.94),rgba(22,9,65,.9),rgba(8,12,48,.94))!important;
+  border:1px solid rgba(220,190,255,.82)!important;
+  box-shadow:0 0 9px rgba(255,255,255,.45),0 0 20px #9b42ff,0 0 38px rgba(0,210,255,.32),inset 0 1px 9px rgba(255,255,255,.2),inset 0 -7px 15px rgba(0,0,0,.42)!important;
+  position:relative;isolation:isolate;
+}
+.chatbar::before{
+  content:"";position:absolute;inset:-2px;border-radius:inherit;padding:1px;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,#26eaff,#a34dff,#ff4fc8,#ffe66b,#49ffba,#26eaff);
+  background-size:300% 100%;animation:chatNeonBorder 7s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+@keyframes chatNeonBorder{to{background-position:300% 0}}
+.waveform{
+  position:relative;isolation:isolate;gap:clamp(1px,.22vw,3px)!important;
+  height:48px!important;padding:0 3px;filter:drop-shadow(0 0 5px rgba(70,220,255,.48));
+}
+.waveform i{
+  flex:1 1 3px!important;width:3px!important;min-width:1px!important;max-width:5px!important;
+  height:var(--bar-height,18px)!important;border-radius:99px!important;
+  background:linear-gradient(180deg,
+    hsl(var(--bar-hue,190) 100% 88%) 0%,
+    hsl(calc(var(--bar-hue,190) + 22) 100% 65%) 38%,
+    hsl(calc(var(--bar-hue,190) + 75) 100% 58%) 72%,
+    hsl(calc(var(--bar-hue,190) + 125) 100% 70%) 100%)!important;
+  box-shadow:0 0 4px hsl(var(--bar-hue,190) 100% 70%),0 0 10px hsl(var(--bar-hue,190) 100% 58%),inset 0 0 3px rgba(255,255,255,.9)!important;
+  opacity:.88;transform-origin:center;animation:waveIdle 1.35s ease-in-out infinite alternate;
+  animation-delay:var(--bar-delay,0s);
+}
+@keyframes waveIdle{
+  0%{transform:scaleY(.18);filter:hue-rotate(0deg);opacity:.62}
+  100%{transform:scaleY(.68);filter:hue-rotate(55deg);opacity:1}
+}
+.waveform.active{filter:drop-shadow(0 0 8px #43eaff) drop-shadow(0 0 13px #d64dff)}
+.waveform.active i{
+  animation:waveLive .48s cubic-bezier(.35,0,.2,1) infinite alternate;
+  animation-delay:var(--bar-delay,0s);opacity:1;
+}
+@keyframes waveLive{
+  0%{transform:scaleY(.12);filter:hue-rotate(0deg) brightness(1)}
+  45%{transform:scaleY(1);filter:hue-rotate(105deg) brightness(1.45)}
+  100%{transform:scaleY(.28);filter:hue-rotate(220deg) brightness(1.15)}
+}
+.mic{
+  position:relative;isolation:isolate;flex-shrink:0!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  background:radial-gradient(circle at 35% 25%,#754dff,#24106e 62%,#080b38)!important;
+  box-shadow:0 0 8px #fff,0 0 17px #b34cff,0 0 29px rgba(37,220,255,.55),inset 0 2px 6px rgba(255,255,255,.55)!important;
+  animation:micGlow 2.8s ease-in-out infinite;
+}
+.mic::before,.mic::after{
+  content:"";position:absolute;inset:-5px;border:1px solid rgba(103,225,255,.75);
+  border-radius:50%;pointer-events:none;animation:micHalo 2.4s ease-out infinite;
+}
+.mic::after{animation-delay:1.2s;border-color:rgba(222,94,255,.8)}
+@keyframes micHalo{0%{transform:scale(.82);opacity:.85}100%{transform:scale(1.55);opacity:0}}
+@keyframes micGlow{0%,100%{filter:hue-rotate(0deg);box-shadow:0 0 8px #fff,0 0 17px #b34cff,0 0 25px rgba(37,220,255,.45)}50%{filter:hue-rotate(80deg);box-shadow:0 0 12px #fff,0 0 25px #ff4fd8,0 0 36px rgba(37,220,255,.72)}}
+.mic:active{transform:scale(.92);filter:brightness(1.35)}
+.mic[aria-pressed="true"]{background:radial-gradient(circle at 35% 25%,#ff58d2,#7a126d 65%,#26083e)!important}
+.send{
+  border:1px solid rgba(255,255,255,.8)!important;
+  background:linear-gradient(145deg,#55eaff,#8b35e8 55%,#ed4fc8)!important;
+  box-shadow:0 0 9px #fff,0 0 19px #8b35e8,0 0 28px rgba(65,225,255,.48),inset 0 2px 5px rgba(255,255,255,.55)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .chatbar::before,.waveform i,.mic,.mic::before,.mic::after{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -2059,17 +2130,23 @@ function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
 const wave=document.getElementById('wave');
-for(let i=0;i<48;i++){const bar=document.createElement('i');bar.style.height=(8+Math.random()*32)+'px';wave.appendChild(bar)}
+for(let i=0;i<56;i++){
+ const bar=document.createElement('i');
+ bar.style.setProperty('--bar-hue',String((i*9+185)%360));
+ bar.style.setProperty('--bar-delay',String((i%17)*0.055)+'s');
+ bar.style.setProperty('--bar-height',String(10+Math.abs(Math.sin(i*1.71))*25)+'px');
+ wave.appendChild(bar);
+}
 let micOn=false,recognition=null;
 function toggleMic(){
- micOn=!micOn;wave.classList.toggle('active',micOn);document.getElementById('mic').textContent=micOn?'■':'🎙';
+ micOn=!micOn;wave.classList.toggle('active',micOn);document.getElementById('mic').setAttribute('aria-pressed',String(micOn));document.getElementById('mic').textContent=micOn?'■':'🎙';
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(micOn&&SpeechRecognition){
   recognition=new SpeechRecognition();recognition.lang='fa-IR';recognition.continuous=false;
   recognition.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript};
-  recognition.onend=()=>{micOn=false;wave.classList.remove('active');document.getElementById('mic').textContent='🎙'};
+  recognition.onend=()=>{micOn=false;wave.classList.remove('active');document.getElementById('mic').setAttribute('aria-pressed','false');document.getElementById('mic').textContent='🎙'};
   recognition.start();
- }else if(micOn){micOn=false;wave.classList.remove('active');document.getElementById('mic').textContent='🎙';alert('مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند.')}
+ }else if(micOn){micOn=false;wave.classList.remove('active');document.getElementById('mic').setAttribute('aria-pressed','false');document.getElementById('mic').textContent='🎙';alert('مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند.')}
 }
 async function requestARASH(action, prompt, targetLanguage=''){
  const response=await fetch('/api',{
