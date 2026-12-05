@@ -2542,6 +2542,29 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
   border:0!important;
   box-shadow:none!important;
 }
+
+/* HARD OVERRIDE: the selected PNG is the ONLY chat frame. */
+#arash-chatbar{
+ background:transparent!important;background-image:none!important;
+ border:0!important;outline:0!important;box-shadow:none!important;
+ animation:none!important;filter:none!important;border-radius:0!important;
+ -webkit-mask:none!important;mask:none!important;
+}
+#arash-chatbar::before,#arash-chatbar::after{
+ content:none!important;display:none!important;background:none!important;
+ background-image:none!important;border:0!important;outline:0!important;
+ box-shadow:none!important;animation:none!important;filter:none!important;
+}
+#arash-chatbar>.chat-frame-art{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:absolute!important;inset:-8px -12px!important;
+ width:calc(100% + 24px)!important;height:calc(100% + 16px)!important;
+ z-index:0!important;object-fit:fill!important;pointer-events:none!important;
+}
+#arash-chatbar>.mic,#arash-chatbar>#wave,
+#arash-chatbar>.chatinput,#arash-chatbar>.send{
+ position:relative!important;z-index:2!important;
+}
 </style>
 </head>
 <body>
@@ -2597,7 +2620,7 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
     <span class="tool-label">پرستار</span>
 </button>
  </aside>
- <section class="chatbar">
+ <section class="chatbar" id="arash-chatbar">
   <img class="chat-frame-art" src="./gallery/extracted/chat-frame-03.png" alt="" aria-hidden="true">
   <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت" aria-label="شروع صحبت" aria-pressed="false">
    <img class="mic-art" src="./gallery/extracted/microphone-10.png" alt="" aria-hidden="true">
