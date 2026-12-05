@@ -2199,6 +2199,78 @@ main{
   .chatbar,.chatbar::before,.chatbar::after,.mic,.waveform i {animation:none!important}
 }
 
+
+/* ARASH AI FIX PACK: orientation refresh + idle silence + independent rainbow waveform */
+@keyframes arashFrameShapeFix {
+  0%,9%{border-radius:30px}
+  10%,19%{border-radius:22px 38px 22px 38px}
+  20%,29%{border-radius:38px 22px 38px 22px}
+  30%,39%{border-radius:16px 34px 16px 34px}
+  40%,49%{border-radius:34px 16px 34px 16px}
+  50%,59%{border-radius:28px 28px 12px 12px}
+  60%,69%{border-radius:12px 12px 28px 28px}
+  70%,79%{border-radius:36px 18px 36px 18px}
+  80%,89%{border-radius:18px 36px 18px 36px}
+  90%,100%{border-radius:26px 40px 26px 40px}
+}
+@keyframes arashFrameColorFix {
+  0%,100%{border-color:#65f4ff;box-shadow:0 7px 0 rgba(3,5,28,.92),0 0 10px #fff,0 0 22px #35dfff,0 0 38px #315cff,inset 0 2px 5px #fff9,inset 0 -9px 16px #0009}
+  25%{border-color:#ff75dc;box-shadow:0 7px 0 rgba(3,5,28,.92),0 0 10px #fff,0 0 22px #ff42bd,0 0 38px #963cff,inset 0 2px 5px #fff9,inset 0 -9px 16px #0009}
+  50%{border-color:#8dffbd;box-shadow:0 7px 0 rgba(3,5,28,.92),0 0 10px #fff,0 0 22px #45ffad,0 0 38px #28bfff,inset 0 2px 5px #fff9,inset 0 -9px 16px #0009}
+  75%{border-color:#d29aff;box-shadow:0 7px 0 rgba(3,5,28,.92),0 0 10px #fff,0 0 22px #a45bff,0 0 38px #ff4fd1,inset 0 2px 5px #fff9,inset 0 -9px 16px #0009}
+}
+.chatbar{
+  animation:arashFrameShapeFix 60s steps(1,end) infinite,arashFrameColorFix 12s linear infinite!important;
+  filter:none!important;
+  will-change:border-radius,box-shadow;
+}
+.chatbar::after{
+  left:7%!important;right:7%!important;top:-3px!important;height:2px!important;
+  background:linear-gradient(90deg,transparent,#fff,#65f5ff,#d36bff,#fff,transparent)!important;
+  animation:arashFrameLineFix 5s linear infinite!important;
+}
+@keyframes arashFrameLineFix{0%{filter:hue-rotate(0deg);opacity:.55}100%{filter:hue-rotate(360deg);opacity:1}}
+/* Keep the voice display completely quiet/invisible until the mic is active. */
+.waveform:not(.active){filter:none!important}
+.waveform:not(.active) i{
+  animation:none!important;
+  transform:scaleY(.015)!important;
+  opacity:0!important;
+  box-shadow:none!important;
+}
+/* Every bar gets its own hue from --bar-hue; do not inherit the frame colour. */
+.waveform.active{filter:none!important}
+.waveform i{
+  background:linear-gradient(180deg,
+    hsl(var(--bar-hue,190) 100% 92%) 0%,
+    hsl(calc(var(--bar-hue,190) + 32) 100% 72%) 30%,
+    hsl(calc(var(--bar-hue,190) + 78) 100% 64%) 65%,
+    hsl(calc(var(--bar-hue,190) + 145) 100% 72%) 100%)!important;
+  box-shadow:0 0 4px hsl(var(--bar-hue,190) 100% 82%),
+    0 0 9px hsl(calc(var(--bar-hue,190) + 38) 100% 65%),
+    0 0 14px hsl(calc(var(--bar-hue,190) + 100) 100% 60%)!important;
+  filter:none!important;
+}
+.waveform.active i{
+  animation:arashVoiceBars .52s ease-in-out var(--bar-delay,0s) infinite alternate!important;
+  opacity:1!important;
+}
+/* Use the measured live viewport height after device rotation instead of stale vh. */
+html,body{height:var(--arash-vh,100%)!important;min-height:var(--arash-vh,100%)!important}
+main{height:calc(var(--arash-vh,100%) - 60px);min-height:0}
+@media(max-width:700px) and (orientation:portrait){
+  main{height:calc(var(--arash-vh,100%) - 60px)}
+  .center,.tools-left,.tools-right{min-height:0}
+  .chatbar{max-width:calc(100vw - 10px)}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  main{height:calc(var(--arash-vh,100%) - 46px)}
+  .chatbar{max-width:calc(100vw - 12px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .chatbar,.chatbar::after,.waveform.active i{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -2502,7 +2574,7 @@ function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElemen
 const wave=document.getElementById('wave');
 for(let i=0;i<56;i++){
  const bar=document.createElement('i');
- bar.style.setProperty('--bar-hue',String((i*9+185)%360));
+ bar.style.setProperty('--bar-hue',String((i*17+11)%360));
  bar.style.setProperty('--bar-delay',String((i%17)*0.055)+'s');
  bar.style.setProperty('--bar-height',String(10+Math.abs(Math.sin(i*1.71))*25)+'px');
  wave.appendChild(bar);
@@ -2591,6 +2663,29 @@ function toggleMusic(){
  }
  if(audioCtx.state==='suspended')audioCtx.resume();musicOn=!musicOn;gain.gain.setTargetAtTime(musicOn?0.025:0,audioCtx.currentTime,.15);document.getElementById('musicToggle').textContent=musicOn?'Ⅱ':'♫';
 }
+
+/* Orientation/viewport synchronisation: fixes stale mobile layout after rotation. */
+(function(){
+  let rafId=0;
+  function syncARASHViewport(){
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId=requestAnimationFrame(()=>{
+      const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+      document.documentElement.style.setProperty('--arash-vh',h+'px');
+      document.documentElement.style.setProperty('--arash-vw',window.innerWidth+'px');
+      document.body.style.height=h+'px';
+      const main=document.querySelector('main');
+      if(main){main.style.height='';void main.offsetHeight;}
+      rafId=0;
+    });
+  }
+  window.addEventListener('resize',syncARASHViewport,{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(syncARASHViewport,80),{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',syncARASHViewport,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncARASHViewport()});
+  syncARASHViewport();
+})();
+
 </script>
 </body>
 </html>
