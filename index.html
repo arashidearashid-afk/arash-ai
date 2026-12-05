@@ -2158,6 +2158,68 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 
 
 
+
+/* === ARASH AI CHAT BAR: selected frame 02 + waveform 02 + microphone 10 === */
+.arash-chatbar{
+  position:fixed;z-index:20;left:50%;bottom:clamp(126px,20vh,178px);
+  transform:translateX(-50%);width:min(680px,72vw);height:94px;
+  display:flex;align-items:center;justify-content:center;direction:rtl;
+  isolation:isolate;
+}
+.arash-chatbar .chat-frame-art{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:fill;
+  z-index:-2;pointer-events:none;filter:drop-shadow(0 0 12px #9b42ff) drop-shadow(0 0 22px #28dfff);
+}
+.arash-chatbar .chat-inner{
+  position:absolute;inset:18% 5.5%;display:flex;align-items:center;gap:10px;
+  padding:4px 12px;border-radius:28px;background:linear-gradient(110deg,rgba(8,7,34,.88),rgba(22,10,57,.76),rgba(5,20,48,.86));
+  border:1px solid rgba(203,233,255,.55);
+  box-shadow:inset 0 2px 9px rgba(255,255,255,.2),inset 0 -7px 15px rgba(0,0,0,.42),0 0 12px rgba(113,64,255,.45);
+  overflow:hidden;
+}
+.arash-chatbar .chat-input{
+  flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;
+  font:600 14px Tahoma,Arial,sans-serif;text-align:right;direction:rtl;
+}
+.arash-chatbar .chat-input::placeholder{color:rgba(235,225,255,.78)}
+.arash-chatbar .chat-wave-art{
+  width:clamp(95px,20%,150px);height:70%;object-fit:contain;flex:0 0 auto;
+  filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 11px #26dcff);
+  animation:chatWaveColor 8s linear infinite,chatWavePulse 1.35s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes chatWaveColor{to{filter:hue-rotate(360deg) drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #26dcff)}}
+@keyframes chatWavePulse{from{transform:scaleY(.78)}to{transform:scaleY(1.08)}}
+.arash-chatbar .chat-mic{
+  position:relative;flex:0 0 clamp(42px,6vw,58px);width:clamp(42px,6vw,58px);height:clamp(42px,6vw,58px);
+  padding:3px;border:1px solid rgba(255,255,255,.75);border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.42),rgba(82,39,170,.62) 48%,rgba(5,9,38,.95));
+  box-shadow:0 0 8px #fff,0 0 18px #9e4cff,0 0 28px #20dfff,inset 0 2px 8px rgba(255,255,255,.5);
+  display:grid;place-items:center;cursor:pointer;animation:chatMicHue 9s linear infinite;
+}
+.arash-chatbar .chat-mic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 5px #fff)}
+@keyframes chatMicHue{to{filter:hue-rotate(360deg)}}
+.arash-chatbar .chat-mic:active{transform:translateY(3px) scale(.93);box-shadow:inset 0 5px 12px #05051c,0 0 24px #d45cff}
+.arash-chatbar .chat-send{
+  flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(255,255,255,.65);border-radius:50%;
+  color:#fff;background:linear-gradient(145deg,#a84cff,#287dff);font-size:19px;
+  box-shadow:0 0 12px #9b4cff;cursor:pointer;
+}
+@media(max-width:700px) and (orientation:portrait){
+ .arash-chatbar{width:calc(100vw - 22px);height:72px;bottom:clamp(132px,17vh,166px)}
+ .arash-chatbar .chat-inner{inset:17% 5%;gap:5px;padding:3px 7px}
+ .arash-chatbar .chat-input{font-size:12px}
+ .arash-chatbar .chat-wave-art{width:24%;height:66%}
+ .arash-chatbar .chat-mic{width:42px;height:42px;flex-basis:42px}
+ .arash-chatbar .chat-send{width:29px;height:29px;flex-basis:29px;font-size:16px}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+ .arash-chatbar{width:min(560px,66vw);height:62px;bottom:clamp(86px,18vh,110px)}
+ .arash-chatbar .chat-inner{inset:17% 5%;gap:6px}
+ .arash-chatbar .chat-mic{width:39px;height:39px;flex-basis:39px}
+ .arash-chatbar .chat-wave-art{height:66%}
+}
+
 </style>
 </head>
 <body>
@@ -2215,6 +2277,19 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
  </aside>
  
 </main>
+
+<div class="arash-chatbar" id="arash-chatbar" aria-label="نوار گفتگوی ARASH AI">
+  <img class="chat-frame-art" src="./gallery/extracted/chat-frame-02.png" alt="">
+  <div class="chat-inner">
+    <input class="chat-input" id="chatInput" type="text" placeholder="پیامت را اینجا بنویس..." autocomplete="off">
+    <img class="chat-wave-art" src="./gallery/extracted/waveform-reference-02.png" alt="موج رنگی صوتی">
+    <button class="chat-mic" id="mic" type="button" aria-label="میکروفن">
+      <img src="./gallery/extracted/microphone-10.png" alt="میکروفن هولوگرامی شماره ده">
+    </button>
+    <button class="chat-send" id="chatSendButton" type="button" aria-label="ارسال پیام">➤</button>
+  </div>
+</div>
+
 <div class="bottom-gallery">
  
 <button class="thumb" onclick="openWorkspace('real')" title="شخصیت‌های واقعی"><img src="./gallery/gallery/realistic_girl_01.png"></button>
