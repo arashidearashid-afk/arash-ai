@@ -2168,13 +2168,16 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 }
 .arash-chatbar .chat-frame-art{
   position:absolute;inset:0;width:100%;height:100%;object-fit:fill;
-  z-index:-2;pointer-events:none;filter:drop-shadow(0 0 12px #9b42ff) drop-shadow(0 0 22px #28dfff);
+  z-index:0;pointer-events:none;
+  filter:drop-shadow(0 0 12px #9b42ff) drop-shadow(0 0 22px #28dfff);
 }
 .arash-chatbar .chat-inner{
-  position:absolute;inset:18% 5.5%;display:flex;align-items:center;gap:10px;
-  padding:4px 12px;border-radius:28px;background:linear-gradient(110deg,rgba(8,7,34,.88),rgba(22,10,57,.76),rgba(5,20,48,.86));
-  border:1px solid rgba(203,233,255,.55);
-  box-shadow:inset 0 2px 9px rgba(255,255,255,.2),inset 0 -7px 15px rgba(0,0,0,.42),0 0 12px rgba(113,64,255,.45);
+  position:absolute;z-index:1;inset:18% 5.5%;
+  display:flex;align-items:center;gap:10px;
+  padding:4px 12px;border-radius:22px;
+  /* پوشش یکپارچه فقط برای پنهان‌کردن اجزای چاپ‌شده داخل تصویر قاب؛ بدون قاب دوم */
+  background:rgba(5,7,29,.96);
+  border:0;outline:0;box-shadow:none;
   overflow:hidden;
 }
 .arash-chatbar .chat-input{
@@ -2510,9 +2513,7 @@ function closeWorkspace(){document.getElementById('workspace').classList.remove(
 function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
-// قاب انتخاب‌شده ثابت می‌ماند: طرح شماره ۲
-const chatFrame=document.querySelector('.chatbar');
-if(chatFrame) chatFrame.classList.add('frame-style-2');
+// قاب یگانه طرح ۲ از فایل chat-frame-02.png نمایش داده می‌شود؛ قاب اضافی ساخته نمی‌شود.
 const wave=document.getElementById('wave');
 const waveBars=[];
 if(wave) wave.innerHTML='';
