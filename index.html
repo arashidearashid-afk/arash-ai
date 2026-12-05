@@ -2524,6 +2524,24 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
   .chatbar .mic{flex-basis:42px!important;width:42px!important;height:42px!important}
 }
 
+
+/* FINAL FIX: show only the selected frame artwork (frame 03).
+   Disable the legacy CSS frame and its pseudo-element borders. */
+.chatbar.frame-style-3{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  animation:none!important;
+  border-radius:0!important;
+}
+.chatbar.frame-style-3::before,
+.chatbar.frame-style-3::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
 </style>
 </head>
 <body>
