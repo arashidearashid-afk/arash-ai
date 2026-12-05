@@ -2574,82 +2574,109 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
  position:relative!important;z-index:2!important;
 }
 
-/* FINAL CHATBAR FIX v2: prevent microphone and waveform clipping on phones. */
+/* FINAL CHATBAR DESIGN 2: frame artwork + floating crystal mic 10 + live ten-bar spectrum. */
 #arash-chatbar{
-  position:relative!important;
-  isolation:isolate!important;
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-direction:row!important;
-  flex-wrap:nowrap!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:clamp(4px,1vw,10px)!important;
-  height:72px!important;
-  min-height:72px!important;
-  max-height:none!important;
-  padding:6px 10px!important;
-  overflow:visible!important;
-  border:2px solid rgba(180,235,255,.95)!important;
-  border-radius:24px 34px 24px 34px!important;
-  background:linear-gradient(110deg,rgba(8,15,48,.98),rgba(12,18,58,.98) 50%,rgba(28,12,62,.98))!important;
-  box-shadow:0 0 7px rgba(255,255,255,.9),0 0 18px rgba(72,224,255,.9),0 0 32px rgba(172,75,255,.72),inset 0 2px 6px rgba(255,255,255,.28),inset 0 -7px 14px rgba(0,0,0,.6)!important;
-  animation:none!important;
-  filter:none!important;
+  position:relative!important;isolation:isolate!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  gap:clamp(3px,.7vw,8px)!important;
+  height:72px!important;min-height:72px!important;max-height:72px!important;
+  padding:6px 12px!important;overflow:visible!important;
+  border:0!important;border-radius:26px!important;
+  background:transparent!important;box-shadow:none!important;
+  animation:none!important;filter:none!important;
 }
-#arash-chatbar>.chat-frame-art{display:none!important;visibility:hidden!important;opacity:0!important}
+#arash-chatbar>.chat-frame-art{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:fill!important;object-position:center!important;
+  z-index:0!important;pointer-events:none!important;
+}
 #arash-chatbar::before,#arash-chatbar::after{content:none!important;display:none!important}
-#arash-chatbar>.mic,
-#arash-chatbar>#wave,
-#arash-chatbar>.chatinput,
-#arash-chatbar>.send{position:relative!important;z-index:2!important;align-self:center!important;flex-shrink:0!important}
+#arash-chatbar>.mic,#arash-chatbar>#wave,
+#arash-chatbar>.chatinput,#arash-chatbar>.send{
+  position:relative!important;z-index:2!important;align-self:center!important;flex-shrink:0!important;
+}
 #arash-chatbar>.mic{
+  isolation:isolate!important;position:relative!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
-  flex:0 0 48px!important;width:48px!important;min-width:48px!important;
-  height:48px!important;min-height:48px!important;max-height:48px!important;
-  padding:2px!important;margin:0!important;overflow:visible!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;
+  flex:0 0 52px!important;width:52px!important;min-width:52px!important;
+  height:52px!important;min-height:52px!important;max-height:52px!important;
+  margin:0!important;padding:5px!important;overflow:visible!important;
+  border:1px solid rgba(170,245,255,.9)!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.24),rgba(8,15,53,.98) 62%,rgba(23,8,66,.98))!important;
+  box-shadow:0 0 6px #fff,0 0 13px #51eaff,0 0 24px #b74cff,inset 0 0 12px rgba(100,230,255,.35)!important;
+  animation:arashMicFloat 3.8s ease-in-out infinite,arashMicHue 20s linear infinite!important;
+}
+#arash-chatbar>.mic::before{
+  content:""!important;display:block!important;position:absolute!important;
+  inset:-5px!important;border:1.5px solid rgba(130,240,255,.9)!important;
+  border-radius:50%!important;pointer-events:none!important;
+  box-shadow:0 0 7px #fff,0 0 15px #48eaff,0 0 24px #b84dff!important;
+  animation:arashMicRing 4.5s ease-in-out infinite,arashMicHue 20s linear infinite!important;
+}
+#arash-chatbar>.mic::after{
+  content:""!important;display:block!important;position:absolute!important;
+  inset:-9px!important;border:1px solid rgba(255,255,255,.35)!important;
+  border-radius:50%!important;pointer-events:none!important;
+  transform:rotate(-25deg) scaleX(1.16)!important;
+  box-shadow:0 0 9px rgba(80,230,255,.55)!important;
 }
 #arash-chatbar>.mic .mic-art{
-  display:block!important;width:100%!important;height:100%!important;
-  max-width:100%!important;max-height:100%!important;
+  display:block!important;position:relative!important;z-index:2!important;
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
   object-fit:contain!important;object-position:center!important;
+  filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #50eaff) drop-shadow(0 0 14px #c34dff)!important;
 }
 #arash-chatbar>#wave{
   display:flex!important;align-items:center!important;justify-content:center!important;
-  flex:1 1 100px!important;width:auto!important;min-width:70px!important;max-width:180px!important;
+  flex:1 1 130px!important;width:auto!important;min-width:70px!important;max-width:190px!important;
   height:48px!important;min-height:48px!important;max-height:48px!important;
-  gap:clamp(2px,.5vw,4px)!important;padding:0 2px!important;
-  overflow:visible!important;background:transparent!important;background-image:none!important;
-  border:0!important;box-shadow:none!important;
+  gap:clamp(2px,.5vw,5px)!important;padding:0 7px!important;
+  overflow:hidden!important;border-radius:18px!important;
+  background:linear-gradient(90deg,rgba(4,12,43,.98),rgba(10,18,55,.98) 50%,rgba(23,10,57,.98))!important;
+  border:1px solid rgba(135,230,255,.48)!important;
+  box-shadow:inset 0 0 12px rgba(75,210,255,.2),0 0 8px rgba(75,210,255,.45),0 0 15px rgba(180,75,255,.32)!important;
 }
 #arash-chatbar>#wave i{
   display:block!important;visibility:visible!important;opacity:1!important;
-  flex:0 1 4px!important;width:4px!important;min-width:2px!important;max-width:5px!important;
+  flex:0 1 5px!important;width:5px!important;min-width:2px!important;max-width:6px!important;
   min-height:5px!important;max-height:38px!important;
+  border-radius:99px!important;transform-origin:center!important;
+  background:linear-gradient(180deg,#fff 0%,hsl(var(--bar-hue,190) 100% 83%) 35%,hsl(calc(var(--bar-hue,190) + 65) 100% 65%) 100%)!important;
+  box-shadow:0 0 5px #fff,0 0 10px hsl(var(--bar-hue,190) 100% 70%),0 0 15px hsl(calc(var(--bar-hue,190) + 70) 100% 62%)!important;
+  animation:arashFinalBars var(--bar-speed,.62s) ease-in-out var(--bar-delay,0s) infinite alternate!important;
 }
 #arash-chatbar>.chatinput{
-  flex:1 1 30%!important;width:auto!important;min-width:0!important;
-  height:38px!important;box-sizing:border-box!important;
-  background:rgba(5,9,35,.58)!important;color:#fff!important;
-  border:1px solid rgba(116,213,255,.48)!important;
+  flex:1 1 24%!important;width:auto!important;min-width:0!important;
+  height:38px!important;box-sizing:border-box!important;padding:0 8px!important;
+  color:#fff!important;background:rgba(5,9,35,.96)!important;
+  border:1px solid rgba(116,213,255,.5)!important;border-radius:12px!important;
+  text-align:right!important;font-size:clamp(9px,1.3vw,13px)!important;
 }
+#arash-chatbar>.chatinput::placeholder{color:rgba(235,245,255,.8)!important}
 #arash-chatbar>.send{
   flex:0 0 38px!important;width:38px!important;height:38px!important;
   min-width:38px!important;min-height:38px!important;margin:0!important;
+  border:1px solid rgba(255,255,255,.95)!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#fff,#62efff 28%,#8d50ff 65%,#f35bd5)!important;
+  box-shadow:0 0 8px #fff,0 0 17px #65eaff,0 0 24px #b64dff!important;
 }
+@keyframes arashMicFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes arashMicRing{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+@keyframes arashMicHue{to{filter:hue-rotate(360deg)}}
 @media(max-width:700px) and (orientation:portrait){
-  #arash-chatbar{height:64px!important;min-height:64px!important;padding:5px 7px!important;gap:4px!important;width:calc(100% - 10px)!important}
+  #arash-chatbar{height:64px!important;min-height:64px!important;max-height:64px!important;padding:5px 8px!important;gap:4px!important;width:calc(100% - 10px)!important}
   #arash-chatbar>.mic{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
-  #arash-chatbar>#wave{min-width:48px!important;max-width:none!important;height:44px!important;min-height:44px!important}
+  #arash-chatbar>#wave{min-width:52px!important;max-width:none!important;height:42px!important;min-height:42px!important;padding:0 4px!important;gap:2px!important}
   #arash-chatbar>#wave i{flex-basis:3px!important;width:3px!important;min-width:2px!important;max-width:4px!important}
-  #arash-chatbar>.chatinput{font-size:11px!important;flex-basis:25%!important;height:36px!important}
-  #arash-chatbar>.send{flex-basis:34px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
+  #arash-chatbar>.chatinput{font-size:10px!important;flex-basis:22%!important;height:34px!important;padding:0 5px!important}
+  #arash-chatbar>.send{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  #arash-chatbar{height:58px!important;min-height:58px!important;padding:4px 7px!important;gap:4px!important}
+  #arash-chatbar{height:58px!important;min-height:58px!important;max-height:58px!important;padding:4px 8px!important}
   #arash-chatbar>.mic{flex-basis:42px!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important}
-  #arash-chatbar>#wave{min-width:60px!important;height:42px!important;min-height:42px!important}
+  #arash-chatbar>#wave{min-width:62px!important;height:40px!important;min-height:40px!important}
   #arash-chatbar>.chatinput{font-size:10px!important}
 }
 </style>
@@ -2937,9 +2964,9 @@ function closeWorkspace(){document.getElementById('workspace').classList.remove(
 function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
-// قاب انتخاب‌شده ثابت می‌ماند: طرح شماره ۳
+// قاب انتخاب‌شده ثابت می‌ماند: طرح شماره ۲
 const chatFrame=document.querySelector('.chatbar');
-if(chatFrame) chatFrame.classList.add('frame-style-3');
+if(chatFrame) chatFrame.classList.add('frame-style-2');
 const wave=document.getElementById('wave');
 const waveBars=[];
 if(wave) wave.innerHTML='';
