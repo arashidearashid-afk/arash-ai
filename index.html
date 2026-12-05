@@ -1329,22 +1329,41 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 }
 
 
-/* Crystal-card artwork replaces the former seven separate bottom tiles. */
+/* Crystal cards: larger, black background visually removed, seven touch zones. */
 .crystal-card-row{
-  position:fixed;left:50%;bottom:112px;transform:translateX(-50%);
-  z-index:4;width:min(1040px,96vw);height:104px;
-  display:flex;align-items:center;justify-content:center;
-  pointer-events:none;overflow:visible;
+  position:fixed;left:50%;bottom:92px;transform:translateX(-50%);
+  z-index:10;width:min(1500px,99vw);height:190px;
+  display:block;pointer-events:none;overflow:visible;
 }
-.crystal-card-row img{
+.crystal-card-row > img{
   display:block;width:100%;height:100%;object-fit:contain;object-position:center;
-  filter:drop-shadow(0 0 10px rgba(173,85,255,.55));
+  mix-blend-mode:screen;
+  filter:drop-shadow(0 0 13px rgba(173,85,255,.72));
+  pointer-events:none;
+}
+.crystal-card-hotspots{
+  position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  direction:ltr;pointer-events:auto;
+}
+.crystal-card-hotspots button{
+  min-width:0;border:1px solid transparent;border-radius:16px;
+  background:transparent;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.crystal-card-hotspots button:active{
+  background:rgba(185,95,255,.2);border-color:rgba(255,255,255,.8);
+  box-shadow:inset 0 0 22px rgba(190,90,255,.8),0 0 20px rgba(65,220,255,.7);
+  transform:scale(.96);
+}
+.crystal-card-hotspots button:focus-visible{
+  outline:2px solid #fff;outline-offset:-5px;
+  box-shadow:0 0 18px #b84dff;
 }
 @media(max-width:700px) and (orientation:portrait){
-  .crystal-card-row{bottom:112px;width:99vw;height:76px}
+  .crystal-card-row{bottom:88px;width:100vw;height:150px}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  .crystal-card-row{bottom:62px;width:min(850px,95vw);height:58px}
+  .crystal-card-row{bottom:68px;width:99vw;height:112px}
 }
 </style>
 </head>
@@ -1404,8 +1423,17 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
  
 </main>
 
-<div class="crystal-card-row" aria-label="ردیف کارت‌های کریستالی نئونی">
+<div class="crystal-card-row" aria-label="کارت‌های خدمات ARASH AI">
   <img src="./gallery/gallery/ردیف کارت_های کریستالی نئونی sci-fi.png" alt="ردیف کارت‌های کریستالی نئونی ARASH AI">
+  <div class="crystal-card-hotspots" aria-label="انتخاب بخش موردنظر">
+    <button type="button" aria-label="شخصیت‌ها" title="شخصیت‌ها" onclick="openWorkspace('real')"></button>
+    <button type="button" aria-label="پرستار هوشمند" title="پرستار هوشمند" onclick="openWorkspace('nurse')"></button>
+    <button type="button" aria-label="دکتر هوشمند" title="دکتر هوشمند" onclick="openWorkspace('doctor')"></button>
+    <button type="button" aria-label="چت و ترجمه" title="چت و ترجمه" onclick="openWorkspace('chat')"></button>
+    <button type="button" aria-label="ساخت موسیقی" title="ساخت موسیقی" onclick="openWorkspace('music')"></button>
+    <button type="button" aria-label="ساخت فیلم" title="ساخت فیلم" onclick="openWorkspace('video')"></button>
+    <button type="button" aria-label="ساخت انیمیشن و تصویر" title="ساخت انیمیشن و تصویر" onclick="openWorkspace('art')"></button>
+  </div>
 </div>
 
 <div class="arash-chatbar" id="arash-chatbar" aria-label="نوار گفتگوی ARASH AI">
