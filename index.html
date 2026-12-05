@@ -1945,6 +1945,98 @@ main{
 @media(max-width:700px) and (orientation:portrait){.mic{width:43px!important;height:43px!important;flex-basis:43px!important}}
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){.mic{width:39px!important;height:39px!important;flex-basis:39px!important}}
 
+
+/* ARASH_MIC_GLASS_WAVE_V2: stable crystal frame + genuinely animated multicolor bars */
+@keyframes arashGlassHue {
+  0% { filter:hue-rotate(0deg); }
+  100% { filter:hue-rotate(360deg); }
+}
+@keyframes arashMicHue {
+  0%,100% { filter:hue-rotate(0deg) brightness(1); }
+  50% { filter:hue-rotate(180deg) brightness(1.16); }
+}
+@keyframes arashWaveBars {
+  0% { transform:scaleY(.14) scaleX(.9); opacity:.58; }
+  22% { transform:scaleY(.48) scaleX(1); opacity:.9; }
+  48% { transform:scaleY(1) scaleX(1.12); opacity:1; }
+  73% { transform:scaleY(.3) scaleX(.94); opacity:.76; }
+  100% { transform:scaleY(.78) scaleX(1.04); opacity:1; }
+}
+.chatbar {
+  border-radius:32px!important;
+  border:1px solid rgba(226,249,255,.92)!important;
+  background:linear-gradient(135deg,rgba(13,10,43,.94),rgba(22,37,83,.92),rgba(51,16,83,.94))!important;
+  background-size:100% 100%!important;
+  animation:arashGlassHue 24s linear infinite!important;
+  box-shadow:0 0 8px rgba(255,255,255,.75),0 0 18px rgba(67,224,255,.9),0 0 34px rgba(190,69,255,.72),inset 0 2px 10px rgba(255,255,255,.28),inset 0 -8px 18px rgba(0,0,0,.48)!important;
+  backdrop-filter:blur(18px) saturate(1.35);
+  -webkit-backdrop-filter:blur(18px) saturate(1.35);
+}
+.chatbar::before { display:none!important; }
+.mic {
+  flex:0 0 54px!important;
+  width:54px!important;
+  height:54px!important;
+  min-width:0;
+  border-radius:16px!important;
+  padding:5px!important;
+  display:grid!important;
+  place-items:center!important;
+  border:1px solid rgba(255,255,255,.96)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(74,222,255,.3) 24%,rgba(83,42,158,.96) 65%,rgba(10,9,47,.99))!important;
+  box-shadow:0 5px 0 rgba(5,8,35,.88),0 0 10px #fff,0 0 22px #46eaff,0 0 34px #bd4dff,inset 0 2px 9px rgba(255,255,255,.72),inset 0 -7px 12px rgba(0,0,0,.42)!important;
+  animation:arashMicHue 18s linear infinite!important;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.mic svg { width:100%;height:100%;display:block;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #56eaff); }
+.mic:active,.mic.is-listening {
+  transform:translateY(4px) scale(.95)!important;
+  background:linear-gradient(145deg,#fff1ff,#fa55d6 38%,#5422a8 88%)!important;
+  box-shadow:0 1px 0 rgba(5,8,35,.9),0 0 18px #ff5bdc,0 0 30px #a84cff,inset 0 5px 13px rgba(9,6,37,.72)!important;
+}
+.waveform {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(2px,.38vw,4px)!important;
+  height:46px!important;
+  overflow:hidden!important;
+  filter:drop-shadow(0 0 5px rgba(67,234,255,.65))!important;
+}
+.waveform i {
+  display:block!important;
+  flex:0 0 3px!important;
+  width:3px!important;
+  min-width:2px!important;
+  height:var(--bar-height,24px)!important;
+  max-height:40px!important;
+  border-radius:99px!important;
+  background:linear-gradient(180deg,#fff 0%,hsl(var(--bar-hue,190) 100% 78%) 25%,hsl(calc(var(--bar-hue,190) + 42) 100% 65%) 68%,hsl(calc(var(--bar-hue,190) + 95) 100% 70%) 100%)!important;
+  box-shadow:0 0 5px rgba(255,255,255,.9),0 0 10px hsl(var(--bar-hue,190) 100% 65%),0 0 15px hsl(calc(var(--bar-hue,190) + 55) 100% 62%)!important;
+  transform:scaleY(.18);
+  transform-origin:center;
+  opacity:.72;
+  animation:none!important;
+  transition:opacity .2s ease;
+}
+.waveform.active i {
+  animation:arashWaveBars .72s ease-in-out var(--bar-delay,0s) infinite alternate!important;
+  opacity:1!important;
+}
+@media(max-width:700px) and (orientation:portrait) {
+  .mic {flex-basis:43px!important;width:43px!important;height:43px!important;padding:4px!important;border-radius:14px!important}
+  .waveform {gap:2px!important}
+  .waveform i {flex-basis:2px!important;width:2px!important;min-width:2px!important}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px) {
+  .mic {flex-basis:40px!important;width:40px!important;height:40px!important;padding:3px!important;border-radius:12px!important}
+  .waveform {height:38px!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  .chatbar,.mic,.waveform.active i {animation:none!important}
+}
+
 </style>
 </head>
 <body>
