@@ -1731,70 +1731,6 @@ main{
 }
 
 
-/* === FINAL: seven faceted crystal windows, matching the approved reference === */
-.bottom-gallery{
- position:fixed!important;left:0!important;right:0!important;bottom:72px!important;
- width:100%!important;height:142px!important;padding:8px clamp(8px,1.5vw,22px) 25px!important;
- display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
- gap:clamp(5px,.8vw,13px)!important;align-items:center!important;justify-items:stretch!important;
- overflow:visible!important;perspective:1300px!important;z-index:7!important;
-}
-.bottom-gallery .thumb{
- --gem:#55c9ff;position:relative!important;isolation:isolate!important;
- width:100%!important;height:clamp(92px,16vh,142px)!important;max-width:none!important;
- min-width:0!important;padding:5px!important;display:flex!important;align-items:center!important;justify-content:center!important;
- border:2px solid rgba(255,255,255,.92)!important;border-radius:25px!important;
- clip-path:polygon(10% 0,90% 0,100% 12%,100% 88%,90% 100%,10% 100%,0 88%,0 12%)!important;
- background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.08) 25%,rgba(12,7,48,.82) 75%) padding-box,
- linear-gradient(135deg,#fff 0%,var(--gem) 20%,#fff 38%,var(--gem) 68%,#fff 100%) border-box!important;
- box-shadow:0 7px 0 color-mix(in srgb,var(--gem) 65%,#16072f),0 12px 20px rgba(0,0,0,.5),
- 0 0 14px #fff,0 0 27px var(--gem),0 0 42px color-mix(in srgb,var(--gem) 55%,transparent),
- inset 0 2px 4px rgba(255,255,255,.95),inset 0 -9px 14px rgba(0,0,0,.38)!important;
- transform:perspective(900px) rotateX(3deg) translateZ(0)!important;transform-style:preserve-3d!important;
- transition:transform .2s ease,filter .2s ease!important;animation:crystalFloat 4.5s ease-in-out infinite!important;
-}
-.bottom-gallery .thumb img{
- display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
- object-fit:contain!important;object-position:center!important;border-radius:16px!important;
- background:rgba(5,3,28,.22)!important;filter:drop-shadow(0 0 7px var(--gem))!important;
-}
-.bottom-gallery .thumb::before{
- content:""!important;position:absolute!important;inset:1px!important;z-index:2!important;pointer-events:none!important;
- border:1px solid rgba(255,255,255,.86)!important;border-radius:21px!important;
- background:linear-gradient(130deg,rgba(255,255,255,.48),transparent 22%,transparent 68%,rgba(255,255,255,.12))!important;
- box-shadow:inset 0 0 12px rgba(255,255,255,.52),inset 0 -8px 14px color-mix(in srgb,var(--gem) 34%,transparent)!important;
- clip-path:polygon(10% 0,90% 0,100% 12%,100% 88%,90% 100%,10% 100%,0 88%,0 12%)!important;
-}
-.bottom-gallery .thumb::after{
- content:""!important;position:absolute!important;left:-5%!important;right:-5%!important;bottom:-13px!important;height:13px!important;
- z-index:-1!important;pointer-events:none!important;border-radius:4px 4px 10px 10px!important;
- border:1px solid rgba(255,255,255,.9)!important;
- background:linear-gradient(180deg,#fff 0%,var(--gem) 28%,rgba(23,9,65,.95) 75%)!important;
- box-shadow:0 5px 0 rgba(5,2,25,.86),0 0 15px var(--gem),inset 0 1px 3px #fff!important;
-}
-.bottom-gallery .thumb:nth-child(1){--gem:#55c9ff!important}
-.bottom-gallery .thumb:nth-child(2){--gem:#bd65ff!important}
-.bottom-gallery .thumb:nth-child(3){--gem:#ffae45!important}
-.bottom-gallery .thumb:nth-child(4){--gem:#42dfff!important}
-.bottom-gallery .thumb:nth-child(5){--gem:#49e5a0!important}
-.bottom-gallery .thumb:nth-child(6){--gem:#ed5cff!important}
-.bottom-gallery .thumb:nth-child(7){--gem:#39bdf4!important}
-.bottom-gallery .thumb:active{transform:perspective(900px) translateY(5px) scale(.96)!important;filter:brightness(1.2)!important}
-.bottom-gallery .thumb.upload{font-size:30px!important}
-@media(max-width:700px) and (orientation:portrait){
- .bottom-gallery{bottom:63px!important;height:83px!important;padding:4px 4px 13px!important;gap:3px!important}
- .bottom-gallery .thumb{height:65px!important;padding:3px!important;border-radius:14px!important}
- .bottom-gallery .thumb img{border-radius:9px!important}
- .bottom-gallery .thumb::before{border-radius:12px!important}
- .bottom-gallery .thumb::after{bottom:-9px!important;height:9px!important}
-}
-@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
- .bottom-gallery{bottom:49px!important;height:80px!important;padding:3px 7px 12px!important;gap:4px!important}
- .bottom-gallery .thumb{height:61px!important;padding:3px!important;border-radius:15px!important}
- .bottom-gallery .thumb img{border-radius:9px!important}
- .bottom-gallery .thumb::after{bottom:-9px!important;height:9px!important}
-}
-
 </style>
 </head>
 <body>
@@ -1857,14 +1793,15 @@ main{
   <button class="send" onclick="sendChat()">➤</button>
  </section>
 </main>
-<div class="bottom-gallery" aria-label="هفت پنجره ابزار ARASH AI">
-<button class="thumb" onclick="openWorkspace('scenes')" title="کوهستان و جنگل"><img src="./gallery/gallery/mountain_01.png" alt="کوهستان و جنگل"></button>
-<button class="thumb" onclick="openWorkspace('music')" title="موسیقی"><img src="./music-dj.png" alt="شخصیت موسیقی"></button>
-<button class="thumb" onclick="openWorkspace('video')" title="فیلم و دوربین"><img src="./arash-ai-video-button.png" alt="دوربین فیلم‌برداری"></button>
-<button class="thumb" onclick="openWorkspace('cartoon')" title="شخصیت‌های کارتونی"><img src="./gallery/gallery/cartoon_01.png" alt="شخصیت‌های کارتونی"></button>
-<button class="thumb" onclick="openWorkspace('doctor')" title="پزشک هوشمند"><img src="./doctor-ai.png" alt="پزشک هوشمند"></button>
-<button class="thumb" onclick="openWorkspace('nurse')" title="پرستار هوشمند"><img src="./nurse-ai.png" alt="پرستار هوشمند"></button>
-<button class="thumb" onclick="openWorkspace('chat')" title="چت و ترجمه"><img src="./chat-translate-robot.png" alt="ربات چت و ترجمه"></button>
+<div class="bottom-gallery">
+ 
+<button class="thumb" onclick="openWorkspace('real')" title="شخصیت‌های واقعی"><img src="./gallery/gallery/realistic_girl_01.png"></button>
+<button class="thumb" onclick="openWorkspace('anime')" title="انیمه"><img src="./gallery/gallery/anime_girl_01.png"></button>
+<button class="thumb" onclick="openWorkspace('animation')" title="انیمیشن"><img src="./gallery/gallery/cartoon_01.png"></button>
+<button class="thumb" onclick="openWorkspace('cartoon')" title="کارتون"><img src="./gallery/gallery/cartoon_02.png"></button>
+<button class="thumb" onclick="openWorkspace('fantasy')" title="فانتزی"><img src="./gallery/gallery/fantasy_01.png"></button>
+<button class="thumb" onclick="openWorkspace('scenes')" title="مناظر"><img src="./gallery/gallery/forest_01.png"></button>
+<button class="thumb upload" onclick="openWorkspace('myphoto')" title="عکس خودم">＋</button>
 </div>
 <section class="workspace" id="workspace">
  <button class="back" onclick="closeWorkspace()">→ بازگشت به صفحه اصلی</button><h1 id="workspaceTitle">ARASH AI</h1><p id="workspaceText"></p><div id="workspaceContent"></div>
@@ -1926,6 +1863,14 @@ const galleryImages = {
   real: [
     ...makeImages('realistic_girl', 10),
     ...makeImages('realistic_boy', 10)
+  ],
+  women: [
+    ...makeImages('realistic_girl', 10),
+    ...makeImages('anime_girl', 10)
+  ],
+  men: [
+    ...makeImages('realistic_boy', 10),
+    ...makeImages('anime_boy', 10)
   ],
   women: [
     ...makeImages('realistic_girl', 10),
