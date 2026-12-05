@@ -1400,6 +1400,28 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
   .crystal-card-hotspots{gap:3px!important;padding:1.2% 1%!important}
 }
 
+
+/* FIX: keep the homepage visible behind workspace and make gallery taps reliable */
+.workspace{
+  z-index:100!important;
+  background:
+    radial-gradient(ellipse at 50% 35%,rgba(99,28,180,.34),transparent 58%),
+    rgba(8,5,28,.72)!important;
+  -webkit-backdrop-filter:blur(7px)!important;
+  backdrop-filter:blur(7px)!important;
+}
+.workspace.open{display:flex!important}
+.workspace>.back{z-index:2;position:relative}
+.crystal-card-row{z-index:16!important}
+.crystal-card-hotspots{pointer-events:auto!important;z-index:17!important}
+.crystal-card-hotspots button{
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+.tools-left,.tools-right{z-index:40!important}
+
 /* FINAL VISIBILITY + NO BLACK BUTTON FRAMES */
 .tools-left,.tools-right{
   position:relative!important;
