@@ -2455,6 +2455,75 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 /* Mic button has a clean crystal microphone with no visible surrounding ring. */
 .chatbar .mic{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;flex-basis:54px!important;width:54px!important;height:54px!important;padding:0!important}
 .chatbar .mic svg{width:54px!important;height:54px!important;filter:drop-shadow(0 0 7px #65eaff) drop-shadow(0 0 13px #b66cff)}
+
+/* === User-selected chat bar artwork: frame 03 + microphone 10 + waveform 02 === */
+.chatbar{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.chatbar .chat-frame-art{
+  position:absolute!important;
+  inset:-8px -12px!important;
+  z-index:0!important;
+  display:block!important;
+  width:calc(100% + 24px)!important;
+  height:calc(100% + 16px)!important;
+  object-fit:fill!important;
+  pointer-events:none!important;
+  user-select:none!important;
+}
+.chatbar .mic{
+  position:relative!important;
+  z-index:2!important;
+  flex:0 0 58px!important;
+  width:58px!important;
+  height:58px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.chatbar .mic-art{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  filter:drop-shadow(0 0 8px #55eaff) drop-shadow(0 0 15px #b66cff)!important;
+}
+.chatbar #wave{
+  position:relative!important;
+  z-index:2!important;
+  background-image:url("./gallery/extracted/waveform-reference-02.png")!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:100% 100%!important;
+  border-radius:12px!important;
+}
+.chatbar #wave i{
+  position:relative!important;
+  z-index:2!important;
+  width:clamp(3px,.55vw,6px)!important;
+  min-width:3px!important;
+  border-radius:8px!important;
+  filter:drop-shadow(0 0 4px currentColor)!important;
+}
+.chatbar .chatinput,.chatbar .send{position:relative!important;z-index:2!important}
+.chatbar .chatinput{flex:0 1 34%!important}
+@media(max-width:700px) and (orientation:portrait){
+  .chatbar .chat-frame-art{inset:-6px -8px!important;width:calc(100% + 16px)!important;height:calc(100% + 12px)!important}
+  .chatbar .mic{flex-basis:44px!important;width:44px!important;height:44px!important}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .chatbar .chat-frame-art{inset:-5px -9px!important;width:calc(100% + 18px)!important;height:calc(100% + 10px)!important}
+  .chatbar .mic{flex-basis:42px!important;width:42px!important;height:42px!important}
+}
+
 </style>
 </head>
 <body>
@@ -2511,33 +2580,10 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 </button>
  </aside>
  <section class="chatbar">
+  <img class="chat-frame-art" src="./gallery/extracted/chat-frame-03.png" alt="" aria-hidden="true">
   <button class="mic" id="mic" onclick="toggleMic()" title="شروع صحبت" aria-label="شروع صحبت" aria-pressed="false">
-<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
- <defs>
-  <linearGradient id="realMicBody" x1="0" y1="0" x2="1" y2="1">
-   <stop stop-color="#ffffff"/><stop offset=".22" stop-color="#a8fbff"/><stop offset=".52" stop-color="#36cfff"/><stop offset=".78" stop-color="#8d65ff"/><stop offset="1" stop-color="#f6aaff"/>
-  </linearGradient>
-  <linearGradient id="realMicHandle" x1="0" y1="0" x2="1" y2="0">
-   <stop stop-color="#54eaff"/><stop offset=".48" stop-color="#ffffff"/><stop offset="1" stop-color="#bc68ff"/>
-  </linearGradient>
-  <linearGradient id="realMicShade" x1="0" y1="0" x2="1" y2="0">
-   <stop stop-color="#183a8c"/><stop offset=".5" stop-color="#54edff"/><stop offset="1" stop-color="#7834c9"/>
-  </linearGradient>
-  <filter id="realMicGlow" x="-60%" y="-40%" width="220%" height="200%">
-   <feGaussianBlur stdDeviation="2.2" result="blur"/>
-   <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
- </defs>
- <g filter="url(#realMicGlow)" stroke-linecap="round" stroke-linejoin="round">
-  <rect x="21" y="5" width="22" height="35" rx="11" fill="url(#realMicBody)" stroke="#efffff" stroke-width="1.7"/>
-  <path d="M25 12v18" stroke="#fff" stroke-width="2.1" opacity=".8"/>
-  <path d="M26 14h12M24 19h16M23 24h18M24 29h16M26 34h12" stroke="url(#realMicShade)" stroke-width="1.8" opacity=".95"/>
-  <path d="M31 8v29" stroke="#fff" stroke-width="1" opacity=".45"/>
-  <path d="M32 40v13" stroke="url(#realMicHandle)" stroke-width="5"/>
-  <path d="M23 57h18" stroke="url(#realMicHandle)" stroke-width="4.5"/>
-  <path d="M28 42h8" stroke="#fff" stroke-width="1.3" opacity=".9"/>
- </g>
-</svg></button>
+   <img class="mic-art" src="./gallery/extracted/microphone-10.png" alt="" aria-hidden="true">
+  </button>
   <div class="waveform" id="wave"></div>
   <input class="chatinput" id="chatInput" placeholder="با من صحبت کنید...">
   <button class="send" onclick="sendChat()">➤</button>
@@ -2763,16 +2809,9 @@ function closeWorkspace(){document.getElementById('workspace').classList.remove(
 function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
-// قاب شماره ۳ در شروع؛ هر ۶۰ ثانیه به طرح بعدی می‌رود.
+// قاب انتخاب‌شده ثابت می‌ماند: طرح شماره ۳
 const chatFrame=document.querySelector('.chatbar');
-let chatFrameIndex=3;
-function changeChatFrame(){
- if(!chatFrame)return;
- chatFrameIndex=chatFrameIndex%7+1;
- for(let n=1;n<=7;n++)chatFrame.classList.toggle('frame-style-'+n,n===chatFrameIndex);
-}
-if(chatFrame){for(let n=1;n<=7;n++)chatFrame.classList.remove('frame-style-'+n);chatFrame.classList.add('frame-style-3');}
-setInterval(changeChatFrame,60000);
+if(chatFrame) chatFrame.classList.add('frame-style-3');
 const wave=document.getElementById('wave');
 const waveBars=[];
 if(wave) wave.innerHTML='';
