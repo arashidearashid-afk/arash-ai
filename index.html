@@ -1979,7 +1979,13 @@ function openWorkspace(key) {
 
   content.innerHTML = '';
 
-  if (key === 'account') {
+  if (key === 'real') {
+    content.innerHTML = `
+      <div class="gender-choice" style="display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:16px;width:min(520px,90vw);padding:12px">
+        <button onclick="openWorkspace('women')" style="padding:18px 10px;border:1px solid #ff7be8;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(70,12,100,.8));color:#fff;font:inherit;font-weight:bold;box-shadow:0 0 20px #d34cff;cursor:pointer">شخصیت‌های زن 👩</button>
+        <button onclick="openWorkspace('men')" style="padding:18px 10px;border:1px solid #59cfff;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(10,35,100,.8));color:#fff;font:inherit;font-weight:bold;box-shadow:0 0 20px #35bfff;cursor:pointer">شخصیت‌های مرد 👨</button>
+      </div>`;
+  } else if (key === 'account') {
     content.innerHTML = `
       <p>نام نمایشی خود را وارد کن تا در همین مرورگر ذخیره شود.</p>
       <input id="localDisplayName" maxlength="40" placeholder="نام نمایشی">
