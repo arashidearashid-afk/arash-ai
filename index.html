@@ -1896,11 +1896,23 @@ function openWorkspace(key) {
   content.innerHTML = '';
 
   if (key === 'account') {
-    content.innerHTML = `<input placeholder="نام کاربری یا ایمیل"><br><br>
-      <input type="password" placeholder="رمز عبور"><br><br>
-      <button class="back" style="position:static"
-      onclick="alert('ثبت‌نام امن باید به سرور متصل شود')">ادامه</button>`;
-
+    content.innerHTML = `
+      <p>نام نمایشی خود را وارد کن تا در همین مرورگر ذخیره شود.</p>
+      <input id="localDisplayName" maxlength="40" placeholder="نام نمایشی">
+      <button id="saveLocalName" class="back" style="position:static;margin:10px">ذخیره نام</button>
+      <p id="accountStatus">این بخش فعلاً پروفایل محلی است؛ ورود امن و ثبت‌نام حساب هنوز به سامانه احراز هویت متصل نشده است.</p>`;
+    const savedName = localStorage.getItem('arash_display_name') || '';
+    document.getElementById('localDisplayName').value = savedName;
+    document.getElementById('saveLocalName').addEventListener('click', () => {
+      const name = document.getElementById('localDisplayName').value.trim();
+      if (!name) {
+        document.getElementById('accountStatus').textContent = 'لطفاً نام نمایشی را وارد کن.';
+        return;
+      }
+      localStorage.setItem('arash_display_name', name);
+      document.getElementById('accountStatus').textContent = 'نام نمایشی ذخیره شد.';
+      document.getElementById('welcome').textContent = 'سلام ' + name + '، به ARASH AI خوش آمدی';
+    });
   } else if (key === 'myphoto') {
     content.innerHTML =
       '<p>عکس دلخواهت را انتخاب کن:</p><input type="file" id="galleryPhotoUpload" accept="image/*">';
@@ -2006,13 +2018,22 @@ async function runWorkspaceTool(key){
  if(button)button.disabled=true;
  if(output)output.textContent='در حال پردازش درخواست...';
  try{
-  if(key==='video'||key==='music'){
-   throw new Error(key==='video'?'موتور تولید ویدئو هنوز به سرور متصل نشده است.':'موتور تولید موسیقی هنوز به سرور متصل نشده است.');
-  }
-  let action=key==='art'?'image':(key==='chat'?(document.getElementById('chatMode')?.value||'chat'):'chat');
+  let action='chat';
   let promptToSend=prompt;
-  if(key==='doctor')promptToSend='به‌عنوان راهنمای اطلاعات عمومی سلامت، با احتیاط پاسخ بده، تشخیص قطعی یا تجویز دارو نده و در موارد اورژانسی مراجعه فوری را توصیه کن. پرسش: '+prompt;
-  if(key==='nurse')promptToSend='به‌عنوان راهنمای مراقبت عمومی و کمک‌های اولیه، پاسخ ایمن و روشن بده و در موارد خطر توصیه به دریافت کمک پزشکی فوری کن. پرسش: '+prompt;
+  if(key==='art'){
+   action='image';
+   promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
+  } else if(key==='video'){
+   promptToSend='تو دستیار تولید فیلم ARASH AI هستی. برای ایده زیر یک بسته کامل پیش‌تولید فیلم به فارسی بساز: عنوان، خلاصه داستان، فیلمنامه کوتاه صحنه‌به‌صحنه، توصیف نما و حرکت دوربین، نور و صدا، و پرامپت تصویری هر صحنه. ادعا نکن فایل ویدئویی ساخته‌ای؛ خروجی باید متن آماده تولید باشد. ایده: '+prompt;
+  } else if(key==='music'){
+   promptToSend='تو دستیار آهنگسازی ARASH AI هستی. برای درخواست زیر یک طرح موسیقی کامل به فارسی آماده کن: سبک و حال‌وهوا، تمپو، سازها، ساختار قطعه، آکوردهای پیشنهادی، ملودی توصیفی و در صورت درخواست متن ترانه原创. ادعا نکن فایل صوتی ساخته‌ای؛ خروجی باید طرح قابل استفاده برای تولید موسیقی باشد. درخواست: '+prompt;
+  } else if(key==='chat'){
+   action=document.getElementById('chatMode')?.value||'chat';
+  } else if(key==='doctor'){
+   promptToSend='به‌عنوان راهنمای اطلاعات عمومی سلامت، با احتیاط پاسخ بده، تشخیص قطعی یا تجویز دارو نده و در موارد اورژانسی مراجعه فوری را توصیه کن. پرسش: '+prompt;
+  } else if(key==='nurse'){
+   promptToSend='به‌عنوان راهنمای مراقبت عمومی و کمک‌های اولیه، پاسخ ایمن و روشن بده و در موارد خطر توصیه به دریافت کمک پزشکی فوری کن. پرسش: '+prompt;
+  }
   const target=document.getElementById('translateTarget')?.value||'English';
   const data=await requestARASH(action,promptToSend,target);
   if(action==='image'){
