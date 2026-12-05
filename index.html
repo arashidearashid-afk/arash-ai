@@ -2575,6 +2575,31 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 #arash-chatbar>.chatinput,#arash-chatbar>.send{
  position:relative!important;z-index:2!important;
 }
+
+/* SINGLE FRAME RESET — remove every legacy frame layer and use one clean outline. */
+#arash-chatbar{
+  position:relative!important;
+  isolation:isolate!important;
+  box-sizing:border-box!important;
+  border:2px solid rgba(112,235,255,.95)!important;
+  border-radius:22px!important;
+  background:linear-gradient(110deg,rgba(5,10,38,.96),rgba(12,20,58,.96),rgba(24,8,55,.96))!important;
+  box-shadow:0 0 10px rgba(80,225,255,.8),0 0 22px rgba(142,65,255,.55)!important;
+  outline:0!important;
+  animation:none!important;
+  filter:none!important;
+  overflow:visible!important;
+}
+#arash-chatbar>.chat-frame-art{display:none!important}
+#arash-chatbar::before,#arash-chatbar::after{
+  content:none!important;display:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:none!important;animation:none!important;
+}
+#arash-chatbar>.mic,#arash-chatbar>#wave,
+#arash-chatbar>.chatinput,#arash-chatbar>.send{
+  position:relative!important;z-index:2!important;
+}
 </style>
 </head>
 <body>
