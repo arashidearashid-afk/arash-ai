@@ -1578,6 +1578,24 @@ main{
   .bottom-gallery .thumb{height:62px!important;max-height:62px!important}
 }
 @media(prefers-reduced-motion:reduce){.bottom-gallery .thumb::before{animation:none!important}}
+
+/* Landscape phone: keep every tool button above the gallery, never on top of it. */
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .tools-left,.tools-right{
+    transform:translateY(-88px)!important;
+    position:relative!important;
+    z-index:10!important;
+  }
+  .bottom-gallery{z-index:7!important}
+  .bottom-gallery .thumb img{
+    object-fit:contain!important;
+    object-position:center!important;
+  }
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:380px){
+  .tools-left,.tools-right{transform:translateY(-66px)!important}
+}
+
 </style>
 </head>
 <body>
