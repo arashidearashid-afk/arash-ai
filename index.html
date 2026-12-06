@@ -553,6 +553,43 @@ main{overflow:visible!important}
   .crystal-card-row{left:0!important;right:0!important;width:100vw!important}
 }
 
+
+/* Refine the selected showcase: restore image clarity, taller cards and lower placement. */
+.crystal-card-row{
+  left:0!important;right:0!important;width:100vw!important;
+  height:clamp(124px,18vh,164px)!important;
+  bottom:clamp(92px,13vh,116px)!important;
+  overflow:visible!important;
+}
+.crystal-card-row>img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:fill!important;object-position:center center!important;
+  opacity:1!important;visibility:visible!important;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+}
+.crystal-card-hotspots{
+  position:absolute!important;inset:0!important;z-index:3!important;
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+}
+.crystal-card-hotspots button{
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{
+    left:0!important;right:0!important;width:100vw!important;
+    height:clamp(104px,15vh,128px)!important;
+    bottom:clamp(72px,10vh,84px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{
+    height:clamp(82px,18vh,104px)!important;
+    bottom:clamp(54px,12vh,66px)!important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -613,7 +650,7 @@ main{overflow:visible!important}
 </main>
 
 <div class="crystal-card-row" aria-label="کارت‌های خدمات ARASH AI">
-  <img src="./gallery/gallery/ویترین_های کریستالی نئونی七گانه~3.jpg" alt="ردیف کارت‌های کریستالی نئونی ARASH AI">
+  <img src="./gallery/gallery/ویترین_های کریستالی نئونی七گانه~3.jpg" alt="ویترین هفت‌گانه کریستالی نئونی ARASH AI" loading="eager" decoding="async" fetchpriority="high">
   <div class="crystal-card-hotspots" aria-label="انتخاب آواتار از چپ به راست">
     <button type="button" aria-label="منظره و طبیعت" title="منظره و طبیعت" onclick="openWorkspace('scenes')"></button>
     <button type="button" aria-label="شخصیت زن" title="شخصیت زن" onclick="openWorkspace('women')"></button>
