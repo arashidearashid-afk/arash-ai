@@ -206,6 +206,28 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
   .crystal-card-row{left:1%!important;right:1%!important}
 }
 
+
+/* FIX: gallery PNG has a baked-in black canvas. Blend the whole fixed layer with the scene, not only its child image. */
+.crystal-card-row{
+  background:transparent!important;
+  isolation:auto!important;
+  mix-blend-mode:screen!important;
+}
+.crystal-card-row>img{
+  display:block!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  mix-blend-mode:normal!important;
+  filter:drop-shadow(0 0 9px rgba(155,75,255,.35))!important;
+}
+.crystal-card-hotspots,
+.crystal-card-hotspots button{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
 </style>
 </head>
 <body>
