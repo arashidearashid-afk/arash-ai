@@ -708,6 +708,59 @@ main{overflow:visible!important}
 }
 
 </style>
+
+<style id="arash-layout-fixes">
+/* Keep the supplied chat artwork intact; place typed text in its dark lower text capsule. */
+.arash-chatbar .chat-input{
+  position:absolute!important;
+  left:32%!important;right:16%!important;width:52%!important;
+  top:70%!important;height:20%!important;
+  padding:0 10px!important;
+  text-align:center!important;direction:rtl!important;
+  background:transparent!important;border:0!important;
+  color:#fff!important;z-index:10!important;
+  line-height:1.2!important;
+}
+/* Slightly lower and enlarge the page artwork without increasing header height or page length. */
+.brand-mark{transform:translateY(7px)!important}
+.center{transform:translateY(1.5vh)!important}
+.avatar{
+  width:min(100%,460px)!important;
+  height:min(62vh,560px)!important;
+}
+.tools-left,.tools-right{transform:translateY(1.5vh)!important}
+.tools-left .tool,.tools-right .tool{
+  width:clamp(82px,11vw,132px)!important;
+  height:clamp(82px,12.5vh,120px)!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .arash-chatbar .chat-input{
+    left:32%!important;right:16%!important;width:52%!important;
+    top:70%!important;height:20%!important;
+    font-size:clamp(10px,2.7vw,13px)!important;
+  }
+  .brand-mark{transform:translateY(5px)!important}
+  .center{transform:translateY(1vh)!important}
+  .avatar{
+    width:min(100%,290px)!important;
+    height:min(43vh,340px)!important;
+  }
+  .tools-left,.tools-right{transform:translateY(1vh)!important}
+  .tools-left .tool,.tools-right .tool{
+    width:clamp(74px,22vw,100px)!important;
+    height:clamp(76px,11vh,98px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .arash-chatbar .chat-input{top:68%!important;height:22%!important}
+  .avatar{width:min(100%,220px)!important;height:min(42vh,190px)!important}
+  .tools-left .tool,.tools-right .tool{
+    width:clamp(66px,12vw,94px)!important;
+    height:clamp(50px,14vh,68px)!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header>
@@ -1164,53 +1217,3 @@ async function toggleMusic(){
 </script>
 </body>
 </html>
-<style>
-/* Keep the single neon chat frame; remove the separate music control and text prompt. */
-.music-toggle{display:none!important}
-.arash-chatbar .chat-mic{font-size:clamp(22px,3vw,34px)!important;color:#fff!important;text-shadow:0 0 8px #45eaff,0 0 18px #c34dff!important}
-</style>
-
-
-/* User-requested layout tune: type in the dark text slot of the supplied artwork;
-   move and slightly enlarge the central and side graphics without stretching the header. */
-.arash-chatbar .chat-input{
-  left:25%!important;right:21%!important;width:54%!important;
-  top:64%!important;height:25%!important;
-  padding:0 12px!important;text-align:center!important;
-  background:transparent!important;z-index:8!important;
-}
-.center{transform:translateY(2vh)!important}
-.avatar{
-  width:min(100%,470px)!important;
-  height:min(66vh,590px)!important;
-}
-.tools-left,.tools-right{transform:translateY(2vh)!important}
-.tools-left .tool,.tools-right .tool{
-  width:clamp(82px,11.5vw,136px)!important;
-  height:clamp(86px,13vh,124px)!important;
-}
-@media(max-width:700px) and (orientation:portrait){
-  .arash-chatbar .chat-input{
-    left:25%!important;right:21%!important;width:54%!important;
-    top:64%!important;height:24%!important;
-    font-size:clamp(10px,2.7vw,13px)!important;
-  }
-  .center{transform:translateY(1.5vh)!important}
-  .avatar{
-    width:min(100%,310px)!important;
-    height:min(47vh,390px)!important;
-  }
-  .tools-left,.tools-right{transform:translateY(1.5vh)!important}
-  .tools-left .tool,.tools-right .tool{
-    width:clamp(76px,23vw,104px)!important;
-    height:clamp(78px,11.5vh,104px)!important;
-  }
-}
-@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
-  .arash-chatbar .chat-input{top:63%!important;height:25%!important}
-  .avatar{width:min(100%,230px)!important;height:min(46vh,210px)!important}
-  .tools-left .tool,.tools-right .tool{
-    width:clamp(68px,13vw,98px)!important;
-    height:clamp(52px,15vh,72px)!important;
-  }
-}
