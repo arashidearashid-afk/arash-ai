@@ -228,6 +228,59 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
   box-shadow:none!important;
 }
 
+
+/* FINAL MOBILE FIX — show all seven crystal cards across the screen and dock chatbar edge-to-edge */
+.crystal-card-row{
+  position:fixed!important;
+  left:0!important;right:0!important;width:100vw!important;
+  bottom:calc(clamp(78px,11vh,96px) + 8px)!important;
+  height:clamp(96px,13vh,120px)!important;
+  z-index:18!important;overflow:visible!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.crystal-card-row>img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:fill!important;object-position:center!important;
+  mix-blend-mode:screen!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  filter:brightness(1.16) contrast(1.12) drop-shadow(0 0 9px rgba(145,75,255,.42))!important;
+}
+.crystal-card-hotspots{
+  position:absolute!important;inset:0!important;
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+}
+.crystal-card-hotspots button{min-width:0!important;width:100%!important;height:100%!important}
+.arash-chatbar{
+  position:fixed!important;left:0!important;right:0!important;width:100vw!important;
+  bottom:0!important;height:clamp(78px,11vh,96px)!important;
+  z-index:30!important;margin:0!important;border-radius:0!important;
+}
+.arash-chatbar>.chat-frame-art{
+  width:100%!important;height:100%!important;object-fit:fill!important;
+  object-position:center!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{
+    left:0!important;right:0!important;width:100vw!important;
+    bottom:calc(clamp(78px,11vh,96px) + 8px)!important;
+    height:clamp(96px,13vh,120px)!important;
+  }
+  .arash-chatbar{
+    left:0!important;right:0!important;width:100vw!important;
+    bottom:0!important;height:clamp(78px,11vh,96px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{
+    left:0!important;right:0!important;width:100vw!important;
+    bottom:calc(clamp(58px,13vh,76px) + 7px)!important;
+    height:clamp(66px,17vh,92px)!important;
+  }
+  .arash-chatbar{
+    left:0!important;right:0!important;width:100vw!important;
+    bottom:0!important;height:clamp(58px,13vh,76px)!important;
+  }
+}
 </style>
 </head>
 <body>
