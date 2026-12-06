@@ -1169,3 +1169,48 @@ async function toggleMusic(){
 .music-toggle{display:none!important}
 .arash-chatbar .chat-mic{font-size:clamp(22px,3vw,34px)!important;color:#fff!important;text-shadow:0 0 8px #45eaff,0 0 18px #c34dff!important}
 </style>
+
+
+/* User-requested layout tune: type in the dark text slot of the supplied artwork;
+   move and slightly enlarge the central and side graphics without stretching the header. */
+.arash-chatbar .chat-input{
+  left:25%!important;right:21%!important;width:54%!important;
+  top:64%!important;height:25%!important;
+  padding:0 12px!important;text-align:center!important;
+  background:transparent!important;z-index:8!important;
+}
+.center{transform:translateY(2vh)!important}
+.avatar{
+  width:min(100%,470px)!important;
+  height:min(66vh,590px)!important;
+}
+.tools-left,.tools-right{transform:translateY(2vh)!important}
+.tools-left .tool,.tools-right .tool{
+  width:clamp(82px,11.5vw,136px)!important;
+  height:clamp(86px,13vh,124px)!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .arash-chatbar .chat-input{
+    left:25%!important;right:21%!important;width:54%!important;
+    top:64%!important;height:24%!important;
+    font-size:clamp(10px,2.7vw,13px)!important;
+  }
+  .center{transform:translateY(1.5vh)!important}
+  .avatar{
+    width:min(100%,310px)!important;
+    height:min(47vh,390px)!important;
+  }
+  .tools-left,.tools-right{transform:translateY(1.5vh)!important}
+  .tools-left .tool,.tools-right .tool{
+    width:clamp(76px,23vw,104px)!important;
+    height:clamp(78px,11.5vh,104px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .arash-chatbar .chat-input{top:63%!important;height:25%!important}
+  .avatar{width:min(100%,230px)!important;height:min(46vh,210px)!important}
+  .tools-left .tool,.tools-right .tool{
+    width:clamp(68px,13vw,98px)!important;
+    height:clamp(52px,15vh,72px)!important;
+  }
+}
