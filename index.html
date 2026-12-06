@@ -1516,71 +1516,47 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
 }
 
 \n
-/* Music playback button — placed inside the main site area */
-.music-toggle{
+/* MUSIC BUTTON — one authoritative rule set; old conflicting rules removed */
+main{position:absolute!important}
+main > #musicToggle{
   position:absolute!important;
-  left:14px!important;
-  top:10px!important;
-  z-index:7!important;
+  left:calc(17vw + 12px)!important;
+  top:12px!important;
+  right:auto!important;
+  z-index:100!important;
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
-  width:48px!important;
-  height:48px!important;
-  min-width:48px!important;
-  min-height:48px!important;
+  width:64px!important;height:64px!important;
+  min-width:64px!important;min-height:64px!important;
+  max-width:64px!important;max-height:64px!important;
   padding:0!important;
-  border:0!important;
+  border:1px solid rgba(255,255,255,.62)!important;
   border-radius:50%!important;
-  overflow:visible!important;
-  background:transparent!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.28),0 0 11px #b34cff,0 0 22px rgba(179,76,255,.42)!important;
+  background:rgba(20,8,55,.38)!important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.18),0 0 18px #b34cff,0 0 34px rgba(179,76,255,.55),inset 0 1px 8px rgba(255,255,255,.45)!important;
+  overflow:hidden!important;
   animation:musicCrystalGlow 3.4s ease-in-out infinite!important;
   -webkit-tap-highlight-color:transparent;
 }
-.music-toggle img{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  max-width:none!important;
-  max-height:none!important;
-  object-fit:contain!important;
-  border-radius:50%!important;
+main > #musicToggle img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  object-fit:contain!important;border-radius:50%!important;
   pointer-events:none!important;
   filter:drop-shadow(0 0 4px rgba(255,255,255,.65)) drop-shadow(0 0 8px #b34cff)!important;
 }
+main > #musicToggle:active{transform:translateY(2px) scale(.94)!important;filter:brightness(1.15)!important}
+main > #musicToggle.is-playing{box-shadow:0 0 0 2px rgba(255,255,255,.48),0 0 18px #55f4ff,0 0 32px #ff4fd8!important}
 @keyframes musicCrystalGlow{
   0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.24),0 0 10px #b34cff,0 0 19px rgba(179,76,255,.38)}
   50%{box-shadow:0 0 0 1px rgba(255,255,255,.42),0 0 15px #ff55d8,0 0 27px rgba(255,70,210,.48)}
 }
-.music-toggle:active{transform:translateY(2px) scale(.94)!important;filter:brightness(1.15)!important}
-.music-toggle.is-playing{box-shadow:0 0 0 1px rgba(255,255,255,.48),0 0 15px #55f4ff,0 0 27px #ff4fd8!important}
 @media(max-width:700px) and (orientation:portrait){
-  .music-toggle{left:8px!important;top:8px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+  main > #musicToggle{left:calc(25vw + 8px)!important;top:10px!important;width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;max-width:60px!important;max-height:60px!important}
 }
 @media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  .music-toggle{left:7px!important;top:6px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
-}
-
-
-/* FINAL MUSIC BUTTON POSITION AND SIZE — clear of header navigation */
-main{position:absolute!important}
-main>.music-toggle{
- position:absolute!important;left:calc(17vw + 12px)!important;top:12px!important;
- right:auto!important;z-index:60!important;
- width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;
- max-width:64px!important;max-height:64px!important;padding:0!important;
- border:1px solid rgba(255,255,255,.62)!important;border-radius:50%!important;
- background:rgba(20,8,55,.38)!important;
- box-shadow:0 0 0 2px rgba(255,255,255,.18),0 0 18px #b34cff,0 0 34px rgba(179,76,255,.55),inset 0 1px 8px rgba(255,255,255,.45)!important;
- overflow:hidden!important;
-}
-main>.music-toggle img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:50%!important}
-@media(max-width:700px) and (orientation:portrait){
- main>.music-toggle{left:calc(25vw + 8px)!important;top:10px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important}
-}
-@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
- main>.music-toggle{left:calc(24vw + 8px)!important;top:8px!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;max-width:52px!important;max-height:52px!important}
+  main > #musicToggle{left:calc(24vw + 8px)!important;top:8px!important;width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;max-width:60px!important;max-height:60px!important}
 }
 
 </style>
