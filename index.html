@@ -1562,6 +1562,27 @@ main{height:auto!important;min-height:0!important;bottom:0!important}
   .music-toggle{left:7px!important;top:6px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
 }
 
+
+/* FINAL MUSIC BUTTON POSITION AND SIZE — clear of header navigation */
+main{position:absolute!important}
+main>.music-toggle{
+ position:absolute!important;left:calc(17vw + 12px)!important;top:12px!important;
+ right:auto!important;z-index:60!important;
+ width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;
+ max-width:64px!important;max-height:64px!important;padding:0!important;
+ border:1px solid rgba(255,255,255,.62)!important;border-radius:50%!important;
+ background:rgba(20,8,55,.38)!important;
+ box-shadow:0 0 0 2px rgba(255,255,255,.18),0 0 18px #b34cff,0 0 34px rgba(179,76,255,.55),inset 0 1px 8px rgba(255,255,255,.45)!important;
+ overflow:hidden!important;
+}
+main>.music-toggle img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:50%!important}
+@media(max-width:700px) and (orientation:portrait){
+ main>.music-toggle{left:calc(25vw + 8px)!important;top:10px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important}
+}
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+ main>.music-toggle{left:calc(24vw + 8px)!important;top:8px!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;max-width:52px!important;max-height:52px!important}
+}
+
 </style>
 </head>
 <body>
