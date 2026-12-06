@@ -992,18 +992,84 @@ header .navbtn,header .lang{
 }
 </style>
 
+<style id="arash-header-icons">
+/* Five independent image controls in the header; all original actions remain connected. */
+.arash-main-header{
+  height:clamp(82px,11vh,112px)!important;
+  background:linear-gradient(90deg,rgba(8,12,48,.46),rgba(17,12,65,.28),rgba(8,12,48,.46))!important;
+  border-bottom:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.arash-main-header .brand{width:40%!important;max-width:40%!important}
+.arash-main-header nav{
+  width:60%!important;max-width:60%!important;
+  display:flex!important;align-items:center!important;justify-content:space-evenly!important;
+  gap:clamp(1px,.35vw,6px)!important;padding:0 5px!important;
+}
+.arash-main-header nav .header-image-button{
+  position:relative!important;top:auto!important;right:auto!important;left:auto!important;
+  transform:none!important;flex:1 1 0!important;min-width:0!important;max-width:20%!important;
+  height:100%!important;padding:3px 1px!important;margin:0!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;overflow:visible!important;
+}
+.arash-main-header .header-icon{
+  display:block!important;width:clamp(34px,4.4vw,54px)!important;
+  height:clamp(34px,6.5vh,62px)!important;max-width:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  mix-blend-mode:screen;filter:drop-shadow(0 0 7px rgba(65,210,255,.62)) drop-shadow(0 0 11px rgba(190,65,255,.5))!important;
+}
+.arash-main-header .premium-icon{filter:drop-shadow(0 0 8px rgba(255,195,70,.85)) drop-shadow(0 0 13px rgba(180,65,255,.6))!important}
+.arash-main-header .music-icon{width:clamp(38px,5vw,60px)!important;height:clamp(38px,6.8vh,64px)!important}
+.arash-main-header .header-icon-label{
+  display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;color:#fff;font-size:clamp(8px,.88vw,11px)!important;
+  line-height:1.2;font-weight:900;text-shadow:0 0 7px #13072c,0 0 9px #a84cff;
+}
+.arash-main-header .music-toggle{width:auto!important;height:100%!important;position:relative!important}
+.arash-main-header .music-toggle img{display:block!important}
+@media(max-width:700px){
+ .arash-main-header{height:clamp(76px,10vh,92px)!important}
+ .arash-main-header .brand{width:37%!important;max-width:37%!important}
+ .arash-main-header nav{width:63%!important;max-width:63%!important;gap:0!important;padding:0 2px!important}
+ .arash-main-header nav .header-image-button{max-width:20%!important;padding:2px 0!important}
+ .arash-main-header .header-icon{width:clamp(27px,7vw,39px)!important;height:clamp(34px,6vh,46px)!important}
+ .arash-main-header .music-icon{width:clamp(30px,7.5vw,43px)!important;height:clamp(36px,6.5vh,48px)!important}
+ .arash-main-header .header-icon-label{font-size:clamp(7px,1.9vw,9px)!important}
+}
+@media(max-width:380px){
+ .arash-main-header .brand{width:34%!important;max-width:34%!important}
+ .arash-main-header nav{width:66%!important;max-width:66%!important}
+ .arash-main-header .header-icon{width:26px!important;height:32px!important}
+ .arash-main-header .music-icon{width:29px!important;height:34px!important}
+ .arash-main-header .header-icon-label{font-size:7px!important}
+}
+</style>
 </head>
 <body>
-<header>
+<header class="arash-main-header">
  <div class="brand" aria-label="ARASH AI"><img class="brand-mark" src="./gallery/gallery/ربات هوش مصنوعی و نماد بی_نهایت.png" alt="لوگوی ربات و نماد بی‌نهایت ARASH AI"></div>
- <nav>
-  <button class="navbtn" onclick="showHome()">⌂ خانه</button>
-  <button class="navbtn" onclick="openWorkspace('premium')"><span class="diamond">◇</span> اشتراک ویژه</button>
-  <button class="navbtn login" onclick="openWorkspace('account')">ورود / ثبت‌نام</button>
-  <button class="lang" onclick="cycleLanguage()">🌐 <span id="langLabel">فارسی</span>⌄</button>
+ <nav aria-label="منوی اصلی">
+  <button class="navbtn header-image-button" onclick="showHome()" aria-label="خانه" title="خانه">
+   <img class="header-icon home-icon" src="./gallery/خانهٔ کریستالی درخشان میان ستارگان.png" alt=""><span class="header-icon-label">خانه</span>
+  </button>
+  <button class="navbtn header-image-button" onclick="openWorkspace('premium')" aria-label="اشتراک ویژه" title="اشتراک ویژه">
+   <img class="header-icon premium-icon" src="./gallery/نشان پریمیوم با تاج و الماس درخشان.png" alt=""><span class="header-icon-label">اشتراک ویژه</span>
+  </button>
+  <button class="navbtn login header-image-button" onclick="openWorkspace('account')" aria-label="ثبت‌نام" title="ورود و ثبت‌نام">
+   <img class="header-icon signup-icon" src="./gallery/فرم ثبت_نام کریستالی نئونی.png" alt=""><span class="header-icon-label">ثبت‌نام</span>
+  </button>
+  <button class="lang header-image-button" onclick="cycleLanguage()" aria-label="انتخاب زبان" title="انتخاب زبان">
+   <img class="header-icon language-icon" src="./gallery/کرهٔ زمین و حلقهٔ پرچم_های درخشان.png" alt=""><span class="header-icon-label" id="langLabel">فارسی</span>
+  </button>
+  <button type="button" class="music-toggle header-image-button" id="musicToggle" onclick="toggleMusic()" aria-label="پخش یا توقف موسیقی پس‌زمینه سایت" aria-pressed="false" title="موسیقی پس‌زمینه سایت">
+   <img class="header-icon music-icon" src="./gallery/قاب نئونی موسیقی با هدفون.png" alt=""><span class="header-icon-label">موسیقی</span>
+  </button>
  </nav>
 </header>
-<button type="button" class="music-toggle" id="musicToggle" onclick="toggleMusic()" aria-label="پخش یا توقف موسیقی پس‌زمینه سایت" aria-pressed="false" title="موسیقی پس‌زمینه سایت">♫</button>
 
 <main>
  <aside class="tools-left">
