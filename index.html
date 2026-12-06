@@ -153,6 +153,43 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
  .music-toggle{width:62px!important;height:62px!important}
 }
 
+
+/* MOBILE LAYOUT REFINEMENT — larger logo, wider gallery cards, one clean chat surface */
+.brand{max-width:60vw!important;flex:0 1 auto!important}
+.brand-mark{width:clamp(190px,29vw,270px)!important;height:clamp(70px,9vw,100px)!important}
+.crystal-card-row{
+ left:1%!important;right:1%!important;
+ height:clamp(112px,18vh,154px)!important;
+ background:transparent!important;border:0!important;outline:0!important;
+ box-shadow:none!important;isolation:auto!important;overflow:visible!important
+}
+.crystal-card-row>img{
+ width:100%!important;height:100%!important;object-fit:contain!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ mix-blend-mode:screen!important;filter:brightness(1.18) contrast(1.08) drop-shadow(0 0 9px rgba(145,75,255,.38))!important
+}
+.crystal-card-hotspots{inset:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.crystal-card-hotspots button{background:transparent!important;border:0!important;box-shadow:none!important}
+.arash-chatbar{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+.arash-chatbar::before,.arash-chatbar::after,.chat-inner::before,.chat-inner::after{content:none!important;display:none!important}
+.chat-inner{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+.chat-frame-art{display:block!important;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;mix-blend-mode:screen!important}
+@media(max-width:700px) and (orientation:portrait){
+ .brand{max-width:60vw!important}
+ .brand-mark{width:clamp(190px,48vw,228px)!important;height:clamp(68px,17vw,82px)!important}
+ .crystal-card-row{height:clamp(112px,17vh,138px)!important;bottom:calc(clamp(76px,11vh,94px) + 10px)!important}
+ .arash-chatbar{height:clamp(76px,11vh,94px)!important;bottom:2px!important}
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+ .brand{max-width:48vw!important}
+ .brand-mark{width:clamp(174px,29vw,220px)!important;height:60px!important}
+ .crystal-card-row{height:clamp(88px,19vh,112px)!important;bottom:calc(clamp(58px,13vh,76px) + 8px)!important}
+}
+@media(max-width:380px) and (orientation:portrait){
+ .brand-mark{width:180px!important;height:64px!important}
+ .crystal-card-row{height:108px!important}
+}
+
 </style>
 </head>
 <body>
