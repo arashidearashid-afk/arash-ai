@@ -621,6 +621,23 @@ main{overflow:visible!important}
   outline-offset:-4px!important;
 }
 
+
+/* Small downward adjustment requested for the center avatar and seven-card strip. */
+.center{position:relative!important;top:7px!important}
+.crystal-card-row{
+  bottom:clamp(82px,11vh,104px)!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .center{top:6px!important}
+  .crystal-card-row{
+    bottom:clamp(60px,8.5vh,72px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .center{top:5px!important}
+  .crystal-card-row{bottom:clamp(44px,10vh,54px)!important}
+}
+
 </style>
 </head>
 <body>
