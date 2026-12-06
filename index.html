@@ -761,6 +761,78 @@ main{overflow:visible!important}
 }
 </style>
 
+
+<style id="arash-final-ui-tune">
+/* Brand sits lower at the right edge; navigation keeps its original dimensions. */
+header{position:relative!important}
+header .brand{
+ position:absolute!important;right:10px!important;top:calc(100% + 10px)!important;
+ z-index:40!important;max-width:none!important;width:auto!important;
+ margin:0!important;transform:none!important;
+}
+header .brand-mark{
+ width:clamp(150px,17vw,205px)!important;
+ height:clamp(62px,7vw,82px)!important;
+ object-position:right center!important;transform:translateY(12px)!important;
+}
+header nav{margin-left:auto!important}
+/* Six side tools: slightly larger and raised, without stretching the page/header. */
+.tools-left,.tools-right{transform:translateY(-2vh)!important}
+.tools-left .tool,.tools-right .tool{
+ width:clamp(88px,12vw,142px)!important;
+ height:clamp(90px,13.5vh,130px)!important;
+}
+.tool img{max-height:calc(100% - 14px)!important}
+.arash-chatbar .chat-inner{
+ position:absolute!important;inset:7% 3%!important;
+ display:flex!important;align-items:center!important;gap:1%!important;
+}
+.arash-chatbar .chat-input{
+ position:absolute!important;left:25%!important;right:18%!important;
+ top:31%!important;width:57%!important;height:38%!important;
+ padding:4px 12px!important;margin:0!important;
+ border:0!important;border-radius:12px!important;
+ background:rgba(7,5,25,.78)!important;
+ color:#fff!important;text-align:center!important;direction:rtl!important;
+ z-index:8!important;outline:none!important;
+ box-shadow:inset 0 0 10px rgba(70,220,255,.25),0 0 10px rgba(190,65,255,.35)!important;
+ font-size:clamp(12px,1.7vw,17px)!important;
+}
+.arash-chatbar .chat-input::placeholder{color:rgba(255,255,255,.9)!important}
+.arash-chatbar .chat-input:focus{
+ box-shadow:inset 0 0 12px rgba(70,220,255,.35),0 0 13px #45eaff,0 0 20px #c34dff!important;
+}
+.arash-chatbar .chat-mic{
+ position:absolute!important;left:9%!important;right:auto!important;
+ top:18%!important;width:13%!important;height:64%!important;
+ display:grid!important;place-items:center!important;
+ color:white!important;font-size:clamp(20px,3vw,32px)!important;
+ border:0!important;background:transparent!important;cursor:pointer!important;
+ z-index:9!important;text-shadow:0 0 8px #45eaff,0 0 18px #c34dff!important;
+}
+.arash-chatbar .chat-send{
+ position:absolute!important;right:3%!important;left:auto!important;
+ top:18%!important;width:13%!important;height:64%!important;
+ display:grid!important;place-items:center!important;
+ color:white!important;font-size:clamp(22px,3.2vw,36px)!important;
+ border:0!important;background:transparent!important;cursor:pointer!important;
+ z-index:9!important;text-shadow:0 0 8px #45eaff,0 0 18px #c34dff!important;
+}
+.arash-chatbar .chat-mic:active,.arash-chatbar .chat-send:active{
+ filter:drop-shadow(0 0 12px #45eaff) drop-shadow(0 0 16px #c34dff)!important;
+ transform:scale(.94);
+}
+@media(max-width:700px) and (orientation:portrait){
+ header .brand{right:4px!important;top:calc(100% + 6px)!important}
+ header .brand-mark{width:clamp(112px,31vw,150px)!important;height:54px!important;transform:translateY(8px)!important}
+ .tools-left,.tools-right{transform:translateY(-1vh)!important}
+ .tools-left .tool,.tools-right .tool{width:clamp(78px,23vw,106px)!important;height:clamp(80px,12vh,104px)!important}
+ .arash-chatbar .chat-input{left:25%!important;right:18%!important;width:57%!important;top:31%!important;height:38%!important;font-size:11px!important}
+ .arash-chatbar .chat-mic{left:9%!important;width:13%!important}
+ .arash-chatbar .chat-send{right:3%!important;width:13%!important}
+}
+</style>
+
 </head>
 <body>
 <header>
@@ -834,7 +906,9 @@ main{overflow:visible!important}
 <div class="arash-chatbar" aria-label="کادر گفتگوی ARASH AI">
   <img class="chat-frame-art" src="./gallery/کلاژ نئون رابط_های صوتی آینده_نگر (1)~2.jpg" alt="قاب نئونی گفتگوی صوتی" loading="eager" decoding="async">
   <div class="chat-inner">
-    <input id="chatInput" class="chat-input" type="text" placeholder="" aria-label="متن پیام">
+    <button class="chat-mic" id="mic" type="button" aria-label="شروع صحبت" title="میکروفون">🎙</button>
+    <input id="chatInput" class="chat-input" type="text" placeholder="پیامت را اینجا بنویس..." aria-label="متن پیام" autocomplete="off">
+    <button class="chat-send" id="chatSendButton" type="button" aria-label="ارسال پیام" title="ارسال">➤</button>
   </div>
 </div>
 
