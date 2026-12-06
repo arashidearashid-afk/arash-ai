@@ -190,6 +190,22 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
  .crystal-card-row{height:108px!important}
 }
 
+
+/* DEC 06 FIX: blend the embedded avatar artwork into the scene and keep the gallery/chat layers transparent. */
+.avatar{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.avatar-image{
+  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
+  mix-blend-mode:screen!important;
+  -webkit-mask-image:radial-gradient(ellipse 88% 94% at 50% 44%,#000 72%,rgba(0,0,0,.92) 84%,transparent 100%)!important;
+  mask-image:radial-gradient(ellipse 88% 94% at 50% 44%,#000 72%,rgba(0,0,0,.92) 84%,transparent 100%)!important;
+}
+.crystal-card-row,.crystal-card-hotspots{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+.crystal-card-row>img{mix-blend-mode:screen!important;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+@media(max-width:700px) and (orientation:portrait){
+  .avatar{width:min(100%,290px)!important;height:min(43vh,340px)!important}
+  .crystal-card-row{left:1%!important;right:1%!important}
+}
+
 </style>
 </head>
 <body>
