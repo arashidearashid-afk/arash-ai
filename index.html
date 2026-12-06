@@ -652,6 +652,39 @@ main{overflow:visible!important}
 
 
 .center{position:relative!important;overflow:visible!important;z-index:5}
+
+/* ARASH AI: balanced hero avatar and premium 3D brand mark */
+.brand{max-width:68vw!important;flex:0 1 auto!important}
+.brand-mark{
+  width:clamp(210px,34vw,280px)!important;
+  height:clamp(82px,11vw,108px)!important;
+  object-fit:contain!important;
+  transform:perspective(700px) rotateY(-7deg) translateZ(8px);
+  filter:drop-shadow(0 3px 1px rgba(0,0,0,.65))
+         drop-shadow(0 0 8px rgba(55,217,255,.95))
+         drop-shadow(0 0 18px rgba(190,65,255,.9))
+         drop-shadow(0 8px 10px rgba(0,0,0,.65))!important;
+  animation:arashBrandFloat 4.5s ease-in-out infinite;
+}
+@keyframes arashBrandFloat{
+  0%,100%{transform:perspective(700px) rotateY(-7deg) translateY(0) translateZ(8px)}
+  50%{transform:perspective(700px) rotateY(7deg) translateY(-3px) translateZ(14px)}
+}
+.avatar{width:min(100%,400px)!important;height:min(58vh,520px)!important}
+@media(max-width:700px) and (orientation:portrait){
+  .brand{max-width:68vw!important}
+  .brand-mark{width:clamp(205px,54vw,250px)!important;height:clamp(78px,21vw,96px)!important}
+  .avatar{width:min(100%,250px)!important;height:min(40vh,310px)!important}
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .brand{max-width:54vw!important}
+  .brand-mark{width:clamp(180px,30vw,230px)!important;height:66px!important}
+  .avatar{width:min(100%,205px)!important;height:min(38vh,170px)!important}
+}
+@media(max-width:380px) and (orientation:portrait){
+  .brand-mark{width:198px!important;height:76px!important}
+}
+
 </style>
 </head>
 <body>
