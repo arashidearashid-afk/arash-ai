@@ -448,6 +448,56 @@ main{overflow:visible!important}
   .music-toggle{width:42px!important;height:42px!important}
 }
 
+
+/* FINAL MOBILE CLEANUP — one chat frame, compact undistorted crystal row */
+.chat-wave-art{display:none!important}
+.arash-chatbar .chat-inner::before,
+.arash-chatbar .chat-inner::after{display:none!important;content:none!important}
+.chat-input{
+  left:30%!important;right:18%!important;width:52%!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.chat-mic{left:13%!important;width:15%!important}
+.chat-send{right:3%!important;width:13%!important}
+.crystal-card-row{
+  overflow:hidden!important;
+}
+.crystal-card-row>img{
+  object-fit:contain!important;
+  object-position:center center!important;
+  filter:brightness(1.2) contrast(1.2) saturate(1.14)
+    drop-shadow(0 0 3px rgba(255,255,255,.82))
+    drop-shadow(0 0 8px rgba(45,205,255,.66))
+    drop-shadow(0 0 11px rgba(190,55,255,.52))!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .avatar{width:min(100%,250px)!important;height:min(40vh,300px)!important}
+  .crystal-card-row{
+    left:1%!important;right:1%!important;width:98vw!important;
+    bottom:calc(clamp(60px,9vh,72px) + 5px)!important;
+    height:clamp(92px,12vh,112px)!important;
+  }
+  .crystal-card-row>img{
+    object-fit:contain!important;
+    object-position:center center!important;
+  }
+  .arash-chatbar{
+    left:1%!important;right:1%!important;width:98vw!important;
+    bottom:2px!important;height:clamp(60px,9vh,76px)!important;
+  }
+  .chat-input{
+    left:29%!important;right:18%!important;width:53%!important;
+    font-size:clamp(10px,2.7vw,13px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{
+    bottom:calc(clamp(52px,11vh,64px) + 4px)!important;
+    height:clamp(66px,15vh,82px)!important;
+  }
+  .arash-chatbar{height:clamp(50px,12vh,64px)!important}
+}
+
 </style>
 </head>
 <body>
