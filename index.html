@@ -84,68 +84,67 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
  .brand-mark{width:96px;height:46px}.navbtn,.lang{font-size:8px;padding:5px 2px}.tool,.tools-right .tool{width:70px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-/* FINAL VISUAL CORRECTIONS */
-:root{--chatbar-h:clamp(78px,12vh,112px)}
-.brand{max-width:44vw!important}
-.brand-mark{width:clamp(166px,20vw,230px)!important;height:clamp(68px,8vw,88px)!important;object-position:center!important}
-.music-toggle{width:clamp(66px,7vw,88px)!important;height:clamp(66px,7vw,88px)!important;left:14px!important;top:calc(var(--header-h) + 12px)!important}
-.crystal-card-row{left:2%!important;right:2%!important;bottom:calc(var(--chatbar-h) + 12px)!important;height:clamp(82px,14vh,132px)!important;overflow:hidden!important}
-.crystal-card-row>img{object-fit:fill!important;mix-blend-mode:screen!important}
-.arash-chatbar{left:2%!important;right:2%!important;bottom:4px!important;height:var(--chatbar-h)!important;filter:none!important;border:0!important;background:transparent!important;box-shadow:none!important}
-.arash-chatbar>.chat-frame-art{display:none!important}
-.arash-chatbar::before{content:""!important;display:block!important;position:absolute!important;inset:5px!important;border:1px solid rgba(192,111,255,.82)!important;border-radius:22px!important;background:linear-gradient(100deg,rgba(37,13,72,.25),rgba(7,12,39,.12),rgba(37,13,72,.25))!important;box-shadow:0 0 10px rgba(170,70,255,.32),inset 0 0 12px rgba(80,160,255,.12)!important;pointer-events:none!important}
-.arash-chatbar::after{content:none!important;display:none!important}
-.chat-inner{z-index:2!important}.chat-input{z-index:3!important}.chat-wave-art{z-index:1!important;opacity:.72!important}.chat-mic,.chat-send{z-index:4!important}
-@media(max-width:700px) and (orientation:portrait){
- .brand{max-width:43vw!important}.brand-mark{width:clamp(146px,39vw,184px)!important;height:58px!important}
- .music-toggle{width:64px!important;height:64px!important;left:8px!important;top:calc(var(--header-h) + 8px)!important}
- .crystal-card-row{left:1%!important;right:1%!important;height:clamp(76px,11vh,96px)!important;bottom:calc(var(--chatbar-h) + 8px)!important}
- .arash-chatbar{height:clamp(76px,11vh,94px)!important;bottom:2px!important}
-}
-@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
- .brand{max-width:35vw!important}.brand-mark{width:clamp(140px,26vw,190px)!important;height:48px!important}
- .music-toggle{width:54px!important;height:54px!important;left:8px!important;top:calc(var(--header-h) + 4px)!important}
- .crystal-card-row{height:clamp(62px,13vh,82px)!important;bottom:calc(var(--chatbar-h) + 6px)!important}
- .arash-chatbar{height:clamp(58px,13vh,76px)!important}
-}
-
-
-/* SEAMLESS BRAND + MUSIC CONTROL */
-.brand{max-width:48vw!important;flex:0 1 auto!important}
+/* CONSOLIDATED FINAL OVERRIDES — one source of truth */
+.brand{max-width:46vw!important;flex:0 1 auto!important;min-width:0!important}
 .brand-mark{
-  width:clamp(210px,24vw,270px)!important;
-  height:clamp(82px,9vw,104px)!important;
-  object-fit:contain!important;
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-  mix-blend-mode:screen;
-  filter:drop-shadow(0 0 10px rgba(65,195,255,.82)) drop-shadow(0 0 20px rgba(190,65,255,.72))!important
+ display:block;width:clamp(180px,21vw,250px)!important;
+ height:clamp(68px,8vw,92px)!important;max-width:100%!important;
+ object-fit:contain!important;object-position:center!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ mix-blend-mode:screen;
+ filter:drop-shadow(0 0 10px rgba(65,195,255,.82)) drop-shadow(0 0 19px rgba(190,65,255,.72))!important
 }
 .music-toggle{
-  width:clamp(82px,9vw,104px)!important;
-  height:clamp(82px,9vw,104px)!important;
-  left:14px!important;
-  top:calc(var(--header-h) + 10px)!important;
-  border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-  overflow:visible!important
+ position:fixed!important;left:clamp(8px,1vw,14px)!important;
+ top:calc(var(--header-h) + 8px)!important;z-index:25!important;
+ width:clamp(76px,8vw,96px)!important;height:clamp(76px,8vw,96px)!important;
+ padding:0!important;border:0!important;outline:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important
 }
 .music-toggle img{
-  display:block;width:100%;height:100%;object-fit:contain;
-  background:transparent!important;border:0!important;box-shadow:none!important;
-  mix-blend-mode:screen;
-  filter:drop-shadow(0 0 10px rgba(179,76,255,.85)) drop-shadow(0 0 18px rgba(55,217,255,.55))!important
+ display:block;width:100%;height:100%;object-fit:contain;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ mix-blend-mode:screen;
+ filter:drop-shadow(0 0 10px rgba(179,76,255,.85)) drop-shadow(0 0 18px rgba(55,217,255,.55))!important
 }
+/* The chat artwork itself supplies the crystal outline. Never draw a dark CSS card. */
+.arash-chatbar{
+ left:2%!important;right:2%!important;bottom:4px!important;
+ background:transparent!important;border:0!important;outline:0!important;
+ box-shadow:none!important;filter:none!important
+}
+.arash-chatbar>.chat-frame-art{
+ display:block!important;opacity:.96!important;mix-blend-mode:screen!important;
+ background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important
+}
+.arash-chatbar::before,.arash-chatbar::after,
+.arash-chatbar .chat-inner::before,.arash-chatbar .chat-inner::after{
+ content:none!important;display:none!important;border:0!important;
+ background:transparent!important;box-shadow:none!important
+}
+.chat-inner{z-index:2!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.chat-input{z-index:3!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.chat-wave-art{z-index:1!important;mix-blend-mode:screen!important}
+.chat-mic,.chat-send{z-index:4!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.crystal-card-row{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+.crystal-card-row>img{mix-blend-mode:screen!important;filter:drop-shadow(0 0 8px rgba(155,75,255,.3))}
 @media(max-width:700px) and (orientation:portrait){
-  .brand{max-width:47vw!important}
-  .brand-mark{width:clamp(166px,43vw,204px)!important;height:68px!important}
-  .music-toggle{width:76px!important;height:76px!important;left:8px!important;top:calc(var(--header-h) + 7px)!important}
+ .brand{max-width:44vw!important}
+ .brand-mark{width:clamp(154px,40vw,196px)!important;height:64px!important}
+ .music-toggle{width:68px!important;height:68px!important;left:7px!important;top:calc(var(--header-h) + 7px)!important}
+ .arash-chatbar{left:1%!important;right:1%!important;bottom:2px!important;height:clamp(76px,11vh,94px)!important}
+ .crystal-card-row{left:1%!important;right:1%!important;bottom:calc(clamp(76px,11vh,94px) + 8px)!important;height:clamp(76px,11vh,96px)!important}
 }
 @media(max-width:700px) and (orientation:landscape) and (max-height:600px){
-  .brand{max-width:40vw!important}
-  .brand-mark{width:clamp(166px,29vw,210px)!important;height:58px!important}
-  .music-toggle{width:66px!important;height:66px!important;left:8px!important;top:calc(var(--header-h) + 4px)!important}
+ .brand{max-width:40vw!important}
+ .brand-mark{width:clamp(150px,25vw,190px)!important;height:52px!important}
+ .music-toggle{width:62px!important;height:62px!important;left:7px!important;top:calc(var(--header-h) + 4px)!important}
+ .arash-chatbar{left:1%!important;right:1%!important;bottom:2px!important;height:clamp(58px,13vh,76px)!important}
+ .crystal-card-row{left:1%!important;right:1%!important;bottom:calc(clamp(58px,13vh,76px) + 6px)!important;height:clamp(58px,13vh,82px)!important}
+}
+@media(max-width:380px) and (orientation:portrait){
+ .brand-mark{width:142px!important;height:54px!important}
+ .music-toggle{width:62px!important;height:62px!important}
 }
 
 </style>
@@ -552,12 +551,35 @@ async function sendChat(){
  if(prompt)prompt.value=value;
  await runWorkspaceTool('chat');
 }
-let musicOn=false,audioCtx=null,osc=null,gain=null;
-function toggleMusic(){
- if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return}
-  audioCtx=new AC();osc=audioCtx.createOscillator();gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=220;gain.gain.value=0;osc.connect(gain);gain.connect(audioCtx.destination);osc.start()
+let musicOn=false,audioCtx=null,musicMaster=null,musicOscillators=[],musicTimer=null,chordStep=0;
+const ambientChords=[[220,261.63,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,311.13]];
+function setAmbientChord(){
+ if(!audioCtx||!musicMaster)return;
+ const chord=ambientChords[chordStep%ambientChords.length],now=audioCtx.currentTime;
+ musicOscillators.forEach((osc,i)=>osc.frequency.setTargetAtTime(chord[i],now,1.4));
+ chordStep++;
+}
+async function toggleMusic(){
+ const button=document.getElementById('musicToggle');
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){showAssistantNote('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return}
+ if(!audioCtx){
+  audioCtx=new AC();musicMaster=audioCtx.createGain();musicMaster.gain.value=0;
+  musicMaster.connect(audioCtx.destination);
+  [0,1,2].forEach((i)=>{
+   const osc=audioCtx.createOscillator(),level=audioCtx.createGain();
+   osc.type='sine';osc.frequency.value=ambientChords[0][i];
+   level.gain.value=[0.32,0.22,0.16][i];
+   osc.connect(level);level.connect(musicMaster);osc.start();musicOscillators.push(osc);
+  });
  }
- if(audioCtx.state==='suspended')audioCtx.resume();musicOn=!musicOn;gain.gain.setTargetAtTime(musicOn?0.025:0,audioCtx.currentTime,.15);const button=document.getElementById('musicToggle');button.classList.toggle('is-playing',musicOn);button.setAttribute('aria-pressed',String(musicOn));
+ if(audioCtx.state==='suspended')await audioCtx.resume();
+ musicOn=!musicOn;
+ musicMaster.gain.setTargetAtTime(musicOn?0.12:0,audioCtx.currentTime,1.1);
+ if(musicOn){setAmbientChord();musicTimer=setInterval(setAmbientChord,5200)}
+ else{clearInterval(musicTimer);musicTimer=null}
+ button?.classList.toggle('is-playing',musicOn);
+ button?.setAttribute('aria-pressed',String(musicOn));
 }
 
 /* Rotation refresh: let CSS insets determine layout; resync after browser viewport settles. */
