@@ -1060,10 +1060,15 @@ header .navbtn,header .lang{
 }
 
 
-/* HOUSE ICON ONLY: enlarge the house graphic by 35% for visual review. */
+/* HOUSE ICON ONLY: make the actual house artwork clearly visible in the header. */
 .arash-main-header nav .header-image-button > .home-icon{
+  width:clamp(82px,23vw,100px)!important;
+  height:clamp(72px,9vh,84px)!important;
+  max-width:none!important;max-height:none!important;
+  flex:0 0 auto!important;
   transform:scale(1.35)!important;
   transform-origin:center center!important;
+  object-fit:contain!important;
 }
 .arash-main-header nav .header-image-button{
   overflow:visible!important;
