@@ -1615,6 +1615,50 @@ main > #musicToggle.is-playing{box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 18p
   .crystal-card-row{bottom:62px!important;height:clamp(76px,20vh,108px)!important}
 }
 
+
+/* ARASH AI — final single-layer cleanup for chat + seven-tile gallery */
+.arash-chatbar,
+.arash-chatbar .chat-inner,
+.crystal-card-row,
+.crystal-card-row .crystal-card-hotspots{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.arash-chatbar,
+.arash-chatbar::before,
+.arash-chatbar::after,
+.arash-chatbar .chat-inner,
+.arash-chatbar .chat-inner::before,
+.arash-chatbar .chat-inner::after{
+  border-color:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.arash-chatbar .chat-frame-art,
+.crystal-card-row>img{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.arash-chatbar .chat-input{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.crystal-card-row{
+  isolation:isolate!important;
+}
+.crystal-card-hotspots{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#workspace:not(.open){display:none!important}
+
 </style>
 </head>
 <body>
