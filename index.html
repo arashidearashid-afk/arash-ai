@@ -1724,11 +1724,33 @@ body,html{background-color:#09051d!important}
   header .brand span{font-size:clamp(15px,4.2vw,19px)!important}
 }
 
+
+/* LOGO ONLY: the infinity-robot artwork replaces the ARASH AI text */
+header .brand{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;gap:0!important;
+  padding:0!important;margin:0!important;
+}
+header .brand-mark{
+  display:block!important;width:clamp(92px,13vw,156px)!important;
+  height:clamp(48px,6.2vw,66px)!important;max-width:none!important;
+  object-fit:contain!important;object-position:center!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 0 8px rgba(90,190,255,.72)) drop-shadow(0 0 15px rgba(190,70,255,.58))!important;
+}
+@media(max-width:700px){
+  header .brand-mark{
+    width:clamp(78px,22vw,112px)!important;
+    height:48px!important;
+  }
+}
+
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><img class="brand-mark" src="./gallery/gallery/ربات هوش مصنوعی و نماد بی_نهایت.png" alt="نشان ربات و بی‌نهایت ARASH AI"><span>ARASH AI</span></div>
+ <div class="brand" aria-label="ARASH AI"><img class="brand-mark" src="./gallery/gallery/ربات هوش مصنوعی و نماد بی_نهایت.png" alt="لوگوی ربات و نماد بی‌نهایت ARASH AI"></div>
  <nav>
   <button class="navbtn" onclick="showHome()">⌂ خانه</button>
   <button class="navbtn" onclick="openWorkspace('premium')"><span class="diamond">◇</span> اشتراک ویژه</button>
