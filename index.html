@@ -936,6 +936,60 @@ header nav{
  opacity:1!important;cursor:pointer!important;
 }
 .arash-chatbar .chat-input{cursor:text!important}
+
+/* Continuous full-width top navigation band; logo and links each use one half. */
+header{
+ position:absolute!important;inset:0 0 auto 0!important;
+ width:100%!important;height:clamp(82px,11vh,112px)!important;
+ display:block!important;overflow:visible!important;
+ padding:0!important;
+ background:linear-gradient(90deg,rgba(8,12,48,.84),rgba(17,12,65,.72),rgba(8,12,48,.84))!important;
+ border-bottom:1px solid rgba(95,210,255,.32)!important;
+ box-shadow:0 5px 22px rgba(27,90,255,.18),inset 0 -1px 12px rgba(175,70,255,.14)!important;
+ backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;
+}
+header .brand{
+ position:absolute!important;right:0!important;left:auto!important;top:0!important;
+ width:50%!important;height:100%!important;max-width:50%!important;
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ margin:0!important;padding:0 8px 0 0!important;z-index:2!important;
+}
+header .brand-mark{
+ width:100%!important;max-width:100%!important;height:100%!important;
+ object-fit:contain!important;object-position:right center!important;
+ transform:none!important;
+}
+header nav{
+ position:absolute!important;left:0!important;right:auto!important;top:50%!important;
+ width:50%!important;max-width:50%!important;height:100%!important;
+ transform:translateY(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ flex-wrap:nowrap!important;white-space:nowrap!important;
+ padding:0 6px 0 8px!important;margin:0!important;
+ gap:clamp(2px,.55vw,9px)!important;overflow:visible!important;
+}
+header .navbtn,header .lang{
+ flex:0 1 auto!important;min-width:0!important;
+ font-size:clamp(10px,1.35vw,16px)!important;
+ padding:7px clamp(2px,.45vw,7px)!important;
+}
+.music-toggle{
+ position:absolute!important;top:8px!important;right:8px!important;
+ z-index:5!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+ header{height:clamp(88px,11vh,104px)!important}
+ header .brand{width:50%!important;max-width:50%!important;padding-right:3px!important}
+ header .brand-mark{width:100%!important;height:100%!important;object-position:right center!important}
+ header nav{width:50%!important;max-width:50%!important;padding:0 3px!important;gap:0!important}
+ header .navbtn,header .lang{font-size:clamp(8px,2.25vw,11px)!important;padding:5px 2px!important}
+ .music-toggle{top:4px!important;right:4px!important;width:36px!important;height:36px!important}
+}
+@media(max-width:700px) and (orientation:landscape){
+ header{height:clamp(70px,12vh,88px)!important}
+ header .brand,header nav{width:50%!important;max-width:50%!important}
+ header .navbtn,header .lang{font-size:clamp(9px,1.8vw,13px)!important}
+}
 </style>
 
 </head>
