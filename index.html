@@ -1047,11 +1047,16 @@ header .navbtn,header .lang{
  .arash-main-header .music-icon{width:clamp(81px,22.3vw,95px)!important;height:clamp(76px,10.4vh,88px)!important}
  .arash-main-header .header-icon-label{font-size:7px!important}
 }
-/* Balanced size for all five top header images: 44% of each tile. */
+/* Five header images: slightly smaller than the side tool buttons, but clearly visible. */
 .arash-main-header nav .header-image-button > .header-icon{
-  width:44%!important;height:44%!important;
-  max-width:44%!important;max-height:44%!important;
-  flex:0 0 44%!important;object-fit:contain!important;
+  width:clamp(58px,18vw,76px)!important;
+  height:clamp(52px,7vh,68px)!important;
+  max-width:none!important;max-height:none!important;
+  flex:0 0 auto!important;object-fit:contain!important;
+}
+.arash-main-header nav .header-image-button > .music-icon{
+  width:clamp(58px,18vw,76px)!important;
+  height:clamp(52px,7vh,68px)!important;
 }
 
 </style>
