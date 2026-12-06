@@ -362,6 +362,65 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
     height:clamp(112px,28vh,150px)!important;
   }
 }
+
+/* DEC 06 — sharpen the seven-card gallery without changing its artwork or click zones. */
+.crystal-card-row{
+  left:0!important;
+  right:0!important;
+  width:100vw!important;
+  height:clamp(104px,13vh,124px)!important;
+  overflow:visible!important;
+  isolation:auto!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  mix-blend-mode:lighten!important;
+}
+.crystal-card-row>img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:fill!important;
+  object-position:center!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  mix-blend-mode:normal!important;
+  filter:brightness(1.08) contrast(1.28) saturate(1.16) drop-shadow(0 0 10px rgba(145,75,255,.48))!important;
+  image-rendering:auto!important;
+}
+.crystal-card-hotspots{
+  position:absolute!important;
+  inset:0!important;
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.crystal-card-hotspots button{
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{
+    bottom:calc(clamp(78px,11vh,96px) + 8px)!important;
+    height:clamp(108px,13vh,126px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{
+    bottom:calc(clamp(58px,13vh,76px) + 6px)!important;
+    height:clamp(76px,16vh,96px)!important;
+  }
+}
+
 </style>
 </head>
 <body>
