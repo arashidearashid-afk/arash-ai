@@ -539,6 +539,20 @@ main{overflow:visible!important}
   .chat-send{right:3%!important;width:12%!important}
 }
 
+
+/* User-selected seven-crystal showcase replaces the previous gallery strip. */
+.crystal-card-row{
+  left:0!important;right:0!important;width:100vw!important;
+}
+.crystal-card-row>img{
+  width:100%!important;height:100%!important;
+  object-fit:fill!important;object-position:center!important;
+}
+.crystal-card-hotspots{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+@media(max-width:700px){
+  .crystal-card-row{left:0!important;right:0!important;width:100vw!important}
+}
+
 </style>
 </head>
 <body>
@@ -599,7 +613,7 @@ main{overflow:visible!important}
 </main>
 
 <div class="crystal-card-row" aria-label="کارت‌های خدمات ARASH AI">
-  <img src="./gallery/gallery/ردیف کارت_های کریستالی نئونی sci-fi.png" alt="ردیف کارت‌های کریستالی نئونی ARASH AI">
+  <img src="./gallery/gallery/ویترین_های کریستالی نئونی七گانه~3.jpg" alt="ردیف کارت‌های کریستالی نئونی ARASH AI">
   <div class="crystal-card-hotspots" aria-label="انتخاب آواتار از چپ به راست">
     <button type="button" aria-label="منظره و طبیعت" title="منظره و طبیعت" onclick="openWorkspace('scenes')"></button>
     <button type="button" aria-label="شخصیت زن" title="شخصیت زن" onclick="openWorkspace('women')"></button>
