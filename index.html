@@ -638,6 +638,18 @@ main{overflow:visible!important}
   .crystal-card-row{bottom:clamp(44px,10vh,54px)!important}
 }
 
+
+/* User request: remove the entire bottom chat frame and lower the seven-card strip. */
+#arash-chatbar{display:none!important}
+.crystal-card-row{bottom:clamp(58px,7.5vh,76px)!important}
+.crystal-card-hotspots{direction:ltr!important;grid-auto-flow:column!important}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{bottom:clamp(40px,6vh,52px)!important}
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{bottom:clamp(34px,7vh,42px)!important}
+}
+
 </style>
 </head>
 <body>
@@ -699,28 +711,18 @@ main{overflow:visible!important}
 
 <div class="crystal-card-row" aria-label="کارت‌های خدمات ARASH AI">
   <img src="./gallery/gallery/ویترین_های کریستالی نئونی七گانه~3.jpg" alt="ویترین هفت‌گانه کریستالی نئونی ARASH AI" loading="eager" decoding="async" fetchpriority="high">
-  <div class="crystal-card-hotspots" aria-label="انتخاب آواتار از چپ به راست">
-    <button type="button" aria-label="شخصیت زن" title="شخصیت زن" onclick="openWorkspace('women')"></button>
-    <button type="button" aria-label="شخصیت انیمه" title="شخصیت انیمه" onclick="openWorkspace('anime')"></button>
-    <button type="button" aria-label="شخصیت کارتونی" title="شخصیت کارتونی" onclick="openWorkspace('cartoon')"></button>
+  <div class="crystal-card-hotspots" aria-label="ترتیب انتخاب‌ها از چپ به راست" dir="ltr">
+    <button type="button" aria-label="شخصیت‌های زن و مرد با هم" title="شخصیت‌های زن و مرد با هم" onclick="openWorkspace('real')"></button>
+    <button type="button" aria-label="شخصیت دختر بچه" title="شخصیت دختر بچه" onclick="openWorkspace('anime_girl')"></button>
+    <button type="button" aria-label="شخصیت پسر بچه" title="شخصیت پسر بچه" onclick="openWorkspace('anime_boy')"></button>
     <button type="button" aria-label="شخصیت انیمیشن" title="شخصیت انیمیشن" onclick="openWorkspace('animation')"></button>
-    <button type="button" aria-label="شخصیت زن" title="شخصیت زن" onclick="openWorkspace('women')"></button>
+    <button type="button" aria-label="شخصیت آواتار" title="شخصیت آواتار" onclick="openWorkspace('anime')"></button>
     <button type="button" aria-label="منظره و طبیعت" title="منظره و طبیعت" onclick="openWorkspace('scenes')"></button>
-    <button type="button" aria-label="بارگذاری عکس دلخواه" title="بارگذاری عکس دلخواه" onclick="openWorkspace('myphoto')"></button>
+    <button type="button" aria-label="عکس خود کاربر" title="عکس خود کاربر" onclick="openWorkspace('myphoto')"></button>
   </div>
 </div>
 
-<div class="arash-chatbar" id="arash-chatbar" aria-label="نوار گفتگوی ARASH AI">
-  <img class="chat-frame-art" src="./gallery/extracted/chat-frame-02.png" alt="">
-  <div class="chat-inner">
-    <input class="chat-input" id="chatInput" type="text" placeholder="پیامت را اینجا بنویس..." autocomplete="off">
-    <img class="chat-wave-art" src="./gallery/extracted/waveform-reference-02.png" alt="موج رنگی صوتی">
-    <button class="chat-mic" id="mic" type="button" aria-label="میکروفن">
-      <img src="./gallery/extracted/microphone-10.png" alt="میکروفن هولوگرامی شماره ده">
-    </button>
-    <button class="chat-send" id="chatSendButton" type="button" aria-label="ارسال پیام">➤</button>
-  </div>
-</div>
+<!-- Bottom chat frame removed as requested. -->
 
 <section class="workspace" id="workspace">
  <button class="back" onclick="closeWorkspace()">→ بازگشت به صفحه اصلی</button><h1 id="workspaceTitle">ARASH AI</h1><p id="workspaceText"></p><div id="workspaceContent"></div>
