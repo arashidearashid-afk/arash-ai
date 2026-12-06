@@ -1556,11 +1556,15 @@ main > #musicToggle.is-playing{box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 18p
 }
 
 
-/* FINAL HOMEPAGE CLEANUP — one chat frame, transparent artwork, unified scene */
+
+/* ARASH AI — consolidated final responsive presentation rules */
+html,body{overflow:hidden!important}
+body,main,.center,.avatar,.tools-left,.tools-right,.crystal-card-row,.arash-chatbar,.chat-inner{
+  background-color:transparent!important;
+}
 .arash-chatbar{
   z-index:30!important;background:transparent!important;border:0!important;
   outline:0!important;box-shadow:none!important;
-  filter:drop-shadow(0 0 10px rgba(173,85,255,.28));
 }
 .arash-chatbar::before,.arash-chatbar::after,
 .arash-chatbar .chat-inner::before,.arash-chatbar .chat-inner::after{
@@ -1571,204 +1575,57 @@ main > #musicToggle.is-playing{box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 18p
   background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
 }
 .arash-chatbar .chat-inner{
-  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-}
-.arash-chatbar .chat-input{
-  background:transparent!important;
-  text-shadow:0 1px 5px rgba(0,0,0,.9),0 0 8px rgba(150,90,255,.55);
-}
-.arash-chatbar .chat-input::placeholder{
-  color:rgba(255,255,255,.92)!important;text-shadow:0 1px 5px rgba(0,0,0,.95);
-}
-/* Embed the existing seven tile strip into the castle background. */
-.crystal-card-row{
-  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
-}
-.crystal-card-row>img{
-  mix-blend-mode:screen!important;
-  filter:brightness(1.34) contrast(1.12) saturate(1.16)
-    drop-shadow(0 0 8px rgba(173,85,255,.32))!important;
-  border:0!important;outline:0!important;box-shadow:none!important;
-}
-.crystal-card-hotspots button,
-.crystal-card-hotspots button:focus,
-.crystal-card-hotspots button:active{
-  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
-}
-/* Fade the avatar edges so it no longer reads as a separate rectangular card. */
-.avatar{
-  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
-  filter:drop-shadow(0 0 25px rgba(170,70,255,.42))!important;
-}
-.avatar-image{
-  border:0!important;outline:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
-  -webkit-mask-image:radial-gradient(ellipse 76% 88% at 50% 43%,#000 58%,rgba(0,0,0,.92) 73%,transparent 100%);
-  mask-image:radial-gradient(ellipse 76% 88% at 50% 43%,#000 58%,rgba(0,0,0,.92) 73%,transparent 100%);
-}
-/* Separate the avatar strip from the single chat bar. */
-.crystal-card-row{bottom:clamp(72px,10vh,92px)!important;height:clamp(105px,18vh,170px)!important}
-@media(max-width:700px) and (orientation:portrait){
-  .crystal-card-row{bottom:70px!important;height:clamp(105px,16vh,145px)!important}
-}
-@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
-  .crystal-card-row{bottom:62px!important;height:clamp(76px,20vh,108px)!important}
-}
-
-
-/* ARASH AI — final single-layer cleanup for chat + seven-tile gallery */
-.arash-chatbar,
-.arash-chatbar .chat-inner,
-.crystal-card-row,
-.crystal-card-row .crystal-card-hotspots{
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-}
-.arash-chatbar,
-.arash-chatbar::before,
-.arash-chatbar::after,
-.arash-chatbar .chat-inner,
-.arash-chatbar .chat-inner::before,
-.arash-chatbar .chat-inner::after{
-  border-color:transparent!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-.arash-chatbar .chat-frame-art,
-.crystal-card-row>img{
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-}
-.arash-chatbar .chat-input{
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-}
-.crystal-card-row{
-  isolation:isolate!important;
-}
-.crystal-card-hotspots{
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-}
-#workspace:not(.open){display:none!important}
-
-
-
-/* ARASH AI — final transparent homepage surfaces and reliable touch controls */
-html,body{overflow:hidden!important}
-body,main,.center,.avatar,.tools-left,.tools-right,.crystal-card-row,.arash-chatbar,.chat-inner{background-color:transparent!important}
-.tools-left .tool,.tools-right .tool{
- background:transparent!important;border-color:transparent!important;outline:0!important;
- box-shadow:0 0 15px color-mix(in srgb,var(--glow) 34%,transparent),inset 0 0 7px rgba(255,255,255,.07)!important;
- -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-}
-.tools-left .tool::before,.tools-right .tool::before{background:linear-gradient(125deg,rgba(255,255,255,.18),transparent 48%,rgba(255,255,255,.06))!important}
-.arash-chatbar,.arash-chatbar .chat-inner{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
-.arash-chatbar .chat-frame-art{mix-blend-mode:screen!important;background:transparent!important;border:0!important;box-shadow:none!important}
-.arash-chatbar .chat-input{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important}
-.arash-chatbar .chat-wave-art{mix-blend-mode:screen;}
-.avatar,.avatar-image{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
-.crystal-card-row,.crystal-card-hotspots,.crystal-card-hotspots button{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
-#musicToggle{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-button{touch-action:manipulation}
-button:disabled{opacity:.65;cursor:wait}
-
-/* DEC 06 FIX: unified header logo, remove unused black grid band and keep one transparent chat surface */
-header .brand{
-  display:flex!important;align-items:center!important;gap:8px!important;
-  flex-direction:row!important;white-space:nowrap!important;
-}
-header .brand-mark{
-  display:block!important;width:clamp(34px,5.2vw,54px)!important;
-  height:clamp(34px,5.2vw,54px)!important;object-fit:contain!important;
-  flex:0 0 auto!important;background:transparent!important;
-  border:0!important;outline:0!important;box-shadow:none!important;
-  filter:drop-shadow(0 0 7px rgba(90,190,255,.72)) drop-shadow(0 0 14px rgba(190,70,255,.55))!important;
-}
-header .brand span{display:inline-block!important}
-main{
-  grid-template-rows:minmax(0,1fr) 0!important;
-  background:transparent!important;
-}
-body,html{background-color:#09051d!important}
-.arash-chatbar,.arash-chatbar .chat-inner{
   background:transparent!important;border:0!important;outline:0!important;
   box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-.arash-chatbar .chat-frame-art{
-  background:transparent!important;border:0!important;outline:0!important;
-  box-shadow:none!important;mix-blend-mode:screen!important;
 }
 .arash-chatbar .chat-input{
   background:transparent!important;border:0!important;outline:0!important;
   box-shadow:none!important;color:#fff!important;
 }
+.arash-chatbar .chat-input::placeholder{color:rgba(255,255,255,.92)!important}
+.arash-chatbar .chat-wave-art,.crystal-card-row>img{mix-blend-mode:screen!important}
 .crystal-card-row{
   background:transparent!important;border:0!important;outline:0!important;
   box-shadow:none!important;overflow:visible!important;
+  bottom:clamp(72px,10vh,92px)!important;height:clamp(105px,18vh,170px)!important;
 }
-.crystal-card-row>img{
-  background:transparent!important;border:0!important;outline:0!important;
-  box-shadow:none!important;mix-blend-mode:screen!important;
+.crystal-card-hotspots,.crystal-card-hotspots button,
+.crystal-card-hotspots button:focus,.crystal-card-hotspots button:active{
+  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
 }
-@media(max-width:700px) and (orientation:portrait){
-  header .brand{gap:5px!important}
-  header .brand-mark{width:34px!important;height:34px!important}
-  header .brand span{font-size:clamp(15px,4.2vw,19px)!important}
+.avatar,.avatar-image{
+  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
 }
+.tools-left .tool,.tools-right .tool{
+  background:transparent!important;border-color:transparent!important;outline:0!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+button{touch-action:manipulation}
+#workspace:not(.open){display:none!important}
 
-
-/* LOGO ONLY: the infinity-robot artwork replaces the ARASH AI text */
-header .brand{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:auto!important;min-width:0!important;gap:0!important;
-  padding:0!important;margin:0!important;
-}
+/* Main logo: image only, enlarged and responsive in portrait and landscape */
+header{display:flex!important;align-items:center!important;justify-content:space-between!important}
+header .brand{display:flex!important;flex:0 1 auto!important;align-items:center!important;
+  justify-content:center!important;min-width:0!important;max-width:38vw!important;
+  margin:0!important;padding:0!important;gap:0!important}
 header .brand-mark{
-  display:block!important;width:clamp(92px,13vw,156px)!important;
-  height:clamp(48px,6.2vw,66px)!important;max-width:none!important;
+  display:block!important;width:clamp(124px,15vw,184px)!important;
+  height:clamp(58px,7vw,72px)!important;max-width:100%!important;
   object-fit:contain!important;object-position:center!important;
   border:0!important;border-radius:0!important;background:transparent!important;
   box-shadow:none!important;
   filter:drop-shadow(0 0 8px rgba(90,190,255,.72)) drop-shadow(0 0 15px rgba(190,70,255,.58))!important;
 }
-@media(max-width:700px){
-  header .brand-mark{
-    width:clamp(78px,22vw,112px)!important;
-    height:48px!important;
-  }
-}
-
-
-/* RESPONSIVE HEADER LOGO — scales with viewport in either phone orientation */
-header{display:flex!important;align-items:center!important;justify-content:space-between!important}
-header .brand{flex:0 0 auto!important;min-width:0!important;max-width:38vw!important}
-header .brand-mark{
-  width:clamp(124px,15vw,184px)!important;
-  height:clamp(58px,7vw,72px)!important;
-  max-width:100%!important;object-fit:contain!important;
-}
 header nav{flex:0 1 auto!important;min-width:0!important}
 @media(max-width:700px){
+  .crystal-card-row{bottom:70px!important;height:clamp(105px,16vh,145px)!important}
   header .brand{max-width:34vw!important}
-  header .brand-mark{
-    width:clamp(112px,29vw,154px)!important;
-    height:54px!important;
-  }
+  header .brand-mark{width:clamp(112px,29vw,154px)!important;height:54px!important}
 }
-@media(max-width:1000px) and (max-height:600px){
+@media(max-width:1000px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{bottom:62px!important;height:clamp(76px,20vh,108px)!important}
   header .brand{max-width:26vw!important}
-  header .brand-mark{
-    width:clamp(100px,18vw,138px)!important;
-    height:42px!important;
-  }
+  header .brand-mark{width:clamp(100px,18vw,138px)!important;height:42px!important}
 }
 @media(max-width:380px){
   header .brand{max-width:31vw!important}
