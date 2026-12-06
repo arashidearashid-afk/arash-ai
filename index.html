@@ -1659,6 +1659,26 @@ main > #musicToggle.is-playing{box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 18p
 }
 #workspace:not(.open){display:none!important}
 
+
+
+/* ARASH AI — final transparent homepage surfaces and reliable touch controls */
+html,body{overflow:hidden!important}
+body,main,.center,.avatar,.tools-left,.tools-right,.crystal-card-row,.arash-chatbar,.chat-inner{background-color:transparent!important}
+.tools-left .tool,.tools-right .tool{
+ background:transparent!important;border-color:transparent!important;outline:0!important;
+ box-shadow:0 0 15px color-mix(in srgb,var(--glow) 34%,transparent),inset 0 0 7px rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.tools-left .tool::before,.tools-right .tool::before{background:linear-gradient(125deg,rgba(255,255,255,.18),transparent 48%,rgba(255,255,255,.06))!important}
+.arash-chatbar,.arash-chatbar .chat-inner{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+.arash-chatbar .chat-frame-art{mix-blend-mode:screen!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.arash-chatbar .chat-input{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important}
+.arash-chatbar .chat-wave-art{mix-blend-mode:screen;}
+.avatar,.avatar-image{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+.crystal-card-row,.crystal-card-hotspots,.crystal-card-hotspots button{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+#musicToggle{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+button{touch-action:manipulation}
+button:disabled{opacity:.65;cursor:wait}
 </style>
 </head>
 <body>
@@ -1954,17 +1974,20 @@ function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
 // قاب یگانه طرح ۲ از فایل chat-frame-02.png نمایش داده می‌شود؛ قاب اضافی ساخته نمی‌شود.
+// Waveform artwork is rendered by the selected image; the optional live bars are safe when present.
 const wave=document.getElementById('wave');
 const waveBars=[];
-if(wave) wave.innerHTML='';
-for(let i=0;i<10;i++){
- const bar=document.createElement('i');
- bar.style.setProperty('--bar-hue',String((i*36+12)%360));
- bar.style.setProperty('--bar-delay',String(i*.045)+'s');
- bar.style.setProperty('--bar-height',String(10+Math.abs(Math.sin(i*1.71))*27)+'px');
- bar.style.setProperty('--bar-speed',String(.42+(i%5)*.09)+'s');
- wave.appendChild(bar);
- waveBars.push(bar);
+if(wave){
+ wave.innerHTML='';
+ for(let i=0;i<10;i++){
+  const bar=document.createElement('i');
+  bar.style.setProperty('--bar-hue',String((i*36+12)%360));
+  bar.style.setProperty('--bar-delay',String(i*.045)+'s');
+  bar.style.setProperty('--bar-height',String(10+Math.abs(Math.sin(i*1.71))*27)+'px');
+  bar.style.setProperty('--bar-speed',String(.42+(i%5)*.09)+'s');
+  wave.appendChild(bar);
+  waveBars.push(bar);
+ }
 }
 // هر ۲۰ ثانیه فرم ارتفاع موج‌ها عوض می‌شود؛ تعداد همیشه دقیقاً ۱۰ عدد است.
 function reshapeVoiceBars(){
@@ -1979,7 +2002,7 @@ setInterval(reshapeVoiceBars,20000);
 let micOn=false,recognition=null;
 function setMicState(on){
  const button=document.getElementById('mic');
- micOn=on;wave.classList.toggle('active',on);
+ micOn=on;wave?.classList.toggle('active',on);
  button.setAttribute('aria-pressed',String(on));
  button.classList.toggle('is-listening',on);
  button.title=on?'در حال شنیدن':'شروع صحبت';
@@ -1995,6 +2018,13 @@ function toggleMic(){
   try{recognition.start()}catch(_){setMicState(false)}
  }else{alert('مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند.')}
 }
+// Connect the visible chat controls to the actual send and speech-recognition functions.
+document.getElementById('mic')?.addEventListener('click',toggleMic);
+document.getElementById('chatSendButton')?.addEventListener('click',sendChat);
+document.getElementById('chatInput')?.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}
+});
+
 async function requestARASH(action, prompt, targetLanguage=''){
  const response=await fetch('/api',{
   method:'POST',
