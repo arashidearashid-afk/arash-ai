@@ -191,6 +191,28 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
 }
 
 
+
+/* Voice collage artwork used as the chat frame below the seven crystal cards. */
+.arash-chatbar{
+  position:fixed!important;left:2%!important;right:2%!important;
+  bottom:3px!important;height:clamp(72px,11vh,104px)!important;
+  z-index:30!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;overflow:visible!important;
+}
+.arash-chatbar>.chat-frame-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  display:block!important;object-fit:contain!important;object-position:center!important;
+  pointer-events:none!important;mix-blend-mode:screen!important;
+  filter:drop-shadow(0 0 10px rgba(65,205,255,.55)) drop-shadow(0 0 18px rgba(190,65,255,.5))!important;
+}
+.arash-chatbar .chat-inner{position:absolute!important;inset:8% 3%!important;background:transparent!important}
+.arash-chatbar .chat-input{left:24%!important;right:22%!important;width:54%!important;top:24%!important;height:52%!important}
+.arash-chatbar .chat-mic{left:12%!important;width:14%!important}
+.arash-chatbar .chat-send{right:3%!important;width:12%!important}
+@media(max-width:700px) and (orientation:portrait){
+ .arash-chatbar{left:1%!important;right:1%!important;bottom:2px!important;height:clamp(72px,10vh,88px)!important}
+}
+
 /* DEC 06 FIX: blend the embedded avatar artwork into the scene and keep the gallery/chat layers transparent. */
 .avatar{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
 .avatar-image{
@@ -757,7 +779,14 @@ main{overflow:visible!important}
   </div>
 </div>
 
-<!-- Bottom chat frame removed as requested. -->
+<div class="arash-chatbar" aria-label="کادر گفتگوی ARASH AI">
+  <img class="chat-frame-art" src="./gallery/کلاژ نئون رابط_های صوتی آینده_نگر (1)~2.jpg" alt="قاب نئونی گفتگوی صوتی" loading="eager" decoding="async">
+  <div class="chat-inner">
+    <input id="chatInput" class="chat-input" type="text" placeholder="پیامت را اینجا بنویس..." aria-label="متن پیام">
+    <button class="chat-mic" id="mic" type="button" aria-label="شروع صحبت" title="شروع صحبت"><img src="./gallery/نشان موسیقی نئونی کریستالی.png" alt=""></button>
+    <button class="chat-send" id="chatSendButton" type="button" aria-label="ارسال پیام" title="ارسال">➤</button>
+  </div>
+</div>
 
 <section class="workspace" id="workspace">
  <button class="back" onclick="closeWorkspace()">→ بازگشت به صفحه اصلی</button><h1 id="workspaceTitle">ARASH AI</h1><p id="workspaceText"></p><div id="workspaceContent"></div>
