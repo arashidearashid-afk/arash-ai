@@ -363,6 +363,91 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
   }
 }
 
+
+/* ARASH AI visual layout repair: keep original artwork, remove conflicting geometry */
+header{
+  background:linear-gradient(180deg,rgba(8,4,30,.12),rgba(8,4,30,0))!important;
+  overflow:visible!important;
+}
+.brand{max-width:42vw!important}
+.brand-mark{mix-blend-mode:screen!important;object-position:center!important}
+main{overflow:visible!important}
+.tools-left,.tools-right{position:relative;z-index:5!important}
+.center{z-index:3!important;padding-bottom:clamp(112px,17vh,150px)!important}
+.avatar{max-width:min(100%,390px)!important;max-height:min(56vh,480px)!important}
+.avatar-image{mix-blend-mode:normal!important}
+.music-toggle{
+  width:clamp(54px,5.4vw,70px)!important;
+  height:clamp(54px,5.4vw,70px)!important;
+  top:calc(var(--header-h) + 7px)!important;
+  left:clamp(8px,1vw,14px)!important;
+  z-index:26!important;
+}
+.crystal-card-row{
+  left:2%!important;right:2%!important;width:96vw!important;
+  bottom:calc(clamp(76px,10vh,90px) + 7px)!important;
+  height:clamp(92px,13vh,122px)!important;
+  overflow:hidden!important;z-index:18!important;
+  isolation:isolate!important;mix-blend-mode:normal!important;
+}
+.crystal-card-row>img{
+  width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  mix-blend-mode:screen!important;
+}
+.crystal-card-hotspots{inset:0!important;z-index:2!important}
+.arash-chatbar{
+  left:2%!important;right:2%!important;width:96vw!important;
+  bottom:4px!important;height:clamp(72px,10vh,90px)!important;
+  z-index:30!important;overflow:visible!important;
+}
+.chat-frame-art{object-fit:fill!important;mix-blend-mode:screen!important}
+.chat-inner{inset:7% 3%!important}
+.chat-input{top:22%!important;height:56%!important}
+.chat-wave-art{pointer-events:none!important}
+.chat-mic{z-index:5!important}
+.chat-send{z-index:6!important}
+.avatar.speaking{animation:avatarTalkFloat 1.15s ease-in-out infinite!important}
+.avatar.speaking .avatar-image{
+  filter:drop-shadow(0 0 15px rgba(67,225,255,.55)) drop-shadow(0 0 20px rgba(205,72,255,.48))!important;
+  animation:avatarTalkPulse .42s ease-in-out infinite alternate!important;
+}
+@keyframes avatarTalkFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+@keyframes avatarTalkPulse{
+  from{transform:scale(1)}
+  to{transform:scale(1.012)}
+}
+@media(max-width:700px) and (orientation:portrait){
+  .brand{max-width:34vw!important}
+  .brand-mark{width:clamp(108px,30vw,148px)!important;height:52px!important}
+  .music-toggle{width:48px!important;height:48px!important;top:calc(var(--header-h) + 3px)!important}
+  .center{padding-bottom:clamp(112px,18vh,146px)!important}
+  .avatar{width:min(100%,250px)!important;height:min(40vh,300px)!important}
+  .crystal-card-row{
+    left:1%!important;right:1%!important;width:98vw!important;
+    bottom:calc(clamp(64px,9vh,78px) + 6px)!important;
+    height:clamp(78px,11vh,98px)!important;
+  }
+  .arash-chatbar{
+    left:1%!important;right:1%!important;width:98vw!important;
+    height:clamp(60px,9vh,76px)!important;bottom:2px!important;
+  }
+  .chat-input{font-size:clamp(10px,2.7vw,13px)!important}
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .center{padding-bottom:clamp(92px,20vh,116px)!important}
+  .avatar{width:min(100%,190px)!important;height:min(36vh,170px)!important}
+  .crystal-card-row{
+    bottom:calc(clamp(54px,12vh,66px) + 4px)!important;
+    height:clamp(64px,16vh,82px)!important;
+  }
+  .arash-chatbar{height:clamp(50px,12vh,64px)!important}
+  .music-toggle{width:42px!important;height:42px!important}
+}
+
 </style>
 </head>
 <body>
