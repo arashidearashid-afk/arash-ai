@@ -590,6 +590,37 @@ main{overflow:visible!important}
   }
 }
 
+
+/* Final hotspot alignment: each transparent click target sits on its own crystal. */
+.crystal-card-row{position:fixed!important;overflow:hidden!important}
+.crystal-card-row>img{pointer-events:none!important}
+.crystal-card-hotspots{
+  position:absolute!important;inset:0!important;
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,13.3%))!important;
+  justify-content:space-between!important;
+  align-items:stretch!important;
+  padding:0 .5%!important;
+  gap:0!important;
+  z-index:30!important;
+  pointer-events:none!important;
+}
+.crystal-card-hotspots button{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;
+  border:0!important;background:transparent!important;
+  box-shadow:none!important;border-radius:0!important;
+  pointer-events:auto!important;
+  cursor:pointer!important;
+}
+.crystal-card-hotspots button:focus-visible{
+  outline:2px solid rgba(255,255,255,.9)!important;
+  outline-offset:-4px!important;
+}
+
 </style>
 </head>
 <body>
