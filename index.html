@@ -763,6 +763,10 @@ main{overflow:visible!important}
 
 
 <style id="arash-final-ui-tune">
+/* Keep the artwork untouched; invisible hit areas activate its printed mic/send symbols. */
+.arash-chatbar .chat-frame-art{pointer-events:none!important;display:block!important}
+.arash-chatbar .chat-inner{z-index:5!important;pointer-events:none!important}
+.arash-chatbar .chat-input,.arash-chatbar .chat-mic,.arash-chatbar .chat-send{pointer-events:auto!important}
 /* Brand sits lower at the right edge; navigation keeps its original dimensions. */
 header{position:relative!important}
 header .brand{
@@ -805,22 +809,22 @@ header nav{margin-left:auto!important}
 .arash-chatbar .chat-mic{
  position:absolute!important;left:9%!important;right:auto!important;
  top:18%!important;width:13%!important;height:64%!important;
- display:grid!important;place-items:center!important;
- color:white!important;font-size:clamp(20px,3vw,32px)!important;
+ display:block!important;padding:0!important;margin:0!important;
+ color:transparent!important;font-size:0!important;line-height:0!important;
  border:0!important;background:transparent!important;cursor:pointer!important;
- z-index:9!important;text-shadow:0 0 8px #45eaff,0 0 18px #c34dff!important;
+ z-index:12!important;text-shadow:none!important;box-shadow:none!important;
 }
 .arash-chatbar .chat-send{
  position:absolute!important;right:3%!important;left:auto!important;
  top:18%!important;width:13%!important;height:64%!important;
- display:grid!important;place-items:center!important;
- color:white!important;font-size:clamp(22px,3.2vw,36px)!important;
+ display:block!important;padding:0!important;margin:0!important;
+ color:transparent!important;font-size:0!important;line-height:0!important;
  border:0!important;background:transparent!important;cursor:pointer!important;
- z-index:9!important;text-shadow:0 0 8px #45eaff,0 0 18px #c34dff!important;
+ z-index:12!important;text-shadow:none!important;box-shadow:none!important;
 }
 .arash-chatbar .chat-mic:active,.arash-chatbar .chat-send:active{
- filter:drop-shadow(0 0 12px #45eaff) drop-shadow(0 0 16px #c34dff)!important;
- transform:scale(.94);
+ background:rgba(80,225,255,.08)!important;
+ box-shadow:0 0 12px rgba(69,234,255,.35)!important;
 }
 @media(max-width:700px) and (orientation:portrait){
  header .brand{right:4px!important;top:calc(100% + 6px)!important}
@@ -906,9 +910,9 @@ header nav{margin-left:auto!important}
 <div class="arash-chatbar" aria-label="کادر گفتگوی ARASH AI">
   <img class="chat-frame-art" src="./gallery/کلاژ نئون رابط_های صوتی آینده_نگر (1)~2.jpg" alt="قاب نئونی گفتگوی صوتی" loading="eager" decoding="async">
   <div class="chat-inner">
-    <button class="chat-mic" id="mic" type="button" aria-label="شروع صحبت" title="میکروفون">🎙</button>
-    <input id="chatInput" class="chat-input" type="text" placeholder="پیامت را اینجا بنویس..." aria-label="متن پیام" autocomplete="off">
-    <button class="chat-send" id="chatSendButton" type="button" aria-label="ارسال پیام" title="ارسال">➤</button>
+    <input id="chatInput" class="chat-input" type="text" placeholder="" aria-label="متن پیام" autocomplete="off">
+    <button class="chat-mic" id="mic" type="button" aria-label="فعال‌سازی میکروفون" title="میکروفون تصویر"></button>
+    <button class="chat-send" id="chatSendButton" type="button" aria-label="ارسال پیام" title="ارسال از کادر تصویر"></button>
   </div>
 </div>
 
@@ -1167,7 +1171,7 @@ function toggleMic(){
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(SpeechRecognition){
   recognition=new SpeechRecognition();recognition.lang='fa-IR';recognition.continuous=false;
-  recognition.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript};
+  recognition.onresult=e=>{const input=document.getElementById('chatInput');input.value=e.results[0][0].transcript;input.dispatchEvent(new Event('input',{bubbles:true}));};
   recognition.onend=()=>setMicState(false);
   setMicState(true);
   try{recognition.start()}catch(_){setMicState(false)}
