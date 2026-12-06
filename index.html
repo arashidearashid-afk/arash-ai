@@ -281,6 +281,31 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
     bottom:0!important;height:clamp(58px,13vh,76px)!important;
   }
 }
+
+/* Refine seven crystal cards: slightly larger/lower, with clearer luminous edges */
+.crystal-card-row{
+  bottom:calc(clamp(78px,11vh,96px) + 3px)!important;
+  height:clamp(108px,14.2vh,130px)!important;
+}
+.crystal-card-row>img{
+  filter:
+    brightness(1.24) contrast(1.22) saturate(1.16)
+    drop-shadow(0 0 2px rgba(255,255,255,.82))
+    drop-shadow(0 0 7px rgba(45,205,255,.72))
+    drop-shadow(0 0 12px rgba(190,55,255,.58))!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{
+    bottom:calc(clamp(78px,11vh,96px) + 3px)!important;
+    height:clamp(108px,14.2vh,130px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{
+    bottom:calc(clamp(58px,13vh,76px) + 3px)!important;
+    height:clamp(72px,18vh,98px)!important;
+  }
+}
 </style>
 </head>
 <body>
