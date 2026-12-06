@@ -306,6 +306,62 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
     height:clamp(72px,18vh,98px)!important;
   }
 }
+
+/* ACTUAL FIX: crop the large empty black canvas in the seven-card artwork.
+   The original PNG has the seven full cards in its middle band; cover keeps
+   their portrait proportions instead of squeezing the whole PNG vertically. */
+.crystal-card-row{
+  position:fixed!important;
+  left:0!important;right:0!important;width:100vw!important;
+  bottom:calc(clamp(78px,11vh,96px) + 2px)!important;
+  height:clamp(190px,25vh,230px)!important;
+  overflow:hidden!important;
+  z-index:18!important;
+  background:transparent!important;
+  border:0!important;box-shadow:none!important;
+  isolation:auto!important;mix-blend-mode:screen!important;
+}
+.crystal-card-row>img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;height:100%!important;
+  object-fit:cover!important;
+  object-position:50% 50%!important;
+  mix-blend-mode:screen!important;
+  background:transparent!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  filter:brightness(1.13) contrast(1.13) saturate(1.12)
+    drop-shadow(0 0 3px rgba(255,255,255,.8))
+    drop-shadow(0 0 9px rgba(45,205,255,.62))
+    drop-shadow(0 0 12px rgba(190,55,255,.5))!important;
+}
+.crystal-card-hotspots{
+  position:absolute!important;inset:0!important;
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  z-index:2!important;
+}
+.crystal-card-hotspots button{
+  display:block!important;min-width:0!important;
+  width:100%!important;height:100%!important;
+  background:transparent!important;border:0!important;
+  box-shadow:none!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .crystal-card-row{
+    left:0!important;right:0!important;width:100vw!important;
+    bottom:calc(clamp(78px,11vh,96px) + 2px)!important;
+    height:clamp(190px,25vh,230px)!important;
+  }
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .crystal-card-row{
+    left:0!important;right:0!important;width:100vw!important;
+    bottom:calc(clamp(58px,13vh,76px) + 2px)!important;
+    height:clamp(112px,28vh,150px)!important;
+  }
+}
 </style>
 </head>
 <body>
