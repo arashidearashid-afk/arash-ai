@@ -83,7 +83,33 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
 @media(max-width:380px) and (orientation:portrait){
  .brand-mark{width:96px;height:46px}.navbtn,.lang{font-size:8px;padding:5px 2px}.tool,.tools-right .tool{width:70px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}</style>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+/* FINAL VISUAL CORRECTIONS */
+:root{--chatbar-h:clamp(78px,12vh,112px)}
+.brand{max-width:44vw!important}
+.brand-mark{width:clamp(166px,20vw,230px)!important;height:clamp(68px,8vw,88px)!important;object-position:center!important}
+.music-toggle{width:clamp(66px,7vw,88px)!important;height:clamp(66px,7vw,88px)!important;left:14px!important;top:calc(var(--header-h) + 12px)!important}
+.crystal-card-row{left:2%!important;right:2%!important;bottom:calc(var(--chatbar-h) + 12px)!important;height:clamp(82px,14vh,132px)!important;overflow:hidden!important}
+.crystal-card-row>img{object-fit:fill!important;mix-blend-mode:screen!important}
+.arash-chatbar{left:2%!important;right:2%!important;bottom:4px!important;height:var(--chatbar-h)!important;filter:none!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.arash-chatbar>.chat-frame-art{display:none!important}
+.arash-chatbar::before{content:""!important;display:block!important;position:absolute!important;inset:5px!important;border:1px solid rgba(192,111,255,.82)!important;border-radius:22px!important;background:linear-gradient(100deg,rgba(37,13,72,.25),rgba(7,12,39,.12),rgba(37,13,72,.25))!important;box-shadow:0 0 10px rgba(170,70,255,.32),inset 0 0 12px rgba(80,160,255,.12)!important;pointer-events:none!important}
+.arash-chatbar::after{content:none!important;display:none!important}
+.chat-inner{z-index:2!important}.chat-input{z-index:3!important}.chat-wave-art{z-index:1!important;opacity:.72!important}.chat-mic,.chat-send{z-index:4!important}
+@media(max-width:700px) and (orientation:portrait){
+ .brand{max-width:43vw!important}.brand-mark{width:clamp(146px,39vw,184px)!important;height:58px!important}
+ .music-toggle{width:64px!important;height:64px!important;left:8px!important;top:calc(var(--header-h) + 8px)!important}
+ .crystal-card-row{left:1%!important;right:1%!important;height:clamp(76px,11vh,96px)!important;bottom:calc(var(--chatbar-h) + 8px)!important}
+ .arash-chatbar{height:clamp(76px,11vh,94px)!important;bottom:2px!important}
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+ .brand{max-width:35vw!important}.brand-mark{width:clamp(140px,26vw,190px)!important;height:48px!important}
+ .music-toggle{width:54px!important;height:54px!important;left:8px!important;top:calc(var(--header-h) + 4px)!important}
+ .crystal-card-row{height:clamp(62px,13vh,82px)!important;bottom:calc(var(--chatbar-h) + 6px)!important}
+ .arash-chatbar{height:clamp(58px,13vh,76px)!important}
+}
+
+</style>
 </head>
 <body>
 <header>
