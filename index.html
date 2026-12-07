@@ -1298,6 +1298,100 @@ header .navbtn,header .lang{
   }
   .arash-main-header nav .header-image-button .header-icon-label{font-size:7px!important}
 }
+
+/* HEADER REBUILD v2 — compact full-width strip, five visible equal controls, logo right. */
+@media(max-width:700px){
+  .arash-main-header{
+    position:absolute!important;
+    top:0!important;left:0!important;right:0!important;
+    width:100%!important;height:56px!important;min-height:56px!important;
+    max-height:56px!important;margin:0!important;padding:0!important;
+    display:block!important;box-sizing:border-box!important;
+    overflow:visible!important;z-index:100!important;
+    background:linear-gradient(90deg,rgba(8,12,48,.58),rgba(17,12,65,.48),rgba(8,12,48,.58))!important;
+  }
+  .arash-main-header .brand{
+    position:absolute!important;top:0!important;right:0!important;left:auto!important;
+    display:flex!important;width:20%!important;min-width:0!important;max-width:20%!important;
+    height:56px!important;min-height:56px!important;max-height:56px!important;
+    margin:0!important;padding:2px!important;box-sizing:border-box!important;
+    align-items:center!important;justify-content:center!important;z-index:102!important;
+  }
+  .arash-main-header .brand-mark{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:static!important;width:100%!important;height:52px!important;
+    max-width:100%!important;max-height:52px!important;
+    object-fit:contain!important;object-position:center!important;
+    margin:0!important;transform:none!important;
+  }
+  .arash-main-header nav{
+    position:absolute!important;top:0!important;left:0!important;right:auto!important;
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    width:80%!important;min-width:0!important;max-width:80%!important;
+    height:56px!important;min-height:56px!important;max-height:56px!important;
+    margin:0!important;padding:0!important;box-sizing:border-box!important;
+    flex-flow:row nowrap!important;align-items:stretch!important;
+    justify-content:space-between!important;gap:0!important;
+    overflow:visible!important;z-index:103!important;
+  }
+  .arash-main-header nav > button.header-image-button{
+    position:relative!important;inset:auto!important;
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    flex:0 0 20%!important;width:20%!important;min-width:0!important;max-width:20%!important;
+    height:56px!important;min-height:56px!important;max-height:56px!important;
+    margin:0!important;padding:1px 0!important;box-sizing:border-box!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:0!important;overflow:visible!important;transform:none!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+    box-shadow:none!important;
+  }
+  .arash-main-header nav > button.header-image-button img.header-icon,
+  .arash-main-header nav > button.header-image-button > img{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:static!important;flex:0 0 auto!important;
+    width:clamp(31px,9vw,40px)!important;height:36px!important;
+    min-width:0!important;max-width:100%!important;max-height:36px!important;
+    margin:0 auto!important;padding:0!important;object-fit:contain!important;
+    object-position:center!important;transform:none!important;
+    background:transparent!important;border:0!important;box-shadow:none!important;
+  }
+  .arash-main-header nav > button.header-image-button .header-icon-label{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:static!important;width:100%!important;max-width:100%!important;
+    height:12px!important;min-height:12px!important;margin:0!important;padding:0!important;
+    color:#fff!important;font-size:7px!important;line-height:12px!important;
+    font-weight:800!important;text-align:center!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:clip!important;
+    text-shadow:0 0 5px #13072c,0 0 7px #a84cff!important;
+  }
+  .arash-main-header nav > button.music-toggle{
+    position:relative!important;inset:auto!important;
+    display:flex!important;flex:0 0 20%!important;width:20%!important;
+    min-width:0!important;max-width:20%!important;height:56px!important;
+    min-height:56px!important;max-height:56px!important;
+    padding:1px 0!important;margin:0!important;border:0!important;
+    border-radius:0!important;background:transparent!important;
+    box-shadow:none!important;overflow:visible!important;
+  }
+  .arash-main-header nav > button.music-toggle img.header-icon{
+    display:block!important;width:clamp(31px,9vw,40px)!important;
+    height:36px!important;max-width:100%!important;max-height:36px!important;
+  }
+}
+@media(max-width:380px){
+  .arash-main-header{height:54px!important;min-height:54px!important;max-height:54px!important}
+  .arash-main-header .brand{height:54px!important;min-height:54px!important;max-height:54px!important}
+  .arash-main-header .brand-mark{height:50px!important;max-height:50px!important}
+  .arash-main-header nav,
+  .arash-main-header nav > button.header-image-button,
+  .arash-main-header nav > button.music-toggle{
+    height:54px!important;min-height:54px!important;max-height:54px!important;
+  }
+  .arash-main-header nav > button.header-image-button img.header-icon{
+    width:clamp(28px,8.5vw,35px)!important;height:34px!important;max-height:34px!important;
+  }
+  .arash-main-header nav > button.header-image-button .header-icon-label{font-size:6.5px!important}
+}
 </style>
 </head>
 <body>
