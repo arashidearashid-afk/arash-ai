@@ -663,13 +663,13 @@ main{overflow:visible!important}
 
 /* User request: remove the entire bottom chat frame and lower the seven-card strip. */
 #arash-chatbar{display:none!important}
-.crystal-card-row{bottom:clamp(58px,7.5vh,76px)!important}
+.crystal-card-row{bottom:calc(clamp(58px,7.5vh,76px) + 2vh)!important}
 .crystal-card-hotspots{direction:ltr!important;grid-auto-flow:column!important}
 @media(max-width:700px) and (orientation:portrait){
-  .crystal-card-row{bottom:clamp(40px,6vh,52px)!important}
+  .crystal-card-row{bottom:calc(clamp(40px,6vh,52px) + 2vh)!important}
 }
 @media(max-width:700px) and (orientation:landscape) and (max-height:600px){
-  .crystal-card-row{bottom:clamp(34px,7vh,42px)!important}
+  .crystal-card-row{bottom:calc(clamp(34px,7vh,42px) + 2vh)!important}
 }
 
 
@@ -1092,7 +1092,7 @@ main{top:120px!important}
  position:absolute!important;right:1.5%!important;top:-18.5%!important;
  width:31%!important;height:148%!important;display:block!important;
  object-fit:contain!important;object-position:center!important;
- transform:translateY(-3%) scaleY(1.12)!important;transform-origin:center center!important;
+ transform:translateY(-3%) scaleY(1.232)!important;transform-origin:center center!important;
  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
  filter:drop-shadow(0 0 7px rgba(65,195,255,.75)) drop-shadow(0 0 13px rgba(190,65,255,.65))!important;
 }
@@ -1120,7 +1120,7 @@ main{top:var(--header-h)!important}
  :root{--header-h:calc(clamp(78px,18vw,108px) * 1.13)!important}
  .arash-main-header.crystal-menu-header{height:var(--header-h)!important}
  .arash-main-header .crystal-menu-art{width:67%!important;height:107%!important}
- .arash-main-header .crystal-menu-logo{right:1.5%!important;top:-18.5%!important;width:31%!important;height:148%!important;transform:translateY(-3%) scaleY(1.12)!important;transform-origin:center center!important}
+ .arash-main-header .crystal-menu-logo{right:1.5%!important;top:-18.5%!important;width:31%!important;height:148%!important;transform:translateY(-3%) scaleY(1.232)!important;transform-origin:center center!important}
  .arash-main-header .crystal-menu-hotspots{width:76%!important}
  .arash-main-header .crystal-menu-hotspots .menu-hit{top:27%!important;height:48%!important}
 }
