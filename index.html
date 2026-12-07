@@ -1631,9 +1631,13 @@ async function toggleMusic(){
 </script>
 
 <style id="header-frame-right-plus-five">
-/* Extend only the header frame another 5% toward the right; preserve logo and menu artwork sizes. */
-.arash-main-header{background-size:116% 100%!important;background-position:left center!important}
-@media(max-width:700px){.arash-main-header{background-size:116% 100%!important;background-position:left center!important}}
+/* The header is an IMG, not a CSS background: widen the artwork and its clickable overlay together. */
+.arash-main-header .crystal-menu-art,
+.arash-main-header .crystal-menu-hotspots{width:81%!important}
+@media(max-width:700px){
+ .arash-main-header .crystal-menu-art,
+ .arash-main-header .crystal-menu-hotspots{width:81%!important}
+}
 </style>
 </body>
 </html>
