@@ -1632,21 +1632,32 @@ async function toggleMusic(){
 </script>
 
 <style id="header-frame-right-and-workspace-layer-fix">
-/* Grow the left crystal frame and the right logo inward, with a visible safety gap. */
-.arash-main-header .crystal-menu-art{width:92%!important;height:100%!important;object-fit:contain!important;object-position:left center!important}
-.arash-main-header .crystal-menu-logo{right:1%!important;width:28%!important;height:100%!important;top:0!important;object-fit:contain!important;object-position:center!important}
+/* Wider, shorter header artwork; keep a clear gap between the left menu and right logo. */
+.arash-main-header .crystal-menu-art{
+ width:68%!important;height:72%!important;left:0!important;top:14%!important;
+ object-fit:fill!important;object-position:left center!important
+}
+.arash-main-header .crystal-menu-logo{
+ right:2%!important;width:30%!important;height:72%!important;top:14%!important;
+ object-fit:fill!important;object-position:center!important
+}
 .arash-main-header .crystal-menu-hotspots{width:76%!important}
-/* The full-screen workspace must cover the header while any tool page is open. */
 .workspace{z-index:200!important}
 @media(max-width:700px){
- :root{--header-h:clamp(104px,29vw,170px)!important}
+ :root{--header-h:clamp(78px,18vw,108px)!important}
  .arash-main-header{height:var(--header-h)!important}
- .arash-main-header .crystal-menu-art{width:92%!important;height:100%!important;object-fit:contain!important;object-position:left center!important}
- .arash-main-header .crystal-menu-logo{right:1%!important;width:28%!important;height:100%!important;top:0!important;object-fit:contain!important;object-position:center!important}
+ .arash-main-header .crystal-menu-art{
+  width:68%!important;height:72%!important;left:0!important;top:14%!important;
+  object-fit:fill!important;object-position:left center!important
+ }
+ .arash-main-header .crystal-menu-logo{
+  right:2%!important;width:30%!important;height:72%!important;top:14%!important;
+  object-fit:fill!important;object-position:center!important
+ }
  .arash-main-header .crystal-menu-hotspots{width:76%!important}
 }
 @media(max-width:380px){
- :root{--header-h:clamp(104px,29vw,122px)!important}
+ :root{--header-h:78px!important}
  .arash-main-header{height:var(--header-h)!important}
 }
 </style>
