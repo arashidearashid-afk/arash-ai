@@ -73,7 +73,7 @@ main{position:absolute;inset:var(--header-h) 0 0;display:grid;direction:ltr;grid
  :root{--header-h:44px}header{padding:2px 8px}.brand{max-width:25vw}.brand-mark{width:clamp(94px,17vw,136px);height:40px}
  nav{gap:2px}.navbtn,.lang{font-size:9px;padding:4px 3px}.diamond{font-size:16px}
  main{grid-template-columns:minmax(86px,16vw) minmax(0,1fr) minmax(82px,15vw);column-gap:2px}
- .tools-left,.tools-right{gap:2px}.tool,.tools-right .tool{width:clamp(66px,12vw,92px);height:clamp(48px,14vh,64px);padding:1px}
+ .tools-left,.tools-right{gap:clamp(4px,1vh,8px)}.tool,.tools-right .tool{width:clamp(66px,12vw,92px);height:clamp(48px,14vh,64px);padding:1px}
  .tool img{height:calc(100% - 14px);max-height:calc(100% - 14px)}.tool-label{font-size:9px;height:14px;line-height:14px;flex-basis:14px}
  .avatar{width:min(100%,220px);height:min(42vh,190px)}.avatar-note{font-size:8px}.welcome{font-size:9px}
  .music-toggle{top:48px;left:6px;width:32px;height:32px}
@@ -786,10 +786,9 @@ header nav{
  transform:translateY(-50%)!important;margin:0!important;justify-content:flex-end!important;
  gap:clamp(3px,.8vw,12px)!important;max-width:calc(100% - clamp(210px,27vw,310px))!important;
 }
-/* Keep the six artwork buttons at their current size; make the four left-side gaps uniform. */
-.tools-left{transform:translate(-1.35vw,-2.8vh)!important;gap:clamp(7px,1.4vh,14px)!important}
-.tools-right{transform:translate(1.35vw,-2vh)!important;gap:clamp(7px,1.4vh,14px)!important}
-.tools-left .chat-tool{transform:none!important}
+/* Keep tool artwork sizes unchanged and align both three-button columns. */
+.tools-left{transform:translate(-1.35vw,-2.4vh)!important;gap:clamp(7px,1.4vh,14px)!important}
+.tools-right{transform:translate(1.35vw,-2.4vh)!important;gap:clamp(7px,1.4vh,14px)!important}
 .tool img{max-height:calc(100% - 14px)!important}
 /* Real site music control, positioned in the upper-right header corner. */
 .music-toggle{
@@ -901,8 +900,7 @@ header nav{
   height:clamp(106px,12.5vh,122px)!important;
  }
  .tools-left{gap:clamp(7px,1.4vh,14px)!important;transform:translate(-.6vw,-2.8vh)!important}
- .tools-right{gap:clamp(7px,1.4vh,14px)!important}
- .tools-left .chat-tool{transform:none!important}
+ .tools-right{gap:clamp(7px,1.4vh,14px)!important;transform:translate(1.35vw,-2.8vh)!important}
  .music-toggle{top:6px!important;right:6px!important;width:40px!important;height:40px!important}
  .tool img{max-height:calc(100% - 17px)!important}
  /* Align invisible tap zones to the microphone, writing field and send mark printed in the supplied artwork. */
@@ -1162,11 +1160,6 @@ main{top:var(--header-h)!important}
   <img class="tool-character-image" src="./music-dj.png" alt="ساخت موسیقی">
   <span class="tool-label">موسیقی</span>
 </button>
-
-<button class="tool chat-tool" onclick="openWorkspace('chat')">
-  <img class="tool-character-image" src="./chat-translate-robot.png" alt="چت و ترجمه">
-  <span class="tool-label">چت و ترجمه</span>
-</button>
  </aside>
  <section class="center">
   <div class="avatar">
@@ -1175,6 +1168,10 @@ main{top:var(--header-h)!important}
   <div class="welcome" id="welcome">سلام! به ARASH AI خوش آمدید</div>
  </section>
  <aside class="tools-right">
+  <button class="tool chat-tool" onclick="openWorkspace('chat')">
+  <img class="tool-character-image" src="./chat-translate-robot.png" alt="چت و ترجمه">
+  <span class="tool-label">چت و ترجمه</span>
+</button>
   <button class="tool right doctor-tool" onclick="openWorkspace('doctor')">
     <img class="tool-character-image" src="./doctor-ai.png" alt="دکتر هوشمند">
     <span class="tool-label">دکتر</span>
