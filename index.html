@@ -707,6 +707,32 @@ main{overflow:visible!important}
   .brand-mark{width:198px!important;height:76px!important}
 }
 
+
+/* HEADER TUNE: widen the crystal menu slightly to the right and enlarge the original logo image. */
+.arash-main-header{
+  background-size:104% 100%!important;
+  background-position:left center!important;
+}
+.crystal-menu-art{width:80%!important;object-position:left center!important}
+.crystal-menu-hotspots{width:80%!important}
+.crystal-menu-logo{
+  right:.5%!important;
+  width:25%!important;
+  height:94%!important;
+  top:3%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .arash-main-header{background-size:104% 100%!important;background-position:left center!important}
+  .crystal-menu-art,.crystal-menu-hotspots{width:79%!important}
+  .crystal-menu-logo{right:.5%!important;width:24.5%!important;height:94%!important;top:3%!important}
+}
+@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
+  .crystal-menu-art,.crystal-menu-hotspots{width:79%!important}
+  .crystal-menu-logo{right:.5%!important;width:24.5%!important;height:94%!important;top:3%!important}
+}
+
 </style>
 
 <style id="arash-layout-fixes">
