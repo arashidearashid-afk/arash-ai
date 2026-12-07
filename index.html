@@ -993,36 +993,84 @@ header .navbtn,header .lang{
 </style>
 
 <style id="arash-header-icons">
+/* One continuous crystal header: original six images remain untouched */
 .arash-main-header{
- position:absolute!important;inset:0 0 auto 0!important;width:100%!important;
- height:116px!important;min-height:116px!important;display:flex!important;
+ position:absolute!important;top:0!important;left:0!important;right:0!important;
+ width:100%!important;height:120px!important;min-height:120px!important;
+ display:flex!important;flex-direction:row!important;direction:rtl!important;
  align-items:center!important;justify-content:space-between!important;gap:0!important;
- padding:0 8px!important;box-sizing:border-box!important;z-index:100!important;
- overflow:hidden!important;background:transparent url("./gallery/قاب نئونی کیهانی با سیاره درخشان.png") center/100% 100% no-repeat!important;
+ padding:0!important;margin:0!important;box-sizing:border-box!important;
+ z-index:100!important;overflow:hidden!important;
+ background-image:url("./gallery/قاب نئونی کیهانی با سیاره درخشان.png")!important;
+ background-position:center center!important;background-repeat:no-repeat!important;
+ background-size:100% 100%!important;background-color:transparent!important;
  border:0!important;box-shadow:none!important
 }
-.arash-main-header .brand{display:flex!important;flex:0 0 29%!important;width:29%!important;max-width:29%!important;height:100%!important;align-items:center!important;justify-content:center!important;position:relative!important;margin:0!important;padding:3px!important;box-sizing:border-box!important}
-.arash-main-header .brand-mark{display:block!important;width:100%!important;height:100%!important;max-height:108px!important;object-fit:contain!important;object-position:center!important;background:transparent!important;border:0!important;box-shadow:none!important}
-.arash-main-header nav{display:flex!important;flex:0 0 71%!important;width:71%!important;max-width:71%!important;height:100%!important;align-items:center!important;justify-content:space-around!important;gap:0!important;position:relative!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
-.arash-main-header nav>button{display:flex!important;flex:1 1 20%!important;width:20%!important;max-width:20%!important;height:100%!important;min-width:0!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:1px!important;margin:0!important;padding:3px 0!important;position:relative!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;box-sizing:border-box!important}
-.arash-main-header nav>button>img{display:block!important;width:clamp(43px,5.4vw,62px)!important;height:clamp(43px,7.2vh,62px)!important;max-width:100%!important;max-height:62px!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important;padding:0!important;filter:drop-shadow(0 0 5px rgba(65,210,255,.85)) drop-shadow(0 0 8px rgba(190,65,255,.75))!important}
-.arash-main-header nav .header-icon-label{display:block!important;width:100%!important;color:#fff!important;font-size:clamp(8px,.9vw,10px)!important;line-height:13px!important;font-weight:900!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-shadow:0 1px 4px #09031b,0 0 8px #a84cff!important}
-.arash-main-header .premium-icon{filter:drop-shadow(0 0 7px rgba(255,195,70,.95)) drop-shadow(0 0 11px rgba(180,65,255,.8))!important}
-main{top:116px!important}
+.arash-main-header .brand{
+ display:flex!important;flex:0 0 27%!important;width:27%!important;max-width:27%!important;
+ height:100%!important;align-items:center!important;justify-content:center!important;
+ position:relative!important;margin:0!important;padding:5px!important;box-sizing:border-box!important
+}
+.arash-main-header .brand-mark{
+ display:block!important;width:100%!important;height:100%!important;max-height:110px!important;
+ object-fit:contain!important;object-position:center!important;
+ background:transparent!important;border:0!important;box-shadow:none!important
+}
+.arash-main-header nav{
+ display:flex!important;flex:0 0 73%!important;width:73%!important;max-width:73%!important;
+ height:100%!important;align-items:center!important;justify-content:space-evenly!important;
+ flex-direction:row!important;direction:rtl!important;gap:0!important;
+ position:relative!important;margin:0!important;padding:7px 3px!important;box-sizing:border-box!important
+}
+.arash-main-header nav>button{
+ appearance:none!important;display:flex!important;flex:1 1 20%!important;width:20%!important;
+ max-width:20%!important;height:82%!important;min-width:0!important;
+ align-items:center!important;justify-content:center!important;flex-direction:column!important;
+ gap:2px!important;margin:0 1px!important;padding:3px 1px!important;position:relative!important;
+ border:1px solid rgba(104,222,255,.48)!important;border-radius:12px!important;
+ background:linear-gradient(155deg,rgba(8,28,92,.18),rgba(70,18,125,.12),rgba(0,195,255,.10))!important;
+ box-shadow:inset 0 0 8px rgba(48,198,255,.24),0 0 7px rgba(76,174,255,.3)!important;
+ box-sizing:border-box!important;overflow:visible!important
+}
+.arash-main-header nav>button::before{
+ content:"";position:absolute;inset:3px;border:1px solid rgba(205,125,255,.24);
+ border-radius:9px;pointer-events:none;box-shadow:inset 0 0 5px rgba(176,82,255,.22)
+}
+.arash-main-header nav>button::after{
+ content:"";position:absolute;left:16%;right:16%;bottom:-5px;height:2px;
+ background:linear-gradient(90deg,transparent,#42eaff,#c45bff,#ffe27b,transparent);
+ box-shadow:0 0 6px rgba(77,214,255,.75);pointer-events:none
+}
+.arash-main-header nav>button>img{
+ display:block!important;width:clamp(43px,5.2vw,60px)!important;
+ height:clamp(43px,6.2vh,60px)!important;max-width:96%!important;max-height:60px!important;
+ object-fit:contain!important;object-position:center!important;margin:0 auto!important;padding:0!important;
+ filter:drop-shadow(0 0 4px rgba(65,210,255,.8)) drop-shadow(0 0 7px rgba(190,65,255,.7))!important
+}
+.arash-main-header nav .header-icon-label{
+ display:block!important;width:100%!important;color:#fff!important;
+ font-size:clamp(8px,.9vw,10px)!important;line-height:13px!important;font-weight:900!important;
+ text-align:center!important;white-space:nowrap!important;overflow:hidden!important;
+ text-shadow:0 1px 4px #09031b,0 0 8px #a84cff!important
+}
+.arash-main-header nav>button:active{transform:translateY(1px)!important;filter:brightness(1.2)!important}
+.arash-main-header .premium-icon{filter:drop-shadow(0 0 6px rgba(255,195,70,.95)) drop-shadow(0 0 9px rgba(180,65,255,.8))!important}
+main{top:120px!important}
 @media(max-width:700px){
- .arash-main-header{height:104px!important;min-height:104px!important;padding:0 3px!important}
- .arash-main-header .brand{flex-basis:29%!important;width:29%!important;max-width:29%!important}
- .arash-main-header nav{flex-basis:71%!important;width:71%!important;max-width:71%!important}
- .arash-main-header .brand-mark{max-height:98px!important}
- .arash-main-header nav>button>img{width:clamp(40px,10.8vw,52px)!important;height:clamp(40px,6.1vh,49px)!important;max-height:49px!important}
+ .arash-main-header{height:108px!important;min-height:108px!important}
+ .arash-main-header .brand{flex-basis:27%!important;width:27%!important;max-width:27%!important;padding:4px!important}
+ .arash-main-header .brand-mark{max-height:100px!important}
+ .arash-main-header nav{flex-basis:73%!important;width:73%!important;max-width:73%!important;padding:6px 2px!important}
+ .arash-main-header nav>button{height:82%!important;margin:0 1px!important;padding:2px 0!important;border-radius:9px!important}
+ .arash-main-header nav>button>img{width:clamp(39px,10.4vw,51px)!important;height:clamp(39px,5.8vh,49px)!important;max-height:49px!important}
  .arash-main-header nav .header-icon-label{font-size:clamp(7px,1.8vw,9px)!important;line-height:12px!important}
- main{top:104px!important}
+ main{top:108px!important}
 }
 @media(max-width:380px){
- .arash-main-header{height:100px!important;min-height:100px!important}
- .arash-main-header .brand-mark{max-height:94px!important}
- .arash-main-header nav>button>img{width:40px!important;height:42px!important;max-height:42px!important}
- main{top:100px!important}
+ .arash-main-header{height:104px!important;min-height:104px!important}
+ .arash-main-header .brand-mark{max-height:96px!important}
+ .arash-main-header nav>button>img{width:38px!important;height:40px!important;max-height:40px!important}
+ main{top:104px!important}
 }
 </style>
 </head>
