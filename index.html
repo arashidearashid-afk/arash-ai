@@ -1631,6 +1631,19 @@ async function toggleMusic(){
 
 
 
+<style id="arash-chat-position-fix">
+/* Keep the chat composer anchored at the bottom of the viewport, below the gallery and header. */
+.arash-chatbar{
+ position:fixed!important;
+ top:auto!important;
+ bottom:5px!important;
+ left:2%!important;
+ right:2%!important;
+ z-index:30!important;
+ transform:none!important;
+}
+</style>
+
 <style id="arash-chat-neon-motion">
 /* نورهای داخل محل نوشتن فقط هنگام فعال بودن میکروفن حرکت می‌کنند. */
 .arash-chatbar .chat-input{
