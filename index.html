@@ -1660,57 +1660,57 @@ async function toggleMusic(){
 </style>
 
 <style id="arash-site-lights-preview">
-/* Site-wide lighting preview: preserve artwork colors, geometry and layout; animate only surrounding glow. */
+/* Visible animated light effects on the actual ARASH AI artwork; no layout or artwork edits. */
 .arash-main-header .crystal-menu-art{
-  animation:arashHeaderBloom 5.5s ease-in-out infinite alternate!important;
+  animation:arashHeaderBloom 3.8s ease-in-out infinite alternate!important;
 }
 .arash-main-header .crystal-menu-logo{
-  animation:arashLogoAura 4.2s ease-in-out infinite alternate!important;
+  animation:arashLogoAura 3.2s ease-in-out infinite alternate!important;
 }
 .tools-left .tool img,.tools-right .tool img{
-  animation:arashToolGlow 3.8s ease-in-out infinite alternate!important;
+  animation:arashToolGlow 2.8s ease-in-out infinite alternate!important;
 }
-.tools-left .tool:nth-child(2) img,.tools-right .tool:nth-child(2) img{animation-delay:.7s!important}
-.tools-left .tool:nth-child(3) img,.tools-right .tool:nth-child(3) img{animation-delay:1.4s!important}
-.tools-left .tool:nth-child(4) img,.tools-right .tool:nth-child(4) img{animation-delay:2.1s!important}
-.avatar-image{
-  animation:arashAvatarBloom 5s ease-in-out infinite alternate!important;
+.tools-left .tool:nth-child(2) img,.tools-right .tool:nth-child(2) img{animation-delay:.45s!important}
+.tools-left .tool:nth-child(3) img,.tools-right .tool:nth-child(3) img{animation-delay:.9s!important}
+.tools-left .tool:nth-child(4) img,.tools-right .tool:nth-child(4) img{animation-delay:1.35s!important}
+.avatar .avatar-image{
+  animation:arashAvatarBloom 3.6s ease-in-out infinite alternate!important;
 }
 .arash-chatbar>.chat-frame-art{
-  animation:arashFrameGlow 4.6s ease-in-out infinite alternate!important;
+  animation:arashFrameGlow 3.1s ease-in-out infinite alternate!important;
 }
-.arash-main-header nav>button>img{
-  filter:drop-shadow(0 0 4px rgba(65,210,255,.55)) drop-shadow(0 0 8px rgba(190,65,255,.45))!important;
-  animation:arashNavSpark 3.2s ease-in-out infinite alternate!important;
+.crystal-card-row>img{
+  animation:arashCardsGlow 3.4s ease-in-out infinite alternate!important;
 }
 @keyframes arashHeaderBloom{
-  0%{filter:drop-shadow(0 0 5px rgba(65,210,255,.28)) drop-shadow(0 0 9px rgba(170,65,255,.25))}
-  100%{filter:drop-shadow(0 0 13px rgba(65,210,255,.8)) drop-shadow(0 0 21px rgba(190,65,255,.65)) drop-shadow(0 0 28px rgba(255,65,180,.28))}
+  0%{filter:drop-shadow(0 0 3px rgba(0,225,255,.35)) drop-shadow(0 0 7px rgba(170,65,255,.25))}
+  50%{filter:drop-shadow(0 0 12px rgba(0,225,255,.95)) drop-shadow(0 0 20px rgba(190,65,255,.72))}
+  100%{filter:drop-shadow(0 0 15px rgba(255,65,180,.82)) drop-shadow(0 0 25px rgba(0,225,255,.55))}
 }
 @keyframes arashLogoAura{
-  0%{filter:drop-shadow(0 0 5px rgba(65,210,255,.45)) drop-shadow(0 0 9px rgba(190,65,255,.28))}
-  100%{filter:drop-shadow(0 0 12px rgba(65,210,255,.9)) drop-shadow(0 0 19px rgba(190,65,255,.72)) drop-shadow(0 0 25px rgba(255,65,180,.35))}
+  0%{filter:drop-shadow(0 0 4px rgba(0,225,255,.45)) drop-shadow(0 0 8px rgba(190,65,255,.3))}
+  50%{filter:drop-shadow(0 0 14px rgba(0,225,255,1)) drop-shadow(0 0 22px rgba(190,65,255,.85))}
+  100%{filter:drop-shadow(0 0 16px rgba(255,65,180,.9)) drop-shadow(0 0 26px rgba(0,225,255,.65))}
 }
 @keyframes arashToolGlow{
-  0%{filter:drop-shadow(0 0 4px rgba(65,210,255,.35)) drop-shadow(0 0 7px rgba(190,65,255,.28))}
-  100%{filter:drop-shadow(0 0 10px rgba(65,210,255,.85)) drop-shadow(0 0 15px rgba(190,65,255,.68)) drop-shadow(0 0 19px rgba(255,65,180,.3))}
+  0%{filter:drop-shadow(0 0 3px rgba(0,225,255,.35)) drop-shadow(0 0 6px rgba(190,65,255,.25))}
+  50%{filter:drop-shadow(0 0 11px rgba(0,225,255,.95)) drop-shadow(0 0 17px rgba(190,65,255,.75))}
+  100%{filter:drop-shadow(0 0 13px rgba(255,65,180,.88)) drop-shadow(0 0 20px rgba(0,225,255,.6))}
 }
 @keyframes arashAvatarBloom{
-  0%{filter:drop-shadow(0 0 10px rgba(65,210,255,.28)) drop-shadow(0 0 17px rgba(170,65,255,.3))}
-  100%{filter:drop-shadow(0 0 17px rgba(65,210,255,.72)) drop-shadow(0 0 26px rgba(190,65,255,.62)) drop-shadow(0 0 34px rgba(255,65,180,.22))}
+  0%{filter:drop-shadow(0 0 7px rgba(0,225,255,.3)) drop-shadow(0 0 12px rgba(170,65,255,.25))}
+  50%{filter:drop-shadow(0 0 19px rgba(0,225,255,.9)) drop-shadow(0 0 28px rgba(190,65,255,.72))}
+  100%{filter:drop-shadow(0 0 22px rgba(255,65,180,.8)) drop-shadow(0 0 34px rgba(0,225,255,.6))}
 }
 @keyframes arashFrameGlow{
-  0%{filter:drop-shadow(0 0 5px rgba(65,210,255,.3)) drop-shadow(0 0 8px rgba(190,65,255,.28))}
-  100%{filter:drop-shadow(0 0 12px rgba(65,210,255,.78)) drop-shadow(0 0 18px rgba(190,65,255,.62))}
+  0%{filter:drop-shadow(0 0 4px rgba(0,225,255,.3)) drop-shadow(0 0 7px rgba(190,65,255,.25))}
+  50%{filter:drop-shadow(0 0 14px rgba(0,225,255,.95)) drop-shadow(0 0 22px rgba(190,65,255,.8))}
+  100%{filter:drop-shadow(0 0 17px rgba(255,65,180,.8)) drop-shadow(0 0 25px rgba(0,225,255,.6))}
 }
-@keyframes arashNavSpark{
-  0%{filter:drop-shadow(0 0 3px rgba(65,210,255,.35)) drop-shadow(0 0 5px rgba(190,65,255,.25))}
-  100%{filter:drop-shadow(0 0 8px rgba(65,210,255,.85)) drop-shadow(0 0 12px rgba(190,65,255,.7))}
-}
-@media(prefers-reduced-motion:reduce){
-  .arash-main-header .crystal-menu-art,.arash-main-header .crystal-menu-logo,
-  .tools-left .tool img,.tools-right .tool img,.avatar-image,
-  .arash-chatbar>.chat-frame-art,.arash-main-header nav>button>img{animation:none!important}
+@keyframes arashCardsGlow{
+  0%{filter:drop-shadow(0 0 4px rgba(0,225,255,.3)) drop-shadow(0 0 8px rgba(190,65,255,.25))}
+  50%{filter:drop-shadow(0 0 13px rgba(0,225,255,.9)) drop-shadow(0 0 20px rgba(190,65,255,.7))}
+  100%{filter:drop-shadow(0 0 16px rgba(255,65,180,.8)) drop-shadow(0 0 24px rgba(0,225,255,.55))}
 }
 </style>
 
