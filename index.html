@@ -1073,6 +1073,30 @@ header .navbtn,header .lang{
 .arash-main-header nav .header-image-button{
   overflow:visible!important;
 }
+
+/* HEADER ICON SIZE — enlarge all five header images without increasing header height. */
+.arash-main-header nav .header-image-button > .header-icon,
+.arash-main-header nav .header-image-button > .home-icon,
+.arash-main-header nav .header-image-button > .music-icon{
+  width:clamp(68px,20vw,88px)!important;
+  height:clamp(60px,8vh,78px)!important;
+  max-width:none!important;
+  max-height:none!important;
+  flex:0 0 auto!important;
+  transform:scale(1.12)!important;
+  transform-origin:center center!important;
+  object-fit:contain!important;
+}
+.arash-main-header nav .header-image-button{overflow:visible!important}
+@media(max-width:380px){
+  .arash-main-header nav .header-image-button > .header-icon,
+  .arash-main-header nav .header-image-button > .home-icon,
+  .arash-main-header nav .header-image-button > .music-icon{
+    width:clamp(64px,18vw,74px)!important;
+    height:clamp(58px,7.5vh,68px)!important;
+    transform:scale(1.10)!important;
+  }
+}
 </style>
 </head>
 <body>
