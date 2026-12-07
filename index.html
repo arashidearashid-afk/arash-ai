@@ -708,47 +708,7 @@ main{overflow:visible!important}
 }
 
 
-/* HEADER TUNE: widen the crystal menu slightly to the right and enlarge the original logo image. */
-.arash-main-header{
-  background-size:104% 100%!important;
-  background-position:left center!important;
-}
-.crystal-menu-art{width:80%!important;object-position:left center!important}
-.crystal-menu-hotspots{width:80%!important}
-.crystal-menu-logo{
-  right:.5%!important;
-  width:25%!important;
-  height:94%!important;
-  top:3%!important;
-  object-fit:contain!important;
-  object-position:center!important;
-}
-@media(max-width:700px) and (orientation:portrait){
-  .arash-main-header{background-size:104% 100%!important;background-position:left center!important}
-  .crystal-menu-art,.crystal-menu-hotspots{width:79%!important}
-  .crystal-menu-logo{right:.5%!important;width:24.5%!important;height:94%!important;top:3%!important}
-}
-@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
-  .crystal-menu-art,.crystal-menu-hotspots{width:79%!important}
-  .crystal-menu-logo{right:.5%!important;width:24.5%!important;height:94%!important;top:3%!important}
-}
-
-
-/* HEADER SIZE UPDATE: extend the frame 6% to the right; enlarge the original logo 10% in width and 5% in height. */
-.arash-main-header{background-size:106% 100%!important;background-position:left center!important}
-.crystal-menu-art{width:82%!important;object-position:left center!important}
-.crystal-menu-hotspots{width:82%!important}
-.crystal-menu-logo{right:.5%!important;width:27.5%!important;height:98.7%!important;top:.65%!important;object-fit:contain!important;object-position:center!important}
-@media(max-width:700px) and (orientation:portrait){
- .arash-main-header{background-size:106% 100%!important;background-position:left center!important}
- .crystal-menu-art,.crystal-menu-hotspots{width:81%!important}
- .crystal-menu-logo{right:.5%!important;width:26.95%!important;height:98.7%!important;top:.65%!important}
-}
-@media(max-width:700px) and (orientation:landscape) and (max-height:600px){
- .crystal-menu-art,.crystal-menu-hotspots{width:81%!important}
- .crystal-menu-logo{right:.5%!important;width:26.95%!important;height:98.7%!important;top:.65%!important}
-}
-
+/* Legacy header overrides removed; current header sizing is defined once below. */
 </style>
 
 <style id="arash-layout-fixes">
@@ -1116,52 +1076,57 @@ main{top:120px!important}
 }
 </style>
 <style id="crystal-menu-header-replacement">
-/* Compact split header: full crystal menu on the left, original ARASH AI logo on the right. */
-:root{--header-h:clamp(96px,14vw,176px)!important}
+/* Single source of truth for the crystal header and original logo. */
+:root{--header-h:calc(clamp(96px,14vw,176px) * 1.13)!important}
 .arash-main-header.crystal-menu-header{
  position:absolute!important;top:0!important;left:0!important;right:0!important;
  width:100%!important;height:var(--header-h)!important;min-height:0!important;
- display:block!important;padding:0!important;margin:0!important;overflow:hidden!important;
+ display:block!important;padding:0!important;margin:0!important;overflow:visible!important;
  z-index:100!important;background:transparent!important;border:0!important;box-shadow:none!important;
 }
-.crystal-menu-art{
+.arash-main-header .crystal-menu-art{
  display:block!important;position:absolute!important;left:0!important;top:0!important;
- width:76%!important;height:100%!important;object-fit:contain!important;object-position:left center!important;
+ width:67%!important;height:100%!important;object-fit:fill!important;object-position:left center!important;
  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
  pointer-events:none!important;
 }
-.crystal-menu-logo{
- position:absolute!important;right:1%!important;top:4%!important;width:22%!important;height:92%!important;
- display:block!important;object-fit:contain!important;object-position:center!important;
+.arash-main-header .crystal-menu-logo{
+ position:absolute!important;right:2.5%!important;top:-1.5%!important;
+ width:32%!important;height:100%!important;display:block!important;
+ object-fit:contain!important;object-position:center!important;
  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
  filter:drop-shadow(0 0 7px rgba(65,195,255,.75)) drop-shadow(0 0 13px rgba(190,65,255,.65))!important;
 }
-.crystal-menu-hotspots{
+.arash-main-header .crystal-menu-hotspots{
  position:absolute!important;left:0!important;top:0!important;width:76%!important;height:100%!important;
  display:block!important;direction:ltr!important;background:transparent!important;border:0!important;box-shadow:none!important;
 }
-.crystal-menu-hotspots .menu-hit{
+.arash-main-header .crystal-menu-hotspots .menu-hit{
  position:absolute!important;top:26%!important;height:50%!important;width:16.5%!important;
  min-width:0!important;padding:0!important;margin:0!important;border:0!important;outline:0!important;
  border-radius:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer!important;
  appearance:none!important;-webkit-appearance:none!important;
 }
-.crystal-menu-hotspots .menu-hit::before,.crystal-menu-hotspots .menu-hit::after{content:none!important;display:none!important}
-.crystal-menu-hotspots .menu-hit:focus-visible{outline:2px solid rgba(255,255,255,.9)!important;outline-offset:-5px!important}
-.crystal-menu-hotspots .menu-music{left:8%!important}
-.crystal-menu-hotspots .menu-language{left:25%!important}
-.crystal-menu-hotspots .menu-account{left:42%!important}
-.crystal-menu-hotspots .menu-premium{left:59%!important}
-.crystal-menu-hotspots .menu-home{left:76%!important}
+.arash-main-header .crystal-menu-hotspots .menu-hit::before,
+.arash-main-header .crystal-menu-hotspots .menu-hit::after{content:none!important;display:none!important}
+.arash-main-header .crystal-menu-hotspots .menu-hit:focus-visible{outline:2px solid rgba(255,255,255,.9)!important;outline-offset:-5px!important}
+.arash-main-header .crystal-menu-hotspots .menu-music{left:8%!important}
+.arash-main-header .crystal-menu-hotspots .menu-language{left:25%!important}
+.arash-main-header .crystal-menu-hotspots .menu-account{left:42%!important}
+.arash-main-header .crystal-menu-hotspots .menu-premium{left:59%!important}
+.arash-main-header .crystal-menu-hotspots .menu-home{left:76%!important}
+.workspace{z-index:200!important}
 main{top:var(--header-h)!important}
 @media(max-width:700px){
- :root{--header-h:clamp(86px,25vw,128px)!important}
- .crystal-menu-art,.crystal-menu-hotspots{width:76%!important}
- .crystal-menu-logo{right:1%!important;width:22%!important;height:88%!important;top:6%!important}
- .crystal-menu-hotspots .menu-hit{top:27%!important;height:48%!important}
+ :root{--header-h:calc(clamp(78px,18vw,108px) * 1.13)!important}
+ .arash-main-header.crystal-menu-header{height:var(--header-h)!important}
+ .arash-main-header .crystal-menu-art{width:67%!important;height:100%!important}
+ .arash-main-header .crystal-menu-logo{right:2.5%!important;top:-1.5%!important;width:32%!important;height:100%!important}
+ .arash-main-header .crystal-menu-hotspots{width:76%!important}
+ .arash-main-header .crystal-menu-hotspots .menu-hit{top:27%!important;height:48%!important}
 }
 @media(max-width:380px){
- :root{--header-h:86px!important}
+ :root{--header-h:calc(78px * 1.13)!important}
 }
 </style>
 </head>
@@ -1631,35 +1596,6 @@ async function toggleMusic(){
 
 </script>
 
-<style id="header-frame-right-and-workspace-layer-fix">
-/* Extend the frame visibly toward the logo; keep logo dimensions untouched. */
-.arash-main-header .crystal-menu-art{
- width:67%!important;height:113%!important;left:0!important;top:0!important;
- object-fit:fill!important;object-position:left center!important
-}
-.arash-main-header .crystal-menu-logo{
- right:0!important;width:31%!important;height:113%!important;top:0!important;
- object-fit:contain!important;object-position:center!important
-}
-.arash-main-header .crystal-menu-hotspots{width:76%!important}
-.workspace{z-index:200!important}
-@media(max-width:700px){
- :root{--header-h:clamp(78px,18vw,108px)!important}
- .arash-main-header{height:var(--header-h)!important}
- .arash-main-header .crystal-menu-art{
-  width:67%!important;height:113%!important;left:0!important;top:0!important;
-  object-fit:fill!important;object-position:left center!important
- }
- .arash-main-header .crystal-menu-logo{
-  right:0!important;width:31%!important;height:113%!important;top:0!important;
-  object-fit:contain!important;object-position:center!important
- }
- .arash-main-header .crystal-menu-hotspots{width:76%!important}
-}
-@media(max-width:380px){
- :root{--header-h:78px!important}
- .arash-main-header{height:var(--header-h)!important}
-}
-</style>
+
 </body>
 </html>
