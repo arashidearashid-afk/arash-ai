@@ -1454,7 +1454,8 @@ function openWorkspace(key) {
     content.innerHTML = '<p>این بخش هنوز فعال نشده است.</p>';
   }
 
-  document.getElementById('workspace').classList.add('open');\n  document.body.classList.add('workspace-active');
+  document.getElementById('workspace').classList.add('open');
+  document.body.classList.add('workspace-active');
  }
  
 function closeWorkspace(){document.getElementById('workspace').classList.remove('open');document.body.classList.remove('workspace-active')}
