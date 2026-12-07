@@ -996,7 +996,7 @@ header .navbtn,header .lang{
 /* One authoritative header stylesheet; replaces the conflicting stacked overrides. */
 .arash-main-header{
   position:absolute!important;inset:0 0 auto 0!important;
-  width:100%!important;height:150px!important;min-height:150px!important;
+  width:100%!important;height:112px!important;min-height:112px!important;
   display:flex!important;flex-direction:row!important;align-items:center!important;
   justify-content:space-between!important;gap:0!important;padding:0 8px!important;
   box-sizing:border-box!important;z-index:100!important;overflow:visible!important;
@@ -1049,7 +1049,7 @@ header .navbtn,header .lang{
 }
 .arash-main-header .premium-icon{filter:drop-shadow(0 0 8px rgba(255,195,70,.95)) drop-shadow(0 0 13px rgba(180,65,255,.8))!important}
 @media(max-width:700px){
-  .arash-main-header{height:136px!important;min-height:136px!important;padding:0 3px!important}
+  .arash-main-header{height:100px!important;min-height:100px!important;padding:0 3px!important}
   .arash-main-header .brand{flex:0 0 32%!important;width:32%!important;max-width:32%!important}
   .arash-main-header .brand-mark{width:100%!important;height:72px!important;max-height:72px!important}
   .arash-main-header nav{flex:0 0 68%!important;width:68%!important;max-width:68%!important}
@@ -1063,7 +1063,7 @@ header .navbtn,header .lang{
   .arash-main-header nav .header-icon-label{font-size:clamp(7px,1.9vw,8.5px)!important;line-height:12px!important}
 }
 @media(max-width:380px){
-  .arash-main-header{height:132px!important;min-height:132px!important}
+  .arash-main-header{height:96px!important;min-height:96px!important}
   .arash-main-header .brand{flex:0 0 32%!important;width:32%!important;max-width:32%!important}
   .arash-main-header .brand-mark{width:100%!important;height:72px!important;max-height:72px!important}
   .arash-main-header nav{flex:0 0 68%!important;width:68%!important;max-width:68%!important}
@@ -1076,9 +1076,13 @@ header .navbtn,header .lang{
 
 /* Header proportions: preserve the existing frame artwork without squeezing the page. */
 .arash-main-header{background-position:center center!important;background-size:cover!important}
-main{top:150px!important}
-@media(max-width:700px){main{top:136px!important}}
-@media(max-width:380px){main{top:132px!important}}
+main{top:112px!important}
+@media(max-width:700px){main{top:100px!important}}
+@media(max-width:380px){main{top:96px!important}}
+
+/* Keep the header only on the home screen. */
+body.workspace-active .arash-main-header{display:none!important}
+body.workspace-active main{top:0!important}
 </style>
 </head>
 <body>
@@ -1378,10 +1382,10 @@ function openWorkspace(key) {
     content.innerHTML = '<p>این بخش هنوز فعال نشده است.</p>';
   }
 
-  document.getElementById('workspace').classList.add('open');
+  document.getElementById('workspace').classList.add('open');\n  document.body.classList.add('workspace-active');
  }
  
-function closeWorkspace(){document.getElementById('workspace').classList.remove('open')}
+function closeWorkspace(){document.getElementById('workspace').classList.remove('open');document.body.classList.remove('workspace-active')}
 function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
