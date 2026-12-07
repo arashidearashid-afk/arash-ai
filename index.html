@@ -1631,13 +1631,15 @@ async function toggleMusic(){
 
 </script>
 
-<style id="header-frame-right-plus-five">
-/* Extend the header artwork and its clickable overlay 5% farther to the right. Keep logo and button hit positions unchanged. */
-.arash-main-header .crystal-menu-art,
-.arash-main-header .crystal-menu-hotspots{width:86%!important}
+<style id="header-frame-right-and-workspace-layer-fix">
+/* Extend only the visible crystal artwork farther right; keep click targets aligned with the original five buttons. */
+.arash-main-header .crystal-menu-art{width:92%!important;object-position:left center!important}
+.arash-main-header .crystal-menu-hotspots{width:76%!important}
+/* The full-screen workspace must cover the header while any tool page is open. */
+.workspace{z-index:200!important}
 @media(max-width:700px){
- .arash-main-header .crystal-menu-art,
- .arash-main-header .crystal-menu-hotspots{width:86%!important}
+ .arash-main-header .crystal-menu-art{width:92%!important;object-position:left center!important}
+ .arash-main-header .crystal-menu-hotspots{width:76%!important}
 }
 </style>
 </body>
