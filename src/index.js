@@ -20,14 +20,67 @@ export default {
     }
 
     try {
+      const body = await request.json();
+
+      // ARASH CORE — مرحله اول: ساخت طرح پروژه ویدئویی بدون هزینه مدل
+      if (body.action === "video-plan") {
+        const prompt = String(body.prompt || "").trim();
+        const duration = Number(body.duration || 30);
+        const aspectRatio = String(body.aspectRatio || "16:9");
+        const style = String(body.style || "cinematic");
+
+        if (!prompt) {
+          return json({ success: false, error: "توضیح ویدئو را وارد کن." }, 400);
+        }
+        if (prompt.length > 3000) {
+          return json({ success: false, error: "توضیح ویدئو حداکثر ۳۰۰۰ نویسه باشد." }, 400);
+        }
+        if (!Number.isInteger(duration) || duration < 5 || duration > 60) {
+          return json({ success: false, error: "در مرحله اول مدت ویدئو باید بین ۵ تا ۶۰ ثانیه باشد." }, 400);
+        }
+        if (!["16:9", "9:16", "1:1"].includes(aspectRatio)) {
+          return json({ success: false, error: "نسبت تصویر معتبر نیست." }, 400);
+        }
+        if (!["cinematic", "anime", "realistic", "fantasy"].includes(style)) {
+          return json({ success: false, error: "سبک انتخاب‌شده معتبر نیست." }, 400);
+        }
+
+        const sceneCount = Math.max(2, Math.min(6, Math.ceil(duration / 10)));
+        const baseDuration = Math.floor(duration / sceneCount);
+        const extraSeconds = duration % sceneCount;
+        const scenes = Array.from({ length: sceneCount }, (_, index) => ({
+          scene: index + 1,
+          durationSeconds: baseDuration + (index < extraSeconds ? 1 : 0),
+          status: "waiting",
+          visualPrompt: prompt,
+          camera: index === 0 ? "نمای معرفی و establishing" :
+            index === sceneCount - 1 ? "نمای پایانی و جمع‌بندی" : "نمای میانی با حرکت نرم دوربین"
+        }));
+
+        const project = {
+          id: "arashv_" + crypto.randomUUID(),
+          engine: "ARASH CORE",
+          type: "video",
+          status: "planned",
+          createdAt: new Date().toISOString(),
+          input: { prompt, durationSeconds: duration, aspectRatio, style },
+          scenes,
+          generation: {
+            enabled: false,
+            provider: null,
+            note: "این مرحله فقط طرح و ساختار پروژه را ایجاد می‌کند؛ هنوز کلیپ واقعی تولید نمی‌شود."
+          }
+        };
+
+        return json({ success: true, project });
+      }
+
       if (!env.AI) {
         return json({
           success: false,
           error: "اتصال هوش مصنوعی Cloudflare تنظیم نشده است."
         }, 503);
       }
-
-      const body = await request.json();
 
       const prompt = String(body.prompt || "").trim();
       const action = String(body.action || "chat");
