@@ -1074,8 +1074,8 @@ main{top:120px!important}
 }
 </style>
 <style id="crystal-menu-header-replacement">
-/* REPLACEMENT HEADER: one supplied five-panel crystal menu image; previous header is removed. */
-:root{--header-h:clamp(142px,27vw,278px)!important}
+/* Compact split header: full crystal menu on the left, original ARASH AI logo on the right. */
+:root{--header-h:clamp(96px,14vw,176px)!important}
 .arash-main-header.crystal-menu-header{
  position:absolute!important;top:0!important;left:0!important;right:0!important;
  width:100%!important;height:var(--header-h)!important;min-height:0!important;
@@ -1083,13 +1083,20 @@ main{top:120px!important}
  z-index:100!important;background:transparent!important;border:0!important;box-shadow:none!important;
 }
 .crystal-menu-art{
- display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- object-fit:fill!important;object-position:center!important;border:0!important;outline:0!important;
- background:transparent!important;box-shadow:none!important;pointer-events:none!important;
+ display:block!important;position:absolute!important;left:0!important;top:0!important;
+ width:76%!important;height:100%!important;object-fit:contain!important;object-position:left center!important;
+ border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
+ pointer-events:none!important;
+}
+.crystal-menu-logo{
+ position:absolute!important;right:1%!important;top:4%!important;width:22%!important;height:92%!important;
+ display:block!important;object-fit:contain!important;object-position:center!important;
+ border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
+ filter:drop-shadow(0 0 7px rgba(65,195,255,.75)) drop-shadow(0 0 13px rgba(190,65,255,.65))!important;
 }
 .crystal-menu-hotspots{
- position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
- direction:ltr!important;background:transparent!important;border:0!important;box-shadow:none!important;
+ position:absolute!important;left:0!important;top:0!important;width:76%!important;height:100%!important;
+ display:block!important;direction:ltr!important;background:transparent!important;border:0!important;box-shadow:none!important;
 }
 .crystal-menu-hotspots .menu-hit{
  position:absolute!important;top:26%!important;height:50%!important;width:16.5%!important;
@@ -1106,17 +1113,20 @@ main{top:120px!important}
 .crystal-menu-hotspots .menu-home{left:76%!important}
 main{top:var(--header-h)!important}
 @media(max-width:700px){
- :root{--header-h:clamp(126px,35vw,190px)!important}
+ :root{--header-h:clamp(86px,25vw,128px)!important}
+ .crystal-menu-art,.crystal-menu-hotspots{width:76%!important}
+ .crystal-menu-logo{right:1%!important;width:22%!important;height:88%!important;top:6%!important}
  .crystal-menu-hotspots .menu-hit{top:27%!important;height:48%!important}
 }
 @media(max-width:380px){
- :root{--header-h:132px!important}
+ :root{--header-h:86px!important}
 }
 </style>
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
  <img class="crystal-menu-art" src="./gallery/منوی کریستالی نئونی کهکشانی.png" alt="منوی کریستالی ARASH AI">
+ <img class="crystal-menu-logo" src="./gallery/gallery/ربات هوش مصنوعی و نماد بی_نهایت.png" alt="لوگوی اصلی ARASH AI">
  <nav class="crystal-menu-hotspots" aria-label="منوی اصلی">
   <button type="button" class="menu-hit menu-music" id="musicToggle" onclick="toggleMusic()" aria-label="پخش یا توقف موسیقی" aria-pressed="false" title="موسیقی"></button>
   <button type="button" class="menu-hit menu-language" onclick="cycleLanguage()" aria-label="انتخاب زبان" title="زبان"></button>
