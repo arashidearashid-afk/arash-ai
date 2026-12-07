@@ -1674,5 +1674,26 @@ async function toggleMusic(){
 
 
 
+<style id="arash-frame-inner-color">
+/* Color movement is applied to the frame artwork images only.
+   No border, pseudo-element, page background, logo, or avatar effects. */
+.arash-main-header .crystal-menu-art,
+.crystal-card-row>img,
+.arash-chatbar .chat-frame-art{
+ animation:arashFrameArtworkColor 22s linear infinite!important;
+}
+@keyframes arashFrameArtworkColor{
+ 0%{filter:hue-rotate(0deg) saturate(1)}
+ 25%{filter:hue-rotate(22deg) saturate(1.08)}
+ 50%{filter:hue-rotate(0deg) saturate(1.12)}
+ 75%{filter:hue-rotate(-22deg) saturate(1.08)}
+ 100%{filter:hue-rotate(0deg) saturate(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .arash-main-header .crystal-menu-art,.crystal-card-row>img,
+ .arash-chatbar .chat-frame-art{animation:none!important}
+}
+</style>
+
 </body>
 </html>
