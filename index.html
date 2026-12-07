@@ -996,11 +996,11 @@ header .navbtn,header .lang{
 /* One authoritative header stylesheet; replaces the conflicting stacked overrides. */
 .arash-main-header{
   position:absolute!important;inset:0 0 auto 0!important;
-  width:100%!important;height:82px!important;min-height:82px!important;
+  width:100%!important;height:124px!important;min-height:124px!important;
   display:flex!important;flex-direction:row!important;align-items:center!important;
   justify-content:space-between!important;gap:0!important;padding:0 8px!important;
   box-sizing:border-box!important;z-index:100!important;overflow:visible!important;
-  background-color:rgba(5,8,35,.88)!important;background-image:url("./gallery/قاب نئونی کیهانی با سیاره درخشان.png")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:100% 100%!important;border:0!important;box-shadow:0 0 18px rgba(80,180,255,.32)!important;
+  background-color:rgba(5,8,35,.88)!important;background-image:url("./gallery/قاب نئونی کیهانی با سیاره درخشان.png")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover!important;border:0!important;box-shadow:0 0 18px rgba(80,180,255,.32)!important;
 }
 .arash-main-header .brand{
   order:2!important;position:relative!important;inset:auto!important;
@@ -1049,12 +1049,12 @@ header .navbtn,header .lang{
 }
 .arash-main-header .premium-icon{filter:drop-shadow(0 0 8px rgba(255,195,70,.95)) drop-shadow(0 0 13px rgba(180,65,255,.8))!important}
 @media(max-width:700px){
-  .arash-main-header{height:76px!important;min-height:76px!important;padding:0 3px!important}
+  .arash-main-header{height:108px!important;min-height:108px!important;padding:0 3px!important}
   .arash-main-header .brand{flex:0 0 32%!important;width:32%!important;max-width:32%!important}
   .arash-main-header .brand-mark{width:100%!important;height:72px!important;max-height:72px!important}
   .arash-main-header nav{flex:0 0 68%!important;width:68%!important;max-width:68%!important}
   .arash-main-header nav > button.header-image-button,
-  .arash-main-header nav > button.music-toggle{height:74px!important;padding:1px 0!important}
+  .arash-main-header nav > button.music-toggle{height:104px!important;padding:1px 0!important}
   .arash-main-header nav > button.header-image-button > img,
   .arash-main-header nav > button.music-toggle > img{
     width:clamp(43px,12.4vw,54px)!important;height:clamp(43px,6.5vh,50px)!important;
@@ -1063,7 +1063,7 @@ header .navbtn,header .lang{
   .arash-main-header nav .header-icon-label{font-size:clamp(7px,1.9vw,8.5px)!important;line-height:12px!important}
 }
 @media(max-width:380px){
-  .arash-main-header{height:76px!important;min-height:76px!important}
+  .arash-main-header{height:104px!important;min-height:104px!important}
   .arash-main-header .brand{flex:0 0 32%!important;width:32%!important;max-width:32%!important}
   .arash-main-header .brand-mark{width:100%!important;height:72px!important;max-height:72px!important}
   .arash-main-header nav{flex:0 0 68%!important;width:68%!important;max-width:68%!important}
@@ -1073,6 +1073,12 @@ header .navbtn,header .lang{
   .arash-main-header nav > button.music-toggle > img{width:45px!important;height:45px!important;max-height:45px!important}
   .arash-main-header nav .header-icon-label{font-size:7px!important}
 }
+
+/* Header proportions: preserve the existing frame artwork without squeezing the page. */
+.arash-main-header{background-position:center center!important;background-size:cover!important}
+main{top:124px!important}
+@media(max-width:700px){main{top:108px!important}}
+@media(max-width:380px){main{top:104px!important}}
 </style>
 </head>
 <body>
