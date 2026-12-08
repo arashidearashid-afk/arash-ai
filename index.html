@@ -1614,8 +1614,8 @@ async function runWorkspaceTool(key){
   let action='chat';
   let promptToSend=prompt;
   if(key==='art'){
-   action='image';
-   promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
+   action='animation';
+   promptToSend='Create a short, coherent 6-second animated video. Use fluid natural motion, clear subject continuity, cinematic lighting, and this visual direction: '+prompt;
   } else if(key==='video'){
    promptToSend='تو دستیار تولید فیلم ARASH AI هستی. برای ایده زیر یک بسته کامل پیش‌تولید فیلم به فارسی بساز: عنوان، خلاصه داستان، فیلمنامه کوتاه صحنه‌به‌صحنه، توصیف نما و حرکت دوربین، نور و صدا، و پرامپت تصویری هر صحنه. ادعا نکن فایل ویدئویی ساخته‌ای؛ خروجی باید متن آماده تولید باشد. ایده: '+prompt;
   } else if(key==='music'){
@@ -1629,7 +1629,18 @@ async function runWorkspaceTool(key){
   }
   const target=document.getElementById('translateTarget')?.value||'English';
   const data=await requestARASH(action,promptToSend,target);
-  if(action==='image'){
+  if(action==='animation'){
+   const videoUrl=data.video||data.result?.video;
+   if(!videoUrl)throw new Error('ویدئویی از موتور انیمیشن دریافت نشد.');
+   output.textContent='';
+   const video=document.createElement('video');
+   video.src=videoUrl;video.controls=true;video.playsInline=true;video.preload='metadata';
+   video.style.cssText='display:block;width:min(100%,640px);max-height:45vh;margin:12px auto;border-radius:14px;background:#000';
+   output.appendChild(video);
+   const note=document.createElement('p');
+   note.textContent='انیمیشن ۶ ثانیه‌ای آماده شد؛ هزینه ویدئو بر اساس نرخ موتور محاسبه می‌شود.';
+   output.appendChild(note);
+  }else if(action==='image'){
    const src=data.image||data.imageUrl||data.result;
    if(!src)throw new Error('تصویری از سرور دریافت نشد.');
    output.textContent='';
