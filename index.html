@@ -1237,7 +1237,8 @@ main{top:var(--header-h)!important}
 <div class="arash-chatbar" aria-label="کادر گفتگوی ARASH AI">
   <img class="chat-frame-art" src="./gallery/کلاژ نئون رابط_های صوتی آینده_نگر (1)~2.jpg" alt="قاب نئونی گفتگوی صوتی" loading="eager" decoding="async">
   <div class="chat-inner">
-    <input id="chatInput" class="chat-input" type="text" placeholder="" aria-label="متن پیام" autocomplete="off">
+    <input id="chatInput" class="chat-input" type="text" placeholder="پیامت را بنویس..." aria-label="متن پیام" autocomplete="off">
+    <div class="chat-wave-art" id="wave" aria-hidden="true"></div>
     <button class="chat-mic" id="mic" type="button" aria-label="فعال‌سازی میکروفون" title="میکروفون تصویر"></button>
     <button class="chat-send" id="chatSendButton" type="button" aria-label="ارسال پیام" title="ارسال از کادر تصویر"></button>
   </div>
@@ -1695,5 +1696,49 @@ async function toggleMusic(){
 }
 </style>
 
-</body>
+
+<style id="arash-chat-live-wave-and-auto-neon">
+/* Keep the existing artwork and frame untouched; animate only the light inside the writing area. */
+.arash-chatbar .chat-input{
+  animation:arashChatNeonFlow 18s ease-in-out infinite!important;
+  background-color:rgba(7,5,25,.12)!important;
+  box-shadow:inset 0 0 11px rgba(80,210,255,.2),inset 0 0 18px rgba(190,65,255,.16)!important;
+  border-radius:12px!important;
+  color:#fff!important;
+  caret-color:#7ff7ff!important;
+  z-index:3!important;
+}
+.arash-chatbar.mic-listening .chat-input{
+  animation:arashChatNeonFlow 2.2s ease-in-out infinite!important;
+  box-shadow:inset 0 0 15px rgba(0,225,255,.38),inset 0 0 24px rgba(190,65,255,.3)!important;
+}
+.arash-chatbar #wave{
+  display:none!important;
+  position:absolute!important;
+  left:30%!important;top:27%!important;width:39%!important;height:46%!important;
+  align-items:center!important;justify-content:center!important;gap:clamp(2px,.55vw,6px)!important;
+  pointer-events:none!important;z-index:2!important;opacity:.94!important;
+}
+.arash-chatbar.mic-listening #wave{display:flex!important}
+.arash-chatbar #wave i{
+  display:block!important;flex:0 1 5px!important;width:clamp(2px,.42vw,5px)!important;
+  height:var(--bar-height,14px)!important;max-height:88%!important;min-height:4px!important;
+  border-radius:99px!important;
+  background:linear-gradient(180deg,
+    hsl(var(--bar-hue,190) 100% 78%),
+    hsl(calc(var(--bar-hue,190) + 70) 100% 60%),
+    hsl(calc(var(--bar-hue,190) + 145) 100% 66%))!important;
+  box-shadow:0 0 5px hsl(var(--bar-hue,190) 100% 65%),0 0 11px hsl(var(--bar-hue,190) 100% 55%)!important;
+  transform-origin:center!important;
+  animation:arashVoiceBar var(--bar-speed,.55s) ease-in-out var(--bar-delay,0s) infinite alternate!important;
+}
+@keyframes arashVoiceBar{
+  from{transform:scaleY(.28);opacity:.62}
+  to{transform:scaleY(1);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .arash-chatbar .chat-input,.arash-chatbar #wave i{animation:none!important}
+}
+</style>
+\n</body>
 </html>
