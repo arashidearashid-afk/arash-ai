@@ -1739,8 +1739,10 @@ async function toggleMusic(){
  caret-color:#7ff7ff!important;text-align:center!important;direction:rtl!important;
  font-size:clamp(11px,1.55vw,16px)!important;text-shadow:0 1px 5px #09031b!important;
 }
-.arash-chatbar .chat-input::placeholder{color:rgba(255,255,255,.96)!important;opacity:1!important;text-shadow:0 1px 5px #09031b!important}
+.arash-chatbar .chat-input::placeholder{color:transparent!important;opacity:0!important;text-shadow:none!important}
+.arash-chatbar .chat-input:placeholder-shown{color:transparent!important;text-shadow:none!important}
 .arash-chatbar #wave{
+ display:none!important;visibility:hidden!important;opacity:0!important;
  position:absolute!important;left:24%!important;right:13%!important;top:9%!important;height:54%!important;
  display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(2px,.35vw,5px)!important;
  overflow:hidden!important;z-index:5!important;pointer-events:none!important;
