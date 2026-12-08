@@ -1711,11 +1711,14 @@ async function toggleMusic(){
 .arash-chatbar{overflow:visible!important;filter:drop-shadow(0 0 8px rgba(90,95,255,.2))!important}
 .arash-chatbar>.chat-frame-art{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- display:block!important;object-fit:fill!important;pointer-events:none!important;
+ display:block!important;object-fit:fill!important;object-position:center!important;
+ pointer-events:none!important;z-index:1!important;mix-blend-mode:normal!important;
+ filter:none!important;background:transparent!important;
  border:0!important;outline:0!important;box-shadow:none!important;
  animation:arashOriginalFrameGlow 5s ease-in-out infinite!important;
 }
-.arash-chatbar .chat-inner{position:absolute!important;inset:0!important;z-index:2!important;background:transparent!important;overflow:visible!important}
+.arash-chatbar .chat-inner{position:absolute!important;inset:0!important;z-index:2!important;background:transparent!important;overflow:visible!important;pointer-events:none!important}
+.arash-chatbar .chat-input,.arash-chatbar .chat-mic,.arash-chatbar .chat-send{pointer-events:auto!important}
 .arash-chatbar .chat-input{
  position:absolute!important;left:25%!important;right:17%!important;top:61%!important;width:58%!important;height:27%!important;
  padding:2px 8px!important;z-index:5!important;background:transparent!important;border:0!important;
@@ -1729,8 +1732,8 @@ async function toggleMusic(){
  width:auto!important;height:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
  gap:clamp(2px,.38vw,5px)!important;overflow:hidden!important;pointer-events:none!important;z-index:4!important;
  border:0!important;border-radius:20px!important;
- background:linear-gradient(180deg,rgba(5,7,30,.76),rgba(8,5,29,.58))!important;
- opacity:1!important;mix-blend-mode:normal!important;
+ background:transparent!important;
+ opacity:1!important;mix-blend-mode:screen!important;
  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 4%,#000 96%,transparent 100%)!important;
  mask-image:linear-gradient(90deg,transparent 0%,#000 4%,#000 96%,transparent 100%)!important;
 }
