@@ -1674,13 +1674,13 @@ async function toggleMusic(){
 .arash-chatbar #wave::before{
  content:""!important;position:absolute!important;left:-10%!important;top:0!important;
  width:120%!important;height:100%!important;display:block!important;opacity:0!important;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%2300eaff'/%3E%3Cstop offset='.28' stop-color='%237b5cff'/%3E%3Cstop offset='.52' stop-color='%23ff38d1'/%3E%3Cstop offset='.76' stop-color='%23ffbd45'/%3E%3Cstop offset='1' stop-color='%2300eaff'/%3E%3C/linearGradient%3E%3Cfilter id='glow' x='-30%25' y='-100%25' width='160%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='3' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-linecap='round' filter='url(%23glow)'%3E%3Cpath d='M-10 50 C25 5 55 5 90 50 S155 95 190 50 S255 5 290 50 S355 95 390 50 S455 5 490 50 S555 95 610 50' stroke-width='3.2'/%3E%3Cpath d='M-10 50 C25 25 55 25 90 50 S155 75 190 50 S255 25 290 50 S355 75 390 50 S455 25 490 50 S555 75 610 50' stroke-width='1.3' opacity='.9'/%3E%3C/g%3E%3C/svg%3E")!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 120' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2300eaff'/%3E%3Cstop offset='.22' stop-color='%237b65ff'/%3E%3Cstop offset='.48' stop-color='%23ff38d8'/%3E%3Cstop offset='.72' stop-color='%23ffb84a'/%3E%3Cstop offset='1' stop-color='%2300eaff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-30 60 C20 60 25 12 80 12 S140 108 200 108 S260 12 320 12 S380 108 440 108 S500 12 560 12 S620 60 670 60' stroke-width='3.2'/%3E%3Cpath d='M-30 60 C20 60 25 32 80 32 S140 88 200 88 S260 32 320 32 S380 88 440 88 S500 32 560 32 S620 60 670 60' stroke-width='1.8' opacity='.92'/%3E%3Cpath d='M-30 60 C20 60 25 48 80 48 S140 72 200 72 S260 48 320 48 S380 72 440 72 S500 48 560 48 S620 60 670 60' stroke-width='1' opacity='.8'/%3E%3C/g%3E%3C/svg%3E")!important;
  background-repeat:no-repeat!important;background-size:100% 100%!important;
  filter:drop-shadow(0 0 5px rgba(65,225,255,.9))!important;
 }
 .arash-chatbar.mic-listening #wave::before{
  opacity:1!important;
- animation:arashNeonWaveTravel 2.8s linear infinite,arashNeonWaveColor 4s linear infinite!important;
+ animation:arashNeonWaveTravel 5.2s ease-in-out infinite alternate,arashNeonWaveColor 5s linear infinite!important;
 }
 /* A narrow moving glow stays inside the chat strip; it does not touch the page background. */
 .arash-chatbar .chat-inner::before{
