@@ -1,0 +1,161 @@
+/* ARASH AI — confined neon frame effects; no layout or control removal. */
+@keyframes arashRingHue {
+  to { filter: hue-rotate(360deg) brightness(1.18); }
+}
+@keyframes arashSignalBars {
+  0% { transform: scaleY(calc(var(--bar-level, .12) * .32)); }
+  100% { transform: scaleY(var(--bar-level, .12)); }
+}
+
+/* Five existing header hit areas: animated color stays on the border. */
+.arash-main-header .crystal-menu-hotspots .menu-hit {
+  position: absolute !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  transition: transform .16s ease, filter .16s ease !important;
+  isolation: isolate;
+}
+.arash-main-header .crystal-menu-hotspots .menu-hit::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  padding: 1.6px !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  background: conic-gradient(from 0deg, #24eaff, #7962ff, #f64ed5, #ffc45b, #42ffb2, #24eaff) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+  animation: arashRingHue 5s linear infinite !important;
+  box-shadow: inset 0 0 7px rgba(77, 221, 255, .22) !important;
+}
+.arash-main-header .crystal-menu-hotspots .menu-hit:active {
+  transform: translateY(2px) scale(.96) !important;
+  filter: brightness(1.45) saturate(1.3) !important;
+}
+
+/* Image buttons on both side columns retain their artwork and receive a frame only. */
+.tools-left .tool, .tools-right .tool {
+  isolation: isolate !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 15px !important;
+  transition: transform .16s ease, filter .16s ease !important;
+}
+.tools-left .tool::before, .tools-right .tool::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 3 !important;
+  padding: 1.7px !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  background: conic-gradient(from 0deg, var(--glow, #35caff), #a76bff, #ff55ca, #ffce68, #49f5d0, var(--glow, #35caff)) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+  animation: arashRingHue 6s linear infinite !important;
+}
+.tools-left .tool:active, .tools-right .tool:active {
+  transform: translateY(2px) scale(.96) !important;
+  filter: brightness(1.38) saturate(1.25) !important;
+}
+
+/* All existing buttons get tactile press feedback without changing their actions. */
+button:not(:disabled) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:not(:disabled):active {
+  transform: translateY(2px) scale(.97);
+  filter: brightness(1.28) saturate(1.18);
+}
+.arash-main-header .crystal-menu-hotspots .menu-hit:active,
+.tools-left .tool:active, .tools-right .tool:active {
+  transform: translateY(2px) scale(.96) !important;
+}
+
+/* Chat frame: a thin animated perimeter only; the supplied artwork is not color-shifted. */
+.arash-chatbar {
+  isolation: isolate !important;
+}
+.arash-chatbar::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 7 !important;
+  padding: 2px !important;
+  border-radius: 16px !important;
+  pointer-events: none !important;
+  background: conic-gradient(from 0deg, #22eaff, #7861ff, #f64ed5, #ffbd55, #46f2b9, #22eaff) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+  animation: arashRingHue 6s linear infinite !important;
+}
+.arash-chatbar > .chat-frame-art,
+.arash-chatbar.mic-listening > .chat-frame-art {
+  animation: none !important;
+  filter: none !important;
+}
+
+/* Mic perimeter lights up while listening, without a halo on the page background. */
+.arash-chatbar .chat-mic {
+  border-radius: 50% !important;
+  isolation: isolate !important;
+  transition: transform .16s ease, filter .16s ease !important;
+}
+.arash-chatbar .chat-mic::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 5% !important;
+  border-radius: 50% !important;
+  padding: 2px !important;
+  pointer-events: none !important;
+  background: conic-gradient(from 0deg, #21edff, #745dff, #fa55d6, #ffb84e, #21edff) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+  opacity: 0 !important;
+  animation: arashRingHue 2s linear infinite !important;
+}
+.arash-chatbar.mic-listening .chat-mic::before {
+  opacity: 1 !important;
+}
+.arash-chatbar .chat-mic:active {
+  transform: scale(.9) !important;
+  filter: brightness(1.5) !important;
+}
+
+/* The existing Web Audio analyser writes --bar-level from live microphone amplitude. */
+.arash-chatbar #wave .wave-bar {
+  transform-origin: center !important;
+  will-change: transform, filter;
+}
+.arash-chatbar.mic-listening #wave .wave-bar {
+  animation: arashSignalBars .16s ease-in-out var(--bar-delay, 0s) infinite alternate,
+             arashRingHue 3.8s linear infinite !important;
+}
+.arash-chatbar:not(.mic-listening) #wave .wave-bar {
+  animation: none !important;
+  transform: scaleY(.08) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arash-main-header .crystal-menu-hotspots .menu-hit::before,
+  .tools-left .tool::before, .tools-right .tool::before,
+  .arash-chatbar::after, .arash-chatbar .chat-mic::before,
+  .arash-chatbar.mic-listening #wave .wave-bar {
+    animation: none !important;
+  }
+}
