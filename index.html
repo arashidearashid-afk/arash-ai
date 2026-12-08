@@ -1673,14 +1673,14 @@ async function toggleMusic(){
 }
 .arash-chatbar #wave::before{
  content:""!important;position:absolute!important;left:-10%!important;top:0!important;
- width:120%!important;height:100%!important;display:block!important;opacity:0!important;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 120' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2300eaff'/%3E%3Cstop offset='.22' stop-color='%237b65ff'/%3E%3Cstop offset='.48' stop-color='%23ff38d8'/%3E%3Cstop offset='.72' stop-color='%23ffb84a'/%3E%3Cstop offset='1' stop-color='%2300eaff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-30 60 C20 60 25 12 80 12 S140 108 200 108 S260 12 320 12 S380 108 440 108 S500 12 560 12 S620 60 670 60' stroke-width='3.2'/%3E%3Cpath d='M-30 60 C20 60 25 32 80 32 S140 88 200 88 S260 32 320 32 S380 88 440 88 S500 32 560 32 S620 60 670 60' stroke-width='1.8' opacity='.92'/%3E%3Cpath d='M-30 60 C20 60 25 48 80 48 S140 72 200 72 S260 48 320 48 S380 72 440 72 S500 48 560 48 S620 60 670 60' stroke-width='1' opacity='.8'/%3E%3C/g%3E%3C/svg%3E")!important;
- background-repeat:no-repeat!important;background-size:100% 100%!important;
- filter:drop-shadow(0 0 5px rgba(65,225,255,.9))!important;
+ width:200%!important;height:100%!important;display:block!important;opacity:0!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2300eaff'/%3E%3Cstop offset='.18' stop-color='%230078ff'/%3E%3Cstop offset='.36' stop-color='%238c42ff'/%3E%3Cstop offset='.53' stop-color='%23ff38dc'/%3E%3Cstop offset='.70' stop-color='%23ff9b35'/%3E%3Cstop offset='.84' stop-color='%23ffe45c'/%3E%3Cstop offset='1' stop-color='%2300eaff'/%3E%3C/linearGradient%3E%3Cfilter id='glow' x='-25%25' y='-100%25' width='150%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='4' result='blur'/%3E%3CfeMerge%3E%3CfeMergeNode in='blur'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-linecap='round' stroke-linejoin='round' filter='url(%23glow)'%3E%3Cpath d='M0 60 C50 0 100 0 150 60 S250 120 300 60 S400 0 450 60 S550 120 600 60' stroke-width='6'/%3E%3Cpath d='M0 60 C50 20 100 20 150 60 S250 100 300 60 S400 20 450 60 S550 100 600 60' stroke-width='4.5' opacity='.95'/%3E%3Cpath d='M0 60 C50 42 100 42 150 60 S250 78 300 60 S400 42 450 60 S550 78 600 60' stroke-width='3' opacity='.9'/%3E%3C/g%3E%3C/svg%3E")!important;
+ background-repeat:repeat-x!important;background-size:50% 100%!important;background-position:0 50%!important;
+ filter:drop-shadow(0 0 6px rgba(65,225,255,.95)) drop-shadow(0 0 11px rgba(220,65,255,.7))!important;
 }
 .arash-chatbar.mic-listening #wave::before{
  opacity:1!important;
- animation:arashNeonWaveTravel 5.2s ease-in-out infinite alternate,arashNeonWaveColor 5s linear infinite!important;
+ animation:arashNeonWaveTravel 5.5s linear infinite,arashNeonWaveColor 5s linear infinite!important;
 }
 /* A narrow moving glow stays inside the chat strip; it does not touch the page background. */
 .arash-chatbar .chat-inner::before{
@@ -1715,8 +1715,8 @@ async function toggleMusic(){
  100%{background-position:-100% 50%;filter:hue-rotate(130deg) blur(5px)}
 }
 @keyframes arashNeonWaveTravel{
- 0%{transform:translateX(-5%)}
- 100%{transform:translateX(5%)}
+ 0%{background-position:0 50%}
+ 100%{background-position:-100% 50%}
 }
 @keyframes arashNeonWaveColor{
  0%{filter:hue-rotate(0deg) drop-shadow(0 0 5px rgba(65,225,255,.9))}
