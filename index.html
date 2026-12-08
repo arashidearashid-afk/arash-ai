@@ -1680,7 +1680,8 @@ async function toggleMusic(){
 }
 .arash-chatbar.mic-listening #wave::before{
  opacity:1!important;
- animation:arashNeonWaveTravel 5.5s linear infinite,arashNeonWaveColor 5s linear infinite!important;
+ animation:arashNeonWaveTravel 3.2s linear infinite,arashNeonWaveColor 5s linear infinite!important;
+ will-change:transform,filter!important;
 }
 /* A narrow moving glow stays inside the chat strip; it does not touch the page background. */
 .arash-chatbar .chat-inner::before{
@@ -1715,8 +1716,11 @@ async function toggleMusic(){
  100%{background-position:-100% 50%;filter:hue-rotate(130deg) blur(5px)}
 }
 @keyframes arashNeonWaveTravel{
- 0%{background-position:0 50%}
- 100%{background-position:-100% 50%}
+ 0%{transform:translateX(0) translateY(0) scaleY(.88)}
+ 25%{transform:translateX(-12.5%) translateY(-2px) scaleY(1.08)}
+ 50%{transform:translateX(-25%) translateY(1px) scaleY(.92)}
+ 75%{transform:translateX(-37.5%) translateY(-2px) scaleY(1.08)}
+ 100%{transform:translateX(-50%) translateY(0) scaleY(.88)}
 }
 @keyframes arashNeonWaveColor{
  0%{filter:hue-rotate(0deg) drop-shadow(0 0 5px rgba(65,225,255,.9))}
