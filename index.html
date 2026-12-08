@@ -1731,8 +1731,8 @@ async function toggleMusic(){
  overflow:visible!important;pointer-events:none!important;
 }
 .arash-chatbar .chat-input{
- position:absolute!important;left:25%!important;right:17%!important;top:61%!important;
- width:58%!important;height:27%!important;padding:2px 8px!important;
+ position:absolute!important;left:24%!important;right:15%!important;top:49%!important;
+ width:61%!important;height:32%!important;padding:2px 10px!important;
  z-index:6!important;pointer-events:auto!important;
  background:transparent!important;border:0!important;border-radius:0!important;
  outline:0!important;box-shadow:none!important;color:#fff!important;
@@ -1774,13 +1774,15 @@ async function toggleMusic(){
 }
 .arash-chatbar .chat-mic:before,.arash-chatbar .chat-mic:after{content:none!important;display:none!important}
 .arash-chatbar .chat-send{
- position:absolute!important;right:1%!important;top:18%!important;width:12%!important;height:65%!important;
+ position:absolute!important;right:2%!important;top:20%!important;width:12%!important;height:62%!important;
  display:block!important;z-index:8!important;pointer-events:auto!important;
  padding:0!important;margin:0!important;cursor:pointer!important;
  border:0!important;outline:0!important;border-radius:50%!important;
  background:transparent!important;box-shadow:none!important;filter:none!important;
 }
 .arash-chatbar .chat-send:before,.arash-chatbar .chat-send:after{content:none!important;display:none!important}
+.arash-chatbar .chat-send:focus-visible{outline:2px solid rgba(255,255,255,.75)!important;outline-offset:-5px!important}
+.arash-chatbar .chat-input:focus{outline:none!important;box-shadow:none!important}
 @keyframes arashIdleWave{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(var(--bar-peak,.9))}}
 @media(max-width:700px) and (orientation:portrait){
  .arash-chatbar .chat-input{left:25%!important;right:16%!important;width:59%!important;font-size:12px!important}
