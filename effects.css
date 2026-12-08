@@ -1,19 +1,19 @@
-/* ARASH AI — confined neon frame effects; no layout or control removal. */
-@keyframes arashRingHue {
-  to { filter: hue-rotate(360deg) brightness(1.18); }
+/* ARASH AI — animated color light INSIDE existing frames; no added borders. */
+@keyframes arashHueFlow {
+  0% { filter: hue-rotate(0deg) brightness(1); background-position: 0% 50%; }
+  50% { filter: hue-rotate(180deg) brightness(1.22); background-position: 100% 50%; }
+  100% { filter: hue-rotate(360deg) brightness(1); background-position: 0% 50%; }
 }
 @keyframes arashSignalBars {
   0% { transform: scaleY(calc(var(--bar-level, .12) * .32)); }
   100% { transform: scaleY(var(--bar-level, .12)); }
 }
 
-/* Five existing header hit areas: animated color stays on the border. */
+/* Header hotspots: soft moving light is inset within each existing button area. */
 .arash-main-header .crystal-menu-hotspots .menu-hit {
   position: absolute !important;
-  overflow: visible !important;
+  overflow: hidden !important;
   border: 0 !important;
-  border-radius: 12px !important;
-  background: transparent !important;
   transition: transform .16s ease, filter .16s ease !important;
   isolation: isolate;
 }
@@ -21,54 +21,48 @@
   content: "" !important;
   display: block !important;
   position: absolute !important;
-  inset: 0 !important;
-  padding: 1.6px !important;
+  inset: 3px !important;
+  z-index: 0 !important;
   border: 0 !important;
   border-radius: inherit !important;
   pointer-events: none !important;
-  background: conic-gradient(from 0deg, #24eaff, #7962ff, #f64ed5, #ffc45b, #42ffb2, #24eaff) !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  -webkit-mask-composite: xor !important;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  mask-composite: exclude !important;
-  animation: arashRingHue 5s linear infinite !important;
-  box-shadow: inset 0 0 7px rgba(77, 221, 255, .22) !important;
-}
-.arash-main-header .crystal-menu-hotspots .menu-hit:active {
-  transform: translateY(2px) scale(.96) !important;
-  filter: brightness(1.45) saturate(1.3) !important;
+  background: radial-gradient(ellipse at 18% 25%, rgba(35,235,255,.34), transparent 58%),
+              radial-gradient(ellipse at 82% 75%, rgba(242,75,220,.3), transparent 58%),
+              linear-gradient(115deg, rgba(90,95,255,.12), rgba(255,190,80,.18), rgba(45,245,190,.12)) !important;
+  background-size: 180% 180% !important;
+  mix-blend-mode: screen !important;
+  opacity: .78 !important;
+  animation: arashHueFlow 5s ease-in-out infinite !important;
 }
 
-/* Image buttons on both side columns retain their artwork and receive a frame only. */
+/* Side image buttons: keep original artwork; tint only the inner surface. */
 .tools-left .tool, .tools-right .tool {
+  position: relative !important;
   isolation: isolate !important;
-  overflow: visible !important;
+  overflow: hidden !important;
   border: 0 !important;
-  border-radius: 15px !important;
   transition: transform .16s ease, filter .16s ease !important;
 }
 .tools-left .tool::before, .tools-right .tool::before {
   content: "" !important;
   display: block !important;
   position: absolute !important;
-  inset: 0 !important;
-  z-index: 3 !important;
-  padding: 1.7px !important;
+  inset: 4px !important;
+  z-index: 1 !important;
+  border: 0 !important;
   border-radius: inherit !important;
   pointer-events: none !important;
-  background: conic-gradient(from 0deg, var(--glow, #35caff), #a76bff, #ff55ca, #ffce68, #49f5d0, var(--glow, #35caff)) !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  -webkit-mask-composite: xor !important;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  mask-composite: exclude !important;
-  animation: arashRingHue 6s linear infinite !important;
+  background: radial-gradient(ellipse at 25% 20%, rgba(35,235,255,.32), transparent 60%),
+              radial-gradient(ellipse at 78% 78%, rgba(250,70,210,.28), transparent 58%),
+              linear-gradient(130deg, rgba(80,90,255,.1), rgba(255,190,75,.16), rgba(40,245,190,.12)) !important;
+  background-size: 180% 180% !important;
+  mix-blend-mode: screen !important;
+  opacity: .8 !important;
+  animation: arashHueFlow 6s ease-in-out infinite !important;
 }
-.tools-left .tool:active, .tools-right .tool:active {
-  transform: translateY(2px) scale(.96) !important;
-  filter: brightness(1.38) saturate(1.25) !important;
-}
+.tools-left .tool > *, .tools-right .tool > * { position: relative; z-index: 2; }
 
-/* All existing buttons get tactile press feedback without changing their actions. */
+/* Tactile press feedback; preserve all existing button actions. */
 button:not(:disabled) {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -80,9 +74,10 @@ button:not(:disabled):active {
 .arash-main-header .crystal-menu-hotspots .menu-hit:active,
 .tools-left .tool:active, .tools-right .tool:active {
   transform: translateY(2px) scale(.96) !important;
+  filter: brightness(1.38) saturate(1.25) !important;
 }
 
-/* Chat frame: a thin animated perimeter only; the supplied artwork is not color-shifted. */
+/* Chat: animated color wash stays inside the existing chat frame. */
 .arash-chatbar {
   isolation: isolate !important;
 }
@@ -90,17 +85,18 @@ button:not(:disabled):active {
   content: "" !important;
   display: block !important;
   position: absolute !important;
-  inset: 0 !important;
+  inset: 3px !important;
   z-index: 7 !important;
-  padding: 2px !important;
-  border-radius: 16px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
   pointer-events: none !important;
-  background: conic-gradient(from 0deg, #22eaff, #7861ff, #f64ed5, #ffbd55, #46f2b9, #22eaff) !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  -webkit-mask-composite: xor !important;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  mask-composite: exclude !important;
-  animation: arashRingHue 6s linear infinite !important;
+  background: radial-gradient(ellipse at 15% 20%, rgba(30,225,255,.2), transparent 52%),
+              radial-gradient(ellipse at 85% 80%, rgba(245,70,215,.18), transparent 55%),
+              linear-gradient(110deg, rgba(70,90,255,.08), rgba(255,185,65,.12), rgba(40,235,180,.08)) !important;
+  background-size: 180% 180% !important;
+  mix-blend-mode: screen !important;
+  opacity: .82 !important;
+  animation: arashHueFlow 6s ease-in-out infinite !important;
 }
 .arash-chatbar > .chat-frame-art,
 .arash-chatbar.mic-listening > .chat-frame-art {
@@ -108,44 +104,42 @@ button:not(:disabled):active {
   filter: none !important;
 }
 
-/* Mic perimeter lights up while listening, without a halo on the page background. */
+/* Microphone: colored light fills only its inner face while listening. */
 .arash-chatbar .chat-mic {
   border-radius: 50% !important;
   isolation: isolate !important;
+  overflow: hidden !important;
   transition: transform .16s ease, filter .16s ease !important;
 }
 .arash-chatbar .chat-mic::before {
   content: "" !important;
   display: block !important;
   position: absolute !important;
-  inset: 5% !important;
+  inset: 4px !important;
+  border: 0 !important;
   border-radius: 50% !important;
-  padding: 2px !important;
   pointer-events: none !important;
-  background: conic-gradient(from 0deg, #21edff, #745dff, #fa55d6, #ffb84e, #21edff) !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  -webkit-mask-composite: xor !important;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  mask-composite: exclude !important;
+  background: radial-gradient(circle at 28% 25%, rgba(35,240,255,.45), transparent 62%),
+              radial-gradient(circle at 75% 78%, rgba(245,65,215,.4), transparent 60%),
+              linear-gradient(130deg, rgba(85,90,255,.18), rgba(255,185,65,.2), rgba(40,240,185,.16)) !important;
+  mix-blend-mode: screen !important;
   opacity: 0 !important;
-  animation: arashRingHue 2s linear infinite !important;
+  animation: arashHueFlow 2.4s ease-in-out infinite !important;
 }
-.arash-chatbar.mic-listening .chat-mic::before {
-  opacity: 1 !important;
-}
+.arash-chatbar.mic-listening .chat-mic::before { opacity: .95 !important; }
 .arash-chatbar .chat-mic:active {
   transform: scale(.9) !important;
   filter: brightness(1.5) !important;
 }
 
-/* The existing Web Audio analyser writes --bar-level from live microphone amplitude. */
+/* Existing Web Audio analyser writes --bar-level from live microphone amplitude. */
 .arash-chatbar #wave .wave-bar {
   transform-origin: center !important;
   will-change: transform, filter;
 }
 .arash-chatbar.mic-listening #wave .wave-bar {
   animation: arashSignalBars .16s ease-in-out var(--bar-delay, 0s) infinite alternate,
-             arashRingHue 3.8s linear infinite !important;
+             arashHueFlow 3.8s linear infinite !important;
 }
 .arash-chatbar:not(.mic-listening) #wave .wave-bar {
   animation: none !important;
