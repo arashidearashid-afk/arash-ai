@@ -1086,6 +1086,8 @@ main{top:120px!important}
  display:block!important;position:absolute!important;left:0!important;top:0!important;
  width:67%!important;height:107%!important;object-fit:fill!important;object-position:left center!important;
  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
+ mix-blend-mode:screen!important;
+ filter:brightness(1.12) contrast(1.08) saturate(1.12) drop-shadow(0 0 10px rgba(90,210,255,.42)) drop-shadow(0 0 18px rgba(190,75,255,.38))!important;
  pointer-events:none!important;
 }
 .arash-main-header .crystal-menu-logo{
@@ -1094,7 +1096,15 @@ main{top:120px!important}
  object-fit:contain!important;object-position:center!important;
  transform:translateY(-3%) scaleY(1.25664)!important;transform-origin:center center!important;
  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
- filter:drop-shadow(0 0 7px rgba(65,195,255,.75)) drop-shadow(0 0 13px rgba(190,65,255,.65))!important;
+ mix-blend-mode:screen!important;
+ filter:brightness(1.08) contrast(1.08) saturate(1.1) drop-shadow(0 0 10px rgba(65,195,255,.82)) drop-shadow(0 0 18px rgba(190,65,255,.72))!important;
+}
+/* Keep the original six active buttons; blend their artwork into the scene. */
+.tool img{
+ mix-blend-mode:screen!important;
+ filter:brightness(1.1) contrast(1.1) saturate(1.12)
+   drop-shadow(0 0 9px rgba(75,205,255,.48))
+   drop-shadow(0 0 15px rgba(185,70,255,.42))!important;
 }
 .arash-main-header .crystal-menu-hotspots{
  position:absolute!important;left:0!important;top:0!important;width:76%!important;height:100%!important;
