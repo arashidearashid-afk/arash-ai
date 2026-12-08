@@ -1097,7 +1097,34 @@ main{top:120px!important}
  transform:translateY(-3%) scaleY(1.25664)!important;transform-origin:center center!important;
  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
  mix-blend-mode:screen!important;
- filter:brightness(1.08) contrast(1.08) saturate(1.1) drop-shadow(0 0 10px rgba(65,195,255,.82)) drop-shadow(0 0 18px rgba(190,65,255,.72))!important;
+ filter:brightness(1.08) contrast(1.08) saturate(1.1) drop-shadow(0 0 10px rgba(65,195,255,.82)) drop-shadow(0 0 18px rgba(190,65,255,.72));
+ animation:arashSymbolLightFlow 5.2s ease-in-out infinite;
+}
+@keyframes arashSymbolLightFlow{
+  0%,100%{
+    filter:brightness(1.08) contrast(1.08) saturate(1.15)
+      drop-shadow(0 0 8px rgba(45,225,255,.9))
+      drop-shadow(0 0 17px rgba(145,70,255,.72))
+      drop-shadow(0 0 25px rgba(45,225,255,.18));
+  }
+  25%{
+    filter:brightness(1.13) contrast(1.08) saturate(1.35)
+      drop-shadow(0 0 12px rgba(80,255,218,1))
+      drop-shadow(0 0 22px rgba(190,70,255,.86))
+      drop-shadow(0 0 34px rgba(80,255,218,.28));
+  }
+  50%{
+    filter:brightness(1.16) contrast(1.1) saturate(1.4)
+      drop-shadow(0 0 12px rgba(255,95,220,.95))
+      drop-shadow(0 0 23px rgba(55,205,255,.9))
+      drop-shadow(0 0 36px rgba(255,95,220,.3));
+  }
+  75%{
+    filter:brightness(1.13) contrast(1.08) saturate(1.35)
+      drop-shadow(0 0 12px rgba(255,190,75,.95))
+      drop-shadow(0 0 23px rgba(135,75,255,.9))
+      drop-shadow(0 0 35px rgba(255,190,75,.25));
+  }
 }
 /* Keep the original six active buttons; blend their artwork into the scene. */
 .tool img{
