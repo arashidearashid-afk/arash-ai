@@ -75,6 +75,42 @@ export default {
         return json({ success: true, project });
       }
 
+      // Text-to-video animation generation via Cloudflare Workers AI / Lightricks.
+      if (body.action === "animation") {
+        const prompt = String(body.prompt || "").trim();
+        if (!prompt) {
+          return json({ success: false, error: "توضیح انیمیشن را وارد کن." }, 400);
+        }
+        if (prompt.length > 3000) {
+          return json({ success: false, error: "توضیح انیمیشن حداکثر ۳۰۰۰ نویسه باشد." }, 400);
+        }
+        if (!env.AI) {
+          return json({ success: false, error: "اتصال موتور هوش مصنوعی Cloudflare تنظیم نشده است." }, 503);
+        }
+
+        const generated = await env.AI.run("lightricks/ltx-2-3-fast", {
+          prompt,
+          duration: 6,
+          resolution: "1280x720",
+          fps: 24,
+          generate_audio: true
+        });
+
+        const videoUrl = generated?.video || generated?.result?.video;
+        if (typeof videoUrl !== "string" || !videoUrl.startsWith("https://")) {
+          console.error("Animation provider returned no video URL.");
+          return json({ success: false, error: "موتور انیمیشن ویدئوی قابل پخش برنگرداند." }, 502);
+        }
+
+        return json({
+          success: true,
+          video: videoUrl,
+          provider: "Lightricks LTX-2.3 Fast",
+          durationSeconds: 6,
+          resolution: "1280x720"
+        });
+      }
+
       if (!env.AI) {
         return json({
           success: false,
