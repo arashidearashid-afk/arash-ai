@@ -1662,19 +1662,25 @@ async function toggleMusic(){
  border-radius:0!important;box-shadow:none!important;color:#fff!important;
  caret-color:#7ff7ff!important;z-index:3!important;
 }
+/* This dark glass overlay hides the PRINTED wave permanently without altering the frame image. */
 .arash-chatbar #wave{
  display:block!important;position:absolute!important;
- left:-3%!important;right:-3%!important;top:-8%!important;bottom:-8%!important;
- width:auto!important;height:auto!important;
- background-image:url("./gallery/کلاژ نئون رابط_های صوتی آینده_نگر (1)~2.jpg")!important;
- background-size:100% 100%!important;background-repeat:no-repeat!important;
- background-position:center!important;pointer-events:none!important;z-index:2!important;
- opacity:0!important;clip-path:inset(12% 18% 48% 23% round 999px)!important;
+ left:22%!important;right:16%!important;top:17%!important;bottom:17%!important;
+ width:auto!important;height:auto!important;pointer-events:none!important;z-index:2!important;
+ opacity:1!important;clip-path:none!important;border-radius:20px!important;
+ background:linear-gradient(180deg,rgba(4,6,25,.94),rgba(4,5,24,.98))!important;
+ overflow:hidden!important;
 }
-.arash-chatbar.mic-listening #wave{
- opacity:.96!important;
- animation:arashOriginalWaveTint 1.8s linear infinite,
-           arashOriginalWaveSweep 2.1s ease-in-out infinite alternate!important;
+.arash-chatbar #wave::before{
+ content:""!important;position:absolute!important;left:-10%!important;top:0!important;
+ width:120%!important;height:100%!important;display:block!important;opacity:0!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%2300eaff'/%3E%3Cstop offset='.28' stop-color='%237b5cff'/%3E%3Cstop offset='.52' stop-color='%23ff38d1'/%3E%3Cstop offset='.76' stop-color='%23ffbd45'/%3E%3Cstop offset='1' stop-color='%2300eaff'/%3E%3C/linearGradient%3E%3Cfilter id='glow' x='-30%25' y='-100%25' width='160%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='3' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-linecap='round' filter='url(%23glow)'%3E%3Cpath d='M-10 50 C25 5 55 5 90 50 S155 95 190 50 S255 5 290 50 S355 95 390 50 S455 5 490 50 S555 95 610 50' stroke-width='3.2'/%3E%3Cpath d='M-10 50 C25 25 55 25 90 50 S155 75 190 50 S255 25 290 50 S355 75 390 50 S455 25 490 50 S555 75 610 50' stroke-width='1.3' opacity='.9'/%3E%3C/g%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-size:100% 100%!important;
+ filter:drop-shadow(0 0 5px rgba(65,225,255,.9))!important;
+}
+.arash-chatbar.mic-listening #wave::before{
+ opacity:1!important;
+ animation:arashNeonWaveTravel 2.8s linear infinite,arashNeonWaveColor 4s linear infinite!important;
 }
 /* A narrow moving glow stays inside the chat strip; it does not touch the page background. */
 .arash-chatbar .chat-inner::before{
@@ -1708,16 +1714,14 @@ async function toggleMusic(){
  50%{background-position:0% 50%;filter:hue-rotate(65deg) blur(4px)}
  100%{background-position:-100% 50%;filter:hue-rotate(130deg) blur(5px)}
 }
-@keyframes arashOriginalWaveTint{
- 0%{filter:hue-rotate(0deg) saturate(1.15) brightness(1.05)}
- 33%{filter:hue-rotate(65deg) saturate(1.45) brightness(1.2)}
- 66%{filter:hue-rotate(155deg) saturate(1.5) brightness(1.22)}
- 100%{filter:hue-rotate(260deg) saturate(1.25) brightness(1.08)}
+@keyframes arashNeonWaveTravel{
+ 0%{transform:translateX(-5%)}
+ 100%{transform:translateX(5%)}
 }
-@keyframes arashOriginalWaveSweep{
- 0%{clip-path:inset(12% 62% 48% 23% round 999px);transform:translateX(-2px)}
- 50%{clip-path:inset(12% 39% 48% 23% round 999px);transform:translateX(1px)}
- 100%{clip-path:inset(12% 18% 48% 23% round 999px);transform:translateX(2px)}
+@keyframes arashNeonWaveColor{
+ 0%{filter:hue-rotate(0deg) drop-shadow(0 0 5px rgba(65,225,255,.9))}
+ 50%{filter:hue-rotate(150deg) drop-shadow(0 0 8px rgba(220,65,255,1))}
+ 100%{filter:hue-rotate(300deg) drop-shadow(0 0 5px rgba(65,225,255,.9))}
 }
 @media(prefers-reduced-motion:reduce){
  .arash-chatbar.mic-listening #wave,
