@@ -1656,41 +1656,63 @@ async function toggleMusic(){
 
 
 <style id="arash-chat-live-wave-and-auto-neon">
-/* The moving wave is a clipped, perfectly aligned copy of the ORIGINAL frame art.
-   No synthetic bars or extra frame are drawn. */
+/* Motion and color are visible ONLY while the microphone is listening. */
 .arash-chatbar .chat-input{
- animation:none!important;
- background:transparent!important;
- border:0!important;
- border-radius:0!important;
- box-shadow:none!important;
- color:#fff!important;
- caret-color:#7ff7ff!important;
- z-index:3!important;
+ animation:none!important;background:transparent!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;color:#fff!important;
+ caret-color:#7ff7ff!important;z-index:3!important;
 }
 .arash-chatbar #wave{
- display:block!important;
- position:absolute!important;
+ display:block!important;position:absolute!important;
  left:-3%!important;right:-3%!important;top:-8%!important;bottom:-8%!important;
  width:auto!important;height:auto!important;
  background-image:url("./gallery/کلاژ نئون رابط_های صوتی آینده_نگر (1)~2.jpg")!important;
- background-size:100% 100%!important;
- background-repeat:no-repeat!important;
- background-position:center!important;
- pointer-events:none!important;
- z-index:2!important;
- opacity:0!important;
- clip-path:inset(12% 18% 48% 23% round 999px)!important;
+ background-size:100% 100%!important;background-repeat:no-repeat!important;
+ background-position:center!important;pointer-events:none!important;z-index:2!important;
+ opacity:0!important;clip-path:inset(12% 18% 48% 23% round 999px)!important;
 }
 .arash-chatbar.mic-listening #wave{
- opacity:.9!important;
- animation:arashOriginalWaveTint 2.6s linear infinite,
-           arashOriginalWaveSweep 3.2s ease-in-out infinite alternate!important;
+ opacity:.96!important;
+ animation:arashOriginalWaveTint 1.8s linear infinite,
+           arashOriginalWaveSweep 2.1s ease-in-out infinite alternate!important;
+}
+/* A narrow moving glow stays inside the chat strip; it does not touch the page background. */
+.arash-chatbar .chat-inner::before{
+ content:""!important;display:none!important;position:absolute!important;
+ left:24%!important;right:17%!important;top:24%!important;height:52%!important;
+ border-radius:999px!important;pointer-events:none!important;z-index:1!important;
+ background:linear-gradient(100deg,transparent 0%,rgba(55,225,255,.08) 28%,rgba(190,75,255,.34) 50%,rgba(65,235,255,.12) 72%,transparent 100%)!important;
+ background-size:220% 100%!important;filter:blur(5px)!important;opacity:0!important;
+}
+.arash-chatbar.mic-listening .chat-inner::before{
+ display:block!important;opacity:.95!important;
+ animation:arashChatInnerLight 2.2s linear infinite!important;
+}
+/* Halo around the existing microphone hit-area only; the button itself is unchanged. */
+.arash-chatbar .chat-mic::before{
+ content:""!important;position:absolute!important;left:22%!important;top:19%!important;
+ width:56%!important;height:62%!important;border-radius:50%!important;
+ border:1.5px solid rgba(95,235,255,.9)!important;
+ box-shadow:0 0 7px rgba(65,225,255,.75),0 0 15px rgba(185,65,255,.55),inset 0 0 7px rgba(80,225,255,.3)!important;
+ opacity:0!important;pointer-events:none!important;transform:scale(.88)!important;
+}
+.arash-chatbar.mic-listening .chat-mic::before{
+ opacity:1!important;animation:arashMicHalo 1s ease-in-out infinite alternate!important;
+}
+@keyframes arashMicHalo{
+ from{transform:scale(.88);filter:hue-rotate(0deg);box-shadow:0 0 7px rgba(65,225,255,.7),0 0 13px rgba(185,65,255,.45)}
+ to{transform:scale(1.08);filter:hue-rotate(95deg);box-shadow:0 0 12px rgba(65,225,255,1),0 0 23px rgba(220,65,255,.85),0 0 30px rgba(90,115,255,.55)}
+}
+@keyframes arashChatInnerLight{
+ 0%{background-position:100% 50%;filter:hue-rotate(0deg) blur(5px)}
+ 50%{background-position:0% 50%;filter:hue-rotate(65deg) blur(4px)}
+ 100%{background-position:-100% 50%;filter:hue-rotate(130deg) blur(5px)}
 }
 @keyframes arashOriginalWaveTint{
- 0%{filter:hue-rotate(0deg) saturate(1.08) brightness(1.02)}
- 50%{filter:hue-rotate(42deg) saturate(1.32) brightness(1.16)}
- 100%{filter:hue-rotate(85deg) saturate(1.12) brightness(1.06)}
+ 0%{filter:hue-rotate(0deg) saturate(1.15) brightness(1.05)}
+ 33%{filter:hue-rotate(65deg) saturate(1.45) brightness(1.2)}
+ 66%{filter:hue-rotate(155deg) saturate(1.5) brightness(1.22)}
+ 100%{filter:hue-rotate(260deg) saturate(1.25) brightness(1.08)}
 }
 @keyframes arashOriginalWaveSweep{
  0%{clip-path:inset(12% 62% 48% 23% round 999px);transform:translateX(-2px)}
@@ -1698,7 +1720,9 @@ async function toggleMusic(){
  100%{clip-path:inset(12% 18% 48% 23% round 999px);transform:translateX(2px)}
 }
 @media(prefers-reduced-motion:reduce){
- .arash-chatbar.mic-listening #wave{animation:none!important}
+ .arash-chatbar.mic-listening #wave,
+ .arash-chatbar.mic-listening .chat-inner::before,
+ .arash-chatbar.mic-listening .chat-mic::before{animation:none!important}
 }
 </style>
 \n</body>
