@@ -13,3 +13,5 @@ app.js
 *.lock
 .gitignore
 .assetsignore
+**/.git
+**/.git/**
