@@ -1664,14 +1664,13 @@ async function sendChat(){
  const value=input?.value.trim();if(!value)return;
  input.value='';
 
- // Route explicit creation requests from the main chat bar to the real tool.
- // Ordinary questions remain in chat; image/video requests must not be sent
- // to the language model, which can only describe the requested media.
- const wantsCreate=/(بساز|بسازید|تولید\s*کن|ایجاد\s*کن|درست\s*کن|طراحی\s*کن|خلق\s*کن|generate|create|make)/i.test(value);
+ // Media keywords always route to their media workspace. This also handles
+ // natural Persian requests such as "عکس پاییزی" or "ساخت عکس" even when
+ // the user does not use a specific creation verb.
  let target='chat';
- if(wantsCreate && /(فیلم|ویدئو|ویدیو|کلیپ|انیمیشن)/i.test(value)){
+ if(/(فیلم|ویدئو|ویدیو|کلیپ|انیمیشن)/i.test(value)){
   target='video';
- }else if(wantsCreate && /(عکس|تصویر|پوستر|نقاشی)/i.test(value)){
+ }else if(/(عکس|تصویر|پوستر|نقاشی)/i.test(value)){
   target='art';
  }
  openWorkspace(target);
