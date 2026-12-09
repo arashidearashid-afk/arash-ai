@@ -1217,34 +1217,37 @@ main{top:var(--header-h)!important}
 @media (max-height:430px) and (orientation:landscape){.art-studio-scene{inset:0 0 78px}.art-studio-controls{width:min(680px,82vw);padding:5px}.art-studio-controls textarea{min-height:38px;max-height:54px;padding:7px 10px}.art-studio-controls button{min-height:38px;padding:6px 10px}.art-studio-result{bottom:72px}.workspace.art-studio #workspaceTitle{font-size:15px}.workspace.art-studio #workspaceText{display:none}}
 </style>
 <style id="arash-interactive-studio">
-.workspace.art-studio{padding:0!important;overflow:hidden!important;display:none!important;background:radial-gradient(ellipse at 50% 20%,#202c78 0%,#090b2a 62%,#050719 100%)!important}
-.workspace.art-studio.open{display:flex!important}
-.workspace.art-studio>.back,.workspace.art-studio>#workspaceTitle,.workspace.art-studio>#workspaceText{display:none!important}
-.workspace.art-studio>#workspaceContent{width:100%;height:100%;min-height:0;display:block;overflow:auto;padding:clamp(8px,2vw,20px);padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
-.studio-app{width:min(100%,1050px);min-height:100%;margin:auto;display:flex;flex-direction:column;gap:clamp(7px,1.3vh,14px);color:white}
-.studio-hero{position:relative;min-height:clamp(76px,12vh,130px);display:flex;align-items:center;justify-content:space-between;padding:10px 58px 10px 14px;border:1px solid #68dfff;border-radius:22px;background:linear-gradient(110deg,rgba(18,48,128,.78),rgba(95,22,157,.75));box-shadow:0 0 18px #3aabff,inset 0 0 18px #a34aff}
-.studio-hero-copy{display:flex;flex-direction:column;gap:5px;max-width:65%}.studio-hero-copy span{font-size:10px;letter-spacing:2px;color:#7ceaff}.studio-hero-copy strong{font-size:clamp(15px,2.4vw,25px)}.studio-hero-copy small{font-size:clamp(10px,1.4vw,13px);color:#e1dcff}
-.studio-hero-character{height:clamp(64px,11vh,112px);width:clamp(64px,11vh,112px);border-radius:50%;overflow:hidden;border:2px solid #80eaff;box-shadow:0 0 16px #b34cff}.studio-hero-character img{width:100%;height:100%;object-fit:cover}
-.studio-home{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:1px solid #9deaff;background:#171b68;color:white;font-size:25px}
-.studio-player{border:2px solid #7d62ff;border-radius:22px;padding:7px;background:linear-gradient(135deg,#10285b,#090e2b);box-shadow:0 0 18px #6b42ff}
-.studio-scene{position:relative;height:clamp(150px,34vh,360px);overflow:hidden;border-radius:15px;background:radial-gradient(ellipse at 60% 55%,#1767a6,#07132c 65%,#050819);display:grid;place-items:center}
-.studio-scene>img,.studio-scene>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:rgba(4,8,28,.55)}.studio-scene-copy{position:absolute;z-index:1;top:10px;right:12px;display:flex;flex-direction:column;text-shadow:0 2px 6px #000}.studio-scene-copy span{font-size:11px;color:#d9eaff}.studio-play{position:absolute;z-index:3;width:68px;height:68px;border:2px solid #a6eaff;border-radius:50%;background:#3424b9d9;color:white;font-size:30px;box-shadow:0 0 22px #35cfff}
-.studio-player-bar{display:flex;align-items:center;gap:10px;padding:5px 8px}.studio-player-bar button{border:0;background:transparent;color:white;font-size:21px}.studio-player-bar input[type=range]{flex:1;min-width:30px}.studio-player-bar label{font-size:10px;display:flex;align-items:center;gap:4px}
-.studio-character-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1vw,12px)}
-.studio-character{height:clamp(66px,13vh,124px);padding:3px;border:2px solid #4bbdff;border-radius:16px;background:#111b53;overflow:hidden;box-shadow:0 0 10px #674dff}.studio-character.selected{border-color:#ff8cf1;box-shadow:0 0 16px #f34dff}.studio-character img{width:100%;height:100%;object-fit:cover;border-radius:11px}
-.studio-voice{position:relative;min-height:clamp(62px,11vh,100px);display:flex;align-items:center;justify-content:center;border-radius:18px;background:linear-gradient(90deg,rgba(15,35,111,.65),rgba(12,13,51,.88),rgba(93,20,124,.65));border:1px solid #526bff;overflow:hidden}
-.studio-wave{position:absolute;inset:8px 8%;display:flex;align-items:center;justify-content:space-between;gap:2px;opacity:.22}.studio-wave i{display:block;width:3px;height:34%;border-radius:5px;background:hsl(calc(var(--i)*9),100%,65%);transform:scaleY(.25)}
-.studio-wave.active{opacity:1}.studio-wave.active i{animation:studioWave .45s ease-in-out calc(var(--i)*-.025s) infinite alternate}
-@keyframes studioWave{to{transform:scaleY(1.7);filter:brightness(1.8)}}
-.studio-mic{z-index:2;width:clamp(52px,8vh,78px);height:clamp(52px,8vh,78px);border:2px solid #9ceaff;border-radius:50%;background:radial-gradient(circle,#285bff,#19116e);color:white;font-size:30px;box-shadow:0 0 20px #5b65ff}
-#studioMicStatus{position:absolute;bottom:4px;font-size:10px;color:#dcecff;text-align:center}
-.studio-compose{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:8px;align-items:stretch;padding:8px;border:2px solid #66bfff;border-radius:22px;background:linear-gradient(120deg,rgba(15,39,109,.9),rgba(65,20,139,.9));box-shadow:0 0 18px #604dff}
-.studio-compose textarea{width:100%;min-height:64px;max-height:120px;resize:vertical;padding:10px;border:1px solid #71cfff;border-radius:13px;background:#070d2bdc;color:white;font:inherit;font-size:13px}
-.studio-magic,.studio-send{border:1px solid #a2eaff;border-radius:16px;background:linear-gradient(145deg,#2448ce,#8c2bc3);color:white;font-size:27px;box-shadow:0 0 12px #53cfff}
-.studio-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.studio-actions button,.studio-upload{min-height:38px;padding:8px 12px;border:1px solid #8ce5ff;border-radius:13px;background:linear-gradient(120deg,#1d56b5,#6b28a8);color:white;font:inherit;font-size:12px}.studio-upload{display:inline-flex;align-items:center;cursor:pointer}.studio-upload input{display:none}
-.art-studio-result{width:100%;max-height:28vh;overflow:auto;text-align:center;white-space:pre-wrap;color:white;font-size:13px}.art-studio-result img{max-height:24vh;object-fit:contain;border:1px solid #9ceaff;box-shadow:0 0 15px #8e45ff}
-@media(orientation:landscape) and (max-height:600px){.studio-app{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto auto auto;gap:7px}.studio-hero{grid-column:1/-1;min-height:58px}.studio-player{grid-column:1;grid-row:2/4}.studio-scene{height:42vh}.studio-character-row{grid-column:2;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr))}.studio-character{height:9vh}.studio-voice{grid-column:2;grid-row:3;min-height:48px}.studio-compose,.studio-actions,.art-studio-result{grid-column:1/-1}.studio-compose textarea{min-height:42px}}
-@media(max-width:520px) and (orientation:portrait){.studio-hero{min-height:76px}.studio-character{height:76px}.studio-compose{grid-template-columns:42px minmax(0,1fr) 42px}.studio-compose textarea{font-size:12px}.studio-actions button,.studio-upload{font-size:10px;padding:7px 9px}}
+#workspace.art-studio{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:0!important;margin:0!important;background:#050719!important;display:none!important;align-items:center!important;justify-content:center!important;z-index:999!important}
+#workspace.art-studio.open{display:flex!important}
+#workspace.art-studio>#workspaceTitle,#workspace.art-studio>#workspaceText{display:none!important}
+#workspace.art-studio>.back{position:absolute!important;z-index:30!important;top:max(5px,env(safe-area-inset-top))!important;right:max(5px,env(safe-area-inset-right))!important;margin:0!important;padding:7px 10px!important;font-size:12px!important}
+#workspace.art-studio>#workspaceContent{width:100%!important;height:100%!important;max-width:100vw!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.artwork-stage{position:relative;width:min(100vw,calc(100dvh * .5));height:min(100dvh,calc(100vw * 2));aspect-ratio:1/2;overflow:hidden;flex:none;background:#070a29;touch-action:pan-y}
+.artwork-base{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none;user-select:none}
+.art-hotspot{position:absolute;z-index:4;border:0;background:transparent;padding:0;margin:0}
+.art-home{right:4%;top:3%;width:13%;height:6%;border-radius:50%}
+.art-video-preview{position:absolute;z-index:5;left:13%;top:34%;width:74%;height:15%;object-fit:contain;background:#050719;border:2px solid #65dfff;border-radius:12px}
+.art-characters{left:5%;top:53%;width:90%;height:12%;display:grid;grid-template-columns:repeat(6,1fr);gap:1%}
+.art-character-hit{border:2px solid transparent;border-radius:18px;background:transparent;min-width:0}
+.art-character-hit.selected{border-color:#fff;box-shadow:0 0 12px #fff,0 0 20px #e75cff}
+.art-mic-zone{left:34%;top:65%;width:32%;height:13%;display:flex;align-items:center;justify-content:center}
+.art-mic-zone>button{width:52%;height:78%;border:0;border-radius:50%;background:transparent}
+.art-live-wave{position:absolute;inset:15% -95%;display:flex;align-items:center;justify-content:space-between;pointer-events:none;opacity:.14}
+.art-live-wave i{width:2px;height:30%;border-radius:4px;background:hsl(calc(var(--i)*11),100%,65%)}
+.art-live-wave.active{opacity:1}.art-live-wave.active i{animation:artWave .4s ease-in-out calc(var(--i)*-.02s) infinite alternate}
+@keyframes artWave{to{height:95%;filter:brightness(1.7)}}
+.art-prompt{left:18%;bottom:3.3%;width:64%;height:7.5%;resize:none;overflow:auto;background:rgba(5,12,48,.2);border:0;border-radius:12px;color:#fff;text-align:right;padding:8px;font:inherit;font-size:clamp(10px,2.2vw,15px);z-index:8}
+.art-prompt::placeholder{color:rgba(255,255,255,.55)}
+.art-magic-hit{left:3%;bottom:3%;width:15%;height:8%;border-radius:50%}
+.art-send-hit{right:3%;bottom:3%;width:15%;height:8%;border-radius:50%}
+.art-upload-hit{left:3%;top:79%;width:15%;height:8%;border-radius:50%}
+.art-video-hit{right:3%;top:79%;width:15%;height:8%;border-radius:50%}
+.art-music-hit{left:42%;top:79%;width:16%;height:8%;border-radius:50%}
+.art-music-hit.active{box-shadow:0 0 18px #ff55ff}
+.art-studio-result{position:absolute;z-index:15;left:18%;right:18%;bottom:12%;max-height:18%;overflow:auto;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 5px #000}
+.art-studio-result img{max-width:100%;max-height:16vh;object-fit:contain}
+.art-selected-character{position:absolute;z-index:10;left:50%;top:64%;transform:translateX(-50%);font-size:9px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
+@media(max-height:500px) and (orientation:landscape){#workspace.art-studio>.back{font-size:10px!important;padding:4px 7px!important}}
 </style>
 </head>
 <body>
@@ -1445,6 +1448,7 @@ function openWorkspace(key) {
     descriptions[key] || '';
 
   content.innerHTML = '';
+  document.getElementById('workspace').classList.toggle('art-studio', key === 'art');
 
   if (key === 'real') {
     content.innerHTML = `
@@ -1506,83 +1510,40 @@ function openWorkspace(key) {
       </div>`;
 
   } else if (key === 'art') {
-    document.getElementById('workspace').classList.add('art-studio');
-    const picks = [
-      './gallery/gallery/cartoon_01.png',
-      './gallery/gallery/anime_girl_01.png',
-      './gallery/gallery/anime_boy_01.png',
-      './gallery/gallery/fantasy_01.png',
-      './gallery/gallery/cartoon_02.png',
-      './gallery/gallery/fantasy_02.png'
-    ];
+    const picks = ['./gallery/gallery/cartoon_01.png','./gallery/gallery/anime_girl_01.png','./gallery/gallery/anime_boy_01.png','./gallery/gallery/fantasy_01.png','./gallery/gallery/cartoon_02.png','./gallery/gallery/fantasy_02.png'];
     content.innerHTML = `
-      <div class="studio-app" dir="rtl">
-        <div class="studio-hero">
-          <div class="studio-hero-copy"><span>ARASH MAGIC STUDIO</span><strong>داستانت را به تصویر و انیمیشن تبدیل کن</strong><small>شخصیت انتخاب کن، صحنه بساز و نتیجه را همین‌جا ببین.</small></div>
-          <div class="studio-hero-character" id="studioHeroCharacter"><img src="${picks[0]}" alt="شخصیت انتخاب‌شده"></div>
-          <button type="button" class="studio-home" onclick="closeWorkspace()" aria-label="بازگشت به صفحه اصلی">⌂</button>
-        </div>
-        <section class="studio-player" aria-label="پیش‌نمایش ویدئو">
-          <div class="studio-scene" id="studioScene">
-            <div class="studio-scene-copy"><b>پیش‌نمایش صحنه</b><span>داستانت را بنویس یا یک ویدئو بارگذاری کن</span></div>
-            <img id="studioPreviewImage" src="${picks[0]}" alt="پیش‌نمایش شخصیت">
-            <video id="studioPreviewVideo" controls playsinline hidden></video>
-            <button type="button" class="studio-play" id="studioPlay" aria-label="نمایش پیش‌نمایش">▶</button>
-          </div>
-          <div class="studio-player-bar"><button type="button" id="studioPlaySmall">▶</button><input id="studioSeek" type="range" min="0" max="100" value="0" aria-label="موقعیت پخش"><label>صدا <input id="studioVolume" type="range" min="0" max="1" step=".1" value=".8"></label><button type="button" id="studioFullscreen" aria-label="تمام صفحه">⛶</button></div>
-        </section>
-        <div class="studio-character-row" aria-label="انتخاب شخصیت">
-          ${picks.map((src,i)=>`<button type="button" class="studio-character ${i===0?'selected':''}" data-character-src="${src}" aria-label="انتخاب شخصیت ${i+1}"><img src="${src}" alt="شخصیت ${i+1}"></button>`).join('')}
-        </div>
-        <section class="studio-voice" aria-label="ورودی صوتی">
-          <div class="studio-wave" id="studioWave" aria-hidden="true">${Array.from({length: 40},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>
-          <button type="button" id="studioMic" class="studio-mic" aria-label="ضبط داستان">🎙</button>
-          <span id="studioMicStatus">برای دیکته داستان، میکروفون را لمس کن</span>
-        </section>
-        <section class="studio-compose">
-          <button type="button" class="studio-magic" id="studioMagic" aria-label="ساخت تصویر">✦</button>
-          <textarea id="workspacePrompt" rows="2" placeholder="داستانت را اینجا بنویس؛ مثلاً: شاهزاده‌ای با گربه سفید وارد جنگل جادویی می‌شود..." aria-label="داستان و توضیح صحنه"></textarea>
-          <button type="button" class="studio-send" id="studioSend" aria-label="ارسال داستان و ساخت">➤</button>
-        </section>
-        <div class="studio-actions">
-          <button type="button" id="workspaceRun">🎨 ساخت تصویر</button>
-          <button type="button" id="studioVideoRun">🎬 ساخت ویدئو</button>
-          <label class="studio-upload">＋ بارگذاری ویدئو<input type="file" id="studioVideoUpload" accept="video/*"></label>
-          <button type="button" id="studioMusic" aria-pressed="false">♫ موسیقی</button>
-        </div>
-        <div class="art-studio-result" id="workspaceResult" aria-live="polite"></div>
-      </div>
-    `;
-    document.querySelectorAll('.studio-character').forEach(button => button.addEventListener('click', () => {
-      document.querySelectorAll('.studio-character').forEach(item => item.classList.remove('selected'));
+      <div class="artwork-stage" id="artworkStage" dir="rtl">
+        <img class="artwork-base" src="./gallery/واجهة استوديو آرش السحرية للرسوم المتحركة.png" alt="استودیوی جادویی ARASH AI">
+        <button class="art-hotspot art-home" type="button" aria-label="بازگشت به صفحه اصلی"></button>
+        <video id="studioPreviewVideo" class="art-video-preview" controls playsinline hidden></video>
+        <div class="art-hotspot art-characters" aria-label="انتخاب شخصیت">${picks.map((src,i)=>`<button type="button" class="art-character-hit" data-character-src="${src}" aria-label="انتخاب شخصیت ${i+1}"></button>`).join('')}</div>
+        <div class="art-hotspot art-mic-zone"><div class="art-live-wave" id="studioWave" aria-hidden="true">${Array.from({length:32},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><button type="button" id="studioMic" aria-label="ضبط داستان"></button></div>
+        <textarea id="workspacePrompt" class="art-hotspot art-prompt" rows="2" placeholder="داستانت را بنویس..." aria-label="داستان"></textarea>
+        <button type="button" id="studioMagic" class="art-hotspot art-magic-hit" aria-label="ساخت تصویر"></button>
+        <button type="button" id="studioSend" class="art-hotspot art-send-hit" aria-label="ارسال داستان"></button>
+        <input type="file" id="studioVideoUpload" accept="video/*" hidden>
+        <button type="button" id="studioUpload" class="art-hotspot art-upload-hit" aria-label="بارگذاری ویدئو"></button>
+        <button type="button" id="studioVideoRun" class="art-hotspot art-video-hit" aria-label="ساخت ویدئو"></button>
+        <button type="button" id="studioMusic" class="art-hotspot art-music-hit" aria-label="موسیقی" aria-pressed="false"></button>
+        <div id="workspaceResult" class="art-studio-result" aria-live="polite"></div>
+        <div class="art-selected-character" id="artSelectedCharacter">شخصیت انتخاب‌شده: ۱</div>
+      </div>`;
+    document.querySelectorAll('.art-character-hit').forEach((button,i)=>button.addEventListener('click',()=>{
+      document.querySelectorAll('.art-character-hit').forEach(x=>x.classList.remove('selected'));
       button.classList.add('selected');
-      const src=button.dataset.characterSrc;
-      document.querySelector('#studioHeroCharacter img').src=src;
-      document.getElementById('studioPreviewImage').src=src;
-      document.getElementById('studioPreviewImage').hidden=false;
-      document.getElementById('studioPreviewVideo').hidden=true;
+      document.getElementById('artSelectedCharacter').textContent='شخصیت انتخاب‌شده: '+(i+1);
+      document.getElementById('studioPreviewVideo').dataset.character=picks[i];
     }));
-    document.getElementById('workspaceRun').addEventListener('click', () => runWorkspaceTool('art'));
-    document.getElementById('studioMagic').addEventListener('click', () => runWorkspaceTool('art'));
-    document.getElementById('studioSend').addEventListener('click', () => runWorkspaceTool('art'));
-    document.getElementById('studioVideoRun').addEventListener('click', () => runWorkspaceTool('video'));
-    document.getElementById('studioMic').addEventListener('click', startStudioListening);
-    document.getElementById('studioVideoUpload').addEventListener('change', event => {
-      const file=event.target.files?.[0]; if(!file) return;
-      const video=document.getElementById('studioPreviewVideo');
-      video.src=URL.createObjectURL(file); video.hidden=false;
-      document.getElementById('studioPreviewImage').hidden=true;
-      document.getElementById('studioPlay').hidden=true;
-      video.play().catch(()=>{});
+    document.querySelector('.art-home').addEventListener('click',closeWorkspace);
+    document.getElementById('studioMagic').addEventListener('click',()=>runWorkspaceTool('art'));
+    document.getElementById('studioSend').addEventListener('click',()=>runWorkspaceTool('art'));
+    document.getElementById('studioVideoRun').addEventListener('click',()=>runWorkspaceTool('video'));
+    document.getElementById('studioMic').addEventListener('click',startStudioListening);
+    document.getElementById('studioUpload').addEventListener('click',()=>document.getElementById('studioVideoUpload').click());
+    document.getElementById('studioVideoUpload').addEventListener('change',event=>{
+      const file=event.target.files?.[0];if(!file)return;
+      const video=document.getElementById('studioPreviewVideo');video.src=URL.createObjectURL(file);video.hidden=false;video.play().catch(()=>{});
     });
-    const previewVideo=document.getElementById('studioPreviewVideo');
-    const playPreview=()=>{ if(previewVideo.hidden){document.getElementById('studioMicStatus').textContent='برای پیش‌نمایش ویدئو، ویدئو بارگذاری یا تولید کن.';return;} if(previewVideo.paused)previewVideo.play().catch(()=>{});else previewVideo.pause(); };
-    document.getElementById('studioPlay').addEventListener('click',playPreview);
-    document.getElementById('studioPlaySmall').addEventListener('click',playPreview);
-    document.getElementById('studioVolume').addEventListener('input',e=>previewVideo.volume=Number(e.target.value));
-    previewVideo.addEventListener('timeupdate',()=>{if(previewVideo.duration)document.getElementById('studioSeek').value=previewVideo.currentTime/previewVideo.duration*100;});
-    document.getElementById('studioSeek').addEventListener('input',e=>{if(previewVideo.duration)previewVideo.currentTime=previewVideo.duration*Number(e.target.value)/100;});
-    document.getElementById('studioFullscreen').addEventListener('click',()=>{const target=document.getElementById('studioScene');if(target.requestFullscreen)target.requestFullscreen().catch(()=>{});});
     document.getElementById('studioMusic').addEventListener('click',event=>{toggleMusic();event.currentTarget.classList.toggle('active');event.currentTarget.setAttribute('aria-pressed',String(event.currentTarget.classList.contains('active')));});
   } else if (['video','music','chat','doctor','nurse'].includes(key)) {
     const placeholders = {
