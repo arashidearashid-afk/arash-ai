@@ -1688,7 +1688,7 @@ function openWorkspace(key) {
         if(editMode)setSelected(activeKey);else close();
       });
       let saved={};
-      try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch(_){saved={};}
+      try{saved=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('arash_art_studio_layout_v1')||'{}')||{};}catch(_){saved={};}
       requestAnimationFrame(()=>Object.keys(targets).forEach(key=>{if(saved[key])applyBox(key,saved[key]);}));
     })();
     document.querySelectorAll('.art-character-hit').forEach((button,i)=>button.addEventListener('click',()=>{
