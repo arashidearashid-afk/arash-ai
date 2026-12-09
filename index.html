@@ -1535,7 +1535,7 @@ function openWorkspace(key) {
           ${picks.map((src,i)=>`<button type="button" class="studio-character ${i===0?'selected':''}" data-character-src="${src}" aria-label="انتخاب شخصیت ${i+1}"><img src="${src}" alt="شخصیت ${i+1}"></button>`).join('')}
         </div>
         <section class="studio-voice" aria-label="ورودی صوتی">
-          <div class="studio-wave" id="studioWave" aria-hidden="true">${Array.from({length: forty=40},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>
+          <div class="studio-wave" id="studioWave" aria-hidden="true">${Array.from({length: 40},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>
           <button type="button" id="studioMic" class="studio-mic" aria-label="ضبط داستان">🎙</button>
           <span id="studioMicStatus">برای دیکته داستان، میکروفون را لمس کن</span>
         </section>
