@@ -80,6 +80,93 @@ export default {
         return json({ success: true, project });
       }
 
+      // ARASH CORE — اتصال آزمایشی به Agnes AI Video 2.5 Flash
+      // کلید فقط از Cloudflare Worker Secret خوانده می‌شود و هرگز به مرورگر فرستاده نمی‌شود.
+      if (body.action === "video-generate") {
+        if (!env.AGNES_API_KEY) {
+          return json({
+            success: false,
+            error: "کلید رایگان Agnes هنوز در Cloudflare تنظیم نشده است."
+          }, 503);
+        }
+
+        const videoPrompt = String(body.prompt || "").trim();
+        const seconds = String(body.seconds || "5");
+        const aspectRatio = String(body.aspectRatio || "16:9");
+        if (!videoPrompt || videoPrompt.length > 3000) {
+          return json({ success: false, error: "توضیح ویدئو را وارد کن (حداکثر ۳۰۰۰ نویسه)." }, 400);
+        }
+        if (!["4", "5", "6", "7", "8", "9", "10", "11", "12"].includes(seconds)) {
+          return json({ success: false, error: "مدت آزمایشی باید بین ۴ تا ۱۲ ثانیه باشد." }, 400);
+        }
+        if (!["16:9", "9:16", "1:1"].includes(aspectRatio)) {
+          return json({ success: false, error: "نسبت تصویر معتبر نیست." }, 400);
+        }
+
+        const upstream = await fetch("https://apihub.agnes-ai.com/v1/videos", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + env.AGNES_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "agnes-video-2.5-flash",
+            prompt: videoPrompt,
+            mode: "text",
+            seconds,
+            size: "720P",
+            aspect_ratio: aspectRatio,
+            n: 1
+          })
+        });
+        const result = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) {
+          console.error("Agnes video create failed:", upstream.status, result);
+          return json({
+            success: false,
+            error: result.message || result.error?.message || "سرویس آزمایشی ویدئو فعلاً درخواست را نپذیرفت."
+          }, 502);
+        }
+        return json({
+          success: true,
+          provider: "Agnes AI",
+          model: "agnes-video-2.5-flash",
+          videoId: result.video_id || result.id,
+          status: result.status || "queued",
+          seconds: result.seconds || seconds
+        });
+      }
+
+      // پیگیری وضعیت ساخت و دریافت لینک ویدئوی نهایی
+      if (body.action === "video-status") {
+        if (!env.AGNES_API_KEY) {
+          return json({ success: false, error: "کلید Agnes در Cloudflare تنظیم نشده است." }, 503);
+        }
+        const videoId = String(body.videoId || "").trim();
+        if (!videoId || videoId.length > 200) {
+          return json({ success: false, error: "شناسه ویدئو معتبر نیست." }, 400);
+        }
+        const modelName = "agnes-video-2.5-flash";
+        const statusUrl = "https://apihub.agnes-ai.com/agnesapi?video_id=" +
+          encodeURIComponent(videoId) + "&model_name=" + encodeURIComponent(modelName);
+        const upstream = await fetch(statusUrl, {
+          headers: { "Authorization": "Bearer " + env.AGNES_API_KEY }
+        });
+        const result = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) {
+          console.error("Agnes video status failed:", upstream.status, result);
+          return json({ success: false, error: "دریافت وضعیت ویدئو از سرویس انجام نشد." }, 502);
+        }
+        return json({
+          success: true,
+          provider: "Agnes AI",
+          status: result.status || "processing",
+          progress: Number(result.progress || 0),
+          videoUrl: result.url || null,
+          error: result.error || null
+        });
+      }
+
       if (!env.AI) {
         return json({
           success: false,
