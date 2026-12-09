@@ -153,3 +153,109 @@ button:not(:disabled):active {
     animation: none !important;
   }
 }
+
+
+/* ARASH animation studio — use the supplied studio artwork as the actual page design.
+   The same image stays fully visible in portrait and landscape; controls remain usable above it. */
+.workspace.art-studio{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100dvh!important;min-height:0!important;
+  padding:0!important;overflow:hidden!important;
+  background:#08051c!important;
+}
+.workspace.art-studio.open{display:flex!important}
+.workspace.art-studio .art-studio-scene{
+  position:absolute!important;inset:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;overflow:hidden!important;
+  padding:0!important;margin:0!important;
+}
+.workspace.art-studio .art-studio-scene img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center center!important;
+  filter:none!important;
+}
+.workspace.art-studio #workspaceTitle{
+  position:absolute!important;z-index:6!important;
+  top:max(8px,env(safe-area-inset-top))!important;
+  left:90px!important;right:90px!important;margin:0!important;
+  text-align:center!important;font-size:clamp(15px,2.4vw,25px)!important;
+  text-shadow:0 2px 12px #08051c,0 0 12px #9d54ff!important;
+}
+.workspace.art-studio #workspaceText{
+  position:absolute!important;z-index:6!important;
+  top:clamp(38px,7vh,62px)!important;left:8px!important;right:8px!important;
+  margin:0!important;text-align:center!important;
+  font-size:clamp(10px,1.5vw,14px)!important;
+  text-shadow:0 2px 10px #08051c!important;
+}
+.workspace.art-studio .back{
+  position:absolute!important;z-index:10!important;
+  top:max(8px,env(safe-area-inset-top))!important;
+  right:max(8px,env(safe-area-inset-right))!important;
+  margin:0!important;padding:9px 14px!important;
+}
+.workspace.art-studio .art-studio-controls{
+  position:absolute!important;z-index:8!important;
+  left:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:min(760px,94vw)!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;
+  gap:8px!important;align-items:end!important;
+  padding:9px!important;border:1px solid rgba(126,220,255,.82)!important;
+  border-radius:18px!important;
+  background:linear-gradient(135deg,rgba(7,12,39,.91),rgba(47,13,83,.9))!important;
+  box-shadow:0 0 18px rgba(79,180,255,.38),inset 0 0 14px rgba(178,93,255,.18)!important;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+}
+.workspace.art-studio .art-studio-controls textarea{
+  width:100%!important;min-width:0!important;min-height:46px!important;max-height:96px!important;
+  resize:vertical!important;padding:10px 12px!important;
+  border:1px solid rgba(134,211,255,.62)!important;border-radius:12px!important;
+  background:rgba(6,13,39,.9)!important;color:#fff!important;font:inherit!important;
+}
+.workspace.art-studio .art-studio-controls button{
+  min-height:46px!important;padding:9px 13px!important;
+  border:1px solid rgba(160,220,255,.8)!important;border-radius:12px!important;
+  color:#fff!important;font:inherit!important;white-space:nowrap!important;
+  background:linear-gradient(145deg,rgba(45,133,220,.92),rgba(117,43,188,.96))!important;
+}
+.workspace.art-studio .art-studio-result{
+  position:absolute!important;z-index:7!important;
+  left:50%!important;bottom:clamp(76px,12vh,112px)!important;
+  transform:translateX(-50%)!important;width:min(680px,92vw)!important;
+  max-height:28vh!important;overflow:auto!important;text-align:center!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  .workspace.art-studio .art-studio-scene{inset:0!important}
+  .workspace.art-studio .art-studio-scene img{
+    object-fit:contain!important;object-position:center center!important;
+  }
+  .workspace.art-studio #workspaceTitle{top:max(8px,env(safe-area-inset-top))!important;left:70px!important;right:70px!important}
+  .workspace.art-studio #workspaceText{top:clamp(38px,6vh,52px)!important}
+  .workspace.art-studio .art-studio-controls{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    width:96vw!important;gap:6px!important;padding:7px!important;
+    bottom:max(6px,env(safe-area-inset-bottom))!important;
+  }
+  .workspace.art-studio .art-studio-controls textarea{grid-column:1/-1!important;min-height:48px!important}
+  .workspace.art-studio .art-studio-controls button{min-height:40px!important;padding:7px 10px!important}
+  .workspace.art-studio .art-studio-result{bottom:112px!important;max-height:22vh!important}
+}
+@media(max-width:700px) and (orientation:landscape){
+  .workspace.art-studio .art-studio-scene{inset:0!important}
+  .workspace.art-studio .art-studio-controls{
+    width:min(720px,88vw)!important;grid-template-columns:minmax(0,1fr) auto auto!important;
+    bottom:max(5px,env(safe-area-inset-bottom))!important;padding:6px!important;gap:6px!important;
+  }
+  .workspace.art-studio .art-studio-controls textarea{min-height:40px!important;max-height:58px!important;padding:7px 9px!important}
+  .workspace.art-studio .art-studio-controls button{min-height:40px!important;padding:6px 9px!important}
+  .workspace.art-studio .art-studio-result{bottom:72px!important;max-height:18vh!important}
+  .workspace.art-studio #workspaceText{top:34px!important}
+}
+@media(max-height:430px) and (orientation:landscape){
+  .workspace.art-studio #workspaceText{display:none!important}
+  .workspace.art-studio .art-studio-controls{width:min(680px,82vw)!important}
+  .workspace.art-studio .art-studio-controls textarea{min-height:34px!important;max-height:46px!important}
+}
