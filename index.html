@@ -1197,6 +1197,25 @@ main{top:var(--header-h)!important}
 </style>
 
   <link rel="stylesheet" href="./effects.css">
+<style>
+/* Responsive animation studio artwork */
+.workspace.art-studio{display:none;align-items:stretch;justify-content:flex-start;gap:0;padding:0;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#25105a 0%,#08051c 72%)}
+.workspace.art-studio.open{display:flex}
+.workspace.art-studio #workspaceTitle,.workspace.art-studio #workspaceText{position:absolute;z-index:3;top:10px;left:12px;right:110px;margin:0;text-align:center;text-shadow:0 2px 12px #08051c}
+.workspace.art-studio #workspaceTitle{font-size:clamp(16px,3vw,26px)}
+.workspace.art-studio #workspaceText{top:46px;font-size:clamp(10px,1.8vw,14px)}
+.art-studio-scene{position:absolute;inset:0 0 112px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.art-studio-scene img{display:block;width:100%;height:100%;object-fit:contain;object-position:center center;filter:drop-shadow(0 0 18px rgba(89,190,255,.2))}
+.art-studio-controls{position:absolute;z-index:5;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,94vw);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;padding:10px;border:1px solid rgba(133,222,255,.8);border-radius:20px;background:linear-gradient(135deg,rgba(8,12,42,.92),rgba(53,15,91,.88));box-shadow:0 0 22px rgba(89,160,255,.4),inset 0 0 16px rgba(178,93,255,.18);backdrop-filter:blur(12px)}
+.art-studio-controls textarea{width:100%;min-width:0;min-height:48px;max-height:100px;resize:vertical;padding:12px 14px;border:1px solid rgba(134,211,255,.65);border-radius:14px;background:rgba(6,13,39,.88);color:#fff;font:inherit;line-height:1.6}
+.art-studio-controls button{min-height:48px;padding:10px 14px;border:1px solid rgba(160,220,255,.8);border-radius:14px;color:#fff;font:inherit;background:linear-gradient(145deg,rgba(45,133,220,.9),rgba(117,43,188,.95));box-shadow:0 0 12px rgba(99,165,255,.35);cursor:pointer;white-space:nowrap}
+.art-studio-controls button:disabled{opacity:.55;cursor:wait}
+.art-studio-result{position:absolute;z-index:4;left:50%;bottom:100px;transform:translateX(-50%);width:min(680px,92vw);max-height:32vh;overflow:auto;text-align:center;color:#fff;text-shadow:0 1px 5px #08051c;white-space:pre-wrap}
+.workspace.art-studio .back{position:absolute;z-index:8;top:max(10px,env(safe-area-inset-top));right:12px;margin:0;padding:10px 16px;border:1px solid rgba(174,225,255,.9);border-radius:18px;background:linear-gradient(145deg,rgba(77,179,255,.55),rgba(114,45,190,.72));box-shadow:0 0 18px #65caff,inset 0 0 12px rgba(255,255,255,.25)}
+@media (orientation:portrait){.art-studio-scene{inset:78px 0 126px}.art-studio-controls{grid-template-columns:minmax(0,1fr) auto;bottom:max(8px,env(safe-area-inset-bottom));gap:6px;padding:8px}.art-studio-controls textarea{grid-column:1/-1;min-height:50px}.art-studio-controls button{min-height:42px;padding:8px 12px}.art-studio-result{bottom:116px;max-height:24vh}.workspace.art-studio #workspaceTitle{top:10px}.workspace.art-studio #workspaceText{top:38px}}
+@media (orientation:landscape){.art-studio-scene{inset:0 0 92px}.art-studio-controls{width:min(720px,88vw);bottom:max(6px,env(safe-area-inset-bottom));padding:7px}.art-studio-controls textarea{min-height:44px;max-height:72px}.art-studio-controls button{min-height:44px;padding:8px 12px}.art-studio-result{bottom:86px;max-height:22vh}.workspace.art-studio #workspaceTitle{top:6px}.workspace.art-studio #workspaceText{top:34px}}
+@media (max-height:430px) and (orientation:landscape){.art-studio-scene{inset:0 0 78px}.art-studio-controls{width:min(680px,82vw);padding:5px}.art-studio-controls textarea{min-height:38px;max-height:54px;padding:7px 10px}.art-studio-controls button{min-height:38px;padding:6px 10px}.art-studio-result{bottom:72px}.workspace.art-studio #workspaceTitle{font-size:15px}.workspace.art-studio #workspaceText{display:none}}
+</style>
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
@@ -1456,7 +1475,21 @@ function openWorkspace(key) {
         `).join('')}
       </div>`;
 
-  } else if (['art','video','music','chat','doctor','nurse'].includes(key)) {
+  } else if (key === 'art') {
+    content.innerHTML = `
+      <div class="art-studio-scene" aria-label="پیش‌نمایش استودیوی ساخت انیمیشن">
+        <img src="./gallery/واجهة%20استوديو%20آرش%20السحرية%20للرسوم%20المتحركة.png" alt="استودیوی فانتزی ساخت انیمیشن و کارتون" loading="eager" decoding="async">
+      </div>
+      <div class="art-studio-result" id="workspaceResult" aria-live="polite"></div>
+      <div class="art-studio-controls">
+        <textarea id="workspacePrompt" rows="2" placeholder="داستان یا صحنه انیمیشن را توصیف کن..." aria-label="توضیح داستان انیمیشن"></textarea>
+        <button type="button" class="art-mic" aria-label="استفاده از میکروفون" title="میکروفون" onclick="document.getElementById('mic')?.click()">🎙️</button>
+        <button type="button" id="workspaceRun">ساخت تصویر</button>
+      </div>
+    `;
+    document.getElementById('workspaceRun').addEventListener('click', () => runWorkspaceTool('art'));
+
+  } else if (['video','music','chat','doctor','nurse'].includes(key)) {
     const placeholders = {
       art: 'توضیح تصویر یا صحنه انیمیشنی دلخواهت را بنویس...',
       video: 'ایده و جزئیات فیلم موردنظر را بنویس...',
@@ -1487,11 +1520,12 @@ function openWorkspace(key) {
     content.innerHTML = '<p>این بخش هنوز فعال نشده است.</p>';
   }
 
+  document.getElementById('workspace').classList.toggle('art-studio', key === 'art');
   document.getElementById('workspace').classList.add('open');
   document.body.classList.add('workspace-active');
  }
  
-function closeWorkspace(){document.getElementById('workspace').classList.remove('open');document.body.classList.remove('workspace-active')}
+function closeWorkspace(){document.getElementById('workspace').classList.remove('open','art-studio');document.body.classList.remove('workspace-active')}
 function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
