@@ -1528,6 +1528,17 @@ function openWorkspace(key) {
         <div id="workspaceResult" class="art-studio-result" aria-live="polite"></div>
         <div class="art-selected-character" id="artSelectedCharacter">شخصیت انتخاب‌شده: ۱</div>
       </div>`;
+    // اندازه واقعی تصویر را بخوان تا صفحه لاستیکی در هر دو جهت دقیقاً روی طرح بنشیند.
+    const studioArtwork=document.querySelector('.artwork-base');
+    const fitStudioArtwork=()=>{
+      if(!studioArtwork?.naturalWidth||!studioArtwork?.naturalHeight)return;
+      const ratio=studioArtwork.naturalWidth/studioArtwork.naturalHeight;
+      document.documentElement.style.setProperty('--art-studio-ratio',String(ratio));
+    };
+    if(studioArtwork){
+      if(studioArtwork.complete)fitStudioArtwork();
+      else studioArtwork.addEventListener('load',fitStudioArtwork,{once:true});
+    }
     document.querySelectorAll('.art-character-hit').forEach((button,i)=>button.addEventListener('click',()=>{
       document.querySelectorAll('.art-character-hit').forEach(x=>x.classList.remove('selected'));
       button.classList.add('selected');
@@ -2001,5 +2012,48 @@ async function toggleMusic(){
 }
 .arash-chatbar .chat-input,.arash-chatbar .chat-mic,.arash-chatbar .chat-send{pointer-events:auto!important;touch-action:manipulation!important}
 </style>
-\n</body>
+\n
+<style id="arash-art-studio-responsive-overlay">
+/* The selected gallery artwork is the visual keypad; the live controls sit on its exact canvas. */
+#workspace.art-studio{padding:0!important;overflow:hidden!important;align-items:center!important;justify-content:center!important}
+#workspace.art-studio>#workspaceContent{
+  position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  max-width:100vw!important;max-height:100dvh!important;min-height:0!important;
+  margin:0!important;padding:0!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;overflow:hidden!important;
+}
+#workspace.art-studio .artwork-stage{
+  position:relative!important;flex:none!important;
+  width:min(100vw,calc(100dvh * var(--art-studio-ratio,.5)))!important;
+  height:min(100dvh,calc(100vw / var(--art-studio-ratio,.5)))!important;
+  aspect-ratio:var(--art-studio-ratio,.5)!important;
+  max-width:100vw!important;max-height:100dvh!important;
+  overflow:hidden!important;background:transparent!important;
+}
+#workspace.art-studio .artwork-base{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:fill!important;display:block!important;pointer-events:none!important;
+}
+#workspace.art-studio .art-hotspot{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+#workspace.art-studio .art-prompt{font-size:clamp(10px,2.1vw,16px)!important;line-height:1.35!important}
+#workspace.art-studio .art-character-hit:focus-visible,
+#workspace.art-studio .art-home:focus-visible,
+#workspace.art-studio .art-magic-hit:focus-visible,
+#workspace.art-studio .art-send-hit:focus-visible,
+#workspace.art-studio .art-upload-hit:focus-visible,
+#workspace.art-studio .art-video-hit:focus-visible,
+#workspace.art-studio .art-music-hit:focus-visible,
+#workspace.art-studio #studioMic:focus-visible{
+  outline:2px solid rgba(255,255,255,.9)!important;outline-offset:-3px!important;
+}
+#workspace.art-studio .art-studio-result{pointer-events:auto!important}
+@media (orientation:landscape){
+  #workspace.art-studio .artwork-stage{max-height:100dvh!important}
+}
+@media (orientation:portrait){
+  #workspace.art-studio .artwork-stage{max-height:100dvh!important}
+}
+</style>
+
+</body>
 </html>
