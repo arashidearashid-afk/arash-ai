@@ -2411,5 +2411,143 @@ html,body{overflow-x:hidden}
 #workspace.art-studio #studioLayoutPanel[hidden]{display:none!important;pointer-events:none!important}
 #workspace.art-studio .layout-resize-handle{pointer-events:auto!important;touch-action:none!important}
 </style>
+
+<style id="arash-theme-manager-style">
+#arashThemeOpen{position:fixed;right:12px;top:calc(var(--header-h,72px) + 10px);z-index:45;border:1px solid #8ceaff;border-radius:14px;padding:9px 13px;background:linear-gradient(135deg,#402078,#075b82);color:#fff;font-weight:800;box-shadow:0 0 12px #7c4cff;cursor:pointer}
+#arashThemePanel{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(3,3,18,.82);backdrop-filter:blur(8px)}
+#arashThemePanel.open{display:flex}
+#arashThemePanel .theme-card{width:min(560px,96vw);max-height:92dvh;overflow:auto;padding:18px;border:1px solid #68dfff;border-radius:20px;background:linear-gradient(145deg,#17103b,#071e35);color:#fff;box-shadow:0 0 28px rgba(76,190,255,.35)}
+#arashThemePanel h2{margin:0 0 8px;text-align:center;color:#c9f5ff}
+#arashThemePanel p{margin:6px 0 12px;text-align:center;font-size:12px;line-height:1.8;color:#d9d2ff}
+#arashThemePanel input[type=text],#arashThemePanel select{width:100%;padding:11px;border:1px solid #8065d9;border-radius:10px;background:#0b1533;color:white;font:inherit}
+#arashThemePanel .theme-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#arashThemePanel .theme-file{display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid rgba(115,210,255,.35);border-radius:12px;background:rgba(255,255,255,.04);font-size:12px}
+#arashThemePanel input[type=file]{width:100%;font-size:11px;color:#dcecff}
+#arashThemePanel .theme-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#arashThemePanel button{flex:1 1 105px;min-height:40px;padding:9px;border:1px solid #75dfff;border-radius:10px;background:linear-gradient(135deg,#175b9d,#5735a0);color:#fff;font:inherit;font-weight:bold}
+#arashThemePanel button.theme-close{background:#38264c;border-color:#9c85ae}
+#arashThemePanel .theme-status{min-height:24px;margin-top:8px;color:#9ff5ff;text-align:center;font-size:12px;line-height:1.7}
+#arashThemePanel .theme-meter{height:8px;margin:7px 0;border-radius:20px;background:#202747;overflow:hidden}
+#arashThemePanel .theme-meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#28d8ff,#bd55ff)}
+@media(max-width:420px){#arashThemePanel .theme-files{grid-template-columns:1fr}#arashThemeOpen{right:7px;padding:7px 9px;font-size:11px}}
+</style>
+<button id="arashThemeOpen" type="button" aria-label="مدیریت پوسته‌ها">🎨 پوسته‌ها</button>
+<div id="arashThemePanel" role="dialog" aria-modal="true" aria-label="مدیریت پوسته‌های ARASH AI">
+ <div class="theme-card">
+  <h2>مدیریت پوسته‌های ARASH AI</h2>
+  <p>عکس‌ها فقط روی همین گوشی و همین مرورگر ذخیره می‌شوند. هر عکس حداکثر ۲ مگابایت و مجموع هر پوسته حداکثر ۱۰ مگابایت است.</p>
+  <input id="arashThemeName" type="text" maxlength="32" placeholder="نام پوسته؛ مثلاً کهکشانی آبی">
+  <div class="theme-files">
+   <label class="theme-file">پس‌زمینه سایت<input type="file" accept="image/*" data-theme-file="background"></label>
+   <label class="theme-file">قاب گفتگو<input type="file" accept="image/*" data-theme-file="chat"></label>
+   <label class="theme-file">تصویر میکروفن<input type="file" accept="image/*" data-theme-file="mic"></label>
+   <label class="theme-file">موج صدا<input type="file" accept="image/*" data-theme-file="wave"></label>
+  </div>
+  <label for="arashThemeSelect" style="display:block;margin:8px 0">پوسته‌های ذخیره‌شده</label>
+  <select id="arashThemeSelect"><option value="">هنوز پوسته‌ای ذخیره نشده</option></select>
+  <div class="theme-actions">
+   <button id="arashThemeSave" type="button">ذخیره پوسته</button>
+   <button id="arashThemeApply" type="button">اعمال پوسته انتخابی</button>
+   <button id="arashThemeDelete" type="button">حذف پوسته</button>
+   <button id="arashThemeClose" class="theme-close" type="button">بستن</button>
+  </div>
+  <div id="arashThemeUsage" class="theme-status">در حال بررسی حافظه...</div>
+  <div class="theme-meter"><span id="arashThemeMeter"></span></div>
+  <div id="arashThemeStatus" class="theme-status" aria-live="polite"></div>
+ </div>
+</div>
+<script id="arash-local-theme-manager">
+(()=>{
+ const DB_NAME='arash-ai-local-themes', STORE='themes', MAX_FILE=2*1024*1024, MAX_THEME=10*1024*1024;
+ const panel=document.getElementById('arashThemePanel'), status=document.getElementById('arashThemeStatus');
+ const select=document.getElementById('arashThemeSelect'), nameInput=document.getElementById('arashThemeName');
+ const chosen={}, objectUrls=[];
+ const say=t=>{status.textContent=t};
+ function openDB(){return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'name'})};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ })}
+ async function dbAction(mode,fn){const db=await openDB();return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,mode),store=tx.objectStore(STORE);let result;
+  try{result=fn(store)}catch(e){db.close();reject(e);return}
+  tx.oncomplete=()=>{db.close();resolve(result&&result.result!==undefined?result.result:result)};
+  tx.onerror=()=>{db.close();reject(tx.error)};
+ })}
+ async function allThemes(){const db=await openDB();return new Promise((resolve,reject)=>{
+  const req=db.transaction(STORE,'readonly').objectStore(STORE).getAll();
+  req.onsuccess=()=>{db.close();resolve(req.result||[])};req.onerror=()=>{db.close();reject(req.error)};
+ })}
+ function bytesOf(theme){return Object.values(theme.images||{}).reduce((n,b)=>n+(b?.size||0),0)}
+ function pretty(n){return n<1024*1024?(n/1024).toFixed(0)+' کیلوبایت':(n/1024/1024).toFixed(2)+' مگابایت'}
+ async function refresh(){
+  try{
+   const themes=await allThemes(),current=select.value;
+   select.innerHTML='';
+   if(!themes.length)select.add(new Option('هنوز پوسته‌ای ذخیره نشده',''));
+   themes.sort((a,b)=>a.name.localeCompare(b.name,'fa')).forEach(t=>select.add(new Option(t.name,t.name)));
+   if(themes.some(t=>t.name===current))select.value=current;
+   const total=themes.reduce((n,t)=>n+bytesOf(t),0);
+   document.getElementById('arashThemeUsage').textContent='فضای پوسته‌ها: '+pretty(total)+' · '+themes.length+' پوسته';
+   document.getElementById('arashThemeMeter').style.width=Math.min(100,total/(50*1024*1024)*100)+'%';
+  }catch(e){document.getElementById('arashThemeUsage').textContent='خواندن حافظه ناموفق بود: '+e.message}
+ }
+ function revokeUrls(){while(objectUrls.length)URL.revokeObjectURL(objectUrls.pop())}
+ function setImage(el,blob){if(!blob)return;const url=URL.createObjectURL(blob);objectUrls.push(url);el.src=url}
+ async function applyTheme(theme){
+  revokeUrls();
+  if(theme.images.background){const url=URL.createObjectURL(theme.images.background);objectUrls.push(url);document.body.style.backgroundImage='url("'+url+'")';document.body.style.backgroundSize='cover';document.body.style.backgroundPosition='center';document.body.style.backgroundRepeat='no-repeat';document.body.style.backgroundAttachment='fixed'}
+  if(theme.images.chat){const el=document.querySelector('.chat-frame-art');if(el)setImage(el,theme.images.chat)}
+  if(theme.images.mic){const el=document.getElementById('mic');if(el){const url=URL.createObjectURL(theme.images.mic);objectUrls.push(url);el.style.backgroundImage='url("'+url+'")';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.style.backgroundSize='contain'}}
+  if(theme.images.wave){const el=document.getElementById('wave');if(el){const url=URL.createObjectURL(theme.images.wave);objectUrls.push(url);el.style.backgroundImage='url("'+url+'")';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.style.backgroundSize='contain'}}
+  say('پوسته «'+theme.name+'» اعمال شد.');
+ }
+ document.getElementById('arashThemeOpen').addEventListener('click',()=>{panel.classList.add('open');refresh()});
+ document.getElementById('arashThemeClose').addEventListener('click',()=>panel.classList.remove('open'));
+ panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open')});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('open')});
+ document.querySelectorAll('[data-theme-file]').forEach(input=>input.addEventListener('change',()=>{
+  const key=input.dataset.themeFile,file=input.files?.[0];if(!file){delete chosen[key];return}
+  if(!file.type.startsWith('image/')){input.value='';say('فقط فایل تصویری انتخاب کن.');return}
+  if(file.size>MAX_FILE){input.value='حجم هر عکس باید حداکثر ۲ مگابایت باشد.');return}
+  chosen[key]=file;say('تصویر '+input.closest('label').childNodes[0].textContent.trim()+' انتخاب شد.');
+ }));
+ document.getElementById('arashThemeSave').addEventListener('click',async()=>{
+  const name=nameInput.value.trim();if(!name){say('اول برای پوسته یک نام بنویس.');return}
+  try{
+   const themes=await allThemes(),old=themes.find(t=>t.name===name),images={...(old?.images||{})};
+   Object.assign(images,chosen);
+   const size=Object.values(images).reduce((n,b)=>n+(b?.size||0),0);
+   if(size>MAX_THEME){say('حجم این پوسته از ۱۰ مگابایت بیشتر می‌شود. عکس‌ها را کم‌حجم‌تر کن.');return}
+   if(!Object.keys(images).length){say('حداقل یک عکس انتخاب کن.');return}
+   await dbAction('readwrite',store=>store.put({name,images,updatedAt:Date.now()}));
+   Object.keys(chosen).forEach(k=>delete chosen[k]);
+   document.querySelectorAll('[data-theme-file]').forEach(i=>i.value='');
+   await refresh();select.value=name;say('پوسته ذخیره شد؛ روی همین گوشی باقی می‌ماند.');
+  }catch(e){say('ذخیره انجام نشد: '+e.message)}
+ });
+ document.getElementById('arashThemeApply').addEventListener('click',async()=>{
+  if(!select.value){say('اول یک پوسته انتخاب کن.');return}
+  try{const theme=(await allThemes()).find(t=>t.name===select.value);if(theme)await applyTheme(theme)}catch(e){say('اعمال پوسته ناموفق بود: '+e.message)}
+ });
+ document.getElementById('arashThemeDelete').addEventListener('click',async()=>{
+  if(!select.value){say('پوسته‌ای برای حذف انتخاب نشده.');return}
+  const name=select.value;
+  try{await dbAction('readwrite',store=>store.delete(name));await refresh();say('پوسته «'+name+'» حذف شد.')}
+  catch(e){say('حذف انجام نشد: '+e.message)}
+ });
+ (async()=>{
+  try{
+   await refresh();
+   const saved=localStorage.getItem('arash-ai-active-theme');
+   if(saved){const theme=(await allThemes()).find(t=>t.name===saved);if(theme)await applyTheme(theme)}
+  }catch(e){say('مرورگر از ذخیره‌سازی محلی پشتیبانی نمی‌کند یا دسترسی مسدود است.')}
+ })();
+ const originalApply=applyTheme;
+ document.getElementById('arashThemeApply').addEventListener('click',()=>{if(select.value)localStorage.setItem('arash-ai-active-theme',select.value)});
+ window.addEventListener('beforeunload',revokeUrls);
+})();
+</script>
+
 </body>
 </html>
