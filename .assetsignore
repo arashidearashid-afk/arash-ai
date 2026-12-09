@@ -13,3 +13,7 @@ app.js
 *.lock
 .gitignore
 .assetsignore
+
+# Do not upload the Git repository database as public assets
+**/.git
+**/.git/**
