@@ -1592,11 +1592,11 @@ document.getElementById('chatInput')?.addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}
 });
 
-async function requestARASH(action, prompt, targetLanguage=''){
+async function requestARASH(action, prompt, targetLanguage='', extra={}){
  const response=await fetch('https://arash-ai-api.arashidearashid.workers.dev/api',{
   method:'POST',
   headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({action,prompt,targetLanguage})
+  body:JSON.stringify({action,prompt,targetLanguage,...extra})
  });
  let data;
  try{data=await response.json()}catch(_){throw new Error('پاسخ سرور قابل خواندن نیست.')}
@@ -1617,7 +1617,25 @@ async function runWorkspaceTool(key){
    action='image';
    promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
   } else if(key==='video'){
-   promptToSend='تو دستیار تولید فیلم ARASH AI هستی. برای ایده زیر یک بسته کامل پیش‌تولید فیلم به فارسی بساز: عنوان، خلاصه داستان، فیلمنامه کوتاه صحنه‌به‌صحنه، توصیف نما و حرکت دوربین، نور و صدا، و پرامپت تصویری هر صحنه. ادعا نکن فایل ویدئویی ساخته‌ای؛ خروجی باید متن آماده تولید باشد. ایده: '+prompt;
+   const created=await requestARASH('video-generate',prompt,'',{seconds:'5',aspectRatio:'16:9'});
+   if(!created.videoId)throw new Error('سرویس شناسه ویدئو برنگرداند.');
+   if(output)output.textContent='درخواست ثبت شد؛ در صف ساخت ویدئو هستیم...';
+   let finished=null;
+   for(let attempt=0;attempt<50;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,6000));
+    const status=await requestARASH('video-status','', '',{videoId:created.videoId});
+    if(output)output.textContent='در حال ساخت ویدئو... '+Math.max(0,Math.min(100,status.progress||0))+'٪';
+    if(status.status==='completed'&&status.videoUrl){finished=status;break}
+    if(status.status==='failed')throw new Error(status.error||'ساخت ویدئو ناموفق بود.');
+   }
+   if(!finished)throw new Error('ساخت ویدئو هنوز تمام نشده است. بعداً دوباره امتحان کن.');
+   output.textContent='';
+   const video=document.createElement('video');video.src=finished.videoUrl;video.controls=true;video.playsInline=true;
+   video.style.cssText='display:block;width:min(720px,90vw);max-height:42vh;margin:12px auto;border-radius:14px;background:#000';
+   output.appendChild(video);
+   const link=document.createElement('a');link.href=finished.videoUrl;link.target='_blank';link.rel='noopener';link.textContent='باز کردن یا ذخیره ویدئو';
+   link.style.cssText='display:block;color:#9feaff;margin:10px auto;text-decoration:underline';output.appendChild(link);
+   return;
   } else if(key==='music'){
    promptToSend='تو دستیار آهنگسازی ARASH AI هستی. برای درخواست زیر یک طرح موسیقی کامل به فارسی آماده کن: سبک و حال‌وهوا، تمپو، سازها، ساختار قطعه، آکوردهای پیشنهادی، ملودی توصیفی و در صورت درخواست متن ترانه原创. ادعا نکن فایل صوتی ساخته‌ای؛ خروجی باید طرح قابل استفاده برای تولید موسیقی باشد. درخواست: '+prompt;
   } else if(key==='chat'){
