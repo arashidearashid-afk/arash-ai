@@ -1524,6 +1524,12 @@ function openWorkspace(key) {
             <button type="button" data-layout-target="mic">میکروفون</button>
             <button type="button" data-layout-target="wave">موج صدا</button>
           </div>
+          <div class="studio-layout-directions" aria-label="حرکت قاب">
+            <button type="button" data-layout-move="up">↑</button>
+            <button type="button" data-layout-move="left">←</button>
+            <button type="button" data-layout-move="down">↓</button>
+            <button type="button" data-layout-move="right">→</button>
+          </div>
           <div class="studio-layout-actions">
             <button type="button" id="studioLayoutSave">ذخیره</button>
             <button type="button" id="studioLayoutReset">بازنشانی</button>
@@ -1622,14 +1628,25 @@ function openWorkspace(key) {
           applyBox(activeKey,next);
         };
         const end=()=>{
-          el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);
+          window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
         };
-        el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+        window.addEventListener('pointermove',move,{passive:false});
+        window.addEventListener('pointerup',end,{once:true});
+        window.addEventListener('pointercancel',end,{once:true});
       };
       Object.entries(targets).forEach(([key,el])=>{
         if(!el)return;
         el.addEventListener('pointerdown',e=>{if(editMode){e.stopPropagation();setSelected(key);startPointer(e,false);}});
       });
+      panel.querySelectorAll('[data-layout-move]').forEach(b=>b.addEventListener('click',()=>{
+        const el=targets[activeKey],parent=parentFor(activeKey);if(!el)return;
+        const box=readBox(el,parent),step=1.5,dir=b.dataset.layoutMove;
+        if(dir==='up')box.top=Math.max(0,box.top-step);
+        if(dir==='down')box.top=Math.min(100-box.height,box.top+step);
+        if(dir==='left')box.left=Math.max(0,box.left-step);
+        if(dir==='right')box.left=Math.min(100-box.width,box.left+step);
+        applyBox(activeKey,box);
+      }));
       panel.querySelectorAll('[data-layout-target]').forEach(b=>b.addEventListener('click',()=>setSelected(b.dataset.layoutTarget)));
       const close=()=>{editMode=false;panel.hidden=true;toggle.textContent='⚙';Object.values(targets).forEach(el=>{el?.classList.remove('layout-selected');el?.querySelector('.layout-resize-handle')?.remove();});};
       toggle.addEventListener('click',()=>{
@@ -2344,6 +2361,16 @@ html,body{overflow-x:hidden}
 #workspace.art-studio .layout-resize-left{left:-9px!important;right:auto!important;bottom:auto!important}
 #workspace.art-studio .layout-resize-right{right:-9px!important;left:auto!important;bottom:auto!important}
 #workspace.art-studio .layout-resize-left:after,#workspace.art-studio .layout-resize-right:after{content:"↔";position:absolute;left:1px;top:11px;color:white;font-size:12px}
+</style>
+
+
+<style id="arash-layout-four-way-controls">
+#studioLayoutPanel .studio-layout-directions{display:grid;grid-template-columns:repeat(3,38px);justify-content:center;gap:5px;margin:9px auto}
+#studioLayoutPanel [data-layout-move]{width:38px;height:34px;padding:0!important;font-size:19px!important;touch-action:manipulation}
+#studioLayoutPanel [data-layout-move="up"]{grid-column:2}
+#studioLayoutPanel [data-layout-move="left"]{grid-column:1;grid-row:2}
+#studioLayoutPanel [data-layout-move="down"]{grid-column:2;grid-row:2}
+#studioLayoutPanel [data-layout-move="right"]{grid-column:3;grid-row:2}
 </style>
 
 </body>
