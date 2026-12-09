@@ -1618,7 +1618,7 @@ function openWorkspace(key) {
       };
       Object.entries(targets).forEach(([key,el])=>{
         if(!el)return;
-        el.addEventListener('pointerdown',e=>{if(editMode){setSelected(key);startPointer(e,false);}});
+        el.addEventListener('pointerdown',e=>{if(editMode){e.stopPropagation();setSelected(key);startPointer(e,false);}});
       });
       panel.querySelectorAll('[data-layout-target]').forEach(b=>b.addEventListener('click',()=>setSelected(b.dataset.layoutTarget)));
       const close=()=>{editMode=false;panel.hidden=true;toggle.textContent='⚙';Object.values(targets).forEach(el=>{el?.classList.remove('layout-selected');el?.querySelector('.layout-resize-handle')?.remove();});};
