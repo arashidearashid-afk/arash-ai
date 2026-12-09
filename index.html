@@ -2118,5 +2118,27 @@ html,body{overflow-x:hidden}
 }
 </style>
 
+
+<style id="arash-studio-no-overlay-text">
+/* Keep the artwork visually clean: no extra captions or status labels over it. */
+#workspace.art-studio .art-selected-character,
+#workspace.art-studio .art-studio-result{
+  font-size:0!important;line-height:0!important;color:transparent!important;
+  text-shadow:none!important;
+}
+#workspace.art-studio .art-prompt::placeholder{
+  color:transparent!important;opacity:0!important;
+}
+#workspace.art-studio .art-prompt{
+  color:#fff!important;text-shadow:none!important;
+}
+#workspace.art-studio #studioMicStatus,
+#workspace.art-studio .art-caption,
+#workspace.art-studio .art-label,
+#workspace.art-studio .art-status{
+  display:none!important;
+}
+</style>
+
 </body>
 </html>
