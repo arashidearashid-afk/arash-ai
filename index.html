@@ -1667,7 +1667,7 @@ async function sendChat(){
  // Route explicit creation requests from the main chat bar to the real tool.
  // Ordinary questions remain in chat; image/video requests must not be sent
  // to the language model, which can only describe the requested media.
- const wantsCreate=/(بساز|بسازید|تولید\s*کن|ایجاد\s*کن|درست\s*کن|طراحی\s*کن|خلق\s*کن|generate|create|make)\b?/i.test(value);
+ const wantsCreate=/(بساز|بسازید|تولید\s*کن|ایجاد\s*کن|درست\s*کن|طراحی\s*کن|خلق\s*کن|generate|create|make)/i.test(value);
  let target='chat';
  if(wantsCreate && /(فیلم|ویدئو|ویدیو|کلیپ|انیمیشن)/i.test(value)){
   target='video';
