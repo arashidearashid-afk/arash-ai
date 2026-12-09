@@ -1663,10 +1663,21 @@ async function sendChat(){
  const input=document.getElementById('chatInput');
  const value=input?.value.trim();if(!value)return;
  input.value='';
- openWorkspace('chat');
+
+ // Route explicit creation requests from the main chat bar to the real tool.
+ // Ordinary questions remain in chat; image/video requests must not be sent
+ // to the language model, which can only describe the requested media.
+ const wantsCreate=/(بساز|بسازید|تولید\s*کن|ایجاد\s*کن|درست\s*کن|طراحی\s*کن|خلق\s*کن|generate|create|make)\b?/i.test(value);
+ let target='chat';
+ if(wantsCreate && /(فیلم|ویدئو|ویدیو|کلیپ|انیمیشن)/i.test(value)){
+  target='video';
+ }else if(wantsCreate && /(عکس|تصویر|پوستر|نقاشی)/i.test(value)){
+  target='art';
+ }
+ openWorkspace(target);
  const prompt=document.getElementById('workspacePrompt');
  if(prompt)prompt.value=value;
- await runWorkspaceTool('chat');
+ await runWorkspaceTool(target);
 }
 let musicOn=false,audioCtx=null,musicMaster=null,musicOscillators=[],musicTimer=null,chordStep=0;
 const ambientChords=[[220,261.63,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,311.13]];
