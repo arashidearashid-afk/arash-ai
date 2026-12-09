@@ -14,7 +14,7 @@ const state = {
   uploadedCharacter: null
 };
 
-const API_URL = "/api";
+const API_URL = "https://arash-ai-api.arashidearashid.workers.dev/api";
 
 /* ---------- Navigation ---------- */
 
