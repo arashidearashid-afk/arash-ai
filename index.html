@@ -1515,6 +1515,22 @@ function openWorkspace(key) {
       <div class="artwork-stage" id="artworkStage" dir="rtl">
         <img class="artwork-base" src="./gallery/واجهة استوديو آرش السحرية للرسوم المتحركة.png" alt="استودیوی جادویی ARASH AI">
         <button class="art-hotspot art-home" type="button" aria-label="بازگشت به صفحه اصلی"></button>
+        <button type="button" id="studioLayoutToggle" aria-label="تنظیم جای قاب‌ها" title="تنظیم جای قاب‌ها">⚙</button>
+        <div id="studioLayoutPanel" hidden dir="rtl">
+          <div class="studio-layout-head">تنظیم قاب‌ها</div>
+          <div class="studio-layout-items">
+            <button type="button" data-layout-target="prompt">کادر گفتگو</button>
+            <button type="button" data-layout-target="characters">قاب شخصیت‌ها</button>
+            <button type="button" data-layout-target="mic">میکروفون</button>
+            <button type="button" data-layout-target="wave">موج صدا</button>
+          </div>
+          <div class="studio-layout-actions">
+            <button type="button" id="studioLayoutSave">ذخیره</button>
+            <button type="button" id="studioLayoutReset">بازنشانی</button>
+            <button type="button" id="studioLayoutClose">پایان</button>
+          </div>
+          <div class="studio-layout-hint">قاب را با انگشت جابه‌جا کن؛ گوشه آن را برای تغییر اندازه بکش.</div>
+        </div>
         <video id="studioPreviewVideo" class="art-video-preview" controls playsinline hidden></video>
         <div class="art-hotspot art-characters" aria-label="انتخاب شخصیت">${picks.map((src,i)=>`<button type="button" class="art-character-hit" data-character-src="${src}" aria-label="انتخاب شخصیت ${i+1}"></button>`).join('')}</div>
         <div class="art-hotspot art-mic-zone"><div class="art-live-wave" id="studioWave" aria-hidden="true">${Array.from({length:32},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><button type="button" id="studioMic" aria-label="ضبط داستان"></button></div>
@@ -1539,6 +1555,87 @@ function openWorkspace(key) {
       if(studioArtwork.complete)fitStudioArtwork();
       else studioArtwork.addEventListener('load',fitStudioArtwork,{once:true});
     }
+    // Touch layout editor: drag and resize overlays, then persist percentages in this browser.
+    (function setupStudioLayoutEditor(){
+      const stage=document.getElementById('artworkStage');
+      const toggle=document.getElementById('studioLayoutToggle');
+      const panel=document.getElementById('studioLayoutPanel');
+      if(!stage||!toggle||!panel)return;
+      const storageKey='arash_art_studio_layout_v1';
+      const targets={
+        prompt:document.getElementById('workspacePrompt'),
+        characters:stage.querySelector('.art-characters'),
+        mic:stage.querySelector('.art-mic-zone'),
+        wave:stage.querySelector('.art-live-wave')
+      };
+      let activeKey='prompt', editMode=false, saved={};
+      const readBox=(el,parent)=>{
+        const r=el.getBoundingClientRect(),p=parent.getBoundingClientRect();
+        return {left:(r.left-p.left)/p.width*100,top:(r.top-p.top)/p.height*100,width:r.width/p.width*100,height:r.height/p.height*100};
+      };
+      const applyBox=(key,box)=>{
+        const el=targets[key]; if(!el||!box)return;
+        el.style.left=box.left+'%';el.style.top=box.top+'%';
+        el.style.width=box.width+'%';el.style.height=box.height+'%';
+        el.style.right='auto';el.style.bottom='auto';
+        if(key==='wave'){el.style.inset='auto';el.style.transform='none';}
+        if(key==='mic'){el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='center';}
+      };
+      try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch(_){saved={};}
+      requestAnimationFrame(()=>Object.keys(targets).forEach(key=>{
+        const parent=key==='wave'?targets.mic:stage;
+        if(saved[key])applyBox(key,saved[key]);
+      }));
+      const setSelected=key=>{
+        activeKey=key;
+        Object.entries(targets).forEach(([name,el])=>el?.classList.toggle('layout-selected',editMode&&name===key));
+        panel.querySelectorAll('[data-layout-target]').forEach(b=>b.classList.toggle('active',b.dataset.layoutTarget===key));
+        targets[key]?.querySelector('.layout-resize-handle')?.remove();
+        if(editMode&&targets[key]){
+          const h=document.createElement('span');h.className='layout-resize-handle';h.setAttribute('aria-label','تغییر اندازه');
+          targets[key].appendChild(h);
+          h.addEventListener('pointerdown',e=>startPointer(e,true));
+        }
+      };
+      const parentFor=key=>key==='wave'?targets.mic:stage;
+      const startPointer=(e,resize=false)=>{
+        if(!editMode)return;
+        e.preventDefault();e.stopPropagation();
+        const el=targets[activeKey],parent=parentFor(activeKey);if(!el||!parent)return;
+        const p=parent.getBoundingClientRect(),box=readBox(el,parent);
+        const sx=e.clientX,sy=e.clientY;
+        el.setPointerCapture?.(e.pointerId);
+        const move=ev=>{
+          const dx=(ev.clientX-sx)/p.width*100,dy=(ev.clientY-sy)/p.height*100;
+          const next=resize?{...box,width:Math.max(5,box.width+dx),height:Math.max(3,box.height+dy)}:
+            {...box,left:Math.min(100-box.width,Math.max(0,box.left+dx)),top:Math.min(100-box.height,Math.max(0,box.top+dy))};
+          applyBox(activeKey,next);
+        };
+        const end=()=>{
+          el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);
+        };
+        el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+      };
+      Object.entries(targets).forEach(([key,el])=>{
+        if(!el)return;
+        el.addEventListener('pointerdown',e=>{if(editMode){setSelected(key);startPointer(e,false);}});
+      });
+      panel.querySelectorAll('[data-layout-target]').forEach(b=>b.addEventListener('click',()=>setSelected(b.dataset.layoutTarget)));
+      const close=()=>{editMode=false;panel.hidden=true;toggle.textContent='⚙';Object.values(targets).forEach(el=>{el?.classList.remove('layout-selected');el?.querySelector('.layout-resize-handle')?.remove();});};
+      toggle.addEventListener('click',()=>{
+        editMode=!editMode;panel.hidden=!editMode;toggle.textContent=editMode?'×':'⚙';
+        if(editMode)setSelected(activeKey);
+        else close();
+      });
+      document.getElementById('studioLayoutSave').addEventListener('click',()=>{
+        const result={};Object.keys(targets).forEach(key=>result[key]=readBox(targets[key],parentFor(key)));
+        try{localStorage.setItem(storageKey,JSON.stringify(result));saved=result;panel.querySelector('.studio-layout-hint').textContent='جای قاب‌ها ذخیره شد.';}catch(_){panel.querySelector('.studio-layout-hint').textContent='ذخیره در این مرورگر ممکن نشد.';}
+      });
+      document.getElementById('studioLayoutReset').addEventListener('click',()=>{
+        localStorage.removeItem(storageKey);location.reload();
+      });
+      document.getElementById('studioLayoutClose').addEventListener('click',close);
+    })();
     document.querySelectorAll('.art-character-hit').forEach((button,i)=>button.addEventListener('click',()=>{
       document.querySelectorAll('.art-character-hit').forEach(x=>x.classList.remove('selected'));
       button.classList.add('selected');
@@ -2191,6 +2288,39 @@ html,body{overflow-x:hidden}
   font-size:16px!important;z-index:20!important;
 }
 #workspace.art-studio .art-prompt::placeholder{color:transparent!important;opacity:0!important}
+</style>
+
+
+<style id="arash-touch-layout-editor">
+#workspace.art-studio #studioLayoutToggle{
+ position:absolute!important;left:3%!important;top:3%!important;z-index:80!important;
+ width:38px!important;height:38px!important;border:1px solid rgba(255,255,255,.7)!important;
+ border-radius:12px!important;background:rgba(8,10,42,.72)!important;color:white!important;
+ font-size:22px!important;touch-action:manipulation!important;
+}
+#workspace.art-studio #studioLayoutPanel{
+ position:absolute!important;left:3%!important;top:9%!important;z-index:90!important;
+ width:min(270px,78vw)!important;padding:10px!important;border:1px solid #8ceaff!important;
+ border-radius:14px!important;background:rgba(7,9,38,.96)!important;color:white!important;
+ box-shadow:0 0 16px rgba(80,190,255,.45)!important;font-size:12px!important;
+}
+#workspace.art-studio #studioLayoutPanel[hidden]{display:none!important}
+#studioLayoutPanel .studio-layout-head{font-weight:bold;margin-bottom:8px}
+#studioLayoutPanel .studio-layout-items,#studioLayoutPanel .studio-layout-actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#studioLayoutPanel button{border:1px solid rgba(150,220,255,.65);border-radius:8px;padding:7px 9px;background:#17245b;color:#fff;font:inherit}
+#studioLayoutPanel button.active{background:#5b2ca0;box-shadow:0 0 8px #74dfff}
+#studioLayoutPanel .studio-layout-hint{line-height:1.6;opacity:.85}
+#workspace.art-studio .layout-selected{
+ outline:2px dashed #fff!important;outline-offset:-2px!important;
+ background-color:rgba(80,180,255,.12)!important;touch-action:none!important;
+}
+#workspace.art-studio .layout-resize-handle{
+ position:absolute!important;right:-5px!important;bottom:-5px!important;
+ width:24px!important;height:24px!important;border:2px solid white!important;
+ border-radius:50%!important;background:#247dff!important;z-index:100!important;
+ touch-action:none!important;
+}
+#workspace.art-studio .layout-resize-handle:after{content:"↘";color:white;font-size:15px;position:absolute;left:4px;top:0}
 </style>
 
 </body>
