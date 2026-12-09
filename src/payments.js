@@ -111,6 +111,9 @@ export async function verifyGatewayPayment({ gateway, amountToman, gatewayToken,
 
   if (gateway === "zibal") {
     if (!env.ZIBAL_MERCHANT) throw new Error("کلید درگاه زیبال در سرور تنظیم نشده است.");
+    if (!/^\\d+$/.test(String(gatewayToken)) || !Number.isSafeInteger(Number(gatewayToken))) {
+      throw new Error("شناسه پرداخت زیبال معتبر نیست.");
+    }
     const response = await fetch(ZIBAL_API + "/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -123,8 +126,7 @@ export async function verifyGatewayPayment({ gateway, amountToman, gatewayToken,
     const code = data.result;
     const returnedAmount = Number(data.amount);
     return {
-      verified: (code === 100 || code === 201) &&
-        (!Number.isFinite(returnedAmount) || returnedAmount === amount),
+      verified: (code === 100 || code === 201) && returnedAmount === amount,
       alreadyVerified: code === 201,
       reference: data.refNumber ? String(data.refNumber) :
         data.refnumber ? String(data.refnumber) : gatewayToken,
