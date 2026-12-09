@@ -2140,5 +2140,58 @@ html,body{overflow-x:hidden}
 }
 </style>
 
+
+<style id="arash-studio-frame-fit-v3">
+/* Fine alignment against the artwork: leave the already-correct HOME hotspot untouched. */
+#workspace.art-studio .art-video-preview{
+  left:10%!important;top:32%!important;width:80%!important;height:25%!important;
+  box-sizing:border-box!important;object-fit:contain!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  z-index:6!important;
+}
+#workspace.art-studio .art-characters{
+  left:5%!important;top:63%!important;width:90%!important;height:13%!important;
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:1%!important;z-index:8!important;
+}
+#workspace.art-studio .art-character-hit{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  box-sizing:border-box!important;border:0!important;border-radius:18px!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#workspace.art-studio .art-character-hit.selected{
+  outline:2px solid rgba(255,255,255,.9)!important;
+  outline-offset:-3px!important;box-shadow:0 0 10px rgba(100,210,255,.7)!important;
+}
+#workspace.art-studio .art-mic-zone{
+  left:3%!important;top:72%!important;width:94%!important;height:13%!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:visible!important;z-index:12!important;
+}
+#workspace.art-studio .art-mic-zone>button{
+  position:relative!important;z-index:3!important;
+  flex:0 0 20%!important;width:20%!important;height:100%!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+}
+#workspace.art-studio .art-live-wave{
+  position:absolute!important;inset:8% 0!important;width:100%!important;height:84%!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  pointer-events:none!important;opacity:.18!important;z-index:1!important;
+}
+#workspace.art-studio .art-live-wave i{width:2px!important;max-height:100%!important}
+#workspace.art-studio .art-live-wave i:nth-child(n+14):nth-child(-n+19){opacity:0!important}
+#workspace.art-studio .art-live-wave.active{opacity:1!important}
+#workspace.art-studio .art-prompt{
+  left:18%!important;right:0!important;bottom:3.3%!important;
+  width:82%!important;height:7.5%!important;max-width:none!important;
+  box-sizing:border-box!important;resize:none!important;overflow:auto!important;
+  margin:0!important;padding:0 5%!important;border:0!important;border-radius:12px!important;
+  background:transparent!important;color:transparent!important;
+  caret-color:transparent!important;text-shadow:none!important;
+  font-size:16px!important;z-index:20!important;
+}
+#workspace.art-studio .art-prompt::placeholder{color:transparent!important;opacity:0!important}
+</style>
+
 </body>
 </html>
