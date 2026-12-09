@@ -7,8 +7,8 @@ const ZIBAL_API = "https://gateway.zibal.ir/v1";
 const ZIBAL_PAY = "https://gateway.zibal.ir/start";
 
 function toRial(amountToman) {
-  if (!Number.isSafeInteger(amountToman) || amountToman < 1000) {
-    throw new Error("مبلغ سفارش باید عدد صحیح و حداقل ۱۰۰۰ تومان باشد.");
+  if (!Number.isSafeInteger(amountToman) || amountToman <= 0) {
+    throw new Error("مبلغ سفارش باید یک عدد صحیح و مثبت به تومان باشد.");
   }
   const rial = amountToman * 10;
   if (!Number.isSafeInteger(rial)) throw new Error("مبلغ سفارش بیش از حد مجاز است.");
