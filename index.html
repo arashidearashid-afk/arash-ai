@@ -1592,13 +1592,20 @@ function openWorkspace(key) {
         panel.querySelectorAll('[data-layout-target]').forEach(b=>b.classList.toggle('active',b.dataset.layoutTarget===key));
         targets[key]?.querySelector('.layout-resize-handle')?.remove();
         if(editMode&&targets[key]){
-          const h=document.createElement('span');h.className='layout-resize-handle';h.setAttribute('aria-label','تغییر اندازه');
-          targets[key].appendChild(h);
-          h.addEventListener('pointerdown',e=>startPointer(e,true));
+          const handles=[
+            {name:'layout-resize-handle layout-resize-corner',mode:'corner',label:'تغییر اندازه از گوشه'},
+            {name:'layout-resize-handle layout-resize-left',mode:'left',label:'تغییر عرض از چپ'},
+            {name:'layout-resize-handle layout-resize-right',mode:'right',label:'تغییر عرض از راست'}
+          ];
+          handles.forEach(item=>{
+            const h=document.createElement('span');h.className=item.name;h.setAttribute('aria-label',item.label);
+            h.dataset.resizeMode=item.mode;targets[key].appendChild(h);
+            h.addEventListener('pointerdown',e=>startPointer(e,item.mode));
+          });
         }
       };
       const parentFor=key=>key==='wave'?targets.mic:stage;
-      const startPointer=(e,resize=false)=>{
+      const startPointer=(e,mode='move')=>{
         if(!editMode)return;
         e.preventDefault();e.stopPropagation();
         const el=targets[activeKey],parent=parentFor(activeKey);if(!el||!parent)return;
@@ -1607,8 +1614,11 @@ function openWorkspace(key) {
         el.setPointerCapture?.(e.pointerId);
         const move=ev=>{
           const dx=(ev.clientX-sx)/p.width*100,dy=(ev.clientY-sy)/p.height*100;
-          const next=resize?{...box,width:Math.max(5,box.width+dx),height:Math.max(3,box.height+dy)}:
-            {...box,left:Math.min(100-box.width,Math.max(0,box.left+dx)),top:Math.min(100-box.height,Math.max(0,box.top+dy))};
+          let next;
+          if(mode==='corner')next={...box,width:Math.max(5,Math.min(100-box.left,box.width+dx)),height:Math.max(3,Math.min(100-box.top,box.height+dy))};
+          else if(mode==='right')next={...box,width:Math.max(5,Math.min(100-box.left,box.width+dx))};
+          else if(mode==='left'){const left=Math.max(0,Math.min(box.left+box.width-5,box.left+dx));next={...box,left,width:box.width+box.left-left};}
+          else next={...box,left:Math.min(100-box.width,Math.max(0,box.left+dx)),top:Math.min(100-box.height,Math.max(0,box.top+dy))};
           applyBox(activeKey,next);
         };
         const end=()=>{
@@ -2321,6 +2331,19 @@ html,body{overflow-x:hidden}
  touch-action:none!important;
 }
 #workspace.art-studio .layout-resize-handle:after{content:"↘";color:white;font-size:15px;position:absolute;left:4px;top:0}
+</style>
+
+
+<style id="arash-layout-horizontal-handles">
+#workspace.art-studio .layout-resize-handle{position:absolute!important;z-index:101!important;touch-action:none!important}
+#workspace.art-studio .layout-resize-corner{right:-7px!important;bottom:-7px!important;width:24px!important;height:24px!important;border:2px solid white!important;border-radius:50%!important;background:#247dff!important}
+#workspace.art-studio .layout-resize-left,#workspace.art-studio .layout-resize-right{
+ top:50%!important;width:18px!important;height:48px!important;transform:translateY(-50%)!important;
+ border:2px solid white!important;border-radius:9px!important;background:#247dff!important;
+}
+#workspace.art-studio .layout-resize-left{left:-9px!important;right:auto!important;bottom:auto!important}
+#workspace.art-studio .layout-resize-right{right:-9px!important;left:auto!important;bottom:auto!important}
+#workspace.art-studio .layout-resize-left:after,#workspace.art-studio .layout-resize-right:after{content:"↔";position:absolute;left:1px;top:11px;color:white;font-size:12px}
 </style>
 
 </body>
