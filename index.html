@@ -1581,10 +1581,16 @@ function openWorkspace(key) {
       };
       const applyBox=(key,box)=>{
         const el=targets[key]; if(!el||!box)return;
-        el.style.left=box.left+'%';el.style.top=box.top+'%';
-        el.style.width=box.width+'%';el.style.height=box.height+'%';
-        el.style.right='auto';el.style.bottom='auto';
-        if(key==='wave'){el.style.inset='auto';el.style.transform='none';}
+        el.style.setProperty('left',box.left+'%','important');
+        el.style.setProperty('top',box.top+'%','important');
+        el.style.setProperty('width',box.width+'%','important');
+        el.style.setProperty('height',box.height+'%','important');
+        el.style.setProperty('right','auto','important');
+        el.style.setProperty('bottom','auto','important');
+        if(key==='wave'){
+          el.style.setProperty('inset','auto','important');
+          el.style.setProperty('transform','none','important');
+        }
         if(key==='mic'){el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='center';}
       };
       try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch(_){saved={};}
@@ -1606,7 +1612,7 @@ function openWorkspace(key) {
           handles.forEach(item=>{
             const h=document.createElement('span');h.className=item.name;h.setAttribute('aria-label',item.label);
             h.dataset.resizeMode=item.mode;targets[key].appendChild(h);
-            h.addEventListener('pointerdown',e=>startPointer(e,item.mode));
+            h.addEventListener('pointerdown',e=>{e.stopPropagation();startPointer(e,item.mode);});
           });
         }
       };
@@ -1617,7 +1623,6 @@ function openWorkspace(key) {
         const el=targets[activeKey],parent=parentFor(activeKey);if(!el||!parent)return;
         const p=parent.getBoundingClientRect(),box=readBox(el,parent);
         const sx=e.clientX,sy=e.clientY;
-        el.setPointerCapture?.(e.pointerId);
         const move=ev=>{
           const dx=(ev.clientX-sx)/p.width*100,dy=(ev.clientY-sy)/p.height*100;
           let next;
@@ -1636,7 +1641,13 @@ function openWorkspace(key) {
       };
       Object.entries(targets).forEach(([key,el])=>{
         if(!el)return;
-        el.addEventListener('pointerdown',e=>{if(editMode){e.stopPropagation();setSelected(key);startPointer(e,false);}});
+        el.addEventListener('pointerdown',e=>{
+          if(!editMode)return;
+          if(e.target.closest('.layout-resize-handle'))return;
+          e.preventDefault();e.stopPropagation();
+          setSelected(key);
+          startPointer(e,'move');
+        });
       });
       panel.querySelectorAll('[data-layout-move]').forEach(b=>b.addEventListener('click',()=>{
         const el=targets[activeKey],parent=parentFor(activeKey);if(!el)return;
@@ -1648,7 +1659,14 @@ function openWorkspace(key) {
         applyBox(activeKey,box);
       }));
       panel.querySelectorAll('[data-layout-target]').forEach(b=>b.addEventListener('click',()=>setSelected(b.dataset.layoutTarget)));
-      const close=()=>{editMode=false;panel.hidden=true;toggle.textContent='⚙';Object.values(targets).forEach(el=>{el?.classList.remove('layout-selected');el?.querySelector('.layout-resize-handle')?.remove();});};
+      const close=()=>{
+        editMode=false;panel.hidden=true;toggle.textContent='⚙';
+        Object.values(targets).forEach(el=>{
+          if(!el)return;
+          el.classList.remove('layout-selected');
+          el.querySelectorAll('.layout-resize-handle').forEach(handle=>handle.remove());
+        });
+      };
       toggle.addEventListener('click',()=>{
         editMode=!editMode;panel.hidden=!editMode;toggle.textContent=editMode?'×':'⚙';
         if(editMode)setSelected(activeKey);
@@ -1659,7 +1677,13 @@ function openWorkspace(key) {
         try{localStorage.setItem(storageKey,JSON.stringify(result));saved=result;panel.querySelector('.studio-layout-hint').textContent='جای قاب‌ها ذخیره شد.';}catch(_){panel.querySelector('.studio-layout-hint').textContent='ذخیره در این مرورگر ممکن نشد.';}
       });
       document.getElementById('studioLayoutReset').addEventListener('click',()=>{
-        localStorage.removeItem(storageKey);location.reload();
+        try{localStorage.removeItem(storageKey);}catch(_){}
+        Object.keys(targets).forEach(key=>{
+          const el=targets[key];if(!el)return;
+          ['left','top','width','height','right','bottom','inset','transform'].forEach(prop=>el.style.removeProperty(prop));
+        });
+        panel.querySelector('.studio-layout-hint').textContent='جای قاب‌ها به حالت اولیه برگشت.';
+        setSelected(activeKey);
       });
       document.getElementById('studioLayoutClose').addEventListener('click',close);
     })();
