@@ -1593,7 +1593,7 @@ document.getElementById('chatInput')?.addEventListener('keydown',event=>{
 });
 
 async function requestARASH(action, prompt, targetLanguage=''){
- const response=await fetch('/api',{
+ const response=await fetch('https://arash-ai-api.arashidearashid.workers.dev/api',{
   method:'POST',
   headers:{'Content-Type':'application/json'},
   body:JSON.stringify({action,prompt,targetLanguage})
