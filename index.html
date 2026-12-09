@@ -1602,7 +1602,7 @@ function openWorkspace(key) {
         activeKey=key;
         Object.entries(targets).forEach(([name,el])=>el?.classList.toggle('layout-selected',editMode&&name===key));
         panel.querySelectorAll('[data-layout-target]').forEach(b=>b.classList.toggle('active',b.dataset.layoutTarget===key));
-        targets[key]?.querySelector('.layout-resize-handle')?.remove();
+        Object.values(targets).forEach(el=>el?.querySelectorAll('.layout-resize-handle').forEach(handle=>handle.remove()));
         if(editMode&&targets[key]){
           const handles=[
             {name:'layout-resize-handle layout-resize-corner',mode:'corner',label:'تغییر اندازه از گوشه'},
