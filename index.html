@@ -1616,16 +1616,11 @@ async function runWorkspaceTool(key){
   if(key==='art'){
    action='image';
    promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
-  } else if(key==='video'){
-   promptToSend='تو دستیار تولید فیلم ARASH AI هستی. برای ایده زیر یک بسته کامل پیش‌تولید فیلم به فارسی بساز: عنوان، خلاصه داستان، فیلمنامه کوتاه صحنه‌به‌صحنه، توصیف نما و حرکت دوربین، نور و صدا، و پرامپت تصویری هر صحنه. ادعا نکن فایل ویدئویی ساخته‌ای؛ خروجی باید متن آماده تولید باشد. ایده: '+prompt;
-  } else if(key==='music'){
-   promptToSend='تو دستیار آهنگسازی ARASH AI هستی. برای درخواست زیر یک طرح موسیقی کامل به فارسی آماده کن: سبک و حال‌وهوا، تمپو، سازها، ساختار قطعه، آکوردهای پیشنهادی، ملودی توصیفی و در صورت درخواست متن ترانه原创. ادعا نکن فایل صوتی ساخته‌ای؛ خروجی باید طرح قابل استفاده برای تولید موسیقی باشد. درخواست: '+prompt;
+  } else if(['video','music','doctor','nurse'].includes(key)){
+   // Route each specialist workspace to its own server-side system prompt.
+   action=key;
   } else if(key==='chat'){
    action=document.getElementById('chatMode')?.value||'chat';
-  } else if(key==='doctor'){
-   promptToSend='به‌عنوان راهنمای اطلاعات عمومی سلامت، با احتیاط پاسخ بده، تشخیص قطعی یا تجویز دارو نده و در موارد اورژانسی مراجعه فوری را توصیه کن. پرسش: '+prompt;
-  } else if(key==='nurse'){
-   promptToSend='به‌عنوان راهنمای مراقبت عمومی و کمک‌های اولیه، پاسخ ایمن و روشن بده و در موارد خطر توصیه به دریافت کمک پزشکی فوری کن. پرسش: '+prompt;
   }
   const target=document.getElementById('translateTarget')?.value||'English';
   const data=await requestARASH(action,promptToSend,target);
