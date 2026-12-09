@@ -3,6 +3,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // CORS: allow the GitHub Pages frontend to call this Worker.
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders() });
+    }
+
     // نمایش فایل‌های سایت
     if (request.method === "GET" || request.method === "HEAD") {
       if (env.ASSETS) {
@@ -209,10 +214,21 @@ export default {
   }
 };
 
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "https://arashidearashid-afk.github.io",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
+      ...corsHeaders(),
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store"
     }
