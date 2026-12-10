@@ -2,6 +2,13 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const allowedOrigin = "https://arashidearashid-afk.github.io";
+
+    // فقط صفحه اصلی رسمی اجازه ارسال درخواست مرورگری به API را دارد.
+    if ((request.method === "OPTIONS" || request.method === "POST") &&
+        request.headers.get("Origin") !== allowedOrigin) {
+      return json({ success: false, error: "مبدأ درخواست مجاز نیست." }, 403);
+    }
 
     // CORS: allow the GitHub Pages frontend to call this Worker.
     if (request.method === "OPTIONS") {
@@ -263,17 +270,49 @@ export default {
         });
       }
 
-      // ساخت تصویر
+      // ساخت تصویر با محدودیت مصرف روزانه؛ بدون حساب کاربری، سهمیه بر اساس IP هش‌شده است.
       if (action === "image") {
+        if (prompt.length > 2048) {
+          return json({ success: false, error: "توضیح تصویر حداکثر ۲۰۴۸ نویسه باشد." }, 400);
+        }
+        if (!env.DB) {
+          return json({ success: false, error: "سامانه محافظت از سهمیه تصویر در دسترس نیست؛ برای جلوگیری از مصرف ناخواسته درخواست متوقف شد." }, 503);
+        }
+
+        try {
+          await env.DB.prepare(
+            "CREATE TABLE IF NOT EXISTS arash_ai_image_daily_limits (usage_key TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)"
+          ).run();
+
+          const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clientIp));
+          const ipHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+          const utcDay = new Date().toISOString().slice(0, 10);
+          const usageKey = utcDay + ":" + ipHash;
+          const now = new Date().toISOString();
+
+          const quota = await env.DB.prepare(
+            "INSERT INTO arash_ai_image_daily_limits (usage_key, used, updated_at) VALUES (?, 1, ?) ON CONFLICT(usage_key) DO UPDATE SET used = used + 1, updated_at = excluded.updated_at WHERE used < 2 RETURNING used"
+          ).bind(usageKey, now).first();
+
+          if (!quota) {
+            return json({ success: false, error: "سهمیه آزمایشی تصویر برای این اتصال امروز تمام شده است. محدودیت روزانه برای جلوگیری از مصرف ناخواسته فعال است." }, 429);
+          }
+        } catch (quotaError) {
+          console.error("Image quota protection failed:", String(quotaError?.message || quotaError).slice(0, 300));
+          return json({ success: false, error: "بررسی سهمیه تصویر ناموفق بود؛ برای جلوگیری از مصرف ناخواسته، ساخت تصویر متوقف شد." }, 503);
+        }
+
+        // چهار گام به‌جای هشت گام؛ مصرف و زمان پردازش کمتر.
         const result = await env.AI.run(
           "@cf/black-forest-labs/flux-1-schnell",
           {
             prompt,
-            steps: 8
+            steps: 4
           }
         );
 
-        let imageData = result.image;
+        let imageData = result?.image;
 
         if (imageData instanceof ArrayBuffer) {
           imageData = arrayBufferToBase64(imageData);
