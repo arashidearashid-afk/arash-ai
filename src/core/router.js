@@ -42,3 +42,20 @@ export function getCoreStatus(env) {
     };
   });
 }
+
+
+// Shared text execution path. All text tools pass through this function so
+// provider selection can be expanded without duplicating provider calls.
+export async function runTextProvider(action, messages, env) {
+  const route = resolveProvider(action, env);
+  if (!route.supported || !route.configured || route.provider !== "cloudflare-ai") {
+    throw new Error("No configured text provider for " + action);
+  }
+
+  const result = await env.AI.run(route.model, { messages });
+  return {
+    provider: route.provider,
+    model: route.model,
+    text: result?.response || ""
+  };
+}
