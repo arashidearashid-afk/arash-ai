@@ -49,9 +49,9 @@ function getCompatibleConfig(env) {
 function getTextRoute(env) {
   const compatible = getCompatibleConfig(env);
   const chain = [];
-  if (env?.GROQ_API_KEY) chain.push({ provider: "groq", model: TEXT_MODEL });
-  if (compatible) chain.push({ provider: compatible.provider, model: compatible.model });
-  if (env?.AI) chain.push({ provider: "cloudflare-ai", model: "@cf/meta/llama-3.1-8b-instruct-fast" });
+  if (env?.GROQ_API_KEY) chain.push({ type: "groq", provider: "groq", model: TEXT_MODEL });
+  if (compatible) chain.push({ type: "compatible", provider: compatible.provider, model: compatible.model });
+  if (env?.AI) chain.push({ type: "cloudflare", provider: "cloudflare-ai", model: "@cf/meta/llama-3.1-8b-instruct-fast" });
 
   const primary = chain[0] || null;
   return {
@@ -142,7 +142,7 @@ export async function runTextProvider(action, messages, env) {
   for (const candidate of route.chain) {
     try {
       let text;
-      if (candidate.provider === "groq") {
+      if (candidate.type === "groq") {
         const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -164,7 +164,7 @@ export async function runTextProvider(action, messages, env) {
         }
         text = data?.choices?.[0]?.message?.content;
         if (typeof text !== "string" || !text.trim()) throw new Error("Groq returned an empty response");
-      } else if (candidate.provider === "cloudflare-ai") {
+      } else if (candidate.type === "cloudflare") {
         const result = await env.AI.run(candidate.model, { messages });
         text = result?.response || "";
         if (typeof text !== "string" || !text.trim()) throw new Error("Cloudflare AI returned an empty response");
