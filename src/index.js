@@ -1,5 +1,5 @@
 
-import { resolveProvider, getCoreStatus } from "./core/router.js";
+import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.js";
 
 export default {
   async fetch(request, env) {
@@ -266,28 +266,22 @@ export default {
         if (!chatQuota.allowed) {
           return json({ success: false, error: "سهمیه گفتگوی روزانه این اتصال تمام شده است." }, chatQuota.reason === "limit" ? 429 : 503);
         }
-        const result = await env.AI.run(
-          route.model,
+        const result = await runTextProvider("chat", [
           {
-            messages: [
-              {
-                role: "system",
-                content:
-                  "You are ARASH AI, a helpful, friendly, multilingual assistant. " +
-                  "Answer in the same language as the user's message unless asked otherwise. " +
-                  "Be clear, useful and respectful."
-              },
-              {
-                role: "user",
-                content: prompt
-              }
-            ]
-          }
-        );
+            role: "system",
+            content:
+              "You are ARASH AI, a helpful, friendly, multilingual assistant. " +
+              "Answer in the same language as the user's message unless asked otherwise. " +
+              "Be clear, useful and respectful."
+          },
+          { role: "user", content: prompt }
+        ], env);
 
         return json({
           success: true,
-          reply: result.response || "پاسخی دریافت نشد."
+          provider: result.provider,
+          model: result.model,
+          reply: result.text || "پاسخی دریافت نشد."
         });
       }
 
@@ -299,31 +293,24 @@ export default {
         if (!translateQuota.allowed) {
           return json({ success: false, error: "سهمیه ترجمه روزانه این اتصال تمام شده است." }, translateQuota.reason === "limit" ? 429 : 503);
         }
-        const result = await env.AI.run(
-          route.model,
+        const result = await runTextProvider("translate", [
           {
-            messages: [
-              {
-                role: "system",
-                content:
-                  "Translate the user's text into the requested language. " +
-                  "Return only the translation, without explanations."
-              },
-              {
-                role: "user",
-                content:
-                  "Target language: " +
-                  targetLanguage +
-                  "\n\nText:\n" +
-                  prompt
-              }
-            ]
+            role: "system",
+            content:
+              "Translate the user's text into the requested language. " +
+              "Return only the translation, without explanations."
+          },
+          {
+            role: "user",
+            content: "Target language: " + targetLanguage + "\n\nText:\n" + prompt
           }
-        );
+        ], env);
 
         return json({
           success: true,
-          reply: result.response || ""
+          provider: result.provider,
+          model: result.model,
+          reply: result.text || ""
         });
       }
 
