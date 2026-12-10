@@ -124,6 +124,16 @@ export default {
           return json({ success: false, error: "نسبت تصویر معتبر نیست." }, 400);
         }
 
+        const videoQuota = await consumeDailyLimit(env, request, "video-generate", 1);
+        if (!videoQuota.allowed) {
+          return json({
+            success: false,
+            error: videoQuota.reason === "limit"
+              ? "سهمیه آزمایشی ساخت ویدئو برای این اتصال امروز تمام شده است."
+              : "بررسی سهمیه ویدئو ناموفق بود؛ برای جلوگیری از مصرف ناخواسته درخواست متوقف شد."
+          }, videoQuota.reason === "limit" ? 429 : 503);
+        }
+
         const upstream = await fetch("https://apihub.agnes-ai.com/v1/videos", {
           method: "POST",
           headers: {
@@ -166,6 +176,10 @@ export default {
         const videoId = String(body.videoId || "").trim();
         if (!videoId || videoId.length > 200) {
           return json({ success: false, error: "شناسه ویدئو معتبر نیست." }, 400);
+        }
+        const statusQuota = await consumeDailyLimit(env, request, "video-status", 150);
+        if (!statusQuota.allowed) {
+          return json({ success: false, error: "سهمیه بررسی وضعیت ویدئو امروز تمام شده است." }, statusQuota.reason === "limit" ? 429 : 503);
         }
         const modelName = "agnes-video-2.5-flash";
         const statusUrl = "https://apihub.agnes-ai.com/agnesapi?video_id=" +
@@ -215,6 +229,10 @@ export default {
 
       // گفتگوی هوش مصنوعی
       if (action === "chat") {
+        const chatQuota = await consumeDailyLimit(env, request, "chat", 40);
+        if (!chatQuota.allowed) {
+          return json({ success: false, error: "سهمیه گفتگوی روزانه این اتصال تمام شده است." }, chatQuota.reason === "limit" ? 429 : 503);
+        }
         const result = await env.AI.run(
           "@cf/meta/llama-3.1-8b-instruct-fast",
           {
@@ -242,6 +260,10 @@ export default {
 
       // ترجمه متن
       if (action === "translate") {
+        const translateQuota = await consumeDailyLimit(env, request, "translate", 40);
+        if (!translateQuota.allowed) {
+          return json({ success: false, error: "سهمیه ترجمه روزانه این اتصال تمام شده است." }, translateQuota.reason === "limit" ? 429 : 503);
+        }
         const result = await env.AI.run(
           "@cf/meta/llama-3.1-8b-instruct-fast",
           {
@@ -275,32 +297,14 @@ export default {
         if (prompt.length > 2048) {
           return json({ success: false, error: "توضیح تصویر حداکثر ۲۰۴۸ نویسه باشد." }, 400);
         }
-        if (!env.DB) {
-          return json({ success: false, error: "سامانه محافظت از سهمیه تصویر در دسترس نیست؛ برای جلوگیری از مصرف ناخواسته درخواست متوقف شد." }, 503);
-        }
-
-        try {
-          await env.DB.prepare(
-            "CREATE TABLE IF NOT EXISTS arash_ai_image_daily_limits (usage_key TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)"
-          ).run();
-
-          const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
-          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clientIp));
-          const ipHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-          const utcDay = new Date().toISOString().slice(0, 10);
-          const usageKey = utcDay + ":" + ipHash;
-          const now = new Date().toISOString();
-
-          const quota = await env.DB.prepare(
-            "INSERT INTO arash_ai_image_daily_limits (usage_key, used, updated_at) VALUES (?, 1, ?) ON CONFLICT(usage_key) DO UPDATE SET used = used + 1, updated_at = excluded.updated_at WHERE used < 2 RETURNING used"
-          ).bind(usageKey, now).first();
-
-          if (!quota) {
-            return json({ success: false, error: "سهمیه آزمایشی تصویر برای این اتصال امروز تمام شده است. محدودیت روزانه برای جلوگیری از مصرف ناخواسته فعال است." }, 429);
-          }
-        } catch (quotaError) {
-          console.error("Image quota protection failed:", String(quotaError?.message || quotaError).slice(0, 300));
-          return json({ success: false, error: "بررسی سهمیه تصویر ناموفق بود؛ برای جلوگیری از مصرف ناخواسته، ساخت تصویر متوقف شد." }, 503);
+        const imageQuota = await consumeDailyLimit(env, request, "image", 2);
+        if (!imageQuota.allowed) {
+          return json({
+            success: false,
+            error: imageQuota.reason === "limit"
+              ? "سهمیه آزمایشی تصویر برای این اتصال امروز تمام شده است."
+              : "بررسی سهمیه تصویر ناموفق بود؛ برای جلوگیری از مصرف ناخواسته، ساخت تصویر متوقف شد."
+          }, imageQuota.reason === "limit" ? 429 : 503);
         }
 
         // چهار گام به‌جای هشت گام؛ مصرف و زمان پردازش کمتر.
@@ -360,6 +364,32 @@ export default {
     }
   }
 };
+
+async function consumeDailyLimit(env, request, action, dailyLimit) {
+  if (!env.DB) return { allowed: false, reason: "database" };
+
+  try {
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS arash_ai_daily_usage (usage_key TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)"
+    ).run();
+
+    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clientIp));
+    const ipHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const utcDay = new Date().toISOString().slice(0, 10);
+    const usageKey = action + ":" + utcDay + ":" + ipHash;
+    const now = new Date().toISOString();
+
+    const row = await env.DB.prepare(
+      "INSERT INTO arash_ai_daily_usage (usage_key, used, updated_at) VALUES (?, 1, ?) ON CONFLICT(usage_key) DO UPDATE SET used = used + 1, updated_at = excluded.updated_at WHERE used < ? RETURNING used"
+    ).bind(usageKey, now, dailyLimit).first();
+
+    return row ? { allowed: true, used: row.used } : { allowed: false, reason: "limit" };
+  } catch (error) {
+    console.error("Daily usage protection failed:", String(error?.message || error).slice(0, 300));
+    return { allowed: false, reason: "database" };
+  }
+}
 
 function corsHeaders() {
   return {
