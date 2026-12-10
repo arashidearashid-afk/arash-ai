@@ -1867,12 +1867,17 @@ function startStudioListening(){
  recognition.onend=()=>{wave?.classList.remove('active');if(status)status.textContent='متن گفتار در کادر داستان قرار گرفت.';};
  try{recognition.start();}catch(_){wave?.classList.remove('active');if(status)status.textContent='برای شروع دوباره چند لحظه صبر کن.';}
 }
+let workspaceToolBusy=false;
 async function runWorkspaceTool(key){
+ if(workspaceToolBusy)return;
  const prompt=document.getElementById('workspacePrompt')?.value.trim();
  const output=document.getElementById('workspaceResult');
  const button=document.getElementById('workspaceRun');
  if(!prompt){if(output)output.textContent='ابتدا متن درخواست را وارد کن.';return}
- if(button)button.disabled=true;
+ workspaceToolBusy=true;
+ const actionButtons=['workspaceRun','studioMagic','studioSend','studioVideoRun']
+  .map(id=>document.getElementById(id)).filter(Boolean);
+ actionButtons.forEach(item=>item.disabled=true);
  if(output)output.textContent='در حال پردازش درخواست...';
  try{
   let action='chat';
@@ -1919,7 +1924,9 @@ async function runWorkspaceTool(key){
    const src=data.image||data.imageUrl||data.result;
    if(!src)throw new Error('تصویری از سرور دریافت نشد.');
    output.textContent='';
-   const img=document.createElement('img');img.src=src;img.alt='تصویر ساخته‌شده با ARASH AI';img.style.cssText='display:block;max-width:100%;max-height:32vh;margin:12px auto;border-radius:16px';
+   const img=document.createElement('img');img.alt='تصویر ساخته‌شده با ARASH AI';img.style.cssText='display:block;max-width:100%;max-height:32vh;margin:12px auto;border-radius:16px';
+   img.onerror=()=>{img.remove();if(output)output.textContent='پاسخ ساخت تصویر دریافت شد، اما نمایش تصویر در مرورگر ناموفق بود. دوباره تلاش نکن تا سهمیه بی‌دلیل مصرف نشود.';};
+   img.src=src;
    output.appendChild(img);
    const preview=document.getElementById('studioPreviewImage');
    if(preview){preview.src=src;preview.hidden=false;}
@@ -1929,7 +1936,11 @@ async function runWorkspaceTool(key){
    output.textContent=data.reply||data.translation||data.result||'پاسخی دریافت نشد.';
   }
  }catch(error){if(output)output.textContent='خطا: '+error.message}
- finally{if(button)button.disabled=false}
+ finally{
+  workspaceToolBusy=false;
+  actionButtons.forEach(item=>item.disabled=false);
+  if(button)button.disabled=false;
+ }
 }
 async function sendChat(){
  const input=document.getElementById('chatInput');
