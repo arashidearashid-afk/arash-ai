@@ -1,4 +1,6 @@
 
+import { resolveProvider, getCoreStatus } from "./core/router.js";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -222,6 +224,10 @@ export default {
         });
       }
 
+      if (body.action === "core-status") {
+        return json({ success: true, core: "ARASH CORE", version: "0.1.0", providers: getCoreStatus(env) });
+      }
+
       if (!env.AI) {
         return json({
           success: false,
@@ -249,12 +255,14 @@ export default {
 
       // گفتگوی هوش مصنوعی
       if (action === "chat") {
+        const route = resolveProvider(action, env);
+        if (!route.configured) return json({ success: false, error: "موتور گفتگو پیکربندی نشده است." }, 503);
         const chatQuota = await consumeDailyLimit(env, request, "chat", 40);
         if (!chatQuota.allowed) {
           return json({ success: false, error: "سهمیه گفتگوی روزانه این اتصال تمام شده است." }, chatQuota.reason === "limit" ? 429 : 503);
         }
         const result = await env.AI.run(
-          "@cf/meta/llama-3.1-8b-instruct-fast",
+          route.model,
           {
             messages: [
               {
@@ -280,6 +288,8 @@ export default {
 
       // ترجمه متن
       if (action === "translate") {
+        const route = resolveProvider(action, env);
+        if (!route.configured) return json({ success: false, error: "موتور ترجمه پیکربندی نشده است." }, 503);
         const translateQuota = await consumeDailyLimit(env, request, "translate", 40);
         if (!translateQuota.allowed) {
           return json({ success: false, error: "سهمیه ترجمه روزانه این اتصال تمام شده است." }, translateQuota.reason === "limit" ? 429 : 503);
@@ -314,6 +324,8 @@ export default {
 
       // ساخت تصویر با محدودیت مصرف روزانه؛ بدون حساب کاربری، سهمیه بر اساس IP هش‌شده است.
       if (action === "image") {
+        const route = resolveProvider(action, env);
+        if (!route.configured) return json({ success: false, error: "موتور تصویر پیکربندی نشده است." }, 503);
         if (prompt.length > 2048) {
           return json({ success: false, error: "توضیح تصویر حداکثر ۲۰۴۸ نویسه باشد." }, 400);
         }
@@ -329,7 +341,7 @@ export default {
 
         // چهار گام به‌جای هشت گام؛ مصرف و زمان پردازش کمتر.
         const result = await env.AI.run(
-          "@cf/black-forest-labs/flux-1-schnell",
+          route.model,
           {
             prompt,
             steps: 4
