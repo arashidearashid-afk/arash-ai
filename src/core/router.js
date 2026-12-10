@@ -1,6 +1,14 @@
-// ARASH CORE: central capability and provider registry.
-// Provider quotas remain independent; this router only uses authorized credentials.
+// ARASH CORE: central capability registry and provider router.
+// Provider credentials are read only from Cloudflare Worker secrets/bindings.
 const TEXT_MODEL = "openai/gpt-oss-20b";
+const COMPATIBLE_HOSTS = new Set([
+  "api.cerebras.ai",
+  "api.together.xyz",
+  "api.sambanova.ai",
+  "api.deepseek.com",
+  "api.mistral.ai",
+  "openrouter.ai"
+]);
 
 export const CORE_CAPABILITIES = {
   chat: { label: "گفتگو", kind: "text" },
@@ -12,22 +20,56 @@ export const CORE_CAPABILITIES = {
   voice: { label: "صدا و گویندگی", provider: null, model: null, binding: null, status: "not-connected" }
 };
 
+function getCompatibleConfig(env) {
+  const apiKey = env?.ARASH_COMPAT_API_KEY;
+  const model = env?.ARASH_COMPAT_MODEL;
+  const endpoint = env?.ARASH_COMPAT_BASE_URL;
+  if (!apiKey || !model || !endpoint) return null;
+
+  try {
+    const url = new URL(endpoint);
+    if (
+      url.protocol !== "https:" ||
+      !COMPATIBLE_HOSTS.has(url.hostname) ||
+      !url.pathname.endsWith("/chat/completions") ||
+      url.username || url.password || url.search || url.hash
+    ) return null;
+
+    return {
+      provider: String(env?.ARASH_COMPAT_PROVIDER || "compatible-api").slice(0, 40),
+      apiKey,
+      model,
+      endpoint: url.toString()
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+function getTextRoute(env) {
+  const compatible = getCompatibleConfig(env);
+  const chain = [];
+  if (env?.GROQ_API_KEY) chain.push({ type: "groq", provider: "groq", model: TEXT_MODEL });
+  if (compatible) chain.push({ type: "compatible", provider: compatible.provider, model: compatible.model });
+  if (env?.AI) chain.push({ type: "cloudflare", provider: "cloudflare-ai", model: "@cf/meta/llama-3.1-8b-instruct-fast" });
+
+  const primary = chain[0] || null;
+  return {
+    supported: true,
+    configured: Boolean(primary),
+    provider: primary?.provider || null,
+    model: primary?.model || null,
+    fallback: chain[1]?.provider || null,
+    chain,
+    reason: primary ? null : "provider-not-configured"
+  };
+}
+
 export function resolveProvider(action, env) {
   const capability = CORE_CAPABILITIES[action];
   if (!capability) return { supported: false, configured: false, reason: "unknown-capability" };
 
-  if (capability.kind === "text") {
-    const provider = env?.GROQ_API_KEY ? "groq" : "cloudflare-ai";
-    const configured = provider === "groq" ? true : Boolean(env?.AI);
-    return {
-      supported: true,
-      configured,
-      provider,
-      model: provider === "groq" ? TEXT_MODEL : "@cf/meta/llama-3.1-8b-instruct-fast",
-      fallback: provider === "groq" && env?.AI ? "cloudflare-ai" : null,
-      reason: configured ? null : "provider-not-configured"
-    };
-  }
+  if (capability.kind === "text") return getTextRoute(env);
 
   const configured = capability.binding === "AI"
     ? Boolean(env?.AI)
@@ -59,55 +101,91 @@ export function getCoreStatus(env) {
   });
 }
 
-// Shared text execution path. Groq is optional; Cloudflare AI is the fallback.
+async function runCompatibleProvider(config, messages) {
+  const response = await fetch(config.endpoint, {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + config.apiKey,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: config.model,
+      messages,
+      temperature: 0.3,
+      max_tokens: 2048
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data?.error?.message || "Compatible provider request failed");
+    error.status = response.status;
+    throw error;
+  }
+  const text = data?.choices?.[0]?.message?.content;
+  if (typeof text !== "string" || !text.trim()) {
+    throw new Error("Compatible provider returned an empty response");
+  }
+  return text;
+}
+
+// Shared text execution path. Providers are tried in order; configured fallbacks
+// are used automatically when an upstream service is unavailable.
 export async function runTextProvider(action, messages, env) {
   const route = resolveProvider(action, env);
   if (!route.supported || !route.configured) {
     throw new Error("No configured text provider for " + action);
   }
 
-  if (env?.GROQ_API_KEY) {
+  const compatible = getCompatibleConfig(env);
+  const failures = [];
+
+  for (const candidate of route.chain) {
     try {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + env.GROQ_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: TEXT_MODEL,
-          messages,
-          temperature: 0.3,
-          max_tokens: 2048
-        })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const error = new Error(data?.error?.message || "Groq request failed");
-        error.status = response.status;
-        throw error;
+      let text;
+      if (candidate.type === "groq") {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + env.GROQ_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: TEXT_MODEL,
+            messages,
+            temperature: 0.3,
+            max_tokens: 2048
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(data?.error?.message || "Groq request failed");
+          error.status = response.status;
+          throw error;
+        }
+        text = data?.choices?.[0]?.message?.content;
+        if (typeof text !== "string" || !text.trim()) throw new Error("Groq returned an empty response");
+      } else if (candidate.type === "cloudflare") {
+        const result = await env.AI.run(candidate.model, { messages });
+        text = result?.response || "";
+        if (typeof text !== "string" || !text.trim()) throw new Error("Cloudflare AI returned an empty response");
+      } else {
+        if (!compatible) throw new Error("Compatible provider configuration is unavailable");
+        text = await runCompatibleProvider(compatible, messages);
       }
-      const text = data?.choices?.[0]?.message?.content;
-      if (typeof text !== "string" || !text.trim()) {
-        throw new Error("Groq returned an empty response");
-      }
-      return { provider: "groq", model: TEXT_MODEL, text };
+
+      return { provider: candidate.provider, model: candidate.model, text };
     } catch (error) {
-      console.error("ARASH CORE Groq provider failed:", JSON.stringify({
+      const failure = {
+        provider: candidate.provider,
         status: Number(error?.status) || null,
-        message: String(error?.message || error).slice(0, 500)
-      }));
-      // Fall back only to the already-configured Cloudflare binding.
-      if (!env?.AI) throw error;
+        message: String(error?.message || error).slice(0, 300)
+      };
+      failures.push(failure);
+      console.error("ARASH CORE provider failed:", JSON.stringify(failure));
     }
   }
 
-  if (!env?.AI) throw new Error("No fallback text provider is configured");
-  const model = "@cf/meta/llama-3.1-8b-instruct-fast";
-  const result = await env.AI.run(model, { messages });
-  return {
-    provider: "cloudflare-ai",
-    model,
-    text: result?.response || ""
-  };
+  const finalError = new Error("All configured ARASH CORE text providers failed");
+  finalError.failures = failures;
+  throw finalError;
 }

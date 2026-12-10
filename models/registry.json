@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "policy": "A model listed as candidate is not installed, connected, or production-ready.",
+  "models": [
+    {
+      "id": "qwen3-0.6b-gguf-q8_0",
+      "capability": [
+        "text",
+        "chat",
+        "translation-experimental"
+      ],
+      "family": "Qwen3",
+      "source": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF",
+      "artifact": "Qwen3-0.6B-GGUF:Q8_0",
+      "format": "GGUF",
+      "runtime": "llama.cpp",
+      "license": "Apache-2.0 (verify exact artifact license before redistribution/commercial use)",
+      "approximateDownloadMB": 639,
+      "status": "candidate-not-installed",
+      "executionTargets": [
+        "android-device-if-compatible",
+        "self-hosted-server"
+      ],
+      "notes": [
+        "Persian quality must be benchmarked locally.",
+        "Not a vision, image-generation, audio, music, or video model.",
+        "Do not route safety-critical requests to this small model as the sole authority."
+      ]
+    }
+  ]
+}
