@@ -295,7 +295,7 @@ export default {
           return json({ success: false, error: "سهمیه ترجمه روزانه این اتصال تمام شده است." }, translateQuota.reason === "limit" ? 429 : 503);
         }
         const result = await env.AI.run(
-          "@cf/meta/llama-3.1-8b-instruct-fast",
+          route.model,
           {
             messages: [
               {
