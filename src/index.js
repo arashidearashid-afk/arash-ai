@@ -304,8 +304,15 @@ export default {
       }, 400);
 
     } catch (error) {
-      // جزئیات داخلی خطا به کاربر نمایش داده نمی‌شود
-      console.error("ARASH AI error:", error);
+      // ثبت جزئیات تشخیصی خطا بدون ثبت متن درخواست کاربر یا اسرار محیط
+      const diagnostic = {
+        name: String(error?.name || "Error").slice(0, 120),
+        message: String(error?.message || error || "Unknown error").slice(0, 1500),
+        code: error?.code == null ? null : String(error.code).slice(0, 120),
+        status: Number.isFinite(Number(error?.status)) ? Number(error.status) : null,
+        cause: error?.cause == null ? null : String(error.cause?.message || error.cause).slice(0, 500)
+      };
+      console.error("ARASH AI error details:", JSON.stringify(diagnostic));
 
       return json({
         success: false,
