@@ -233,10 +233,10 @@ export default {
         return json({ success: true, core: "ARASH CORE", version: "0.1.0", providers: getCoreStatus(env) });
       }
 
-      if (!env.AI) {
+      if (!env.AI && !env.GROQ_API_KEY) {
         return json({
           success: false,
-          error: "اتصال هوش مصنوعی Cloudflare تنظیم نشده است."
+          error: "هیچ ارائه‌دهنده متنی در ARASH CORE پیکربندی نشده است."
         }, 503);
       }
 
