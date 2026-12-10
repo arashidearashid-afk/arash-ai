@@ -2509,7 +2509,7 @@ html,body{overflow-x:hidden}
  document.querySelectorAll('[data-theme-file]').forEach(input=>input.addEventListener('change',()=>{
   const key=input.dataset.themeFile,file=input.files?.[0];if(!file){delete chosen[key];return}
   if(!file.type.startsWith('image/')){input.value='';say('فقط فایل تصویری انتخاب کن.');return}
-  if(file.size>MAX_FILE){input.value='حجم هر عکس باید حداکثر ۲ مگابایت باشد.');return}
+  if(file.size>MAX_FILE){input.value='';say('حجم هر عکس باید حداکثر ۲ مگابایت باشد.');return}
   chosen[key]=file;say('تصویر '+input.closest('label').childNodes[0].textContent.trim()+' انتخاب شد.');
  }));
  document.getElementById('arashThemeSave').addEventListener('click',async()=>{
