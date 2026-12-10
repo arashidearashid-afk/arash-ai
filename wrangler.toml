@@ -9,7 +9,7 @@ binding = "AI"
 # The live HTML and image folders are stored at the repository root.
 directory = "."
 binding = "ASSETS"
-run_worker_first = true
+run_worker_first = ["/api", "/api/*"]
 
 [[d1_databases]]
 binding = "DB"
