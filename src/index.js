@@ -37,6 +37,11 @@ export default {
       });
     }
 
+    // مشاهده وضعیت موتور مرکزی بدون مصرف سهمیه هوش مصنوعی
+    if (request.method === "GET" && url.pathname === "/core-status") {
+      return json({ success: true, core: "ARASH CORE", version: "0.1.0", providers: getCoreStatus(env) });
+    }
+
     // نمایش فایل‌های سایت
     if (request.method === "GET" || request.method === "HEAD") {
       if (env.ASSETS) {
