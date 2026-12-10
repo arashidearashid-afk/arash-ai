@@ -10,3 +10,8 @@ binding = "AI"
 directory = "."
 binding = "ASSETS"
 run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arash-ai-db"
+database_id = "454b35d6-2ee8-48e2-957e-983999993c28"
