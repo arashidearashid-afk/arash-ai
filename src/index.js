@@ -15,6 +15,26 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
 
+    // بررسی سلامت API بدون اجرای هیچ مدل هوش مصنوعی یا مصرف Neurons
+    if (request.method === "GET" && url.pathname === "/health") {
+      let database = "unavailable";
+      if (env.DB) {
+        try {
+          await env.DB.prepare("SELECT 1 AS ok").first();
+          database = "connected";
+        } catch (_) {
+          database = "error";
+        }
+      }
+      return json({
+        success: true,
+        service: "ARASH AI API",
+        version: "2026-12-10-quota-protection-v1",
+        aiBinding: Boolean(env.AI),
+        database
+      });
+    }
+
     // نمایش فایل‌های سایت
     if (request.method === "GET" || request.method === "HEAD") {
       if (env.ASSETS) {
