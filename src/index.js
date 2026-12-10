@@ -1,5 +1,6 @@
 
 import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.js";
+import { analyzeRequest, buildBrainSystemPrompt } from "./core/brain.js";
 
 export default {
   async fetch(request, env) {
@@ -266,14 +267,9 @@ export default {
         if (!chatQuota.allowed) {
           return json({ success: false, error: "سهمیه گفتگوی روزانه این اتصال تمام شده است." }, chatQuota.reason === "limit" ? 429 : 503);
         }
+        const brain = analyzeRequest(prompt, action);
         const result = await runTextProvider("chat", [
-          {
-            role: "system",
-            content:
-              "You are ARASH AI, a helpful, friendly, multilingual assistant. " +
-              "Answer in the same language as the user's message unless asked otherwise. " +
-              "Be clear, useful and respectful."
-          },
+          { role: "system", content: buildBrainSystemPrompt(brain) },
           { role: "user", content: prompt }
         ], env);
 
@@ -281,6 +277,7 @@ export default {
           success: true,
           provider: result.provider,
           model: result.model,
+          brain: { domain: brain.domain, label: brain.label },
           reply: result.text || "پاسخی دریافت نشد."
         });
       }
