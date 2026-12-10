@@ -27,6 +27,20 @@ export default {
     try {
       const body = await request.json();
 
+      // اتصال آزمایشی امن به دیتابیس D1؛ هیچ داده‌ای از کاربران برگردانده نمی‌شود.
+      if (body.action === "db-check") {
+        if (!env.DB) {
+          return json({ success: false, error: "اتصال D1 در تنظیمات Worker در دسترس نیست." }, 503);
+        }
+        try {
+          await env.DB.prepare("SELECT 1 AS ok").first();
+          return json({ success: true, database: "connected" });
+        } catch (dbError) {
+          console.error("D1 connection check failed:", dbError);
+          return json({ success: false, error: "اتصال به دیتابیس برقرار نشد." }, 503);
+        }
+      }
+
       // ARASH CORE — مرحله اول: ساخت طرح پروژه ویدئویی بدون هزینه مدل
       if (body.action === "video-plan") {
         const prompt = String(body.prompt || "").trim();
