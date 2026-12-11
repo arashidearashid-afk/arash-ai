@@ -1476,6 +1476,7 @@ function openWorkspace(key) {
 
   content.innerHTML = '';
   document.getElementById('workspace').classList.toggle('art-studio', key === 'art' || key === 'video');
+  document.getElementById('workspace').classList.toggle('video-studio', key === 'video');
 
   if (key === 'real') {
     content.innerHTML = `
@@ -1809,11 +1810,12 @@ function openWorkspace(key) {
   }
 
   document.getElementById('workspace').classList.toggle('art-studio', key === 'art' || key === 'video');
+  document.getElementById('workspace').classList.toggle('video-studio', key === 'video');
   document.getElementById('workspace').classList.add('open');
   document.body.classList.add('workspace-active');
  }
  
-function closeWorkspace(){document.getElementById('workspace').classList.remove('open','art-studio');document.body.classList.remove('workspace-active')}
+function closeWorkspace(){document.getElementById('workspace').classList.remove('open','art-studio','video-studio');document.body.classList.remove('workspace-active')}
 function showHome(){closeWorkspace()}
 let langIndex=0;const langs=['فارسی','English','Español','العربية'];
 function cycleLanguage(){langIndex=(langIndex+1)%langs.length;document.getElementById('langLabel').textContent=langs[langIndex]}
@@ -1955,7 +1957,7 @@ async function runWorkspaceTool(key){
    action='image';
    promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
   } else if(key==='video'){
-   const created=await requestARASH('video-generate',prompt,'',{seconds:'5',aspectRatio:'16:9'});
+   const created=await requestARASH('video-generate',prompt,'',{seconds:document.getElementById('videoDuration')?.value||'5',aspectRatio:document.getElementById('videoAspect')?.value||'16:9'});
    if(!created.videoId)throw new Error('سرویس شناسه ویدئو برنگرداند.');
    if(output)output.textContent='درخواست ثبت شد؛ در صف ساخت ویدئو هستیم...';
    let finished=null;
