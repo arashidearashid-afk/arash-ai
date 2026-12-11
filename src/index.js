@@ -1,5 +1,6 @@
 
 import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.js";
+import { discoverOpenSource } from "./core/discovery.js";
 
 export default {
   async fetch(request, env) {
@@ -31,7 +32,7 @@ export default {
       return json({
         success: true,
         service: "ARASH AI API",
-        version: "2026-12-10-quota-protection-v1",
+        version: "2026-12-11-core-discovery-v1",
         aiBinding: Boolean(env.AI),
         database
       });
@@ -60,6 +61,53 @@ export default {
 
     try {
       const body = await request.json();
+
+      // جست‌وجوی مخازن عمومی GitHub؛ کدها دانلود یا اجرا نمی‌شوند.
+      if (body.action === "open-source-discover") {
+        const category = String(body.category || "general").toLowerCase();
+        const allowedCategories = ["image", "video", "music", "animation", "voice", "llm", "general"];
+        if (!allowedCategories.includes(category)) {
+          return json({ success: false, error: "دسته‌بندی جست‌وجو معتبر نیست." }, 400);
+        }
+        const quota = await consumeDailyLimit(env, request, "open-source-discover", 10);
+        if (!quota.allowed) {
+          return json({ success: false, error: "سهمیه جست‌وجوی روزانه تمام شده یا دیتابیس در دسترس نیست." }, quota.reason === "limit" ? 429 : 503);
+        }
+        const result = await discoverOpenSource(category);
+        return json({ success: true, engine: "ARASH OPEN SOURCE DISCOVERY", ...result });
+      }
+
+      // آماده‌سازی مشخصات آهنگ برای ARASH MUSIC BRAIN؛ تولید صوت تا اتصال واقعی مدل فعال نمی‌شود.
+      if (body.action === "music-plan") {
+        const musicPrompt = String(body.prompt || "").trim();
+        const language = String(body.language || "fa").slice(0, 20);
+        const vocal = String(body.vocal || "both");
+        const style = String(body.style || "自由");
+        if (!musicPrompt) return json({ success: false, error: "موضوع یا توضیح آهنگ را وارد کن." }, 400);
+        if (musicPrompt.length > 2500) return json({ success: false, error: "توضیح آهنگ حداکثر ۲۵۰۰ نویسه باشد." }, 400);
+        if (!["female", "male", "both", "instrumental"].includes(vocal)) {
+          return json({ success: false, error: "نوع خواننده معتبر نیست." }, 400);
+        }
+        const route = resolveProvider("music", env);
+        return json({
+          success: true,
+          engine: "ARASH MUSIC BRAIN",
+          status: route.configured ? "adapter-configured" : "plan-only",
+          generationEnabled: false,
+          note: route.configured
+            ? "آداپتور تنظیم شده است، اما قرارداد API و آزمون ارائه‌دهنده باید پیش از فعال‌سازی تولید تأیید شود."
+            : "فعلاً فقط طرح آهنگ آماده شد؛ تولید فایل صوتی هنوز فعال نیست.",
+          project: {
+            id: "arashm_" + crypto.randomUUID(),
+            prompt: musicPrompt,
+            language,
+            vocal,
+            style,
+            outputs: ["song-structure", "lyrics-draft", "arrangement-brief", "generation-prompt"],
+            copyrightPolicy: "Create original material; use only licensed or user-provided source material."
+          }
+        });
+      }
 
       // اتصال آزمایشی امن به دیتابیس D1؛ هیچ داده‌ای از کاربران برگردانده نمی‌شود.
       if (body.action === "db-check") {
