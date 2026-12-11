@@ -2,6 +2,7 @@
 const TEXT_MODEL = "openai/gpt-oss-20b";
 
 export const CORE_CAPABILITIES = {
+  brain: { label: "مغز و مسیریابی هوشمند", kind: "internal", provider: "arash-brain-router", model: "rule-based-intent-v1", status: "connected" },
   chat: { label: "گفتگو", kind: "text" },
   translate: { label: "ترجمه", kind: "text" },
   image: { label: "ساخت تصویر", provider: "cloudflare-ai", model: "@cf/black-forest-labs/flux-1-schnell", binding: "AI", status: "connected" },
@@ -15,6 +16,10 @@ export const CORE_CAPABILITIES = {
 export function resolveProvider(action, env) {
   const capability = CORE_CAPABILITIES[action];
   if (!capability) return { supported: false, configured: false, reason: "unknown-capability" };
+
+  if (capability.kind === "internal") {
+    return { supported: true, configured: true, provider: capability.provider, model: capability.model, binding: null, reason: null };
+  }
 
   if (capability.kind === "text") {
     const provider = env?.GROQ_API_KEY ? "groq" : "cloudflare-ai";
@@ -47,7 +52,9 @@ export function getCoreStatus(env) {
   return Object.entries(CORE_CAPABILITIES).map(([key, capability]) => {
     const route = resolveProvider(key, env);
     const isExternalAdapter = ["video", "music", "animation", "voice"].includes(key);
-    const status = !route.configured
+    const isInternal = capability.kind === "internal";
+    const status = isInternal ? "ready"
+      : !route.configured
       ? capability.status === "public" ? "available"
         : capability.status === "optional-adapter" ? "not-connected"
         : capability.status === "not-connected" ? "not-connected"
@@ -60,7 +67,7 @@ export function getCoreStatus(env) {
       model: route.model,
       binding: route.binding || capability.binding || null,
       configured: Boolean(route.configured),
-      readyForUse: Boolean(route.configured && !isExternalAdapter),
+      readyForUse: Boolean(route.configured && (!isExternalAdapter || isInternal)),
       verificationRequired: Boolean(route.configured && isExternalAdapter),
       fallback: route.fallback || null,
       status
