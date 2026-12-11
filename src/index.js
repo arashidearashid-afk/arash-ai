@@ -82,7 +82,7 @@ export default {
         const musicPrompt = String(body.prompt || "").trim();
         const language = String(body.language || "fa").slice(0, 20);
         const vocal = String(body.vocal || "both");
-        const style = String(body.style || "自由");
+        const style = String(body.style || "cinematic");
         if (!musicPrompt) return json({ success: false, error: "موضوع یا توضیح آهنگ را وارد کن." }, 400);
         if (musicPrompt.length > 2500) return json({ success: false, error: "توضیح آهنگ حداکثر ۲۵۰۰ نویسه باشد." }, 400);
         if (!["female", "male", "both", "instrumental"].includes(vocal)) {
