@@ -1960,23 +1960,29 @@ async function sendChat(){
  const input=document.getElementById('chatInput');
  const value=input?.value.trim();if(!value)return;
  input.value='';
-
- // Media keywords always route to their media workspace. This also handles
- // natural Persian requests such as "عکس پاییزی" or "ساخت عکس" even when
- // the user does not use a specific creation verb.
- let target='chat';
- if(/(فیلم|ویدئو|ویدیو|کلیپ|انیمیشن)/i.test(value)){
-  target='video';
- }else if(/(عکس|تصویر|پوستر|نقاشی)/i.test(value)){
-  target='art';
- }else if(/(آهنگ|موسیقی|ترانه|سرود|ملودی|بیت|موزیک)/i.test(value)){
-  target='music';
+ let target='chat',routeAction='chat';
+ // ARASH BRAIN selects the workspace. Keep a local fallback while an older Worker deploys.
+ try{
+  const brain=await requestARASH('brain',value);
+  routeAction=brain.route?.action||'chat';
+  target=brain.route?.workspace||'chat';
+ }catch(_){
+  if(/(فیلم|ویدئو|ویدیو|کلیپ|انیمیشن|video|movie)/i.test(value)){target='video';routeAction='video-generate';}
+  else if(/(عکس|تصویر|پوستر|نقاشی|image|picture)/i.test(value)){target='art';routeAction='image';}
+  else if(/(آهنگ|موسیقی|ترانه|سرود|ملودی|بیت|موزیک|music|song)/i.test(value)){target='music';routeAction='music-plan';}
+  else if(/(ترجمه|translate)/i.test(value)){target='chat';routeAction='translate';}
+  else if(/(پزشک|دکتر|علائم|دارو|بیماری|doctor|medical)/i.test(value)){target='doctor';routeAction='doctor';}
+  else if(/(پرستار|کمک اولیه|مراقبت|زخم|سوختگی|nurse|first aid)/i.test(value)){target='nurse';routeAction='nurse';}
  }
  openWorkspace(target);
  const prompt=document.getElementById('workspacePrompt');
  if(prompt)prompt.value=value;
+ if(routeAction==='translate'){
+  const mode=document.getElementById('chatMode');if(mode)mode.value='translate';
+ }
  await runWorkspaceTool(target);
 }
+
 let musicOn=false,audioCtx=null,musicMaster=null,musicOscillators=[],musicTimer=null,chordStep=0;
 const ambientChords=[[220,261.63,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,311.13]];
 function setAmbientChord(){
