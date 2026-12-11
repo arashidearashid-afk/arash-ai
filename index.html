@@ -1969,6 +1969,8 @@ async function sendChat(){
   target='video';
  }else if(/(عکس|تصویر|پوستر|نقاشی)/i.test(value)){
   target='art';
+ }else if(/(آهنگ|موسیقی|ترانه|سرود|ملودی|بیت|موزیک)/i.test(value)){
+  target='music';
  }
  openWorkspace(target);
  const prompt=document.getElementById('workspacePrompt');
