@@ -1250,30 +1250,39 @@ main{top:var(--header-h)!important}
 @media(max-height:500px) and (orientation:landscape){#workspace.art-studio>.back{font-size:10px!important;padding:4px 7px!important}}
 </style>
 <style id="arash-video-studio-layout">
-/* Dedicated film studio: supplied artwork is the actual board; controls sit in its working zones. */
-#workspace.video-studio{z-index:999!important;background:#050719!important;padding:0!important;overflow:hidden!important}
+/* Film studio uses the supplied cinema artwork as its single visual canvas.
+   All controls are transparent, real touch targets placed over the artwork zones. */
+#workspace.video-studio{position:fixed!important;inset:0!important;z-index:999!important;background:#050719!important;padding:0!important;margin:0!important;overflow:hidden!important}
 #workspace.video-studio.open{display:flex!important}
 #workspace.video-studio>#workspaceTitle,#workspace.video-studio>#workspaceText{display:none!important}
-#workspace.video-studio>#workspaceContent{width:100%!important;height:100%!important;max-width:100vw!important;max-height:100dvh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;overflow:hidden!important}
+#workspace.video-studio>#workspaceContent{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;overflow:hidden!important}
 .video-artwork-stage{position:relative;width:min(100vw,calc(100dvh * .555));height:min(100dvh,calc(100vw / .555));aspect-ratio:928/1672;flex:none;overflow:hidden;background:#070a29;touch-action:pan-y}
 .video-artwork-stage>.artwork-base{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
-.video-art-home{position:absolute;z-index:20;right:3%;top:2%;width:12%;height:5%;border:0;border-radius:50%;background:transparent;color:transparent;font-size:0}
-.video-art-preview{position:absolute;z-index:6;left:13%;top:25%;width:74%;height:35%;object-fit:contain;background:rgba(2,7,28,.78);border:1px solid rgba(99,220,255,.8);border-radius:12px}
+.video-art-home{position:absolute;z-index:30;right:3%;top:2%;width:12%;height:5%;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;font-size:0!important;cursor:pointer}
+.video-art-preview{position:absolute;z-index:6;left:13%;top:25%;width:74%;height:35%;object-fit:contain;background:transparent;border:0;border-radius:0}
 .video-art-status{position:absolute;z-index:8;left:12%;right:12%;top:61%;height:7%;overflow:auto;text-align:center;color:#fff;font-size:clamp(9px,2vw,13px);text-shadow:0 1px 5px #000;white-space:pre-wrap;pointer-events:none}
-.video-art-prompt{position:absolute;z-index:10;left:13%;bottom:18%;width:74%;height:10%;resize:none;overflow:auto;padding:8px 11px;border:1px solid rgba(125,220,255,.42);border-radius:10px;background:rgba(5,12,42,.38);color:#fff;text-align:right;font:inherit;font-size:clamp(10px,2.1vw,14px)}
-.video-art-prompt::placeholder{color:rgba(255,255,255,.82)}
+.video-art-prompt{position:absolute;z-index:10;left:13%;bottom:18%;width:74%;height:10%;resize:none;overflow:auto;padding:8px 11px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff;text-align:right;font:inherit;font-size:clamp(10px,2.1vw,14px);caret-color:#fff}
+.video-art-prompt::placeholder{color:rgba(255,255,255,.88);text-shadow:0 1px 5px #09031b}
 .video-art-options{position:absolute;z-index:12;left:16%;right:16%;bottom:11%;height:5.5%;display:flex;align-items:center;justify-content:center;gap:8px}
 .video-art-options label{display:flex;align-items:center;gap:4px;color:#fff;font-size:clamp(8px,1.8vw,11px);text-shadow:0 1px 4px #000}
-.video-art-options select{max-width:100px;padding:4px 5px;border:1px solid rgba(115,220,255,.65);border-radius:7px;background:rgba(7,12,42,.9);color:#fff;font:inherit}
-.video-art-button{position:absolute;z-index:14;bottom:2.5%;height:6%;min-height:28px;padding:3px 7px;border:1px solid rgba(135,225,255,.8);border-radius:12px;background:linear-gradient(145deg,rgba(28,114,194,.88),rgba(112,38,172,.92));color:#fff;font:inherit;font-size:clamp(9px,1.9vw,13px);box-shadow:0 0 10px rgba(80,190,255,.35);cursor:pointer;white-space:nowrap}
+.video-art-options select{max-width:100px;padding:4px 5px;border:0;border-radius:6px;background:rgba(7,12,42,.62);color:#fff;font:inherit}
+.video-art-button{position:absolute;z-index:14;bottom:2.5%;height:6%;min-height:28px;padding:0;border:0!important;border-radius:0!important;background:transparent!important;color:transparent!important;font-size:0!important;box-shadow:none!important;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .video-art-upload{left:5%;width:25%}
 .video-art-music{left:37.5%;width:25%}
 .video-art-generate{right:5%;width:29%;font-weight:800}
-.video-art-button.active{box-shadow:0 0 18px #f05bff}
+.video-art-button.active{filter:drop-shadow(0 0 12px #f05bff)!important}
 .video-art-button:disabled{opacity:.55;cursor:wait}
+.video-art-home:focus-visible,.video-art-button:focus-visible{outline:2px solid rgba(255,255,255,.9)!important;outline-offset:-4px!important}
 #workspace.video-studio>.back{display:none!important}
 @media(max-height:520px) and (orientation:landscape){
  .video-artwork-stage{width:min(52vw,calc(100dvh * .555));height:min(94dvh,calc(52vw / .555))}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .video-artwork-stage{width:min(100vw,calc(100dvh * .555));height:min(100dvh,calc(100vw / .555))}
+ .video-art-prompt{font-size:11px;padding:5px 7px}
+ .video-art-options{gap:4px}
+ .video-art-options label{font-size:8px}
+ .video-art-options select{max-width:76px;padding:3px}
 }
 </style>
 </head>
