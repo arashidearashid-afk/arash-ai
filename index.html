@@ -1719,6 +1719,12 @@ function openWorkspace(key) {
     };
     content.innerHTML = `
       <textarea id="workspacePrompt" rows="4" placeholder="${placeholders[key]}" style="width:min(600px,90vw);"></textarea>
+      ${key === 'music' ? `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
+          <select id="musicLanguage" aria-label="زبان آهنگ" style="padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="fa">فارسی</option><option value="en">English</option><option value="both">فارسی و انگلیسی</option></select>
+          <select id="musicVocal" aria-label="نوع خواننده" style="padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="both">خواننده زن و مرد</option><option value="female">خواننده زن</option><option value="male">خواننده مرد</option><option value="instrumental">بی‌کلام</option></select>
+          <select id="musicStyle" aria-label="سبک موسیقی" style="padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="cinematic">سینمایی</option><option value="pop">پاپ</option><option value="rock">راک</option><option value="traditional">سنتی</option><option value="electronic">الکترونیک</option><option value="ambient">آرام و محیطی</option><option value="orchestral">ارکسترال</option></select>
+        </div>` : ''}
       ${key === 'chat' ? `
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
           <select id="chatMode" style="padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff">
@@ -1910,7 +1916,7 @@ async function runWorkspaceTool(key){
    link.style.cssText='display:block;color:#9feaff;margin:10px auto;text-decoration:underline';output.appendChild(link);
    return;
   } else if(key==='music'){
-   promptToSend='تو دستیار آهنگسازی ARASH AI هستی. برای درخواست زیر یک طرح موسیقی کامل به فارسی آماده کن: سبک و حال‌وهوا، تمپو، سازها، ساختار قطعه، آکوردهای پیشنهادی، ملودی توصیفی و در صورت درخواست متن ترانه原创. ادعا نکن فایل صوتی ساخته‌ای؛ خروجی باید طرح قابل استفاده برای تولید موسیقی باشد. درخواست: '+prompt;
+   action='music-plan';
   } else if(key==='chat'){
    action=document.getElementById('chatMode')?.value||'chat';
   } else if(key==='doctor'){
@@ -1919,7 +1925,12 @@ async function runWorkspaceTool(key){
    promptToSend='به‌عنوان راهنمای مراقبت عمومی و کمک‌های اولیه، پاسخ ایمن و روشن بده و در موارد خطر توصیه به دریافت کمک پزشکی فوری کن. پرسش: '+prompt;
   }
   const target=document.getElementById('translateTarget')?.value||'English';
-  const data=await requestARASH(action,promptToSend,target);
+  let data;
+  if(key==='music'){
+   data=await requestARASH(action,promptToSend,'',{language:document.getElementById('musicLanguage')?.value||'fa',vocal:document.getElementById('musicVocal')?.value||'both',style:document.getElementById('musicStyle')?.value||'cinematic'});
+  }else{
+   data=await requestARASH(action,promptToSend,target);
+  }
   if(action==='image'){
    const src=data.image||data.imageUrl||data.result;
    if(!src)throw new Error('تصویری از سرور دریافت نشد.');
@@ -1932,6 +1943,9 @@ async function runWorkspaceTool(key){
    if(preview){preview.src=src;preview.hidden=false;}
    const hero=document.querySelector('#studioHeroCharacter img');
    if(hero)hero.src=src;
+  }else if(key==='music'){
+   const project=data.project||{};
+   output.textContent=(project.blueprint||'طرح موسیقی دریافت نشد.')+'\\n\\n'+(data.note||'');
   }else{
    output.textContent=data.reply||data.translation||data.result||'پاسخی دریافت نشد.';
   }
