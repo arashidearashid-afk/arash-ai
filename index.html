@@ -1249,6 +1249,33 @@ main{top:var(--header-h)!important}
 .art-selected-character{position:absolute;z-index:10;left:50%;top:64%;transform:translateX(-50%);font-size:9px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
 @media(max-height:500px) and (orientation:landscape){#workspace.art-studio>.back{font-size:10px!important;padding:4px 7px!important}}
 </style>
+<style id="arash-video-studio-layout">
+/* Dedicated film studio: supplied artwork is the actual board; controls sit in its working zones. */
+#workspace.video-studio{z-index:999!important;background:#050719!important;padding:0!important;overflow:hidden!important}
+#workspace.video-studio.open{display:flex!important}
+#workspace.video-studio>#workspaceTitle,#workspace.video-studio>#workspaceText{display:none!important}
+#workspace.video-studio>#workspaceContent{width:100%!important;height:100%!important;max-width:100vw!important;max-height:100dvh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;overflow:hidden!important}
+.video-artwork-stage{position:relative;width:min(100vw,calc(100dvh * .555));height:min(100dvh,calc(100vw / .555));aspect-ratio:928/1672;flex:none;overflow:hidden;background:#070a29;touch-action:pan-y}
+.video-artwork-stage>.artwork-base{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+.video-art-home{position:absolute;z-index:20;right:3%;top:2%;width:12%;height:5%;border:0;border-radius:50%;background:transparent;color:transparent;font-size:0}
+.video-art-preview{position:absolute;z-index:6;left:13%;top:25%;width:74%;height:35%;object-fit:contain;background:rgba(2,7,28,.78);border:1px solid rgba(99,220,255,.8);border-radius:12px}
+.video-art-status{position:absolute;z-index:8;left:12%;right:12%;top:61%;height:7%;overflow:auto;text-align:center;color:#fff;font-size:clamp(9px,2vw,13px);text-shadow:0 1px 5px #000;white-space:pre-wrap;pointer-events:none}
+.video-art-prompt{position:absolute;z-index:10;left:13%;bottom:18%;width:74%;height:10%;resize:none;overflow:auto;padding:8px 11px;border:1px solid rgba(125,220,255,.42);border-radius:10px;background:rgba(5,12,42,.38);color:#fff;text-align:right;font:inherit;font-size:clamp(10px,2.1vw,14px)}
+.video-art-prompt::placeholder{color:rgba(255,255,255,.82)}
+.video-art-options{position:absolute;z-index:12;left:16%;right:16%;bottom:11%;height:5.5%;display:flex;align-items:center;justify-content:center;gap:8px}
+.video-art-options label{display:flex;align-items:center;gap:4px;color:#fff;font-size:clamp(8px,1.8vw,11px);text-shadow:0 1px 4px #000}
+.video-art-options select{max-width:100px;padding:4px 5px;border:1px solid rgba(115,220,255,.65);border-radius:7px;background:rgba(7,12,42,.9);color:#fff;font:inherit}
+.video-art-button{position:absolute;z-index:14;bottom:2.5%;height:6%;min-height:28px;padding:3px 7px;border:1px solid rgba(135,225,255,.8);border-radius:12px;background:linear-gradient(145deg,rgba(28,114,194,.88),rgba(112,38,172,.92));color:#fff;font:inherit;font-size:clamp(9px,1.9vw,13px);box-shadow:0 0 10px rgba(80,190,255,.35);cursor:pointer;white-space:nowrap}
+.video-art-upload{left:5%;width:25%}
+.video-art-music{left:37.5%;width:25%}
+.video-art-generate{right:5%;width:29%;font-weight:800}
+.video-art-button.active{box-shadow:0 0 18px #f05bff}
+.video-art-button:disabled{opacity:.55;cursor:wait}
+#workspace.video-studio>.back{display:none!important}
+@media(max-height:520px) and (orientation:landscape){
+ .video-artwork-stage{width:min(52vw,calc(100dvh * .555));height:min(94dvh,calc(52vw / .555))}
+}
+</style>
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
@@ -1448,7 +1475,7 @@ function openWorkspace(key) {
     descriptions[key] || '';
 
   content.innerHTML = '';
-  document.getElementById('workspace').classList.toggle('art-studio', key === 'art');
+  document.getElementById('workspace').classList.toggle('art-studio', key === 'art' || key === 'video');
 
   if (key === 'real') {
     content.innerHTML = `
@@ -1708,6 +1735,42 @@ function openWorkspace(key) {
       const video=document.getElementById('studioPreviewVideo');video.src=URL.createObjectURL(file);video.hidden=false;video.play().catch(()=>{});
     });
     document.getElementById('studioMusic').addEventListener('click',event=>{toggleMusic();event.currentTarget.classList.toggle('active');event.currentTarget.setAttribute('aria-pressed',String(event.currentTarget.classList.contains('active')));});
+  } else if (key === 'video') {
+    const picks = ['./gallery/gallery/cartoon_01.png','./gallery/gallery/anime_girl_01.png','./gallery/gallery/anime_boy_01.png','./gallery/gallery/fantasy_01.png'];
+    content.innerHTML = `
+      <div class="artwork-stage video-artwork-stage" id="videoArtworkStage" dir="rtl">
+        <img class="artwork-base" src="./gallery/استودیو سینمایی آینده_نگر ARASH AI.png" alt="استودیوی سینمایی آینده‌نگر ARASH AI">
+        <button type="button" class="video-art-home" aria-label="بازگشت به خانه" title="خانه">⌂</button>
+        <video id="studioPreviewVideo" class="video-art-preview" controls playsinline hidden></video>
+        <div class="video-art-status" id="workspaceResult" aria-live="polite">استودیو آماده است؛ داستان فیلمت را وارد کن.</div>
+        <textarea id="workspacePrompt" class="video-art-prompt" rows="2" placeholder="داستان فیلم، صحنه‌ها، شخصیت‌ها و سبک دلخواهت را بنویس..." aria-label="داستان فیلم"></textarea>
+        <div class="video-art-options">
+          <label>نسبت تصویر
+            <select id="videoAspect"><option value="16:9">16:9 سینمایی</option><option value="9:16">9:16 عمودی</option><option value="1:1">1:1 مربعی</option></select>
+          </label>
+          <label>مدت
+            <select id="videoDuration"><option value="5">۵ ثانیه</option><option value="8">۸ ثانیه</option><option value="10">۱۰ ثانیه</option></select>
+          </label>
+        </div>
+        <input type="file" id="videoStudioUpload" accept="video/*" hidden>
+        <button type="button" class="video-art-button video-art-upload" id="videoStudioUploadButton">بارگذاری ویدئو</button>
+        <button type="button" class="video-art-button video-art-music" id="videoStudioMusic">موسیقی</button>
+        <button type="button" class="video-art-button video-art-generate" id="workspaceRun">ساخت فیلم</button>
+      </div>`;
+    document.querySelector('.video-art-home').addEventListener('click', closeWorkspace);
+    document.getElementById('workspaceRun').addEventListener('click', () => runWorkspaceTool('video'));
+    document.getElementById('videoStudioUploadButton').addEventListener('click', () => document.getElementById('videoStudioUpload').click());
+    document.getElementById('videoStudioUpload').addEventListener('change', event => {
+      const file = event.target.files?.[0]; if (!file) return;
+      const preview = document.getElementById('studioPreviewVideo');
+      preview.src = URL.createObjectURL(file); preview.hidden = false; preview.load();
+      document.getElementById('workspaceResult').textContent = 'ویدئوی انتخاب‌شده آماده پیش‌نمایش است.';
+    });
+    document.getElementById('videoStudioMusic').addEventListener('click', event => {
+      toggleMusic();
+      event.currentTarget.classList.toggle('active');
+      event.currentTarget.setAttribute('aria-pressed', String(event.currentTarget.classList.contains('active')));
+    });
   } else if (['video','music','chat','doctor','nurse'].includes(key)) {
     const placeholders = {
       art: 'توضیح تصویر یا صحنه انیمیشنی دلخواهت را بنویس...',
@@ -1745,7 +1808,7 @@ function openWorkspace(key) {
     content.innerHTML = '<p>این بخش هنوز فعال نشده است.</p>';
   }
 
-  document.getElementById('workspace').classList.toggle('art-studio', key === 'art');
+  document.getElementById('workspace').classList.toggle('art-studio', key === 'art' || key === 'video');
   document.getElementById('workspace').classList.add('open');
   document.body.classList.add('workspace-active');
  }
