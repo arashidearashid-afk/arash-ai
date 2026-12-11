@@ -46,20 +46,27 @@ export function resolveProvider(action, env) {
 export function getCoreStatus(env) {
   return Object.entries(CORE_CAPABILITIES).map(([key, capability]) => {
     const route = resolveProvider(key, env);
+    const isExternalAdapter = ["video", "music", "animation", "voice"].includes(key);
+    const status = !route.configured
+      ? capability.status === "public" ? "available"
+        : capability.status === "optional-adapter" ? "not-connected"
+        : capability.status === "not-connected" ? "not-connected"
+        : "missing-configuration"
+      : isExternalAdapter ? "configured-unverified" : "configured";
     return {
       capability: key,
       label: capability.label,
       provider: route.provider,
       model: route.model,
+      binding: route.binding || capability.binding || null,
+      configured: Boolean(route.configured),
+      readyForUse: Boolean(route.configured && !isExternalAdapter),
+      verificationRequired: Boolean(route.configured && isExternalAdapter),
       fallback: route.fallback || null,
-      status: route.configured ? "configured" :
-        capability.status === "public" ? "available" :
-        capability.status === "optional-adapter" ? "not-connected" :
-        capability.status === "not-connected" ? "not-connected" : "missing-configuration"
+      status
     };
   });
 }
-
 export async function runTextProvider(action, messages, env) {
   const route = resolveProvider(action, env);
   if (!route.supported || !route.configured) throw new Error("No configured text provider for " + action);
