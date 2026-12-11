@@ -77,7 +77,7 @@ export default {
         return json({ success: true, engine: "ARASH OPEN SOURCE DISCOVERY", ...result });
       }
 
-      // آماده‌سازی مشخصات آهنگ برای ARASH MUSIC BRAIN؛ تولید صوت تا اتصال واقعی مدل فعال نمی‌شود.
+      // ARASH MUSIC BRAIN: تولید طرح خلاقانه و متن اولیه با موتور متنی؛ فایل صوتی هنوز به مدل موسیقی نیاز دارد.
       if (body.action === "music-plan") {
         const musicPrompt = String(body.prompt || "").trim();
         const language = String(body.language || "fa").slice(0, 20);
@@ -88,23 +88,52 @@ export default {
         if (!["female", "male", "both", "instrumental"].includes(vocal)) {
           return json({ success: false, error: "نوع خواننده معتبر نیست." }, 400);
         }
+        const textRoute = resolveProvider("chat", env);
+        if (!textRoute.configured) {
+          return json({ success: false, error: "برای طراحی هوشمند آهنگ، موتور متنی ARASH CORE باید متصل باشد." }, 503);
+        }
+        const quota = await consumeDailyLimit(env, request, "music-plan", 10);
+        if (!quota.allowed) {
+          return json({ success: false, error: quota.reason === "limit"
+            ? "سهمیه طراحی آهنگ امروز تمام شده است."
+            : "بررسی سهمیه طراحی آهنگ ناموفق بود؛ درخواست متوقف شد." }, quota.reason === "limit" ? 429 : 503);
+        }
+        const languageName = language === "fa" ? "Persian" : language;
+        const vocalName = ({ female: "female lead vocal", male: "male lead vocal", both: "duet with female and male vocals", instrumental: "instrumental only" })[vocal];
+        const messages = [
+          {
+            role: "system",
+            content: "You are ARASH MUSIC BRAIN, an expert original music producer, songwriter and arranger. Create original material only; never imitate a named living artist or reproduce existing lyrics or melodies. Return a practical production blueprint with these headings: Concept and emotion; Genre and tempo; Key and groove; Song structure with timestamps; Original lyrics (unless instrumental); Vocal direction; Instrument arrangement and dynamics; Mix and mastering notes; Final generation prompt. Be specific and production-ready. Write the creative content in the requested language."
+          },
+          {
+            role: "user",
+            content: "Create a new original song. Brief: " + musicPrompt +
+              "\nLanguage: " + languageName +
+              "\nVocal: " + vocalName +
+              "\nStyle direction: " + style +
+              "\nFor a full song, target a coherent 2–3 minute arrangement. Do not quote or imitate existing songs."
+          }
+        ];
+        const result = await runTextProvider("chat", messages, env);
         const route = resolveProvider("music", env);
         return json({
           success: true,
           engine: "ARASH MUSIC BRAIN",
-          status: route.configured ? "adapter-configured" : "plan-only",
+          status: "creative-blueprint-ready",
           generationEnabled: false,
-          note: route.configured
-            ? "آداپتور تنظیم شده است، اما قرارداد API و آزمون ارائه‌دهنده باید پیش از فعال‌سازی تولید تأیید شود."
-            : "فعلاً فقط طرح آهنگ آماده شد؛ تولید فایل صوتی هنوز فعال نیست.",
+          audioGenerationStatus: route.configured ? "adapter-configured-unverified" : "not-connected",
+          note: "طرح و متن اولیه با ARASH BRAIN ساخته شد؛ خروجی WAV/MP3 تا اتصال و آزمون مدل تولید موسیقی فعال نیست.",
           project: {
             id: "arashm_" + crypto.randomUUID(),
             prompt: musicPrompt,
             language,
             vocal,
             style,
-            outputs: ["song-structure", "lyrics-draft", "arrangement-brief", "generation-prompt"],
-            copyrightPolicy: "Create original material; use only licensed or user-provided source material."
+            blueprint: result.text || "",
+            blueprintProvider: result.provider,
+            blueprintModel: result.model,
+            outputs: ["song-structure", "original-lyrics", "vocal-direction", "arrangement", "mix-notes", "generation-prompt"],
+            copyrightPolicy: "Original composition only; use licensed or user-provided source material."
           }
         });
       }
