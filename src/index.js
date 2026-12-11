@@ -1,6 +1,7 @@
 
 import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.js";
 import { discoverOpenSource } from "./core/discovery.js";
+import { classifyIntent } from "./core/brain.js";
 
 export default {
   async fetch(request, env) {
@@ -75,6 +76,27 @@ export default {
         }
         const result = await discoverOpenSource(category);
         return json({ success: true, engine: "ARASH OPEN SOURCE DISCOVERY", ...result });
+      }
+
+      // ARASH BRAIN: تشخیص نوع درخواست و انتخاب قابلیت مناسب؛ این مرحله مدل تولیدی را جعل نمی‌کند.
+      if (body.action === "brain") {
+        const input = String(body.prompt || "").trim();
+        if (!input) return json({ success: false, error: "متن درخواست خالی است." }, 400);
+        if (input.length > 5000) return json({ success: false, error: "متن درخواست بیش از حد طولانی است." }, 400);
+        const route = classifyIntent(input);
+        return json({
+          success: true,
+          engine: "ARASH BRAIN",
+          version: "0.2.0",
+          route,
+          availableCapabilities: ["chat", "translate", "image", "video-generate", "music-plan", "doctor", "nurse"],
+          execution: "intent-routed",
+          note: route.action === "music-plan"
+            ? "مغز درخواست را به استودیوی موسیقی هدایت می‌کند؛ تولید فایل صوتی به مدل موسیقی متصل نیاز دارد."
+            : route.action === "video-generate"
+              ? "مغز درخواست را به موتور ویدئو هدایت می‌کند؛ اجرای آن به کلید معتبر ارائه‌دهنده نیاز دارد."
+              : "درخواست به ابزار مناسب هدایت شد."
+        });
       }
 
       // ARASH MUSIC BRAIN: تولید طرح خلاقانه و متن اولیه با موتور متنی؛ فایل صوتی هنوز به مدل موسیقی نیاز دارد.
