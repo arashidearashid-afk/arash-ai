@@ -33,7 +33,7 @@ export default {
       return json({
         success: true,
         service: "ARASH AI API",
-        version: "2026-12-11-core-discovery-v1",
+        version: "2026-12-11-arash-brain-v2",
         aiBinding: Boolean(env.AI),
         database
       });
@@ -41,7 +41,7 @@ export default {
 
     // مشاهده وضعیت موتور مرکزی بدون مصرف سهمیه هوش مصنوعی
     if (request.method === "GET" && url.pathname === "/core-status") {
-      return json({ success: true, core: "ARASH CORE", version: "0.1.0", providers: getCoreStatus(env) });
+      return json({ success: true, core: "ARASH CORE", version: "0.2.0", providers: getCoreStatus(env) });
     }
 
     // نمایش فایل‌های سایت
