@@ -413,54 +413,63 @@ export default {
         });
       }
 
-      // ساخت تصویر با محدودیت مصرف روزانه؛ بدون حساب کاربری، سهمیه بر اساس IP هش‌شده است.
+      // تولید تصویر: پنج تصویر روزانه برای اتصال‌های عادی؛ سهمیه فقط پس از موفقیت نهایی ثبت می‌شود.
       if (action === "image") {
         const route = resolveProvider(action, env);
         if (!route.configured) return json({ success: false, error: "موتور تصویر پیکربندی نشده است." }, 503);
         if (prompt.length > 2048) {
           return json({ success: false, error: "توضیح تصویر حداکثر ۲۰۴۸ نویسه باشد." }, 400);
         }
-        const imageQuota = await consumeDailyLimit(env, request, "image", 2);
+
+        // تا زمان اتصال ورود امن، هویت سهمیه با IP هش‌شده تعیین می‌شود؛ مرورگر نمی‌تواند سهمیه را اعلام کند.
+        const imageQuota = await consumeDailyLimit(env, request, "image", 5);
         if (!imageQuota.allowed) {
           return json({
             success: false,
             error: imageQuota.reason === "limit"
-              ? "سهمیه آزمایشی تصویر برای این اتصال امروز تمام شده است."
-              : "بررسی سهمیه تصویر ناموفق بود؛ برای جلوگیری از مصرف ناخواسته، ساخت تصویر متوقف شد."
+              ? "سهمیه پنج تصویر امروز تمام شده است. فردا دوباره می‌توانی تصویر بسازی."
+              : "بررسی سهمیه تصویر ناموفق بود؛ برای جلوگیری از مصرف ناخواسته درخواست متوقف شد."
           }, imageQuota.reason === "limit" ? 429 : 503);
         }
 
-        // چهار گام به‌جای هشت گام؛ مصرف و زمان پردازش کمتر.
-        const result = await env.AI.run(
-          route.model,
-          {
-            prompt,
-            steps: 4
+        let imageData;
+        try {
+          // چهار گام برای کاهش زمان پردازش و مصرف.
+          const result = await env.AI.run(route.model, { prompt, steps: 4 });
+          imageData = result?.image;
+
+          if (imageData instanceof ArrayBuffer) {
+            imageData = arrayBufferToBase64(imageData);
+          } else if (imageData instanceof Uint8Array) {
+            imageData = bytesToBase64(imageData);
           }
-        );
 
-        let imageData = result?.image;
+          if (typeof imageData !== "string" || !imageData.length) {
+            throw new Error("مدل تصویر خروجی قابل استفاده برنگرداند.");
+          }
 
-        if (imageData instanceof ArrayBuffer) {
-          imageData = arrayBufferToBase64(imageData);
-        } else if (imageData instanceof Uint8Array) {
-          imageData = bytesToBase64(imageData);
-        }
-
-        if (typeof imageData !== "string" || !imageData.length) {
+          if (!imageData.startsWith("data:image/")) {
+            imageData = "data:image/jpeg;base64," + imageData;
+          }
+        } catch (imageError) {
+          await refundDailyLimit(env, imageQuota.usageKey);
+          console.error("ARASH image generation failed:", String(imageError?.message || imageError).slice(0, 500));
           return json({
             success: false,
-            error: "مدل تصویر خروجی قابل استفاده برنگرداند."
+            error: "ساخت تصویر ناموفق بود؛ سهمیه این تلاش به حسابت برگردانده شد. دوباره تلاش کن."
           }, 502);
-        }
-
-        if (!imageData.startsWith("data:image/")) {
-          imageData = "data:image/jpeg;base64," + imageData;
         }
 
         return json({
           success: true,
-          image: imageData
+          image: imageData,
+          quota: {
+            tier: "standard",
+            dailyLimit: 5,
+            used: imageQuota.used,
+            remaining: Math.max(0, 5 - imageQuota.used),
+            reset: "UTC midnight"
+          }
         });
       }
 
@@ -488,6 +497,17 @@ export default {
   }
 };
 
+async function refundDailyLimit(env, usageKey) {
+  if (!env.DB || !usageKey) return;
+  try {
+    await env.DB.prepare(
+      "UPDATE arash_ai_daily_usage SET used = CASE WHEN used > 0 THEN used - 1 ELSE 0 END, updated_at = ? WHERE usage_key = ?"
+    ).bind(new Date().toISOString(), usageKey).run();
+  } catch (error) {
+    console.error("Daily image quota refund failed:", String(error?.message || error).slice(0, 300));
+  }
+}
+
 async function consumeDailyLimit(env, request, action, dailyLimit) {
   if (!env.DB) return { allowed: false, reason: "database" };
 
@@ -507,7 +527,7 @@ async function consumeDailyLimit(env, request, action, dailyLimit) {
       "INSERT INTO arash_ai_daily_usage (usage_key, used, updated_at) VALUES (?, 1, ?) ON CONFLICT(usage_key) DO UPDATE SET used = used + 1, updated_at = excluded.updated_at WHERE used < ? RETURNING used"
     ).bind(usageKey, now, dailyLimit).first();
 
-    return row ? { allowed: true, used: row.used } : { allowed: false, reason: "limit" };
+    return row ? { allowed: true, used: row.used, usageKey } : { allowed: false, reason: "limit" };
   } catch (error) {
     console.error("Daily usage protection failed:", String(error?.message || error).slice(0, 300));
     return { allowed: false, reason: "database" };
