@@ -1130,23 +1130,31 @@ main{top:120px!important}
    drop-shadow(0 0 15px rgba(185,70,255,.42))!important;
 }
 .arash-main-header .crystal-menu-hotspots{
- position:absolute!important;left:0!important;top:0!important;width:76%!important;height:100%!important;
+ position:absolute!important;left:0!important;top:0!important;width:67%!important;height:100%!important;
  display:block!important;direction:ltr!important;background:transparent!important;border:0!important;box-shadow:none!important;
 }
 .arash-main-header .crystal-menu-hotspots .menu-hit{
- position:absolute!important;top:26%!important;height:50%!important;width:16.5%!important;
+ position:absolute!important;top:27%!important;height:48%!important;width:18%!important;
  min-width:0!important;padding:0!important;margin:0!important;border:0!important;outline:0!important;
- border-radius:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer!important;
- appearance:none!important;-webkit-appearance:none!important;
+ border-radius:16px!important;background:transparent!important;box-shadow:none!important;cursor:pointer!important;
+ appearance:none!important;-webkit-appearance:none!important;touch-action:manipulation!important;
 }
 .arash-main-header .crystal-menu-hotspots .menu-hit::before,
 .arash-main-header .crystal-menu-hotspots .menu-hit::after{content:none!important;display:none!important}
 .arash-main-header .crystal-menu-hotspots .menu-hit:focus-visible{outline:2px solid rgba(255,255,255,.9)!important;outline-offset:-5px!important}
-.arash-main-header .crystal-menu-hotspots .menu-music{left:8%!important}
-.arash-main-header .crystal-menu-hotspots .menu-language{left:25%!important}
+.arash-main-header .crystal-menu-hotspots .menu-music{left:6%!important}
+.arash-main-header .crystal-menu-hotspots .menu-language{left:24%!important}
 .arash-main-header .crystal-menu-hotspots .menu-account{left:42%!important}
 .arash-main-header .crystal-menu-hotspots .menu-premium{left:59%!important}
 .arash-main-header .crystal-menu-hotspots .menu-home{left:76%!important}
+.arash-main-header .crystal-menu-hotspots .menu-music.is-playing{
+ animation:arashMusicPulse 1.8s ease-in-out infinite!important;
+ box-shadow:0 0 15px rgba(55,225,255,.65),inset 0 0 14px rgba(190,75,255,.28)!important;
+}
+@keyframes arashMusicPulse{
+ 0%,100%{filter:brightness(1);box-shadow:0 0 8px rgba(55,225,255,.35),inset 0 0 8px rgba(190,75,255,.15)!important}
+ 50%{filter:brightness(1.22);box-shadow:0 0 20px rgba(55,225,255,.85),inset 0 0 16px rgba(190,75,255,.35)!important}
+}
 .workspace{z-index:200!important}
 main{top:var(--header-h)!important}
 @media(max-width:700px){
@@ -1154,7 +1162,7 @@ main{top:var(--header-h)!important}
  .arash-main-header.crystal-menu-header{height:var(--header-h)!important}
  .arash-main-header .crystal-menu-art{width:67%!important;height:107%!important}
  .arash-main-header .crystal-menu-logo{right:1.5%!important;top:-18.5%!important;width:31%!important;height:148%!important;transform:translateY(-3%) scaleY(1.25664)!important;transform-origin:center center!important}
- .arash-main-header .crystal-menu-hotspots{width:76%!important}
+ .arash-main-header .crystal-menu-hotspots{width:67%!important}
  .arash-main-header .crystal-menu-hotspots .menu-hit{top:27%!important;height:48%!important}
 }
 @media(max-width:380px){
@@ -2065,35 +2073,65 @@ async function sendChat(){
  await runWorkspaceTool(target);
 }
 
-let musicOn=false,audioCtx=null,musicMaster=null,musicOscillators=[],musicTimer=null,chordStep=0;
+let musicOn=false,audioCtx=null,musicMaster=null,musicOscillators=[],musicTimer=null,musicMelodyTimer=null,chordStep=0,musicBeat=0;
 const ambientChords=[[220,261.63,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,311.13]];
+const ambientMelody=[440,392,329.63,392,523.25,440,392,329.63,392,440,523.25,587.33,523.25,440,392,329.63];
 function setAmbientChord(){
  if(!audioCtx||!musicMaster)return;
  const chord=ambientChords[chordStep%ambientChords.length],now=audioCtx.currentTime;
- musicOscillators.forEach((osc,i)=>osc.frequency.setTargetAtTime(chord[i],now,1.4));
+ musicOscillators.forEach((osc,i)=>osc.frequency.setTargetAtTime(chord[i],now,1.1));
  chordStep++;
+}
+function playAmbientNote(frequency,duration=0.34,volume=0.16,type='triangle'){
+ if(!audioCtx||!musicMaster)return;
+ const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(frequency,now);
+ gain.gain.setValueAtTime(0.0001,now);
+ gain.gain.exponentialRampToValueAtTime(volume,now+0.035);
+ gain.gain.exponentialRampToValueAtTime(0.0001,now+duration);
+ osc.connect(gain);gain.connect(musicMaster);
+ osc.start(now);osc.stop(now+duration+0.04);
+}
+function playAmbientBeat(){
+ if(!musicOn||!audioCtx)return;
+ const note=ambientMelody[musicBeat%ambientMelody.length];
+ playAmbientNote(note,0.30,0.11,'triangle');
+ if(musicBeat%4===0)playAmbientNote(110,0.52,0.075,'sine');
+ if(musicBeat%8===4)playAmbientNote(note*2,0.20,0.045,'sine');
+ musicBeat++;
+ if(musicBeat%16===0)setAmbientChord();
 }
 async function toggleMusic(){
  const button=document.getElementById('musicToggle');
  const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC){showAssistantNote('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return}
+ if(!AC){if(typeof showAssistantNote==='function')showAssistantNote('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return}
  if(!audioCtx){
   audioCtx=new AC();musicMaster=audioCtx.createGain();musicMaster.gain.value=0;
   musicMaster.connect(audioCtx.destination);
   [0,1,2].forEach((i)=>{
    const osc=audioCtx.createOscillator(),level=audioCtx.createGain();
    osc.type='sine';osc.frequency.value=ambientChords[0][i];
-   level.gain.value=[0.32,0.22,0.16][i];
+   level.gain.value=[0.035,0.027,0.02][i];
    osc.connect(level);level.connect(musicMaster);osc.start();musicOscillators.push(osc);
   });
  }
  if(audioCtx.state==='suspended')await audioCtx.resume();
  musicOn=!musicOn;
- musicMaster.gain.setTargetAtTime(musicOn?0.12:0,audioCtx.currentTime,1.1);
- if(musicOn){setAmbientChord();musicTimer=setInterval(setAmbientChord,5200)}
- else{clearInterval(musicTimer);musicTimer=null}
- button?.classList.toggle('is-playing',musicOn);
- button?.setAttribute('aria-pressed',String(musicOn));
+ musicMaster.gain.setTargetAtTime(musicOn?0.72:0,audioCtx.currentTime,0.45);
+ if(musicOn){
+  setAmbientChord();playAmbientBeat();
+  musicTimer=setInterval(setAmbientChord,5200);
+  musicMelodyTimer=setInterval(playAmbientBeat,420);
+ }else{
+  clearInterval(musicTimer);musicTimer=null;
+  clearInterval(musicMelodyTimer);musicMelodyTimer=null;
+ }
+ if(button){
+  button.classList.toggle('is-playing',musicOn);
+  button.setAttribute('aria-pressed',String(musicOn));
+  button.setAttribute('aria-label',musicOn?'توقف موسیقی صفحه اصلی':'پخش موسیقی صفحه اصلی');
+  button.title=musicOn?'توقف موسیقی':'پخش موسیقی';
+ }
 }
 
 /* Rotation refresh: let CSS insets determine layout; resync after browser viewport settles. */
