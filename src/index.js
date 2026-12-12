@@ -576,7 +576,7 @@ function arrayBufferToBase64(buffer) {
     }
 
 
-// Private owner asset vault. Requires Worker secret ADMIN_PASSWORD and R2 binding ASSET_VAULT.
+// Private owner asset vault. Requires Worker secret ADMIN_PASSWORD and Workers KV binding ASSET_VAULT.
 async function handleAdminVault(request, env) {
   const origin = request.headers.get("Origin");
   if (origin !== "https://arashidearashid-afk.github.io") {
@@ -617,13 +617,14 @@ async function handleAdminVault(request, env) {
 
     if (action === "list") {
       const result = await env.ASSET_VAULT.list({ prefix: "uploads/", limit: 500 });
-      const files = (result.objects || []).map(item => ({
-        key: item.key,
-        size: item.size,
-        uploaded: item.uploaded ? item.uploaded.toISOString() : null,
-        contentType: item.customMetadata?.contentType || item.httpMetadata?.contentType || "application/octet-stream"
+      const files = (result.keys || []).map(item => ({
+        key: item.name,
+        size: Number(item.metadata?.size || 0),
+        uploaded: item.metadata?.uploadedAt || null,
+        contentType: item.metadata?.contentType || "application/octet-stream",
+        name: item.metadata?.originalName || item.name.split("/").pop()
       }));
-      return json({ success: true, files, truncated: Boolean(result.truncated) });
+      return json({ success: true, files, truncated: !result.list_complete });
     }
 
     if (action === "upload") {
@@ -635,10 +636,15 @@ async function handleAdminVault(request, env) {
         return json({ success: false, error: "حجم هر فایل باید حداکثر ۲۰ مگابایت باشد." }, 413);
       }
       const originalName = String(file.name || "file").replace(/[\\\\/\\x00-\\x1F]/g, "_").slice(0, 120);
-      const key = "uploads/" + Date.now() + "-" + crypto.randomUUID() + "-" + originalName;
-      await env.ASSET_VAULT.put(key, file.stream(), {
-        httpMetadata: { contentType: file.type || "application/octet-stream" },
-        customMetadata: { originalName, contentType: file.type || "application/octet-stream" }
+      const contentTypeValue = file.type || "application/octet-stream";
+      const key = "uploads/" + Date.now() + "-" + crypto.randomUUID();
+      await env.ASSET_VAULT.put(key, await file.arrayBuffer(), {
+        metadata: {
+          originalName,
+          contentType: contentTypeValue,
+          size: file.size,
+          uploadedAt: new Date().toISOString()
+        }
       });
       return json({ success: true, key, name: originalName, size: file.size });
     }
@@ -657,13 +663,16 @@ async function handleAdminVault(request, env) {
       if (!key.startsWith("uploads/") || key.includes("..")) {
         return json({ success: false, error: "شناسه فایل معتبر نیست." }, 400);
       }
-      const object = await env.ASSET_VAULT.get(key);
-      if (!object) return json({ success: false, error: "فایل پیدا نشد." }, 404);
+      const stored = await env.ASSET_VAULT.getWithMetadata(key, "arrayBuffer");
+      if (!stored || !stored.value) {
+        return json({ success: false, error: "فایل پیدا نشد." }, 404);
+      }
       const headers = new Headers(corsHeaders());
-      object.writeHttpMetadata(headers);
+      headers.set("Content-Type", stored.metadata?.contentType || "application/octet-stream");
       headers.set("Cache-Control", "private, no-store");
       headers.set("Content-Disposition", "inline");
-      return new Response(object.body, { headers });
+      headers.set("X-Content-Type-Options", "nosniff");
+      return new Response(stored.value, { headers });
     }
 
     return json({ success: false, error: "عملیات مدیر شناخته نشد." }, 400);
