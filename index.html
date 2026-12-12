@@ -1587,6 +1587,14 @@ function openWorkspace(key) {
         <div id="workspaceResult" class="art-studio-result" aria-live="polite"></div>
         <div class="art-selected-character" id="artSelectedCharacter">شخصیت انتخاب‌شده: ۱</div>
       </div>`;
+    // نمایش خودکار نمونه ویدئوی آماده در صفحه ساخت انیمیشن
+    const sampleAnimationVideo=document.getElementById('studioPreviewVideo');
+    sampleAnimationVideo.src='./gallery/biscuit-from-stray-dog-to-superhero.mp4';
+    sampleAnimationVideo.hidden=false;
+    sampleAnimationVideo.muted=true;
+    sampleAnimationVideo.preload='auto';
+    sampleAnimationVideo.load();
+    sampleAnimationVideo.play().catch(()=>{});
     // اندازه واقعی تصویر را بخوان تا صفحه لاستیکی در هر دو جهت دقیقاً روی طرح بنشیند.
     const studioArtwork=document.querySelector('.artwork-base');
     const fitStudioArtwork=()=>{
