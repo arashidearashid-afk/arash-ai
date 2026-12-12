@@ -19,6 +19,11 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
 
+    // فضای خصوصی دارایی‌های مدیر؛ همه عملیات در سرور احراز هویت می‌شوند.
+    if (url.pathname === "/admin-api" && request.method === "POST") {
+      return handleAdminVault(request, env);
+    }
+
     // بررسی سلامت API بدون اجرای هیچ مدل هوش مصنوعی یا مصرف Neurons
     if (request.method === "GET" && url.pathname === "/health") {
       let database = "unavailable";
@@ -569,3 +574,101 @@ function bytesToBase64(bytes) {
 function arrayBufferToBase64(buffer) {
   return bytesToBase64(new Uint8Array(buffer));
     }
+
+
+// Private owner asset vault. Requires Worker secret ADMIN_PASSWORD and R2 binding ASSET_VAULT.
+async function handleAdminVault(request, env) {
+  const origin = request.headers.get("Origin");
+  if (origin !== "https://arashidearashid-afk.github.io") {
+    return json({ success: false, error: "مبدأ درخواست مجاز نیست." }, 403);
+  }
+  if (!env.ADMIN_PASSWORD) {
+    return json({ success: false, error: "رمز مدیر هنوز در Cloudflare تنظیم نشده است." }, 503);
+  }
+
+  const contentType = request.headers.get("Content-Type") || "";
+  let body = {};
+  let form = null;
+  try {
+    if (contentType.includes("multipart/form-data")) {
+      form = await request.formData();
+      body = { action: form.get("action"), password: form.get("password") };
+    } else {
+      body = await request.json();
+    }
+  } catch (_) {
+    return json({ success: false, error: "درخواست قابل خواندن نیست." }, 400);
+  }
+
+  const supplied = String(body.password || "");
+  if (!supplied || supplied !== env.ADMIN_PASSWORD) {
+    return json({ success: false, error: "رمز مدیر نادرست است." }, 401);
+  }
+
+  if (!env.ASSET_VAULT) {
+    return json({ success: false, error: "فضای ذخیره‌سازی خصوصی هنوز به Worker متصل نشده است." }, 503);
+  }
+
+  const action = String(body.action || "");
+  try {
+    if (action === "login") {
+      return json({ success: true, message: "ورود مدیر تأیید شد." });
+    }
+
+    if (action === "list") {
+      const result = await env.ASSET_VAULT.list({ prefix: "uploads/", limit: 500 });
+      const files = (result.objects || []).map(item => ({
+        key: item.key,
+        size: item.size,
+        uploaded: item.uploaded ? item.uploaded.toISOString() : null,
+        contentType: item.httpMetadata?.contentType || "application/octet-stream"
+      }));
+      return json({ success: true, files, truncated: Boolean(result.truncated) });
+    }
+
+    if (action === "upload") {
+      const file = form?.get("file");
+      if (!file || typeof file.arrayBuffer !== "function") {
+        return json({ success: false, error: "فایلی برای بارگذاری انتخاب نشده است." }, 400);
+      }
+      if (file.size < 1 || file.size > 20 * 1024 * 1024) {
+        return json({ success: false, error: "حجم هر فایل باید حداکثر ۲۰ مگابایت باشد." }, 413);
+      }
+      const originalName = String(file.name || "file").replace(/[\\\\/\\x00-\\x1F]/g, "_").slice(0, 120);
+      const key = "uploads/" + Date.now() + "-" + crypto.randomUUID() + "-" + originalName;
+      await env.ASSET_VAULT.put(key, file.stream(), {
+        httpMetadata: { contentType: file.type || "application/octet-stream" },
+        customMetadata: { originalName }
+      });
+      return json({ success: true, key, name: originalName, size: file.size });
+    }
+
+    if (action === "delete") {
+      const key = String(body.key || "");
+      if (!key.startsWith("uploads/") || key.includes("..")) {
+        return json({ success: false, error: "شناسه فایل معتبر نیست." }, 400);
+      }
+      await env.ASSET_VAULT.delete(key);
+      return json({ success: true });
+    }
+
+    if (action === "download") {
+      const key = String(body.key || "");
+      if (!key.startsWith("uploads/") || key.includes("..")) {
+        return json({ success: false, error: "شناسه فایل معتبر نیست." }, 400);
+      }
+      const object = await env.ASSET_VAULT.get(key);
+      if (!object) return json({ success: false, error: "فایل پیدا نشد." }, 404);
+      const headers = new Headers(corsHeaders());
+      object.writeHttpMetadata(headers);
+      headers.set("Cache-Control", "private, no-store");
+      headers.set("Content-Disposition", "inline");
+      return new Response(object.body, { headers });
+    }
+
+    return json({ success: false, error: "عملیات مدیر شناخته نشد." }, 400);
+  } catch (error) {
+    console.error("Private asset vault operation failed:", String(error?.message || error).slice(0, 300));
+    return json({ success: false, error: "عملیات فایل انجام نشد؛ اتصال فضای ذخیره‌سازی را بررسی کن." }, 500);
+  }
+}
