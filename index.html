@@ -2029,6 +2029,12 @@ async function runWorkspaceTool(key){
    img.onerror=()=>{img.remove();if(output)output.textContent='پاسخ ساخت تصویر دریافت شد، اما نمایش تصویر در مرورگر ناموفق بود. دوباره تلاش نکن تا سهمیه بی‌دلیل مصرف نشود.';};
    img.src=src;
    output.appendChild(img);
+   if(data.quota){
+    const quotaNote=document.createElement('p');
+    quotaNote.textContent='سهمیه امروز: '+data.quota.used+' از '+data.quota.dailyLimit+' تصویر · باقی‌مانده: '+data.quota.remaining;
+    quotaNote.style.cssText='margin:8px auto;color:#b9f4ff;text-align:center;font-size:12px';
+    output.appendChild(quotaNote);
+   }
    const preview=document.getElementById('studioPreviewImage');
    if(preview){preview.src=src;preview.hidden=false;}
    const hero=document.querySelector('#studioHeroCharacter img');
