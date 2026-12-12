@@ -621,7 +621,7 @@ async function handleAdminVault(request, env) {
         key: item.key,
         size: item.size,
         uploaded: item.uploaded ? item.uploaded.toISOString() : null,
-        contentType: item.httpMetadata?.contentType || "application/octet-stream"
+        contentType: item.customMetadata?.contentType || item.httpMetadata?.contentType || "application/octet-stream"
       }));
       return json({ success: true, files, truncated: Boolean(result.truncated) });
     }
@@ -638,7 +638,7 @@ async function handleAdminVault(request, env) {
       const key = "uploads/" + Date.now() + "-" + crypto.randomUUID() + "-" + originalName;
       await env.ASSET_VAULT.put(key, file.stream(), {
         httpMetadata: { contentType: file.type || "application/octet-stream" },
-        customMetadata: { originalName }
+        customMetadata: { originalName, contentType: file.type || "application/octet-stream" }
       });
       return json({ success: true, key, name: originalName, size: file.size });
     }
