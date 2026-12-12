@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ARASH AI | اتاق خصوصی مدیر</title>
+<style>
+:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#eef8ff;background:linear-gradient(120deg,rgba(3,8,28,.94),rgba(7,15,45,.88)),url("gallery/کلاژ نئونی داشبورد هوش مصنوعی Arash AI-2.png") center/cover fixed}
+main{width:min(980px,94%);margin:28px auto;padding:22px;border:1px solid #54dfff88;border-radius:22px;background:#07132be8;box-shadow:0 0 35px #00c8ff22}
+h1{font-size:clamp(22px,4vw,32px);color:#72e8ff;margin:0 0 8px}p{color:#c3d9ee;line-height:1.9}
+.panel{border:1px solid #5bdaff55;border-radius:16px;padding:18px;margin-top:16px;background:#091b36cc}
+input,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #6be4ff88;background:#07172d;color:white}
+input[type=password]{width:100%;margin:10px 0}
+button{cursor:pointer;background:linear-gradient(100deg,#075b87,#342c80);font-weight:bold}
+button:disabled{opacity:.5;cursor:wait}.muted{font-size:13px;color:#a8c4dc}
+#status{min-height:28px;color:#8cecff}
+#files{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.file{min-width:0;padding:12px;border:1px solid #4acbea55;border-radius:13px;background:#07152c}
+.file strong{display:block;overflow-wrap:anywhere;font-size:13px;margin-bottom:8px}
+.preview{width:100%;max-height:180px;object-fit:contain;background:#020817;border-radius:8px;margin:6px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px}
+.hidden{display:none!important}
+@media(max-width:600px){main{padding:14px;margin:12px auto}.panel{padding:12px}}
+</style></head>
+<body><main>
+<h1>ARASH AI — اتاق خصوصی مدیر</h1>
+<p>فضای نگهداری عکس‌ها، گرافیک‌ها، ویدئوها و فایل‌های صوتی پروژه. این صفحه در منوی عمومی سایت قرار ندارد و عملیات فایل‌ها فقط پس از تأیید رمز مدیر در سرور انجام می‌شود.</p>
+<section id="login" class="panel">
+<h2>ورود مدیر</h2><label for="password">رمز خصوصی مدیر</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="رمز مدیر را وارد کن">
+<button id="loginBtn">ورود امن</button>
+</section>
+<section id="vault" class="hidden">
+<div class="panel"><h2>افزودن فایل از گوشی</h2>
+<input id="fileInput" type="file" accept="image/*,video/*,audio/*">
+<p class="muted">حداکثر حجم هر فایل: ۲۰ مگابایت. فایل‌ها در مخزن خصوصی ذخیره می‌شوند، نه در پوشه عمومی سایت.</p>
+<div class="actions"><button id="uploadBtn">بارگذاری فایل</button><button id="refreshBtn">تازه‌سازی فهرست</button><button id="logoutBtn">خروج مدیر</button></div></div>
+<div class="panel"><h2>فایل‌های ذخیره‌شده</h2><div id="files"></div></div>
+</section>
+<p id="status" role="status"></p>
+</main>
+<script>
+const API="/admin-api";let adminPassword="";const $=s=>document.querySelector(s);
+async function request(action,extra={}){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,password:adminPassword,...extra})});const d=await r.json().catch(()=>({success:false,error:"پاسخ سرور خوانده نشد."}));if(!r.ok||!d.success)throw new Error(d.error||"درخواست ناموفق بود.");return d}
+function status(t){$("#status").textContent=t}
+$("#loginBtn").onclick=async()=>{adminPassword=$("#password").value;if(!adminPassword){status("رمز را وارد کن.");return}try{await request("login");$("#login").classList.add("hidden");$("#vault").classList.remove("hidden");status("ورود تأیید شد.");await loadFiles()}catch(e){adminPassword="";status(e.message)}};
+async function loadFiles(){try{const d=await request("list");const root=$("#files");root.replaceChildren();if(!d.files.length){root.textContent="هنوز فایلی بارگذاری نشده است.";return}for(const f of d.files){const card=document.createElement("article");card.className="file";const name=document.createElement("strong");name.textContent=f.key.split("/").pop();card.append(name);const preview=document.createElement("div");const blob=await requestBlob(f.key);const u=URL.createObjectURL(blob);if(f.contentType.startsWith("image/")){const im=document.createElement("img");im.className="preview";im.src=u;preview.append(im)}else if(f.contentType.startsWith("video/")){const v=document.createElement("video");v.className="preview";v.controls=true;v.src=u;preview.append(v)}else if(f.contentType.startsWith("audio/")){const a=document.createElement("audio");a.controls=true;a.src=u;preview.append(a)}else{const link=document.createElement("a");link.href=u;link.download=name.textContent;link.textContent="باز کردن / دریافت فایل";preview.append(link)}card.append(preview);const meta=document.createElement("p");meta.className="muted";meta.textContent=(f.size/1024/1024).toFixed(2)+" مگابایت";card.append(meta);const del=document.createElement("button");del.textContent="حذف فایل";del.onclick=async()=>{if(!confirm("این فایل حذف شود؟"))return;try{await request("delete",{key:f.key});status("فایل حذف شد.");await loadFiles()}catch(e){status(e.message)}};card.append(del);root.append(card)}}catch(e){status(e.message)}}
+async function requestBlob(key){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"download",password:adminPassword,key})});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||"دریافت پیش‌نمایش ناموفق بود.")}return r.blob()}
+$("#uploadBtn").onclick=async()=>{const f=$("#fileInput").files[0];if(!f){status("ابتدا یک فایل انتخاب کن.");return}if(f.size>20*1024*1024){status("حجم فایل بیشتر از ۲۰ مگابایت است.");return}const fd=new FormData();fd.append("action","upload");fd.append("password",adminPassword);fd.append("file",f);try{const r=await fetch(API,{method:"POST",body:fd});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"بارگذاری ناموفق بود.");$("#fileInput").value="";status("فایل با موفقیت در فضای خصوصی ذخیره شد.");await loadFiles()}catch(e){status(e.message)}};
+$("#refreshBtn").onclick=loadFiles;$("#logoutBtn").onclick=()=>{adminPassword="";$("#vault").classList.add("hidden");$("#login").classList.remove("hidden");$("#password").value="";$("#files").replaceChildren();status("از حساب مدیر خارج شدی.")};
+</script></body></html>
