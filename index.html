@@ -1285,6 +1285,97 @@ main{top:var(--header-h)!important}
  .video-art-options select{max-width:76px;padding:3px}
 }
 </style>
+
+<style id="arash-mobile-neon-chatbar-v1">
+/* Accessible neon chat dock: visible controls, reliable hit areas, portrait-first sizing. */
+.arash-chatbar{
+  position:fixed!important;left:2%!important;right:2%!important;
+  bottom:max(8px,env(safe-area-inset-bottom))!important;
+  height:104px!important;z-index:60!important;
+  padding:8px!important;overflow:visible!important;
+  border:1px solid rgba(115,224,255,.72)!important;border-radius:25px!important;
+  background:linear-gradient(125deg,rgba(8,18,53,.96),rgba(30,8,66,.94) 55%,rgba(5,37,62,.96))!important;
+  box-shadow:0 0 12px rgba(62,211,255,.55),0 0 30px rgba(176,65,255,.48),inset 0 0 18px rgba(106,86,255,.24)!important;
+  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+  animation:chatDockGlow 4s ease-in-out infinite alternate!important;
+}
+.arash-chatbar>.chat-frame-art{
+  inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;opacity:.12!important;mix-blend-mode:screen!important;
+  border-radius:24px!important;pointer-events:none!important;
+}
+.arash-chatbar .chat-inner{
+  inset:7px!important;z-index:2!important;pointer-events:auto!important;
+}
+.arash-chatbar .chat-input{
+  left:17%!important;right:17%!important;top:10%!important;
+  width:66%!important;height:48%!important;z-index:5!important;
+  padding:8px 14px!important;border:1px solid rgba(123,221,255,.62)!important;
+  border-radius:15px!important;background:rgba(4,9,35,.78)!important;
+  color:#fff!important;caret-color:#7df4ff!important;
+  font-size:clamp(14px,1.8vw,17px)!important;text-align:right!important;
+  box-shadow:inset 0 0 12px rgba(74,164,255,.15),0 0 12px rgba(107,83,255,.2)!important;
+  pointer-events:auto!important;
+}
+.arash-chatbar .chat-input:focus{
+  outline:2px solid rgba(84,224,255,.72)!important;
+  box-shadow:0 0 0 4px rgba(130,72,255,.18),0 0 18px rgba(70,219,255,.35)!important;
+}
+.arash-chatbar .chat-input::placeholder{color:rgba(226,237,255,.78)!important}
+.arash-chatbar .chat-wave-art{
+  left:18%!important;top:61%!important;width:64%!important;height:24%!important;
+  z-index:2!important;opacity:.92!important;pointer-events:none!important;
+  background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(50,235,224,.9) 3px 4px,transparent 4px 7px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  transform-origin:center;animation:chatWaveMove 1.15s ease-in-out infinite alternate;
+}
+.arash-chatbar .chat-mic,.arash-chatbar .chat-send{
+  top:8%!important;height:78%!important;z-index:7!important;
+  display:grid!important;place-items:center!important;
+  border:1px solid rgba(153,219,255,.5)!important;border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(67,32,132,.88),rgba(8,50,91,.9))!important;
+  box-shadow:0 0 12px rgba(157,82,255,.4),inset 0 0 10px rgba(95,203,255,.16)!important;
+  color:#fff!important;cursor:pointer!important;pointer-events:auto!important;
+}
+.arash-chatbar .chat-mic{left:1%!important;width:13%!important}
+.arash-chatbar .chat-send{right:1%!important;width:13%!important;font-size:0!important}
+.arash-chatbar .chat-mic::before{content:"🎙️";font-size:clamp(23px,4vw,34px);filter:drop-shadow(0 0 7px #65eaff)}
+.arash-chatbar .chat-send::before{content:"➤";font-size:clamp(25px,4vw,36px);color:#fff;text-shadow:0 0 8px #52eaff,0 0 17px #bd55ff}
+.arash-chatbar .chat-mic:active,.arash-chatbar .chat-send:active{transform:scale(.94)!important;filter:brightness(1.35)!important}
+.arash-chatbar .chat-mic.is-listening{border-color:#6effe4!important;box-shadow:0 0 14px #39ffe0,0 0 28px #b64dff!important;animation:micPulse .7s ease-in-out infinite alternate!important}
+@keyframes chatDockGlow{from{box-shadow:0 0 10px rgba(62,211,255,.42),0 0 22px rgba(176,65,255,.34),inset 0 0 14px rgba(106,86,255,.18)}to{box-shadow:0 0 17px rgba(62,211,255,.68),0 0 36px rgba(176,65,255,.55),inset 0 0 22px rgba(106,86,255,.3)}}
+@keyframes chatWaveMove{from{transform:scaleY(.62);opacity:.58}to{transform:scaleY(1);opacity:1}}
+@media(max-width:700px) and (orientation:portrait){
+ .arash-chatbar{
+  left:3px!important;right:3px!important;bottom:max(5px,env(safe-area-inset-bottom))!important;
+  height:88px!important;padding:6px!important;border-radius:21px!important;
+ }
+ .arash-chatbar>.chat-frame-art{border-radius:20px!important}
+ .arash-chatbar .chat-inner{inset:5px!important}
+ .arash-chatbar .chat-input{
+  left:17%!important;right:17%!important;width:66%!important;
+  top:8%!important;height:48%!important;padding:6px 9px!important;
+  font-size:13px!important;border-radius:12px!important;
+ }
+ .arash-chatbar .chat-wave-art{left:17%!important;width:66%!important;top:60%!important;height:25%!important}
+ .arash-chatbar .chat-mic,.arash-chatbar .chat-send{top:7%!important;height:80%!important;border-radius:13px!important}
+ .arash-chatbar .chat-mic{left:1%!important;width:13%!important}
+ .arash-chatbar .chat-send{right:1%!important;width:13%!important}
+ .arash-chatbar .chat-mic::before{font-size:24px}
+ .arash-chatbar .chat-send::before{font-size:27px}
+ .crystal-card-row{bottom:calc(88px + max(12px,env(safe-area-inset-bottom)))!important}
+}
+@media(max-width:380px) and (orientation:portrait){
+ .arash-chatbar{height:82px!important}
+ .arash-chatbar .chat-input{font-size:12px!important}
+ .crystal-card-row{bottom:calc(82px + max(12px,env(safe-area-inset-bottom)))!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .arash-chatbar,.arash-chatbar .chat-wave-art{animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
