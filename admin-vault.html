@@ -41,7 +41,7 @@ button:disabled{opacity:.5;cursor:wait}.muted{font-size:13px;color:#a8c4dc}
 <p id="status" role="status"></p>
 </main>
 <script>
-const API="/admin-api";let adminPassword="";const $=s=>document.querySelector(s);
+const API="https://arash-ai-api.arashidearashid.workers.dev/admin-api";let adminPassword="";const $=s=>document.querySelector(s);
 async function request(action,extra={}){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,password:adminPassword,...extra})});const d=await r.json().catch(()=>({success:false,error:"پاسخ سرور خوانده نشد."}));if(!r.ok||!d.success)throw new Error(d.error||"درخواست ناموفق بود.");return d}
 function status(t){$("#status").textContent=t}
 $("#loginBtn").onclick=async()=>{adminPassword=$("#password").value;if(!adminPassword){status("رمز را وارد کن.");return}try{await request("login");$("#login").classList.add("hidden");$("#vault").classList.remove("hidden");status("ورود تأیید شد.");await loadFiles()}catch(e){adminPassword="";status(e.message)}};
