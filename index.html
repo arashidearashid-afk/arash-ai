@@ -2938,9 +2938,14 @@ main{
  gap:0!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;
 }
 #workspace.music-studio .music-art-stage{
- width:min(100vw,81.5dvh)!important;height:auto!important;aspect-ratio:.815!important;
- max-width:100vw!important;max-height:100dvh!important;min-width:0!important;min-height:0!important;
- flex:0 1 auto!important;margin:0!important;border-radius:clamp(8px,2vw,22px)!important;
+ /* Fill the complete visible phone viewport: no centered poster with empty bands. */
+ position:relative!important;width:100vw!important;height:100dvh!important;
+ aspect-ratio:auto!important;max-width:100vw!important;max-height:100dvh!important;
+ min-width:100vw!important;min-height:100dvh!important;
+ flex:0 0 100dvh!important;margin:0!important;border-radius:0!important;
+}
+#workspace.music-studio .music-art-stage>img{
+ width:100%!important;height:100%!important;object-fit:fill!important;
 }
 #workspace.music-studio .music-trackline,
 #workspace.music-studio>.music-trackline,
@@ -2957,10 +2962,10 @@ main{
  .tools-left,.tools-right{overflow:visible!important}
  .tool{max-width:100%!important}
  .arash-main-header{max-width:100vw!important}
- #workspace.music-studio .music-art-stage{width:min(100vw,81.5dvh)!important;max-height:100dvh!important}
+ #workspace.music-studio .music-art-stage{width:100vw!important;height:100dvh!important;min-height:100dvh!important;aspect-ratio:auto!important;max-height:100dvh!important}
 }
 @media(max-height:520px){
- #workspace.music-studio .music-art-stage{width:min(100vw,81.5dvh)!important}
+ #workspace.music-studio .music-art-stage{width:100vw!important;height:100dvh!important;min-height:100dvh!important;aspect-ratio:auto!important}
 }
 </style>
 </body>
