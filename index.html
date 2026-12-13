@@ -1682,6 +1682,7 @@ function openWorkspace(key) {
     document.querySelectorAll('[data-music-panel]').forEach(button => button.addEventListener('click', () => openMusicPanel(button.dataset.musicPanel)));
     document.querySelectorAll('[data-music-mode]').forEach(button => button.addEventListener('click', () => {
       musicMode=button.dataset.musicMode;
+      window.arashMusicMode=musicMode;
       document.querySelectorAll('[data-music-mode]').forEach(b=>b.classList.toggle('active',b===button));
       const modePrompts={text:'حالت ساخت از متن: ',melody:'حالت ساخت بر اساس ایده ملودی: ',random:'حالت ایده تصادفی: '};
       if(!musicPrompt.value.trim()) musicPrompt.value=modePrompts[musicMode];
@@ -2191,6 +2192,8 @@ async function runWorkspaceTool(key){
    return;
   } else if(key==='music'){
    action='music-plan';
+   const modeLabel=({text:'ساخت بر اساس توضیح متنی',melody:'ساخت بر اساس ایده ملودی',random:'ایده‌پردازی تصادفی'})[window.arashMusicMode||'text'];
+   promptToSend='حالت انتخاب‌شده: '+modeLabel+'؛ درخواست کاربر: '+prompt;
   } else if(key==='chat'){
    action=document.getElementById('chatMode')?.value||'chat';
   } else if(key==='doctor'){
