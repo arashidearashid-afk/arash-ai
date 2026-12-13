@@ -1746,7 +1746,7 @@ function openWorkspace(key) {
       <div class="artwork-stage" id="artworkStage" dir="rtl">
         <img class="artwork-base" src="./gallery/استودیوی جادویی ساخت انیمیشن ARASH AI.png" alt="استودیوی جادویی ساخت انیمیشن ARASH AI">
         <button class="art-hotspot art-home" type="button" aria-label="بازگشت به صفحه اصلی"></button>
-        <button type="button" id="studioLayoutToggle" aria-label="تنظیم جای قاب‌ها" title="تنظیم جای قاب‌ها">⚙</button>
+        
         <div id="studioLayoutPanel" hidden dir="rtl">
           <div class="studio-layout-head">تنظیم قاب‌ها</div>
           <div class="studio-layout-items">
@@ -2968,5 +2968,193 @@ main{
  #workspace.music-studio .music-art-stage{width:100vw!important;height:100dvh!important;min-height:100dvh!important;aspect-ratio:auto!important}
 }
 </style>
+
+<style id="owner-layout-manager-style">
+#ownerLayoutLauncher{display:none;position:fixed;right:10px;top:calc(var(--header-h,60px) + 10px);z-index:20000;padding:9px 13px;border:1px solid #82edff;border-radius:12px;background:linear-gradient(135deg,#402078,#075b82);color:white;font:700 13px Tahoma;box-shadow:0 0 14px #7c4cff}
+#ownerLayoutLauncher.visible{display:block}
+#ownerLayoutManager{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:20001;max-height:min(56dvh,440px);overflow:auto;padding:12px;border:1px solid #77eaff;border-radius:17px;background:rgba(7,8,35,.97);color:#fff;box-shadow:0 0 25px rgba(100,190,255,.55);font:12px Tahoma;direction:rtl;overscroll-behavior:contain}
+#ownerLayoutManager.open{display:block}
+#ownerLayoutManager .olm-title{font-size:15px;font-weight:bold;text-align:center;margin:0 0 8px;color:#d9faff}
+#ownerLayoutManager .olm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0}
+#ownerLayoutManager label{display:flex;align-items:center;gap:6px;flex:1;min-width:120px}
+#ownerLayoutManager select,#ownerLayoutManager input[type=range]{width:100%;min-width:0}
+#ownerLayoutManager select{padding:9px;border:1px solid #7b8cff;border-radius:9px;background:#111b43;color:white;font:inherit}
+#ownerLayoutManager input[type=range]{accent-color:#58dfff}
+#ownerLayoutManager button{min-width:38px;min-height:38px;padding:7px 10px;border:1px solid #7eeaff;border-radius:9px;background:linear-gradient(135deg,#284b9c,#592b91);color:#fff;font:700 13px Tahoma}
+#ownerLayoutManager .olm-arrows{display:grid;grid-template-columns:repeat(3,42px);justify-content:center;gap:5px}
+#ownerLayoutManager .olm-arrows button:nth-child(1){grid-column:2}
+#ownerLayoutManager .olm-arrows button:nth-child(2){grid-column:1;grid-row:2}
+#ownerLayoutManager .olm-arrows button:nth-child(3){grid-column:2;grid-row:2}
+#ownerLayoutManager .olm-arrows button:nth-child(4){grid-column:3;grid-row:2}
+#ownerLayoutManager .olm-status{font-size:11px;line-height:1.7;color:#bdeeff;min-height:20px}
+.owner-layout-selected{outline:2px dashed #fff!important;outline-offset:3px!important;filter:drop-shadow(0 0 9px #35eaff)!important}
+body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManager button){cursor:crosshair!important}
+@media(max-width:500px){#ownerLayoutManager{left:5px;right:5px;bottom:5px;padding:9px}#ownerLayoutLauncher{top:calc(var(--header-h,60px) + 5px);right:6px}}
+</style>
+<button id="ownerLayoutLauncher" type="button">⚙ تنظیم جای دکمه‌ها</button>
+<section id="ownerLayoutManager" aria-label="پنل خصوصی تنظیم چیدمان" dir="rtl">
+ <div class="olm-title">پنل خصوصی مدیر — تنظیم جای دکمه‌ها</div>
+ <div class="olm-row"><label style="flex:1 1 100%">دکمه موردنظر را انتخاب کن<select id="olmTarget"><option value="">ابتدا یک دکمه از صفحه انتخاب کن</option></select></label></div>
+ <div class="olm-row olm-arrows" aria-label="حرکت دکمه">
+  <button type="button" data-olm-move="up">↑</button>
+  <button type="button" data-olm-move="left">←</button>
+  <button type="button" data-olm-move="down">↓</button>
+  <button type="button" data-olm-move="right">→</button>
+ </div>
+ <div class="olm-row"><label>چپ / راست <input id="olmX" type="range" min="-35" max="35" step="0.2" value="0"></label><output id="olmXVal">0vw</output></div>
+ <div class="olm-row"><label>بالا / پایین <input id="olmY" type="range" min="-35" max="35" step="0.2" value="0"></label><output id="olmYVal">0vh</output></div>
+ <div class="olm-row">
+  <button type="button" id="olmSave">ذخیره همه تغییرات</button>
+  <button type="button" id="olmReset">بازنشانی این صفحه</button>
+  <button type="button" id="olmClose">بستن پنل</button>
+  <button type="button" id="olmLogout">خروج مدیر</button>
+ </div>
+ <div class="olm-status" id="olmStatus">برای انتخاب، روی هر دکمه صفحه ضربه بزن؛ سپس با فلش‌ها یا نوارها جابه‌جایش کن.</div>
+</section>
+<script id="owner-layout-manager-script">
+(function(){
+ const API='https://arash-ai-api.arashidearashid.workers.dev/admin-api';
+ const launcher=document.getElementById('ownerLayoutLauncher');
+ const panel=document.getElementById('ownerLayoutManager');
+ const selector=document.getElementById('olmTarget');
+ const status=document.getElementById('olmStatus');
+ const xRange=document.getElementById('olmX'),yRange=document.getElementById('olmY');
+ const xVal=document.getElementById('olmXVal'),yVal=document.getElementById('olmYVal');
+ if(!launcher||!panel||!selector)return;
+ let ownerPassword='',editing=false,selected=null,remoteAvailable=false;
+ let layout={};
+ const localKey='arash_owner_layout_v1';
+ const pageName=()=>{
+  const ws=document.getElementById('workspace');
+  if(ws?.classList.contains('open'))return 'workspace:'+((document.getElementById('workspaceTitle')?.textContent||'').trim()||'workspace');
+  return 'home';
+ };
+ const visibleButtons=()=>Array.from(document.querySelectorAll('button')).filter(b=>
+  !b.closest('#ownerLayoutManager')&&b!==launcher&&!b.disabled&&
+  b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&
+  !b.closest('[hidden]')&&!b.closest('[aria-hidden="true"]'));
+ const keyFor=(b)=>{
+  if(b.id)return 'id:'+b.id;
+  const cls=(typeof b.className==='string'?b.className.trim().replace(/\s+/g,'.'):'button')||'button';
+  const peers=visibleButtons().filter(x=>(typeof x.className==='string'?x.className.trim().replace(/\s+/g,'.'):'button')===cls);
+  return 'class:'+cls+':'+Math.max(0,peers.indexOf(b));
+ };
+ const fullKey=b=>pageName()+'|'+keyFor(b);
+ const getPos=b=>layout[fullKey(b)]||{x:0,y:0};
+ const apply=(b,pos)=>{
+  if(!b)return;
+  const x=Math.max(-35,Math.min(35,Number(pos.x)||0));
+  const y=Math.max(-35,Math.min(35,Number(pos.y)||0));
+  b.style.setProperty('translate',x+'vw '+y+'vh','important');
+ };
+ const refreshSelect=()=>{
+  const old=selected?fullKey(selected):'';
+  selector.innerHTML='<option value="">دکمه را انتخاب کن</option>';
+  visibleButtons().forEach((b,i)=>{
+   const key=fullKey(b),label=(b.getAttribute('aria-label')||b.title||b.innerText||b.textContent||'دکمه').trim().replace(/\s+/g,' ').slice(0,42);
+   const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+label;opt.dataset.key=key;selector.appendChild(opt);
+   apply(b,getPos(b));
+  });
+  const all=visibleButtons();
+  const index=all.findIndex(b=>fullKey(b)===old);
+  if(index>=0){selector.value=String(index);selected=all[index];syncControls();}
+  else if(selected&&!document.body.contains(selected)){selected=null;selector.value='';}
+ };
+ const syncControls=()=>{
+  const p=selected?getPos(selected):{x:0,y:0};
+  xRange.value=String(p.x);yRange.value=String(p.y);
+  xVal.textContent=Number(p.x).toFixed(1)+'vw';yVal.textContent=Number(p.y).toFixed(1)+'vh';
+ };
+ const choose=(b)=>{
+  if(selected)selected.classList.remove('owner-layout-selected');
+  selected=b||null;
+  if(selected){selected.classList.add('owner-layout-selected');const idx=visibleButtons().indexOf(selected);selector.value=String(idx);}
+  syncControls();
+  if(selected)status.textContent='انتخاب شد: '+(selected.getAttribute('aria-label')||selected.innerText||selected.id||'دکمه');
+ };
+ const move=(dx,dy)=>{
+  if(!selected)return;
+  const old=getPos(selected),next={x:Math.max(-35,Math.min(35,old.x+dx)),y:Math.max(-35,Math.min(35,old.y+dy))};
+  layout[fullKey(selected)]=next;apply(selected,next);syncControls();
+ };
+ const call=async(action,extra={})=>{
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,password:ownerPassword,...extra})});
+  const data=await r.json().catch(()=>({success:false,error:'پاسخ سرور قابل خواندن نیست.'}));
+  if(!r.ok||!data.success)throw new Error(data.error||'درخواست مدیر انجام نشد.');
+  return data;
+ };
+ const saveLocal=()=>{try{localStorage.setItem(localKey,JSON.stringify(layout));return true;}catch(_){return false;}};
+ const open=async()=>{
+  panel.classList.add('open');editing=true;document.body.classList.add('owner-layout-editing');refreshSelect();
+  try{
+   const data=await call('layout-get');layout=data.layout||{};remoteAvailable=true;
+   status.textContent='تنظیمات قبلی از فضای خصوصی مدیر دریافت شد.';refreshSelect();
+  }catch(err){
+   remoteAvailable=false;
+   try{layout=JSON.parse(localStorage.getItem(localKey)||'{}')||{};}catch(_){layout={};}
+   refreshSelect();
+   status.textContent='ذخیره سروری در دسترس نیست؛ تغییرات فعلاً روی همین گوشی ذخیره می‌شود. '+err.message;
+  }
+ };
+ const close=()=>{editing=false;panel.classList.remove('open');document.body.classList.remove('owner-layout-editing');if(selected)selected.classList.remove('owner-layout-selected');selected=null;};
+ const login=async()=>{
+  const pass=prompt('رمز مدیر ARASH AI را وارد کن:');if(!pass)return;
+  ownerPassword=pass;
+  try{
+   await call('login');launcher.classList.add('visible');
+   status.textContent='ورود مدیر تأیید شد. پنل تنظیمات فقط برای این نشست فعال است.';
+   await open();
+  }catch(err){ownerPassword='';alert(err.message||'ورود مدیر انجام نشد.');}
+ };
+ let taps=0,timer=0;
+ document.querySelector('.crystal-menu-logo')?.addEventListener('click',()=>{
+  taps++;clearTimeout(timer);timer=setTimeout(()=>{taps=0;},2200);
+  if(taps>=5){taps=0;login();}
+ });
+ launcher.addEventListener('click',()=>panel.classList.contains('open')?close():open());
+ document.addEventListener('pointerdown',e=>{
+  if(!editing||e.target.closest('#ownerLayoutManager')||e.target.closest('#ownerLayoutLauncher'))return;
+  const b=e.target.closest('button');
+  if(!b||b.disabled)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();choose(b);
+ },true);
+ selector.addEventListener('change',()=>{
+  const b=visibleButtons()[Number(selector.value)];choose(b||null);
+ });
+ panel.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset.olmMove;
+  if(d){const step=.6;move(d==='left'?-step:d==='right'?step:0,d==='up'?-step:d==='down'?step:0);return;}
+ });
+ const slider=()=>{
+  if(!selected)return;
+  const p={x:Number(xRange.value),y:Number(yRange.value)};
+  layout[fullKey(selected)]=p;apply(selected,p);syncControls();
+ };
+ xRange.addEventListener('input',slider);yRange.addEventListener('input',slider);
+ document.getElementById('olmSave').addEventListener('click',async()=>{
+  const data={...layout};
+  try{await call('layout-save',{layout:data});saveLocal();status.textContent='همه تغییرات در فضای خصوصی مدیر ذخیره شد و برای بازدیدکنندگان هم اعمال می‌شود.';}
+  catch(err){if(saveLocal())status.textContent='اتصال ذخیره‌سازی سرور آماده نیست؛ تغییرات فقط روی همین گوشی ذخیره شد. '+err.message;else status.textContent='ذخیره ناموفق بود: '+err.message;}
+ });
+ document.getElementById('olmReset').addEventListener('click',()=>{
+  const prefix=pageName()+'|';
+  Object.keys(layout).filter(k=>k.startsWith(prefix)).forEach(k=>delete layout[k]);
+  visibleButtons().forEach(b=>{b.style.removeProperty('translate');b.classList.remove('owner-layout-selected');});
+  saveLocal();refreshSelect();status.textContent='چیدمان دکمه‌های این صفحه به حالت اولیه برگشت.';
+ });
+ document.getElementById('olmClose').addEventListener('click',close);
+ document.getElementById('olmLogout').addEventListener('click',()=>{
+  close();ownerPassword='';launcher.classList.remove('visible');status.textContent='از پنل مدیر خارج شدی.';
+ });
+ const applySaved=()=>{
+  try{layout=JSON.parse(localStorage.getItem(localKey)||'{}')||{};}catch(_){layout={};}
+  visibleButtons().forEach(b=>apply(b,getPos(b)));
+ };
+ applySaved();
+ const observer=new MutationObserver(()=>{if(!editing)applySaved();else refreshSelect();});
+ observer.observe(document.getElementById('workspace')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+})();
+</script>
 </body>
 </html>
