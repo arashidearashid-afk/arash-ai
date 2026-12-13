@@ -24,6 +24,20 @@ export default {
       return handleAdminVault(request, env);
     }
 
+    // تنظیمات چیدمان عمومی فقط خواندنی است؛ نوشتن همچنان فقط با رمز مدیر انجام می‌شود.
+    if (request.method === "GET" && url.pathname === "/layout-config") {
+      let layout = {};
+      if (env.ASSET_VAULT) {
+        try {
+          const stored = await env.ASSET_VAULT.get("settings/layout-v1.json");
+          if (stored) layout = JSON.parse(stored);
+        } catch (error) {
+          console.error("Public layout read failed:", String(error?.message || error).slice(0, 200));
+        }
+      }
+      return json({ success: true, layout });
+    }
+
     // بررسی سلامت API بدون اجرای هیچ مدل هوش مصنوعی یا مصرف Neurons
     if (request.method === "GET" && url.pathname === "/health") {
       let database = "unavailable";
