@@ -1664,7 +1664,7 @@ function openWorkspace(key) {
     document.getElementById('musicStudioHome').addEventListener('click', closeWorkspace);
     const openMusicPanel = (name) => {
       const panels = {
-        maker: ['ساخت موسیقی', [['توضیح آهنگ را در کادر بنویس', () => { closeMusicPanel(); musicPrompt.focus(); }]],
+        maker: ['ساخت موسیقی', [['توضیح آهنگ را در کادر بنویس', () => { closeMusicPanel(); musicPrompt.focus(); }]]],
         tracks: ['آهنگ‌های من', [[musicObjectUrl ? 'پخش فایل انتخاب‌شده' : 'هنوز فایلی انتخاب نشده', () => { closeMusicPanel(); if(musicObjectUrl) musicAudio.play().catch(()=>{}); }], ['انتخاب فایل از گوشی', () => document.getElementById('musicAudioUpload').click()]]],
         library: ['کتابخانه صدا', [['پیانوی آرام', () => { musicPrompt.value += ' با پیانوی آرام و ملودی لطیف'; closeMusicPanel(); }], ['گیتار آکوستیک', () => { musicPrompt.value += ' با گیتار آکوستیک'; closeMusicPanel(); }], ['درام الکترونیک', () => { musicPrompt.value += ' با درام الکترونیک و بیس عمیق'; closeMusicPanel(); }], ['سازهای سنتی ایرانی', () => { musicPrompt.value += ' با تار، سنتور و کمانچه'; closeMusicPanel(); }]]],
         mix: ['میکس و مسترینگ', [['صدای گرم و متعادل', () => { musicPrompt.value += ' میکس گرم، صدای متعادل و مسترینگ شفاف'; closeMusicPanel(); }], ['بیس قوی‌تر', () => { musicPrompt.value += ' بیس عمیق و کنترل‌شده'; closeMusicPanel(); }], ['صدای فضایی', () => { musicPrompt.value += ' میکس فضایی و استریوی عریض'; closeMusicPanel(); }]]],
