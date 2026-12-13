@@ -3029,10 +3029,14 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
   if(ws?.classList.contains('open'))return 'workspace:'+((document.getElementById('workspaceTitle')?.textContent||'').trim()||'workspace');
   return 'home';
  };
- const visibleButtons=()=>Array.from(document.querySelectorAll('button')).filter(b=>
-  !b.closest('#ownerLayoutManager')&&b!==launcher&&!b.disabled&&
-  b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&
-  !b.closest('[hidden]')&&!b.closest('[aria-hidden="true"]'));
+ const visibleButtons=()=>{
+  const ws=document.getElementById('workspace'),inWorkspace=!!ws?.classList.contains('open');
+  return Array.from(document.querySelectorAll('button')).filter(b=>
+   !b.closest('#ownerLayoutManager')&&b!==launcher&&!b.disabled&&
+   (inWorkspace?!!b.closest('#workspace'):!b.closest('#workspace'))&&
+   b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&
+   !b.closest('[hidden]')&&!b.closest('[aria-hidden="true"]'));
+ };
  const keyFor=(b)=>{
   if(b.id)return 'id:'+b.id;
   const cls=(typeof b.className==='string'?b.className.trim().replace(/\s+/g,'.'):'button')||'button';
@@ -3147,10 +3151,15 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
  document.getElementById('olmLogout').addEventListener('click',()=>{
   close();ownerPassword='';launcher.classList.remove('visible');status.textContent='از پنل مدیر خارج شدی.';
  });
+ let sharedLayout={};
  const applySaved=()=>{
-  try{layout=JSON.parse(localStorage.getItem(localKey)||'{}')||{};}catch(_){layout={};}
+  let localLayout={};try{localLayout=JSON.parse(localStorage.getItem(localKey)||'{}')||{};}catch(_){}
+  layout={...sharedLayout,...localLayout};
   visibleButtons().forEach(b=>apply(b,getPos(b)));
  };
+ fetch('https://arash-ai-api.arashidearashid.workers.dev/layout-config',{cache:'no-store'})
+  .then(r=>r.json()).then(data=>{if(data?.success&&data.layout){sharedLayout=data.layout;applySaved();}})
+  .catch(()=>{});
  applySaved();
  const observer=new MutationObserver(()=>{if(!editing)applySaved();else refreshSelect();});
  observer.observe(document.getElementById('workspace')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
