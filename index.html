@@ -3111,10 +3111,17 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
   }catch(err){ownerPassword='';alert(err.message||'ورود مدیر انجام نشد.');}
  };
  let taps=0,timer=0;
- document.querySelector('.crystal-menu-logo')?.addEventListener('click',()=>{
-  taps++;clearTimeout(timer);timer=setTimeout(()=>{taps=0;},2200);
+ // The logo artwork has pointer-events:none for visual blending, so detect taps
+ // by its screen rectangle instead of relying on an image click event.
+ const ownerLogo=document.querySelector('.crystal-menu-logo');
+ document.addEventListener('pointerdown',event=>{
+  if(!ownerLogo)return;
+  const r=ownerLogo.getBoundingClientRect();
+  const inside=event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;
+  if(!inside)return;
+  taps++;clearTimeout(timer);timer=setTimeout(()=>{taps=0;},3000);
   if(taps>=5){taps=0;login();}
- });
+ },true);
  launcher.addEventListener('click',()=>panel.classList.contains('open')?close():open());
  document.addEventListener('pointerdown',e=>{
   if(!editing||e.target.closest('#ownerLayoutManager')||e.target.closest('#ownerLayoutLauncher'))return;
