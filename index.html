@@ -1494,6 +1494,7 @@ function openWorkspace(key) {
   content.innerHTML = '';
   document.getElementById('workspace').classList.toggle('art-studio', key === 'art' || key === 'video');
   document.getElementById('workspace').classList.toggle('video-studio', key === 'video');
+  document.getElementById('workspace').classList.toggle('music-studio', key === 'music');
 
   if (key === 'real') {
     content.innerHTML = `
