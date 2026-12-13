@@ -27,10 +27,11 @@ export default {
     // تنظیمات چیدمان عمومی فقط خواندنی است؛ نوشتن همچنان فقط با رمز مدیر انجام می‌شود.
     if (request.method === "GET" && url.pathname === "/layout-config") {
       let layout = {};
-      if (env.ASSET_VAULT) {
+      if (env.DB) {
         try {
-          const stored = await env.ASSET_VAULT.get("settings/layout-v1.json");
-          if (stored) layout = JSON.parse(stored);
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS arash_site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+          const row = await env.DB.prepare("SELECT setting_value FROM arash_site_settings WHERE setting_key = ?").bind("button-layout-v1").first();
+          if (row?.setting_value) layout = JSON.parse(row.setting_value);
         } catch (error) {
           console.error("Public layout read failed:", String(error?.message || error).slice(0, 200));
         }
@@ -631,10 +632,12 @@ async function handleAdminVault(request, env) {
   try {
 
     if (action === "layout-get") {
-      const stored = await env.ASSET_VAULT.get("settings/layout-v1.json");
+      if (!env.DB) return json({ success: false, error: "دیتابیس تنظیمات مدیر به Worker متصل نیست." }, 503);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS arash_site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+      const row = await env.DB.prepare("SELECT setting_value FROM arash_site_settings WHERE setting_key = ?").bind("button-layout-v1").first();
       let layout = {};
-      if (stored) {
-        try { layout = JSON.parse(stored); } catch (_) {
+      if (row?.setting_value) {
+        try { layout = JSON.parse(row.setting_value); } catch (_) {
           return json({ success: false, error: "تنظیمات ذخیره‌شده قابل خواندن نیست." }, 500);
         }
       }
@@ -642,6 +645,7 @@ async function handleAdminVault(request, env) {
     }
 
     if (action === "layout-save") {
+      if (!env.DB) return json({ success: false, error: "دیتابیس تنظیمات مدیر به Worker متصل نیست." }, 503);
       const rawLayout = body.layout;
       if (!rawLayout || typeof rawLayout !== "object" || Array.isArray(rawLayout)) {
         return json({ success: false, error: "ساختار تنظیمات جای دکمه‌ها معتبر نیست." }, 400);
@@ -650,10 +654,14 @@ async function handleAdminVault(request, env) {
       if (serialized.length > 100000) {
         return json({ success: false, error: "حجم تنظیمات بیش از حد مجاز است." }, 413);
       }
-      await env.ASSET_VAULT.put("settings/layout-v1.json", serialized, {
-        metadata: { updatedAt: new Date().toISOString(), contentType: "application/json" }
-      });
-      return json({ success: true, savedAt: new Date().toISOString() });
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS arash_site_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+      const savedAt = new Date().toISOString();
+      await env.DB.prepare("INSERT INTO arash_site_settings (setting_key, setting_value, updated_at) VALUES (?, ?, ?) ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value, updated_at = excluded.updated_at").bind("button-layout-v1", serialized, savedAt).run();
+      return json({ success: true, savedAt });
+    }
+
+    if (!env.ASSET_VAULT) {
+      return json({ success: false, error: "فضای ذخیره‌سازی خصوصی هنوز به Worker متصل نشده است." }, 503);
     }
 
     if (action === "list") {
