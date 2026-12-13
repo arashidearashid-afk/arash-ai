@@ -3015,6 +3015,14 @@ main{
 #ownerLayoutManager.open{display:block}
 #ownerLayoutManager .olm-title{font-size:15px;font-weight:bold;text-align:center;margin:0 0 8px;color:#d9faff}
 #ownerLayoutManager .olm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0}
+#ownerLayoutManager .olm-row:has(#olmSave){position:sticky;bottom:-12px;z-index:3;padding:8px 0 4px;background:linear-gradient(180deg,rgba(7,8,35,.88),rgba(7,8,35,1))}
+#ownerLayoutManager #olmSave{flex:1 1 100%;min-height:42px;border:1px solid #9af4ff;border-radius:11px;background:linear-gradient(120deg,#164f91,#7229a5);color:#fff;font:700 14px Tahoma;box-shadow:0 0 12px rgba(65,220,255,.55),0 0 18px rgba(180,65,255,.4)}
+#ownerLayoutManager #olmSave:active{filter:brightness(1.35);transform:translateY(2px) scale(.98)}
+#ownerLayoutManager #olmReset,#ownerLayoutManager #olmClose,#ownerLayoutManager #olmLogout{flex:1 1 28%;min-height:34px}
+@media(max-width:700px){
+ #ownerLayoutLauncher{position:fixed!important;top:10px!important;right:10px!important;left:auto!important;z-index:30010!important}
+ #ownerLayoutManager{z-index:30009!important}
+}
 #ownerLayoutManager label{display:flex;align-items:center;gap:6px;flex:1;min-width:120px}
 #ownerLayoutManager select,#ownerLayoutManager input[type=range]{width:100%;min-width:0}
 #ownerLayoutManager select{padding:9px;border:1px solid #7b8cff;border-radius:9px;background:#111b43;color:white;font:inherit}
