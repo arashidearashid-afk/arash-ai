@@ -1586,8 +1586,13 @@ function openWorkspace(key) {
           .music-wave.playing i{animation:musicBars .55s ease-in-out infinite alternate}
           .music-wave.playing i:nth-child(3n){animation-delay:.16s}.music-wave.playing i:nth-child(3n+1){animation-delay:.3s}
           @keyframes musicBars{to{height:100%;opacity:1;filter:drop-shadow(0 0 4px #42eaff)}}
-          .music-transport{position:absolute;z-index:4;left:5%;top:95.1%;width:29%;height:4%;display:flex;gap:5%;align-items:center;justify-content:center}
-          .music-transport button{width:29%;height:100%;border:1px solid #65dfff;border-radius:50%;background:rgba(13,8,48,.85);color:white;font-size:clamp(12px,2.5vw,20px);box-shadow:0 0 9px #a34cff}
+          .music-transport{position:absolute;z-index:4;left:5%;top:95.1%;width:25%;height:4.2%;display:flex;gap:9%;align-items:center;justify-content:center}
+          .music-transport button{width:42%;height:100%;border:1px solid #65dfff;border-radius:50%;background:rgba(13,8,48,.9);color:white;font-size:clamp(13px,2.7vw,21px);box-shadow:0 0 9px #a34cff;touch-action:manipulation}
+          .music-transport button:active{transform:scale(.92);filter:brightness(1.35)}
+          .music-panel{position:absolute;z-index:25;left:5%;right:5%;top:42%;width:auto;max-height:34%;overflow:auto;padding:12px;border:1px solid rgba(166,88,255,.9);border-radius:16px;background:rgba(9,6,35,.97);box-shadow:0 0 18px rgba(146,65,255,.6)}
+          .music-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+          .music-panel-head h3{margin:0;font-size:15px}
+          .music-panel-close{border:1px solid #8e6bff;border-radius:9px;background:#170c3e;color:white;padding:5px 10px;font:inherit}
           .music-trackline{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(148,91,255,.65);border-radius:14px;background:rgba(12,8,38,.85);font-size:12px}
           .music-trackline button,.music-panel button,.music-panel select{border:1px solid #8e6bff;border-radius:9px;background:#170c3e;color:white;padding:8px 10px;font:inherit}
           .music-panel{width:100%;padding:12px;border:1px solid rgba(166,88,255,.8);border-radius:16px;background:rgba(13,10,42,.95);box-shadow:0 0 15px rgba(146,65,255,.35)}
@@ -1624,9 +1629,8 @@ function openWorkspace(key) {
           <button type="button" id="musicSend" class="music-hit music-send">➤ ارسال</button>
           <button type="button" id="musicMic" class="music-hit music-mic" aria-label="گفتن توضیحات با میکروفن" title="میکروفن">🎙</button>
           <div class="music-transport">
-            <button type="button" id="musicPrev" aria-label="شروع فایل">|◀</button>
-            <button type="button" id="musicPlay" aria-label="پخش یا توقف">▶</button>
-            <button type="button" id="musicNext" aria-label="توقف">■</button>
+            <button type="button" id="musicPlay" aria-label="پخش" title="پخش">▶</button>
+            <button type="button" id="musicStop" aria-label="توقف" title="توقف">■</button>
           </div>
           <div class="music-wave" id="musicWave" aria-hidden="true">${Array.from({length:34},()=>'<i></i>').join('')}</div>
         </div>
@@ -1636,7 +1640,7 @@ function openWorkspace(key) {
           <audio id="musicAudioPlayer" preload="metadata"></audio>
         </div>
         <div class="music-panel" id="musicPanel" hidden aria-live="polite">
-          <h3 id="musicPanelTitle">تنظیمات استودیو</h3>
+          <div class="music-panel-head"><h3 id="musicPanelTitle">تنظیمات استودیو</h3><button type="button" class="music-panel-close" id="musicPanelClose">بستن ✕</button></div>
           <div class="music-panel-row" id="musicPanelBody"></div>
         </div>
         <div class="music-panel">
@@ -1718,13 +1722,16 @@ function openWorkspace(key) {
     };
     musicPlay.addEventListener('click',()=>{
       const media=activeMedia();
-      if(!media.src){musicOutput.textContent='برای پخش، ابتدا فایل صوتی یا ویدئویی خودت را بارگذاری کن. ساخت فایل صوتی خودکار هنوز به موتور تولید موسیقی متصل نشده است.';return;}
-      if(media.paused) media.play().catch(()=>{musicOutput.textContent='پخش این فایل در مرورگر ممکن نشد.';});
-      else media.pause();
+      if(!media.src){musicOutput.textContent='برای پخش، ابتدا فایل صوتی یا ویدئویی خودت را بارگذاری کن.';return;}
+      media.play().then(updateMusicTransport).catch(()=>{musicOutput.textContent='پخش این فایل در مرورگر ممکن نشد.';});
+    });
+    document.getElementById('musicStop').addEventListener('click',()=>{
+      const media=activeMedia();
+      if(media.src){media.pause();try{media.currentTime=0;}catch(_){}}
       updateMusicTransport();
     });
-    document.getElementById('musicPrev').addEventListener('click',()=>{const m=activeMedia();if(m.src){m.currentTime=0;m.pause();updateMusicTransport();}});
-    document.getElementById('musicNext').addEventListener('click',()=>{const m=activeMedia();if(m.src){m.pause();m.currentTime=0;updateMusicTransport();}});
+    document.getElementById('musicPanelClose').addEventListener('click',closeMusicPanel);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMusicPanel();});
     [musicAudio,musicVideo].forEach(m=>['play','pause','ended','timeupdate'].forEach(ev=>m.addEventListener(ev,updateMusicTransport)));
     document.getElementById('musicSend').addEventListener('click',()=>runWorkspaceTool('music'));
     document.getElementById('workspaceRun')?.addEventListener('click',()=>runWorkspaceTool('music'));
