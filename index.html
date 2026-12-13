@@ -1589,10 +1589,12 @@ function openWorkspace(key) {
           .music-transport{position:absolute;z-index:4;left:5%;top:95.1%;width:25%;height:4.2%;display:flex;gap:9%;align-items:center;justify-content:center}
           .music-transport button{width:42%;height:100%;border:1px solid #65dfff;border-radius:50%;background:rgba(13,8,48,.9);color:white;font-size:clamp(13px,2.7vw,21px);box-shadow:0 0 9px #a34cff;touch-action:manipulation}
           .music-transport button:active{transform:scale(.92);filter:brightness(1.35)}
-          .music-panel{position:absolute;z-index:25;left:5%;right:5%;top:42%;width:auto;max-height:34%;overflow:auto;padding:12px;border:1px solid rgba(166,88,255,.9);border-radius:16px;background:rgba(9,6,35,.97);box-shadow:0 0 18px rgba(146,65,255,.6)}
-          .music-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-          .music-panel-head h3{margin:0;font-size:15px}
-          .music-panel-close{border:1px solid #8e6bff;border-radius:9px;background:#170c3e;color:white;padding:5px 10px;font:inherit}
+          .music-panel{position:fixed!important;z-index:30000!important;left:12px;top:12px;width:min(230px,calc(100vw - 24px))!important;max-height:42vh!important;overflow:auto;padding:8px!important;border:1px solid rgba(166,88,255,.95);border-radius:12px;background:rgba(9,6,35,.98);box-shadow:0 0 14px rgba(146,65,255,.65)}
+          .music-panel-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+          .music-panel-head h3{margin:0;font-size:12px}
+          .music-panel-close{border:1px solid #8e6bff;border-radius:8px;background:#170c3e;color:white;padding:4px 7px;font:inherit;font-size:11px}
+          .music-panel .music-panel-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+          .music-panel button{padding:6px 8px!important;font-size:11px!important;max-width:100%;white-space:normal}
           .music-trackline{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(148,91,255,.65);border-radius:14px;background:rgba(12,8,38,.85);font-size:12px}
           .music-trackline button,.music-panel button,.music-panel select{border:1px solid #8e6bff;border-radius:9px;background:#170c3e;color:white;padding:8px 10px;font:inherit}
           .music-panel{width:auto;padding:12px;border:1px solid rgba(166,88,255,.8);border-radius:16px;background:rgba(9,6,35,.97);box-shadow:0 0 18px rgba(146,65,255,.6)}
@@ -1667,7 +1669,7 @@ function openWorkspace(key) {
     let musicMode = 'text';
     const closeMusicPanel = () => { musicPanel.hidden = true; };
     document.getElementById('musicStudioHome').addEventListener('click', closeWorkspace);
-    const openMusicPanel = (name) => {
+    const openMusicPanel = (name, sourceButton) => {
       const panels = {
         maker: ['ساخت موسیقی', [['توضیح آهنگ را در کادر بنویس', () => { closeMusicPanel(); musicPrompt.focus(); }]]],
         tracks: ['آهنگ‌های من', [[musicObjectUrl ? 'پخش فایل انتخاب‌شده' : 'هنوز فایلی انتخاب نشده', () => { closeMusicPanel(); if(musicObjectUrl) musicAudio.play().catch(()=>{}); }], ['انتخاب فایل از گوشی', () => document.getElementById('musicAudioUpload').click()]]],
@@ -1683,8 +1685,16 @@ function openWorkspace(key) {
         b.addEventListener('click',action); musicPanelBody.appendChild(b);
       });
       musicPanel.hidden=false;
+      // Keep the option popup compact and anchor it beside the button that was tapped.
+      const r=sourceButton?.getBoundingClientRect();
+      const width=Math.min(230,window.innerWidth-24);
+      const height=Math.min(musicPanel.offsetHeight||150,window.innerHeight*.42);
+      let left=r?Math.min(Math.max(12,r.left),window.innerWidth-width-12):12;
+      let top=r?(r.bottom+8+height<=window.innerHeight-12?r.bottom+8:Math.max(12,r.top-height-8)):12;
+      musicPanel.style.left=left+'px';
+      musicPanel.style.top=top+'px';
     };
-    document.querySelectorAll('[data-music-panel]').forEach(button => button.addEventListener('click', () => openMusicPanel(button.dataset.musicPanel)));
+    document.querySelectorAll('[data-music-panel]').forEach(button => button.addEventListener('click', () => openMusicPanel(button.dataset.musicPanel,button)));
     document.querySelectorAll('[data-music-mode]').forEach(button => button.addEventListener('click', () => {
       musicMode=button.dataset.musicMode;
       window.arashMusicMode=musicMode;
