@@ -2970,8 +2970,9 @@ main{
 </style>
 
 <style id="owner-layout-manager-style">
-#ownerLayoutLauncher{display:none;position:fixed;right:10px;top:calc(var(--header-h,60px) + 10px);z-index:20000;padding:9px 13px;border:1px solid #82edff;border-radius:12px;background:linear-gradient(135deg,#402078,#075b82);color:white;font:700 13px Tahoma;box-shadow:0 0 14px #7c4cff}
-#ownerLayoutLauncher.visible{display:block}
+#ownerLayoutLauncher{display:none;position:fixed!important;right:12px!important;top:12px!important;z-index:20000!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;align-items:center!important;justify-content:center!important;border:1px solid #9af4ff!important;border-radius:50%!important;background:linear-gradient(145deg,rgba(18,34,91,.96),rgba(92,34,148,.96))!important;color:#fff!important;font:700 25px/1 Tahoma!important;box-shadow:0 0 10px #38dfff,0 0 22px #8b42ff!important;touch-action:manipulation!important}
+#ownerLayoutLauncher.visible{display:flex!important}
+#ownerLayoutLauncher:active{transform:scale(.94)!important;filter:brightness(1.3)!important}
 #ownerLayoutManager{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:20001;max-height:min(56dvh,440px);overflow:auto;padding:12px;border:1px solid #77eaff;border-radius:17px;background:rgba(7,8,35,.97);color:#fff;box-shadow:0 0 25px rgba(100,190,255,.55);font:12px Tahoma;direction:rtl;overscroll-behavior:contain}
 #ownerLayoutManager.open{display:block}
 #ownerLayoutManager .olm-title{font-size:15px;font-weight:bold;text-align:center;margin:0 0 8px;color:#d9faff}
@@ -3021,6 +3022,9 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
  const xRange=document.getElementById('olmX'),yRange=document.getElementById('olmY');
  const xVal=document.getElementById('olmXVal'),yVal=document.getElementById('olmYVal');
  if(!launcher||!panel||!selector)return;
+ launcher.textContent='⚙';
+ launcher.setAttribute('aria-label','باز کردن تنظیمات چیدمان مدیر');
+ launcher.setAttribute('title','تنظیم جای دکمه‌ها');
  let ownerPassword='',editing=false,selected=null,remoteAvailable=false;
  let layout={};
  const localKey='arash_owner_layout_v1';
