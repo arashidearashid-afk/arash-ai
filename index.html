@@ -1554,6 +1554,36 @@ function openWorkspace(key) {
         `).join('')}
       </div>`;
 
+  } else if (key === 'music') {
+    content.innerHTML = `
+      <section class="music-studio-page" dir="rtl" style="width:min(980px,96vw);display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0 24px">
+        <div style="position:relative;width:min(560px,94vw);max-height:58vh;display:flex;justify-content:center;align-items:center;overflow:hidden;border:1px solid rgba(95,210,255,.85);border-radius:22px;box-shadow:0 0 18px #3b8cff,0 0 34px rgba(190,55,255,.55);background:#08051c">
+          <img src="./gallery/داشبورد استودیوی موسیقی نئونی ARASH AI.png" alt="داشبورد استودیوی موسیقی نئونی ARASH AI" style="display:block;width:100%;height:auto;max-height:58vh;object-fit:contain">
+          <button type="button" id="musicStudioHome" aria-label="بازگشت به صفحه اصلی" title="بازگشت به صفحه اصلی" style="position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:1px solid #6beaff;background:rgba(9,8,35,.82);color:white;font-size:25px;box-shadow:0 0 14px #35dfff;cursor:pointer">⌂</button>
+        </div>
+        <div style="width:min(760px,94vw);padding:16px;border:1px solid rgba(166,88,255,.85);border-radius:20px;background:linear-gradient(145deg,rgba(13,10,42,.96),rgba(30,8,65,.92));box-shadow:0 0 18px rgba(146,65,255,.45)">
+          <h2 style="margin:0 0 10px;text-align:center;color:#fff;text-shadow:0 0 12px #a855ff">ساخت موسیقی با ARASH AI</h2>
+          <textarea id="workspacePrompt" rows="3" placeholder="سبک، حال‌وهوا، موضوع، سازها یا متن آهنگ دلخواهت را بنویس..." aria-label="توضیحات موسیقی" style="box-sizing:border-box;width:100%;padding:13px;border-radius:14px;border:1px solid #7d68ff;background:#090821;color:white;font:inherit;resize:vertical"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0">
+            <label style="color:#eee">زبان آهنگ
+              <select id="musicLanguage" aria-label="زبان آهنگ" style="display:block;padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="fa">فارسی</option><option value="en">English</option><option value="both">فارسی و انگلیسی</option></select>
+            </label>
+            <label style="color:#eee">نوع خواننده
+              <select id="musicVocal" aria-label="نوع خواننده" style="display:block;padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="both">خواننده زن و مرد</option><option value="female">خواننده زن</option><option value="male">خواننده مرد</option><option value="instrumental">بی‌کلام</option></select>
+            </label>
+            <label style="color:#eee">سبک موسیقی
+              <select id="musicStyle" aria-label="سبک موسیقی" style="display:block;padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="cinematic">سینمایی</option><option value="pop">پاپ</option><option value="rock">راک</option><option value="traditional">سنتی</option><option value="electronic">الکترونیک</option><option value="ambient">آرام و محیطی</option><option value="orchestral">ارکسترال</option></select>
+            </label>
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+            <button id="workspaceRun" class="back" style="position:static;margin:4px">ساخت موسیقی</button>
+          </div>
+          <div id="workspaceResult" style="width:100%;max-height:30vh;overflow:auto;white-space:pre-wrap;line-height:1.9;color:#fff;text-align:center;margin-top:10px" aria-live="polite"></div>
+        </div>
+      </section>`;
+    document.getElementById('musicStudioHome').addEventListener('click', closeWorkspace);
+    document.getElementById('workspaceRun').addEventListener('click', () => runWorkspaceTool('music'));
+
   } else if (key === 'art') {
     const picks = ['./gallery/gallery/cartoon_01.png','./gallery/gallery/anime_girl_01.png','./gallery/gallery/anime_boy_01.png','./gallery/gallery/fantasy_01.png','./gallery/gallery/cartoon_02.png','./gallery/gallery/fantasy_02.png'];
     content.innerHTML = `
