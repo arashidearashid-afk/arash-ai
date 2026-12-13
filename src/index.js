@@ -606,15 +606,15 @@ async function handleAdminVault(request, env) {
     return json({ success: false, error: "رمز مدیر نادرست است." }, 401);
   }
 
+  const action = String(body.action || "");
+  if (action === "login") {
+    return json({ success: true, message: "ورود مدیر تأیید شد." });
+  }
   if (!env.ASSET_VAULT) {
     return json({ success: false, error: "فضای ذخیره‌سازی خصوصی هنوز به Worker متصل نشده است." }, 503);
   }
 
-  const action = String(body.action || "");
   try {
-    if (action === "login") {
-      return json({ success: true, message: "ورود مدیر تأیید شد." });
-    }
 
     if (action === "layout-get") {
       const stored = await env.ASSET_VAULT.get("settings/layout-v1.json");
