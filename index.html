@@ -1569,7 +1569,7 @@ function openWorkspace(key) {
           .music-preview{position:absolute;z-index:2;left:51%;top:16%;width:44%;height:36%;border-radius:8px;overflow:hidden;background:rgba(4,5,24,.35);display:grid;place-items:center}
           .music-preview video{width:100%;height:100%;object-fit:contain;background:#050514}
           .music-preview .music-preview-placeholder{font-size:clamp(8px,1.6vw,12px);text-align:center;color:#e8dfff;text-shadow:0 0 8px #a34cff;padding:8px}
-          .music-upload-video{position:absolute;z-index:4;right:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer}
+          .music-upload-video{display:none!important}
           .music-feature{top:56%;height:15%;width:14%;border-radius:13px;font-size:clamp(8px,1.5vw,12px);line-height:1.35}
           .music-feature.f1{left:5%}.music-feature.f2{left:21%}.music-feature.f3{left:37%}.music-feature.f4{left:53%}.music-feature.f5{left:69%}.music-feature.f6{left:85%;width:10%}
           .music-mode{top:74%;height:9%;width:29%;border-radius:12px;font-size:clamp(9px,1.8vw,14px)}
@@ -1606,9 +1606,9 @@ function openWorkspace(key) {
           <button type="button" class="music-hit music-side s5" data-music-panel="edit">〽 ویرایش آهنگ</button>
           <button type="button" class="music-hit music-side s6" data-music-panel="effects">✧ افزودن افکت</button>
           <div class="music-preview" id="musicPreview">
-            <div class="music-preview-placeholder" id="musicPreviewPlaceholder">برای پیش‌نمایش، ویدئو یا فایل صوتی انتخاب کن</div>
+            <div class="music-preview-placeholder" id="musicPreviewPlaceholder">برای پیش‌نمایش، ویدئو یا فایل صوتی انتخاب کن<br><button type="button" id="musicChoosePreview" style="margin-top:8px;padding:7px 10px;border:1px solid #65dfff;border-radius:9px;background:#170c3e;color:white">انتخاب فایل</button></div>
             <video id="musicVideoPreview" controls playsinline hidden></video>
-            <input class="music-upload-video" type="file" id="musicMediaUpload" accept="audio/*,video/*" aria-label="انتخاب فایل صوتی یا ویدئویی" title="انتخاب فایل صوتی یا ویدئویی">
+            <input class="music-upload-video" type="file" id="musicMediaUpload" accept="audio/*,video/*" aria-label="انتخاب فایل صوتی یا ویدئویی">
           </div>
           <button type="button" class="music-hit music-feature f1" data-music-panel="maker">ساخت موسیقی<br>با متن و صدا</button>
           <button type="button" class="music-hit music-feature f2" data-music-panel="library">آهنگ پیشنهادی</button>
@@ -1708,6 +1708,7 @@ function openWorkspace(key) {
     };
     document.getElementById('musicAudioUpload').addEventListener('change',e=>loadMusicFile(e.target.files?.[0]));
     document.getElementById('musicMediaUpload').addEventListener('change',e=>loadMusicFile(e.target.files?.[0]));
+    document.getElementById('musicChoosePreview').addEventListener('click',()=>document.getElementById('musicMediaUpload').click());
     const activeMedia = () => musicVideo.src && !musicVideo.hidden ? musicVideo : musicAudio;
     const updateMusicTransport = () => {
       const media=activeMedia(); musicPlay.textContent=media.paused?'▶':'Ⅱ';
@@ -2154,7 +2155,7 @@ async function runWorkspaceTool(key){
  const button=document.getElementById('workspaceRun');
  if(!prompt){if(output)output.textContent='ابتدا متن درخواست را وارد کن.';return}
  workspaceToolBusy=true;
- const actionButtons=['workspaceRun','studioMagic','studioSend','studioVideoRun']
+ const actionButtons=['workspaceRun','musicSend','studioMagic','studioSend','studioVideoRun']
   .map(id=>document.getElementById(id)).filter(Boolean);
  actionButtons.forEach(item=>item.disabled=true);
  if(output)output.textContent='در حال پردازش درخواست...';
