@@ -1556,33 +1556,186 @@ function openWorkspace(key) {
 
   } else if (key === 'music') {
     content.innerHTML = `
-      <section class="music-studio-page" dir="rtl" style="width:min(980px,96vw);display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0 24px">
-        <div style="position:relative;width:min(560px,94vw);max-height:58vh;display:flex;justify-content:center;align-items:center;overflow:hidden;border:1px solid rgba(95,210,255,.85);border-radius:22px;box-shadow:0 0 18px #3b8cff,0 0 34px rgba(190,55,255,.55);background:#08051c">
-          <img src="./gallery/داشبورد استودیوی موسیقی نئونی ARASH AI.png" alt="داشبورد استودیوی موسیقی نئونی ARASH AI" style="display:block;width:100%;height:auto;max-height:58vh;object-fit:contain">
-          <button type="button" id="musicStudioHome" aria-label="بازگشت به صفحه اصلی" title="بازگشت به صفحه اصلی" style="position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:1px solid #6beaff;background:rgba(9,8,35,.82);color:white;font-size:25px;box-shadow:0 0 14px #35dfff;cursor:pointer">⌂</button>
-        </div>
-        <div style="width:min(760px,94vw);padding:16px;border:1px solid rgba(166,88,255,.85);border-radius:20px;background:linear-gradient(145deg,rgba(13,10,42,.96),rgba(30,8,65,.92));box-shadow:0 0 18px rgba(146,65,255,.45)">
-          <h2 style="margin:0 0 10px;text-align:center;color:#fff;text-shadow:0 0 12px #a855ff">ساخت موسیقی با ARASH AI</h2>
-          <textarea id="workspacePrompt" rows="3" placeholder="سبک، حال‌وهوا، موضوع، سازها یا متن آهنگ دلخواهت را بنویس..." aria-label="توضیحات موسیقی" style="box-sizing:border-box;width:100%;padding:13px;border-radius:14px;border:1px solid #7d68ff;background:#090821;color:white;font:inherit;resize:vertical"></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0">
-            <label style="color:#eee">زبان آهنگ
-              <select id="musicLanguage" aria-label="زبان آهنگ" style="display:block;padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="fa">فارسی</option><option value="en">English</option><option value="both">فارسی و انگلیسی</option></select>
-            </label>
-            <label style="color:#eee">نوع خواننده
-              <select id="musicVocal" aria-label="نوع خواننده" style="display:block;padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="both">خواننده زن و مرد</option><option value="female">خواننده زن</option><option value="male">خواننده مرد</option><option value="instrumental">بی‌کلام</option></select>
-            </label>
-            <label style="color:#eee">سبک موسیقی
-              <select id="musicStyle" aria-label="سبک موسیقی" style="display:block;padding:10px;border-radius:12px;background:#100b2e;color:white;border:1px solid #9a55ff"><option value="cinematic">سینمایی</option><option value="pop">پاپ</option><option value="rock">راک</option><option value="traditional">سنتی</option><option value="electronic">الکترونیک</option><option value="ambient">آرام و محیطی</option><option value="orchestral">ارکسترال</option></select>
-            </label>
+      <section class="arash-music-studio" dir="rtl">
+        <style>
+          .arash-music-studio{width:min(900px,97vw);display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 28px;color:#fff}
+          .music-art-stage{position:relative;width:100%;aspect-ratio:0.815;overflow:hidden;border:1px solid rgba(95,210,255,.85);border-radius:24px;background:#08051c;box-shadow:0 0 18px #3b8cff,0 0 34px rgba(190,55,255,.55);isolation:isolate}
+          .music-art-stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+          .music-hit{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:2px;border:1px solid rgba(111,225,255,.65);border-radius:12px;background:rgba(9,8,42,.16);color:#fff;font:700 clamp(8px,1.7vw,13px) Tahoma,Arial,sans-serif;text-shadow:0 0 8px #111,0 0 10px #a34cff;box-shadow:0 0 8px rgba(57,200,255,.3);cursor:pointer;touch-action:manipulation}
+          .music-hit:active,.music-hit.active{background:rgba(112,38,220,.72);box-shadow:0 0 15px #e04dff, inset 0 0 12px #42dfff}
+          .music-home{top:3.5%;right:3.5%;width:10%;height:6%;border-radius:50%;font-size:clamp(18px,4vw,28px)}
+          .music-side{left:5%;width:24%;height:6.5%;border-radius:9px}
+          .music-side.s1{top:5.5%}.music-side.s2{top:14%}.music-side.s3{top:22.5%}.music-side.s4{top:31%}.music-side.s5{top:39.5%}.music-side.s6{top:48%}
+          .music-preview{position:absolute;z-index:2;left:51%;top:16%;width:44%;height:36%;border-radius:8px;overflow:hidden;background:rgba(4,5,24,.35);display:grid;place-items:center}
+          .music-preview video{width:100%;height:100%;object-fit:contain;background:#050514}
+          .music-preview .music-preview-placeholder{font-size:clamp(8px,1.6vw,12px);text-align:center;color:#e8dfff;text-shadow:0 0 8px #a34cff;padding:8px}
+          .music-upload-video{position:absolute;z-index:4;right:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer}
+          .music-feature{top:56%;height:15%;width:14%;border-radius:13px;font-size:clamp(8px,1.5vw,12px);line-height:1.35}
+          .music-feature.f1{left:5%}.music-feature.f2{left:21%}.music-feature.f3{left:37%}.music-feature.f4{left:53%}.music-feature.f5{left:69%}.music-feature.f6{left:85%;width:10%}
+          .music-mode{top:74%;height:9%;width:29%;border-radius:12px;font-size:clamp(9px,1.8vw,14px)}
+          .music-mode.m1{left:5%}.music-mode.m2{left:35.5%}.music-mode.m3{left:66%}
+          .music-prompt{position:absolute;z-index:4;left:9%;top:86%;width:75%;height:9%;padding:5px 9px;resize:none;border:0;outline:0;border-radius:10px;background:rgba(12,9,47,.88);color:#fff;font:clamp(10px,2vw,15px) Tahoma,Arial,sans-serif;text-align:right}
+          .music-prompt::placeholder{color:#d5c9f3}
+          .music-send{left:69%;top:90%;width:14%;height:4.5%;border-radius:10px;background:rgba(128,36,255,.88);font-size:clamp(10px,2vw,15px)}
+          .music-mic{left:86%;top:86%;width:10%;height:9%;border-radius:50%;font-size:clamp(18px,4vw,28px)}
+          .music-mic.listening{background:rgba(10,180,220,.55);animation:musicPulse .8s infinite alternate}
+          @keyframes musicPulse{to{filter:brightness(1.7);transform:scale(1.04)}}
+          .music-wave{position:absolute;z-index:2;left:35%;top:96%;width:59%;height:2%;display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+          .music-wave i{display:block;width:2%;height:25%;border-radius:4px;background:linear-gradient(180deg,#36eaff,#ed4aff);opacity:.65}
+          .music-wave.playing i{animation:musicBars .55s ease-in-out infinite alternate}
+          .music-wave.playing i:nth-child(3n){animation-delay:.16s}.music-wave.playing i:nth-child(3n+1){animation-delay:.3s}
+          @keyframes musicBars{to{height:100%;opacity:1;filter:drop-shadow(0 0 4px #42eaff)}}
+          .music-transport{position:absolute;z-index:4;left:5%;top:95.1%;width:29%;height:4%;display:flex;gap:5%;align-items:center;justify-content:center}
+          .music-transport button{width:29%;height:100%;border:1px solid #65dfff;border-radius:50%;background:rgba(13,8,48,.85);color:white;font-size:clamp(12px,2.5vw,20px);box-shadow:0 0 9px #a34cff}
+          .music-trackline{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(148,91,255,.65);border-radius:14px;background:rgba(12,8,38,.85);font-size:12px}
+          .music-trackline button,.music-panel button,.music-panel select{border:1px solid #8e6bff;border-radius:9px;background:#170c3e;color:white;padding:8px 10px;font:inherit}
+          .music-panel{width:100%;padding:12px;border:1px solid rgba(166,88,255,.8);border-radius:16px;background:rgba(13,10,42,.95);box-shadow:0 0 15px rgba(146,65,255,.35)}
+          .music-panel[hidden]{display:none}.music-panel h3{margin:0 0 10px;font-size:15px}.music-panel .music-panel-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+          .music-panel label{font-size:12px;color:#e9ddff}.music-panel select{display:block;margin-top:5px}
+          .music-output{width:100%;max-height:34vh;overflow:auto;white-space:pre-wrap;line-height:1.85;text-align:right;padding:12px;border-radius:12px;background:rgba(8,5,30,.88);color:#fff}
+          .music-output:empty{display:none}
+          @media(max-width:420px){.music-art-stage{border-radius:16px}.music-hit{border-radius:7px}.music-feature{font-size:7px}.music-mode{font-size:8px}.music-prompt{font-size:9px}.music-trackline{font-size:10px}}
+        </style>
+        <div class="music-art-stage" id="musicArtStage">
+          <img src="./gallery/داشبورد استودیوی موسیقی نئونی ARASH AI.png" alt="داشبورد استودیوی موسیقی ARASH AI">
+          <button type="button" class="music-hit music-home" id="musicStudioHome" aria-label="بازگشت به خانه" title="خانه">⌂</button>
+          <button type="button" class="music-hit music-side s1" data-music-panel="maker">🎵 ساخت موسیقی</button>
+          <button type="button" class="music-hit music-side s2" data-music-panel="tracks">♫ آهنگ‌های من</button>
+          <button type="button" class="music-hit music-side s3" data-music-panel="library">▣ کتابخانه صدا</button>
+          <button type="button" class="music-hit music-side s4" data-music-panel="mix">🎧 میکس و مسترینگ</button>
+          <button type="button" class="music-hit music-side s5" data-music-panel="edit">〽 ویرایش آهنگ</button>
+          <button type="button" class="music-hit music-side s6" data-music-panel="effects">✧ افزودن افکت</button>
+          <div class="music-preview" id="musicPreview">
+            <div class="music-preview-placeholder" id="musicPreviewPlaceholder">برای پیش‌نمایش، ویدئو یا فایل صوتی انتخاب کن</div>
+            <video id="musicVideoPreview" controls playsinline hidden></video>
+            <input class="music-upload-video" type="file" id="musicMediaUpload" accept="audio/*,video/*" aria-label="انتخاب فایل صوتی یا ویدئویی" title="انتخاب فایل صوتی یا ویدئویی">
           </div>
-          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
-            <button id="workspaceRun" class="back" style="position:static;margin:4px">ساخت موسیقی</button>
+          <button type="button" class="music-hit music-feature f1" data-music-panel="maker">ساخت موسیقی<br>با متن و صدا</button>
+          <button type="button" class="music-hit music-feature f2" data-music-panel="library">آهنگ پیشنهادی</button>
+          <button type="button" class="music-hit music-feature f3" data-music-panel="mix">میکس و مسترینگ</button>
+          <button type="button" class="music-hit music-feature f4" data-music-panel="edit">ویرایش و تنظیم صدا</button>
+          <button type="button" class="music-hit music-feature f5" data-music-panel="tracks">کتابخانه صدا</button>
+          <button type="button" class="music-hit music-feature f6" data-music-panel="effects">صدای من</button>
+          <button type="button" class="music-hit music-mode m1" data-music-mode="text">از متن</button>
+          <button type="button" class="music-hit music-mode m2" data-music-mode="melody">از ملودی</button>
+          <button type="button" class="music-hit music-mode m3" data-music-mode="random">تصادفی</button>
+          <textarea id="workspacePrompt" class="music-prompt" maxlength="2500" placeholder="سبک، موضوع، سازها یا حال‌وهوای آهنگ را بنویس..." aria-label="توضیحات ساخت موسیقی"></textarea>
+          <button type="button" id="musicSend" class="music-hit music-send">➤ ارسال</button>
+          <button type="button" id="musicMic" class="music-hit music-mic" aria-label="گفتن توضیحات با میکروفن" title="میکروفن">🎙</button>
+          <div class="music-transport">
+            <button type="button" id="musicPrev" aria-label="شروع فایل">|◀</button>
+            <button type="button" id="musicPlay" aria-label="پخش یا توقف">▶</button>
+            <button type="button" id="musicNext" aria-label="توقف">■</button>
           </div>
-          <div id="workspaceResult" style="width:100%;max-height:30vh;overflow:auto;white-space:pre-wrap;line-height:1.9;color:#fff;text-align:center;margin-top:10px" aria-live="polite"></div>
+          <div class="music-wave" id="musicWave" aria-hidden="true">${Array.from({length:34},()=>'<i></i>').join('')}</div>
         </div>
+        <div class="music-trackline">
+          <span id="musicTrackName">هنوز فایلی برای پخش انتخاب نشده است.</span>
+          <label>انتخاب فایل صوتی/ویدئویی <input id="musicAudioUpload" type="file" accept="audio/*,video/*" style="max-width:175px;color:#fff"></label>
+          <audio id="musicAudioPlayer" preload="metadata"></audio>
+        </div>
+        <div class="music-panel" id="musicPanel" hidden aria-live="polite">
+          <h3 id="musicPanelTitle">تنظیمات استودیو</h3>
+          <div class="music-panel-row" id="musicPanelBody"></div>
+        </div>
+        <div class="music-panel">
+          <div class="music-panel-row">
+            <label>زبان آهنگ<select id="musicLanguage"><option value="fa">فارسی</option><option value="en">English</option><option value="both">فارسی و انگلیسی</option></select></label>
+            <label>نوع خواننده<select id="musicVocal"><option value="both">زن و مرد</option><option value="female">زن</option><option value="male">مرد</option><option value="instrumental">بی‌کلام</option></select></label>
+            <label>سبک موسیقی<select id="musicStyle"><option value="cinematic">سینمایی</option><option value="pop">پاپ</option><option value="rock">راک</option><option value="traditional">سنتی</option><option value="electronic">الکترونیک</option><option value="ambient">آرام</option><option value="orchestral">ارکسترال</option></select></label>
+          </div>
+        </div>
+        <div id="workspaceResult" class="music-output" aria-live="polite"></div>
       </section>`;
+    const musicStage = document.getElementById('musicArtStage');
+    const musicPrompt = document.getElementById('workspacePrompt');
+    const musicOutput = document.getElementById('workspaceResult');
+    const musicPanel = document.getElementById('musicPanel');
+    const musicPanelTitle = document.getElementById('musicPanelTitle');
+    const musicPanelBody = document.getElementById('musicPanelBody');
+    const musicAudio = document.getElementById('musicAudioPlayer');
+    const musicVideo = document.getElementById('musicVideoPreview');
+    const musicWave = document.getElementById('musicWave');
+    const musicPlay = document.getElementById('musicPlay');
+    let musicObjectUrl = '';
+    let musicSpeech = null;
+    let musicMode = 'text';
+    const closeMusicPanel = () => { musicPanel.hidden = true; };
     document.getElementById('musicStudioHome').addEventListener('click', closeWorkspace);
-    document.getElementById('workspaceRun').addEventListener('click', () => runWorkspaceTool('music'));
+    const openMusicPanel = (name) => {
+      const panels = {
+        maker: ['ساخت موسیقی', [['توضیح آهنگ را در کادر بنویس', () => { closeMusicPanel(); musicPrompt.focus(); }]],
+        tracks: ['آهنگ‌های من', [[musicObjectUrl ? 'پخش فایل انتخاب‌شده' : 'هنوز فایلی انتخاب نشده', () => { closeMusicPanel(); if(musicObjectUrl) musicAudio.play().catch(()=>{}); }], ['انتخاب فایل از گوشی', () => document.getElementById('musicAudioUpload').click()]]],
+        library: ['کتابخانه صدا', [['پیانوی آرام', () => { musicPrompt.value += ' با پیانوی آرام و ملودی لطیف'; closeMusicPanel(); }], ['گیتار آکوستیک', () => { musicPrompt.value += ' با گیتار آکوستیک'; closeMusicPanel(); }], ['درام الکترونیک', () => { musicPrompt.value += ' با درام الکترونیک و بیس عمیق'; closeMusicPanel(); }], ['سازهای سنتی ایرانی', () => { musicPrompt.value += ' با تار، سنتور و کمانچه'; closeMusicPanel(); }]]],
+        mix: ['میکس و مسترینگ', [['صدای گرم و متعادل', () => { musicPrompt.value += ' میکس گرم، صدای متعادل و مسترینگ شفاف'; closeMusicPanel(); }], ['بیس قوی‌تر', () => { musicPrompt.value += ' بیس عمیق و کنترل‌شده'; closeMusicPanel(); }], ['صدای فضایی', () => { musicPrompt.value += ' میکس فضایی و استریوی عریض'; closeMusicPanel(); }]]],
+        edit: ['ویرایش آهنگ', [['بارگذاری فایل برای پخش', () => document.getElementById('musicAudioUpload').click()], ['رفتن به توضیحات ویرایش', () => { closeMusicPanel(); musicPrompt.focus(); musicPrompt.value += ' لطفاً پیشنهادهای ویرایش و تنظیم این قطعه را ارائه کن.'; }]]],
+        effects: ['افزودن افکت', [['اکو و ریورب', () => { musicPrompt.value += ' افکت اکو و ریورب ملایم'; closeMusicPanel(); }], ['فضای سینمایی', () => { musicPrompt.value += ' افکت سینمایی و پدهای فضایی'; closeMusicPanel(); }], ['وینیل و نوستالژیک', () => { musicPrompt.value += ' افکت وینیل نوستالژیک'; closeMusicPanel(); }]]]
+      };
+      const entry = panels[name]; if(!entry) return;
+      musicPanelTitle.textContent = entry[0]; musicPanelBody.innerHTML = '';
+      entry[1].forEach(([label,action]) => {
+        const b=document.createElement('button'); b.type='button'; b.textContent=label;
+        b.addEventListener('click',action); musicPanelBody.appendChild(b);
+      });
+      musicPanel.hidden=false;
+    };
+    document.querySelectorAll('[data-music-panel]').forEach(button => button.addEventListener('click', () => openMusicPanel(button.dataset.musicPanel)));
+    document.querySelectorAll('[data-music-mode]').forEach(button => button.addEventListener('click', () => {
+      musicMode=button.dataset.musicMode;
+      document.querySelectorAll('[data-music-mode]').forEach(b=>b.classList.toggle('active',b===button));
+      const modePrompts={text:'حالت ساخت از متن: ',melody:'حالت ساخت بر اساس ایده ملودی: ',random:'حالت ایده تصادفی: '};
+      if(!musicPrompt.value.trim()) musicPrompt.value=modePrompts[musicMode];
+      else musicPrompt.value=musicPrompt.value.replace(/^حالت ساخت از متن: |^حالت ساخت بر اساس ایده ملودی: |^حالت ایده تصادفی: /,'');
+      musicPrompt.focus();
+    }));
+    const loadMusicFile = (file) => {
+      if(!file) return;
+      if(!file.type.startsWith('audio/') && !file.type.startsWith('video/')) { musicOutput.textContent='فقط فایل صوتی یا ویدئویی انتخاب کن.'; return; }
+      if(musicObjectUrl) URL.revokeObjectURL(musicObjectUrl);
+      musicObjectUrl=URL.createObjectURL(file);
+      document.getElementById('musicTrackName').textContent=file.name;
+      if(file.type.startsWith('video/')){
+        musicVideo.src=musicObjectUrl; musicVideo.hidden=false;
+        document.getElementById('musicPreviewPlaceholder').hidden=true;
+        musicAudio.removeAttribute('src'); musicAudio.load();
+      }else{
+        musicAudio.src=musicObjectUrl; musicAudio.load();
+        musicVideo.pause(); musicVideo.removeAttribute('src'); musicVideo.hidden=true;
+        document.getElementById('musicPreviewPlaceholder').hidden=false;
+        document.getElementById('musicPreviewPlaceholder').textContent='فایل صوتی بارگذاری شد؛ از کنترل‌های پایین پخش کن.';
+      }
+      musicPlay.textContent='▶';
+    };
+    document.getElementById('musicAudioUpload').addEventListener('change',e=>loadMusicFile(e.target.files?.[0]));
+    document.getElementById('musicMediaUpload').addEventListener('change',e=>loadMusicFile(e.target.files?.[0]));
+    const activeMedia = () => musicVideo.src && !musicVideo.hidden ? musicVideo : musicAudio;
+    const updateMusicTransport = () => {
+      const media=activeMedia(); musicPlay.textContent=media.paused?'▶':'Ⅱ';
+      musicWave.classList.toggle('playing',!media.paused);
+    };
+    musicPlay.addEventListener('click',()=>{
+      const media=activeMedia();
+      if(!media.src){musicOutput.textContent='برای پخش، ابتدا فایل صوتی یا ویدئویی خودت را بارگذاری کن. ساخت فایل صوتی خودکار هنوز به موتور تولید موسیقی متصل نشده است.';return;}
+      if(media.paused) media.play().catch(()=>{musicOutput.textContent='پخش این فایل در مرورگر ممکن نشد.';});
+      else media.pause();
+      updateMusicTransport();
+    });
+    document.getElementById('musicPrev').addEventListener('click',()=>{const m=activeMedia();if(m.src){m.currentTime=0;m.pause();updateMusicTransport();}});
+    document.getElementById('musicNext').addEventListener('click',()=>{const m=activeMedia();if(m.src){m.pause();m.currentTime=0;updateMusicTransport();}});
+    [musicAudio,musicVideo].forEach(m=>['play','pause','ended','timeupdate'].forEach(ev=>m.addEventListener(ev,updateMusicTransport)));
+    document.getElementById('musicSend').addEventListener('click',()=>runWorkspaceTool('music'));
+    document.getElementById('workspaceRun')?.addEventListener('click',()=>runWorkspaceTool('music'));
+    document.getElementById('musicMic').addEventListener('click',()=>{
+      const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SpeechRecognition){musicOutput.textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود. متن را تایپ کن.';return;}
+      if(musicSpeech){try{musicSpeech.stop();}catch(_){}musicSpeech=null;document.getElementById('musicMic').classList.remove('listening');return;}
+      musicSpeech=new SpeechRecognition();musicSpeech.lang=document.getElementById('musicLanguage').value==='en'?'en-US':'fa-IR';musicSpeech.interimResults=true;musicSpeech.continuous=false;
+      musicSpeech.onresult=e=>{let words='';for(let i=e.resultIndex;i<e.results.length;i++)words+=e.results[i][0].transcript;if(words)musicPrompt.value=words;};
+      musicSpeech.onerror=()=>{musicOutput.textContent='دسترسی میکروفن یا تشخیص گفتار ناموفق بود.';};
+      musicSpeech.onend=()=>{musicSpeech=null;document.getElementById('musicMic').classList.remove('listening');};
+      document.getElementById('musicMic').classList.add('listening');musicSpeech.start();
+    });
+    musicPrompt.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')runWorkspaceTool('music');});
 
   } else if (key === 'art') {
     const picks = ['./gallery/gallery/cartoon_01.png','./gallery/gallery/anime_girl_01.png','./gallery/gallery/anime_boy_01.png','./gallery/gallery/fantasy_01.png','./gallery/gallery/cartoon_02.png','./gallery/gallery/fantasy_02.png'];
