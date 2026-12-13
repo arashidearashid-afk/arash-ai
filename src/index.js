@@ -625,10 +625,6 @@ async function handleAdminVault(request, env) {
   if (action === "login") {
     return json({ success: true, message: "ورود مدیر تأیید شد." });
   }
-  if (!env.ASSET_VAULT) {
-    return json({ success: false, error: "فضای ذخیره‌سازی خصوصی هنوز به Worker متصل نشده است." }, 503);
-  }
-
   try {
 
     if (action === "layout-get") {
