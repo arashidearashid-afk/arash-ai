@@ -582,7 +582,8 @@ async function handleAdminVault(request, env) {
   if (origin !== "https://arashidearashid-afk.github.io") {
     return json({ success: false, error: "مبدأ درخواست مجاز نیست." }, 403);
   }
-  if (!env.ADMIN_PASSWORD) {
+  const adminPassword = env.ADMIN_PASSWORD || env.OWNER_PANEL_PASSWORD;
+  if (!adminPassword) {
     return json({ success: false, error: "رمز مدیر هنوز در Cloudflare تنظیم نشده است." }, 503);
   }
 
@@ -601,7 +602,7 @@ async function handleAdminVault(request, env) {
   }
 
   const supplied = String(body.password || "");
-  if (!supplied || supplied !== env.ADMIN_PASSWORD) {
+  if (!supplied || supplied !== adminPassword) {
     return json({ success: false, error: "رمز مدیر نادرست است." }, 401);
   }
 
@@ -613,6 +614,32 @@ async function handleAdminVault(request, env) {
   try {
     if (action === "login") {
       return json({ success: true, message: "ورود مدیر تأیید شد." });
+    }
+
+    if (action === "layout-get") {
+      const stored = await env.ASSET_VAULT.get("settings/layout-v1.json");
+      let layout = {};
+      if (stored) {
+        try { layout = JSON.parse(stored); } catch (_) {
+          return json({ success: false, error: "تنظیمات ذخیره‌شده قابل خواندن نیست." }, 500);
+        }
+      }
+      return json({ success: true, layout });
+    }
+
+    if (action === "layout-save") {
+      const rawLayout = body.layout;
+      if (!rawLayout || typeof rawLayout !== "object" || Array.isArray(rawLayout)) {
+        return json({ success: false, error: "ساختار تنظیمات جای دکمه‌ها معتبر نیست." }, 400);
+      }
+      const serialized = JSON.stringify(rawLayout);
+      if (serialized.length > 100000) {
+        return json({ success: false, error: "حجم تنظیمات بیش از حد مجاز است." }, 413);
+      }
+      await env.ASSET_VAULT.put("settings/layout-v1.json", serialized, {
+        metadata: { updatedAt: new Date().toISOString(), contentType: "application/json" }
+      });
+      return json({ success: true, savedAt: new Date().toISOString() });
     }
 
     if (action === "list") {
