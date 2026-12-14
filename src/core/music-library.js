@@ -30,9 +30,17 @@ export const MUSIC_LIBRARY = {
     { id: "ney", label: "نی", family: "ایرانی", roles: ["ملودی", "فضاسازی"] },
     { id: "daf", label: "دف", family: "کوبه‌ای ایرانی", roles: ["ضرب", "ریتم"] }
   ],
+  supportedLanguages: [
+    { id: "fa", label: "فارسی" }, { id: "en", label: "انگلیسی" }, { id: "ar", label: "عربی" },
+    { id: "es", label: "اسپانیایی" }, { id: "fr", label: "فرانسوی" }, { id: "de", label: "آلمانی" },
+    { id: "tr", label: "ترکی" }, { id: "hi", label: "هندی" }, { id: "zh", label: "چینی" },
+    { id: "ja", label: "ژاپنی" }, { id: "ko", label: "کره‌ای" }, { id: "pt", label: "پرتغالی" },
+    { id: "ru", label: "روسی" }, { id: "it", label: "ایتالیایی" }, { id: "both", label: "فارسی و انگلیسی" }
+  ],
   vocalDirections: [
-    { id: "male", label: "خواننده مرد", parameters: ["محدوده صوتی متناسب با ملودی", "بیان روشن", "اجرای طبیعی"] },
-    { id: "female", label: "خواننده زن", parameters: ["محدوده صوتی متناسب با ملودی", "بیان روشن", "اجرای طبیعی"] },
+    { id: "male", label: "خواننده مرد مصنوعی", parameters: ["محدوده صوتی متناسب با ملودی", "بیان روشن", "اجرای طبیعی"] },
+    { id: "female", label: "خواننده زن مصنوعی", parameters: ["محدوده صوتی متناسب با ملودی", "بیان روشن", "اجرای طبیعی"] },
+    { id: "child", label: "صدای کودکانه مصنوعی", parameters: ["صدای مصنوعی کودکانه و متناسب با سن", "محتوای مناسب کودک", "بدون تقلید از کودک واقعی"] },
     { id: "duet", label: "دوئت زن و مرد", parameters: ["پاسخ‌وآواز", "هارمونی دوصدایی"] },
     { id: "choir", label: "گروه کر", parameters: ["هارمونی چندصدایی", "لایه‌بندی گروهی"] },
     { id: "instrumental", label: "بی‌کلام", parameters: ["بدون آواز"] }
