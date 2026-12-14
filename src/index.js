@@ -131,9 +131,11 @@ export default {
         const language = String(body.language || "fa").slice(0, 20);
         const vocal = String(body.vocal || "both");
         const style = String(body.style || "cinematic");
+        const mood = String(body.mood || "auto").slice(0, 40);
+        const mixProfile = String(body.mixProfile || "balanced").slice(0, 40);
         if (!musicPrompt) return json({ success: false, error: "موضوع یا توضیح آهنگ را وارد کن." }, 400);
         if (musicPrompt.length > 2500) return json({ success: false, error: "توضیح آهنگ حداکثر ۲۵۰۰ نویسه باشد." }, 400);
-        if (!["female", "male", "child", "both", "instrumental"].includes(vocal)) {
+        if (!["female", "male", "child", "both", "duet", "choir", "instrumental"].includes(vocal)) {
           return json({ success: false, error: "نوع خواننده معتبر نیست." }, 400);
         }
         const textRoute = resolveProvider("chat", env);
@@ -148,7 +150,7 @@ export default {
         }
         const languageNames = { fa: "Persian", en: "English", ar: "Arabic", es: "Spanish", fr: "French", de: "German", tr: "Turkish", hi: "Hindi", zh: "Chinese", ja: "Japanese", ko: "Korean", pt: "Portuguese", ru: "Russian", it: "Italian", both: "Persian and English" };
         const languageName = languageNames[language] || language;
-        const vocalName = ({ female: "original synthetic female lead vocal", male: "original synthetic male lead vocal", child: "original synthetic childlike vocal; age-appropriate lyrics and delivery, not based on any real child", both: "duet with original synthetic female and male vocals", instrumental: "instrumental only" })[vocal];
+        const vocalName = ({ female: "original synthetic female lead vocal", male: "original synthetic male lead vocal", child: "original synthetic childlike vocal; age-appropriate lyrics and delivery, not based on any real child", both: "original synthetic female and male duet vocals", duet: "original synthetic female and male duet vocals with alternating lines and harmonies", choir: "original synthetic multi-voice choir vocals", instrumental: "instrumental only" })[vocal];
         const messages = [
           {
             role: "system",
@@ -160,6 +162,8 @@ export default {
               "\nLanguage: " + languageName +
               "\nVocal: " + vocalName +
               "\nStyle direction: " + style +
+              "\nMood/emotion: " + mood + " (if auto, infer from the brief and explain the choice)" +
+              "\nMix/mastering profile: " + mixProfile + " (provide practical vocal, instrument, stereo, EQ, compression and loudness guidance)" +
               "\nARASH music knowledge catalogue: " + JSON.stringify(getMusicLibrary()) +
               "\nFor a full song, target a coherent 2–3 minute arrangement. Do not quote or imitate existing songs."
           }
@@ -179,6 +183,8 @@ export default {
             language,
             vocal,
             style,
+            mood,
+            mixProfile,
             blueprint: result.text || "",
             blueprintProvider: result.provider,
             blueprintModel: result.model,
