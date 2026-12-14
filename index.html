@@ -1636,12 +1636,12 @@ function openWorkspace(key) {
         <div class="music-art-stage" id="musicArtStage">
           <img src="./gallery/داشبورد استودیوی موسیقی نئونی ARASH AI.png" alt="داشبورد استودیوی موسیقی ARASH AI">
           <button type="button" class="music-hit music-home" id="musicStudioHome" aria-label="بازگشت به خانه" title="خانه">⌂</button>
-          <button type="button" class="music-hit music-side s1" data-music-panel="maker">🎵 ساخت موسیقی</button>
-          <button type="button" class="music-hit music-side s2" data-music-panel="tracks">♫ آهنگ‌های من</button>
-          <button type="button" class="music-hit music-side s3" data-music-panel="library">▣ کتابخانه صدا</button>
-          <button type="button" class="music-hit music-side s4" data-music-panel="mix">🎧 میکس و مسترینگ</button>
-          <button type="button" class="music-hit music-side s5" data-music-panel="edit">〽 ویرایش آهنگ</button>
-          <button type="button" class="music-hit music-side s6" data-music-panel="effects">✧ افزودن افکت</button>
+          <button type="button" class="music-hit music-side s1" data-music-genre="rock">🎸 سبک راک</button>
+          <button type="button" class="music-hit music-side s2" data-music-genre="pop">🎤 سبک پاپ</button>
+          <button type="button" class="music-hit music-side s3" data-music-genre="traditional">🪕 سبک سنتی</button>
+          <button type="button" class="music-hit music-side s4" data-music-genre="rap">🎧 سبک رپ</button>
+          <button type="button" class="music-hit music-side s5" data-music-genre="choir">🎶 سبک کر</button>
+          <button type="button" class="music-hit music-side s6" data-music-genre="jazz">🎷 سبک جاز</button>
           <div class="music-preview" id="musicPreview">
             <div class="music-preview-placeholder" id="musicPreviewPlaceholder">برای پیش‌نمایش، ویدئو یا فایل صوتی انتخاب کن<br><button type="button" id="musicChoosePreview" style="margin-top:8px;padding:7px 10px;border:1px solid #65dfff;border-radius:9px;background:#170c3e;color:white">انتخاب فایل</button></div>
             <video id="musicVideoPreview" controls playsinline hidden></video>
@@ -1678,7 +1678,7 @@ function openWorkspace(key) {
           <div class="music-panel-row">
             <label>زبان آهنگ<select id="musicLanguage"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">عربی</option><option value="es">اسپانیایی</option><option value="fr">فرانسوی</option><option value="de">آلمانی</option><option value="tr">ترکی</option><option value="hi">هندی</option><option value="zh">چینی</option><option value="ja">ژاپنی</option><option value="ko">کره‌ای</option><option value="pt">پرتغالی</option><option value="ru">روسی</option><option value="it">ایتالیایی</option><option value="both">فارسی و انگلیسی</option></select></label>
             <label>نوع خواننده<select id="musicVocal"><option value="both">زن و مرد</option><option value="female">زن</option><option value="male">مرد</option><option value="child">صدای کودکانه</option><option value="instrumental">بی‌کلام</option></select></label>
-            <label>سبک موسیقی<select id="musicStyle"><option value="cinematic">سینمایی</option><option value="pop">پاپ</option><option value="rock">راک</option><option value="traditional">سنتی</option><option value="electronic">الکترونیک</option><option value="ambient">آرام</option><option value="orchestral">ارکسترال</option></select></label>
+            <label>سبک موسیقی<select id="musicStyle"><option value="cinematic">سینمایی</option><option value="pop">پاپ</option><option value="rock">راک</option><option value="traditional">سنتی</option><option value="rap">رپ</option><option value="choir">کر</option><option value="jazz">جاز</option><option value="electronic">الکترونیک</option><option value="ambient">آرام</option><option value="orchestral">ارکسترال</option></select></label>
           </div>
         </div>
         <div id="workspaceResult" class="music-output" aria-live="polite"></div>
@@ -1732,6 +1732,18 @@ function openWorkspace(key) {
         }
       });
     };
+    const musicStyleSelect = document.getElementById('musicStyle');
+    const genreLabels = { rock: 'راک', pop: 'پاپ', traditional: 'سنتی ایرانی', rap: 'رپ', choir: 'کر', jazz: 'جاز' };
+    document.querySelectorAll('[data-music-genre]').forEach(button => button.addEventListener('click', () => {
+      const genre = button.dataset.musicGenre;
+      musicStyleSelect.value = genre;
+      musicPrompt.value = musicPrompt.value.replace(/سبک موسیقی: [^،؛\\n]+[،؛]?\\s*/g, '').trim();
+      const direction = 'سبک موسیقی: ' + genreLabels[genre];
+      musicPrompt.value = musicPrompt.value ? musicPrompt.value + '، ' + direction : direction;
+      document.querySelectorAll('[data-music-genre]').forEach(item => item.classList.toggle('active', item === button));
+      closeMusicPanel();
+      musicPrompt.focus({ preventScroll: true });
+    }));
     document.querySelectorAll('[data-music-panel]').forEach(button => button.addEventListener('click', () => {
       if (button.dataset.musicPanel === 'maker') {
         closeMusicPanel();
