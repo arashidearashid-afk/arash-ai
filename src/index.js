@@ -133,7 +133,7 @@ export default {
         const style = String(body.style || "cinematic");
         if (!musicPrompt) return json({ success: false, error: "موضوع یا توضیح آهنگ را وارد کن." }, 400);
         if (musicPrompt.length > 2500) return json({ success: false, error: "توضیح آهنگ حداکثر ۲۵۰۰ نویسه باشد." }, 400);
-        if (!["female", "male", "both", "instrumental"].includes(vocal)) {
+        if (!["female", "male", "child", "both", "instrumental"].includes(vocal)) {
           return json({ success: false, error: "نوع خواننده معتبر نیست." }, 400);
         }
         const textRoute = resolveProvider("chat", env);
@@ -146,8 +146,9 @@ export default {
             ? "سهمیه طراحی آهنگ امروز تمام شده است."
             : "بررسی سهمیه طراحی آهنگ ناموفق بود؛ درخواست متوقف شد." }, quota.reason === "limit" ? 429 : 503);
         }
-        const languageName = language === "fa" ? "Persian" : language;
-        const vocalName = ({ female: "female lead vocal", male: "male lead vocal", both: "duet with female and male vocals", instrumental: "instrumental only" })[vocal];
+        const languageNames = { fa: "Persian", en: "English", ar: "Arabic", es: "Spanish", fr: "French", de: "German", tr: "Turkish", hi: "Hindi", zh: "Chinese", ja: "Japanese", ko: "Korean", pt: "Portuguese", ru: "Russian", it: "Italian", both: "Persian and English" };
+        const languageName = languageNames[language] || language;
+        const vocalName = ({ female: "original synthetic female lead vocal", male: "original synthetic male lead vocal", child: "original synthetic childlike vocal; age-appropriate lyrics and delivery, not based on any real child", both: "duet with original synthetic female and male vocals", instrumental: "instrumental only" })[vocal];
         const messages = [
           {
             role: "system",
