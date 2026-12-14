@@ -1620,7 +1620,7 @@ function openWorkspace(key) {
           .music-trackline button,.music-panel button,.music-panel select{border:1px solid #8e6bff;border-radius:9px;background:#170c3e;color:white;padding:8px 10px;font:inherit}
           .music-panel{width:auto;padding:12px;border:1px solid rgba(166,88,255,.8);border-radius:16px;background:rgba(9,6,35,.97);box-shadow:0 0 18px rgba(146,65,255,.6)}
           /* Compact dropdown: directly under the tapped control, matching its width. */
-          .arash-music-studio #musicPanel{position:absolute!important;z-index:20!important;box-sizing:border-box!important;max-width:calc(100% - 8px)!important;max-height:30%!important;overflow-y:auto!important;padding:4px!important;border-radius:8px!important;background:rgba(9,6,35,.98)!important;box-shadow:0 0 9px rgba(146,65,255,.5)!important}
+          .arash-music-studio #musicPanel{position:fixed!important;z-index:30000!important;box-sizing:border-box!important;max-width:calc(100vw - 16px)!important;max-height:24vh!important;overflow-y:auto!important;padding:4px!important;border-radius:8px!important;background:rgba(9,6,35,.98)!important;box-shadow:0 0 9px rgba(146,65,255,.5)!important}
           .arash-music-studio #musicPanel .music-panel-head{gap:3px;margin-bottom:3px}
           .arash-music-studio #musicPanel .music-panel-head h3{font-size:9px;line-height:1.2}
           .arash-music-studio #musicPanel .music-panel-close{font-size:8px;padding:2px 3px}
@@ -1718,19 +1718,18 @@ function openWorkspace(key) {
       musicPanel.hidden=false;
       // Open a small dropdown immediately below the tapped button, with the same width.
       const buttonRect=sourceButton?.getBoundingClientRect();
-      const stageRect=musicStage.getBoundingClientRect();
-      const width=buttonRect?buttonRect.width:160;
-      const left=buttonRect?buttonRect.left-stageRect.left:8;
+      const width=buttonRect?Math.min(buttonRect.width,window.innerWidth-16):160;
+      const left=buttonRect?Math.max(8,Math.min(buttonRect.left,window.innerWidth-width-8)):8;
+      musicPanel.style.position='fixed';
       musicPanel.style.width=width+'px';
-      musicPanel.style.left=Math.max(4,Math.min(left,stageRect.width-width-4))+'px';
-      musicPanel.style.top='0px';
+      musicPanel.style.left=left+'px';
+      musicPanel.style.top=(buttonRect?buttonRect.bottom+3:8)+'px';
+      musicPanel.style.maxHeight='24vh';
       requestAnimationFrame(()=>{
         const h=musicPanel.getBoundingClientRect().height;
-        const below=buttonRect?buttonRect.bottom-stageRect.top+3:8;
-        const above=buttonRect?buttonRect.top-stageRect.top-h-3:8;
-        const top=(below+h<=stageRect.height-4)?below:Math.max(4,above);
-        musicPanel.style.top=top+'px';
-        musicPanel.style.maxHeight=Math.max(48,Math.min(stageRect.height*.30,stageRect.height-top-4))+'px';
+        if(buttonRect && buttonRect.bottom+3+h>window.innerHeight-8){
+          musicPanel.style.top=Math.max(8,buttonRect.top-h-3)+'px';
+        }
       });
     };
     document.querySelectorAll('[data-music-panel]').forEach(button => button.addEventListener('click', () => {
