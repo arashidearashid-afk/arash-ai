@@ -2,6 +2,7 @@
 import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.js";
 import { discoverOpenSource } from "./core/discovery.js";
 import { classifyIntent } from "./core/brain.js";
+import { getMusicLibrary } from "./core/music-library.js";
 
 export default {
   async fetch(request, env) {
@@ -83,6 +84,11 @@ export default {
     try {
       const body = await request.json();
 
+      // ARASH MUSIC LIBRARY: structured genre/instrument/vocal knowledge; no unlicensed recordings.
+      if (body.action === "music-library") {
+        return json({ success: true, engine: "ARASH MUSIC KNOWLEDGE LIBRARY", library: getMusicLibrary() });
+      }
+
       // جست‌وجوی مخازن عمومی GitHub؛ کدها دانلود یا اجرا نمی‌شوند.
       if (body.action === "open-source-discover") {
         const category = String(body.category || "general").toLowerCase();
@@ -145,7 +151,7 @@ export default {
         const messages = [
           {
             role: "system",
-            content: "You are ARASH MUSIC BRAIN, an expert original music producer, songwriter and arranger. Create original material only; never imitate a named living artist or reproduce existing lyrics or melodies. Return a practical production blueprint with these headings: Concept and emotion; Genre and tempo; Key and groove; Song structure with timestamps; Original lyrics (unless instrumental); Vocal direction; Instrument arrangement and dynamics; Mix and mastering notes; Final generation prompt. Be specific and production-ready. Write the creative content in the requested language."
+            content: "You are ARASH MUSIC BRAIN, an expert original music producer, songwriter and arranger. Create original material only; never imitate a named living artist, clone an identifiable singer voice without consent, or reproduce existing lyrics or melodies. Use the supplied ARASH music knowledge catalogue to choose genre, tempo, mood, instruments, vocal direction and song structure. Return a practical production blueprint with these headings: Concept and emotion; Genre and tempo; Key and groove; Song structure with timestamps; Original lyrics (unless instrumental); Vocal direction; Instrument arrangement and dynamics; Mix and mastering notes; Final generation prompt. Be specific and production-ready. Write the creative content in the requested language."
           },
           {
             role: "user",
@@ -153,6 +159,7 @@ export default {
               "\nLanguage: " + languageName +
               "\nVocal: " + vocalName +
               "\nStyle direction: " + style +
+              "\nARASH music knowledge catalogue: " + JSON.stringify(getMusicLibrary()) +
               "\nFor a full song, target a coherent 2–3 minute arrangement. Do not quote or imitate existing songs."
           }
         ];
