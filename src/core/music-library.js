@@ -48,7 +48,23 @@ export const MUSIC_LIBRARY = {
     { id: "instrumental", label: "بی‌کلام", parameters: ["بدون آواز"] }
   ],
   productionSections: ["intro", "verse", "pre-chorus", "chorus", "bridge", "outro"],
-  moods: ["شاد", "غمگین", "عاشقانه", "آرام", "حماسی", "رقصی", "امیدبخش", "مرموز"],
+  moods: [
+    { id: "happy", label: "شاد", energy: "high", harmony: "major-leaning", arrangement: "bright rhythm, lively percussion, uplifting hooks" },
+    { id: "sad", label: "غمگین", energy: "low", harmony: "minor-leaning", arrangement: "sparse piano or strings, gentle dynamics, expressive melody" },
+    { id: "romantic", label: "عاشقانه", energy: "low-to-medium", harmony: "warm", arrangement: "soft keys, warm bass, intimate vocal" },
+    { id: "calm", label: "آرام", energy: "low", harmony: "open", arrangement: "ambient pads, light percussion, spacious mix" },
+    { id: "epic", label: "حماسی", energy: "high", harmony: "strong", arrangement: "cinematic drums, orchestral layers, wide chorus" },
+    { id: "dance", label: "رقصی", energy: "high", harmony: "bright", arrangement: "steady kick, dance bass, rhythmic synths" },
+    { id: "hopeful", label: "امیدبخش", energy: "medium-to-high", harmony: "uplifting", arrangement: "rising layers, open chords, positive melodic contour" },
+    { id: "mysterious", label: "مرموز", energy: "low-to-medium", harmony: "modal", arrangement: "dark textures, restrained percussion, tension" }
+  ],
+  mixProfiles: [
+    { id: "balanced", label: "متعادل", target: "clear vocal, balanced instruments, controlled dynamics" },
+    { id: "vocal-forward", label: "صدای خواننده جلوتر", target: "lead vocal clearly above accompaniment, controlled sibilance" },
+    { id: "warm", label: "گرم و نرم", target: "gentle high frequencies, warm low mids, smooth compression" },
+    { id: "punchy", label: "پرقدرت", target: "tight low end, punchy drums, controlled transients" },
+    { id: "spacious", label: "فضادار و سینمایی", target: "wide stereo image, tasteful reverb, clear center vocal" }
+  ],
   audioAssetRules: [
     "Store only user-owned, public-domain, or explicitly licensed audio.",
     "Record source URL, creator, licence identifier, permitted uses, and verification date.",
