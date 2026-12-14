@@ -8,6 +8,8 @@ export const MUSIC_LIBRARY = {
     { id: "pop", label: "پاپ", moods: ["شاد", "عاشقانه", "احساسی"], tempoBpm: [90, 130] },
     { id: "rock", label: "راک", moods: ["پر انرژی", "حماسی"], tempoBpm: [100, 160] },
     { id: "hiphop", label: "هیپ‌هاپ و رپ", moods: ["خیابانی", "روایی", "انرژی‌زا"], tempoBpm: [70, 110] },
+    { id: "rap", label: "رپ", moods: ["روایی", "خیابانی", "انرژی‌زا"], tempoBpm: [70, 110] },
+    { id: "choir", label: "موسیقی کرال", moods: ["گروهی", "حماسی", "مذهبی", "سینمایی"], tempoBpm: [60, 130] },
     { id: "electronic", label: "الکترونیک", moods: ["رقصی", "آینده‌نگر"], tempoBpm: [110, 150] },
     { id: "jazz", label: "جاز", moods: ["آرام", "بداهه‌محور"], tempoBpm: [70, 180] },
     { id: "classical", label: "کلاسیک", moods: ["دراماتیک", "ارکسترال"], tempoBpm: [50, 150] },
