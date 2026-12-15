@@ -1257,6 +1257,72 @@ main{top:var(--header-h)!important}
 .art-selected-character{position:absolute;z-index:10;left:50%;top:64%;transform:translateX(-50%);font-size:9px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
 @media(max-height:500px) and (orientation:landscape){#workspace.art-studio>.back{font-size:10px!important;padding:4px 7px!important}}
 </style>
+
+<style id="arash-assistant-mobile-fit">
+/* Chat, translation, doctor and nurse dashboards: preserve the entire supplied artwork. */
+#workspace.assistant-studio{
+  position:fixed!important;inset:0!important;z-index:1000!important;
+  box-sizing:border-box!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-height:0!important;margin:0!important;
+  padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)!important;
+  display:none;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+  gap:8px!important;overflow:hidden!important;background:#050719!important;
+}
+#workspace.assistant-studio.open{display:flex!important}
+#workspace.assistant-studio>.back{
+  position:relative!important;inset:auto!important;align-self:flex-start!important;
+  flex:0 0 auto!important;margin:0 0 2px!important;z-index:20!important;
+}
+#workspace.assistant-studio>#workspaceTitle{
+  flex:0 0 auto!important;margin:0!important;font-size:clamp(20px,5vw,30px)!important;
+}
+#workspace.assistant-studio>#workspaceText{
+  flex:0 0 auto!important;margin:0!important;max-width:100%!important;
+  font-size:clamp(11px,3vw,14px)!important;line-height:1.45!important;
+}
+#workspace.assistant-studio>#workspaceContent{
+  box-sizing:border-box!important;width:100%!important;max-width:760px!important;
+  min-height:0!important;flex:1 1 auto!important;margin:0!important;padding:0 0 8px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:10px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+#workspace.assistant-studio .assistant-image-frame{
+  box-sizing:border-box!important;flex:0 0 auto!important;
+  width:100%!important;max-width:100%!important;
+  height:clamp(210px,46dvh,560px)!important;min-height:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:visible!important;padding:0!important;margin:0 auto!important;
+}
+#workspace.assistant-studio .assistant-dashboard-image{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center center!important;
+  border:0!important;outline:0!important;border-radius:12px!important;
+  background:transparent!important;box-shadow:0 0 20px rgba(40,220,255,.2)!important;
+}
+#workspace.assistant-studio #workspacePrompt{
+  box-sizing:border-box!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+  min-height:76px!important;margin:0!important;font-size:16px!important;
+}
+#workspace.assistant-studio #workspaceContent>div:not(.assistant-image-frame){
+  box-sizing:border-box!important;max-width:100%!important;
+}
+#workspace.assistant-studio #workspaceRun{
+  flex:0 0 auto!important;position:static!important;margin:0 0 8px!important;
+}
+#workspace.assistant-studio #workspaceResult{
+  box-sizing:border-box!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+  max-height:none!important;margin:0 0 12px!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  #workspace.assistant-studio{padding-left:9px!important;padding-right:9px!important}
+  #workspace.assistant-studio .assistant-image-frame{height:clamp(190px,43dvh,440px)!important}
+}
+@media(max-height:650px){
+  #workspace.assistant-studio .assistant-image-frame{height:38dvh!important}
+}
+</style>
 <style id="arash-video-studio-layout">
 /* Film studio uses the supplied cinema artwork as its single visual canvas.
    All controls are transparent, real touch targets placed over the artwork zones. */
@@ -1516,6 +1582,7 @@ function openWorkspace(key) {
   document.getElementById('workspace').classList.toggle('art-studio', key === 'art' || key === 'video');
   document.getElementById('workspace').classList.toggle('video-studio', key === 'video');
   document.getElementById('workspace').classList.toggle('music-studio', key === 'music');
+  document.getElementById('workspace').classList.toggle('assistant-studio', ['chat','doctor','nurse'].includes(key));
 
   if (key === 'real') {
     content.innerHTML = `
@@ -2069,7 +2136,7 @@ function openWorkspace(key) {
       nurse: 'درباره مراقبت عمومی یا کمک‌های اولیه سؤال کن...'
     };
     content.innerHTML = `
-      ${key === 'chat' ? `<img src="./gallery/داشبورد نئونی دستیار ARASH AI.png" alt="داشبورد نئونی دستیار ARASH AI" style="display:block;width:min(100%,980px);height:auto;max-height:68vh;object-fit:contain;margin:12px auto 18px;border-radius:18px;box-shadow:0 0 24px rgba(40,220,255,.28);" loading="eager" decoding="async">` : key === 'doctor' ? `<img src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="داشبورد پزشکی هوشمند ARASH AI" style="display:block;width:min(100%,980px);height:auto;max-height:68vh;object-fit:contain;margin:12px auto 18px;border-radius:18px;box-shadow:0 0 24px rgba(40,220,255,.28);" loading="eager" decoding="async">` : key === 'nurse' ? `<img src="./gallery/داشبورد سلامت نئونی آرش AI.png" alt="داشبورد سلامت نئونی ARASH AI" style="display:block;width:min(100%,980px);height:auto;max-height:68vh;object-fit:contain;margin:12px auto 18px;border-radius:18px;box-shadow:0 0 24px rgba(40,220,255,.28);" loading="eager" decoding="async">` : ''}
+      ${key === 'chat' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد نئونی دستیار ARASH AI.png" alt="داشبورد نئونی دستیار ARASH AI" loading="eager" decoding="async"></div>` : key === 'doctor' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="داشبورد پزشکی هوشمند ARASH AI" loading="eager" decoding="async"></div>` : key === 'nurse' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد سلامت نئونی آرش AI.png" alt="داشبورد سلامت نئونی ARASH AI" loading="eager" decoding="async"></div>` : ''}
       <textarea id="workspacePrompt" rows="4" placeholder="${placeholders[key]}" style="width:min(600px,90vw);"></textarea>
       ${key === 'music' ? `
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
