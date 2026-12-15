@@ -2069,6 +2069,7 @@ function openWorkspace(key) {
       nurse: 'درباره مراقبت عمومی یا کمک‌های اولیه سؤال کن...'
     };
     content.innerHTML = `
+      ${key === 'nurse' ? `<img src="./gallery/داشبورد سلامت نئونی آرش AI.png" alt="داشبورد سلامت نئونی ARASH AI" style="display:block;width:min(100%,980px);height:auto;max-height:68vh;object-fit:contain;margin:12px auto 18px;border-radius:18px;box-shadow:0 0 24px rgba(40,220,255,.28);" loading="eager" decoding="async">` : ''}
       <textarea id="workspacePrompt" rows="4" placeholder="${placeholders[key]}" style="width:min(600px,90vw);"></textarea>
       ${key === 'music' ? `
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
