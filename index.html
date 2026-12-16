@@ -1449,6 +1449,41 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
 }
 </style>
 
+
+<style id="arash-assistant-portrait-fix-v2">
+/* Portrait dashboards: let the source image define its own full-width height. */
+#workspace.assistant-studio{
+  align-items:stretch!important;
+}
+#workspace.assistant-studio #workspaceContent{
+  width:100%!important;max-width:none!important;
+  align-items:stretch!important;overflow-x:hidden!important;overflow-y:auto!important;
+}
+#workspace.assistant-studio .assistant-image-frame{
+  display:block!important;flex:0 0 auto!important;
+  width:100%!important;max-width:none!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+}
+#workspace.assistant-studio img.assistant-dashboard-image{
+  display:block!important;position:static!important;
+  width:100%!important;height:auto!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:none!important;
+  object-fit:initial!important;object-position:top center!important;
+  margin:0 auto!important;
+}
+#workspace.assistant-studio #workspacePrompt,
+#workspace.assistant-studio #workspaceRun,
+#workspace.assistant-studio #workspaceResult{
+  flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+ #workspace.assistant-studio{padding-left:6px!important;padding-right:6px!important}
+ #workspace.assistant-studio #workspaceContent{gap:10px!important}
+}
+</style>
+
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
