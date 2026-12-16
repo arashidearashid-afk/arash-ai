@@ -1583,78 +1583,6 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
 }
 </style>
 
-<style id="arash-doctor-natural-ratio-final">
-/* Doctor dashboard: fit the original image by its natural aspect ratio.
-   This prevents stretching and keeps every edge and every baked-in button visible. */
-#workspace.assistant-doctor-screen.open{
-  position:fixed!important;inset:0!important;
-  width:100vw!important;height:100vh!important;height:100dvh!important;
-  max-width:100vw!important;max-height:100dvh!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  background:#050719!important;
-}
-#workspace.assistant-doctor-screen.open>#workspaceContent{
-  position:absolute!important;inset:0!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-}
-#workspace.assistant-doctor-screen.open .assistant-image-frame{
-  position:relative!important;inset:auto!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  flex:0 1 auto!important;width:100%!important;height:100%!important;
-  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-}
-#workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
-  position:static!important;display:block!important;flex:0 1 auto!important;
-  width:auto!important;height:auto!important;
-  min-width:0!important;min-height:0!important;
-  max-width:100%!important;max-height:100%!important;
-  object-fit:contain!important;object-position:center center!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-}
-</style>
-
-<style id="arash-doctor-mobile-natural-fit-v4">
-/* Doctor artwork: show the complete original image inside the phone viewport.
-   Natural dimensions + contain prevent cropping, stretching, and hidden edges. */
-#workspace.assistant-doctor-screen.open{
-  position:fixed!important;inset:0!important;
-  width:100vw!important;height:100vh!important;height:100dvh!important;
-  min-width:0!important;min-height:0!important;
-  max-width:100vw!important;max-height:100dvh!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  background:#050719!important;
-}
-#workspace.assistant-doctor-screen.open>#workspaceContent{
-  position:absolute!important;inset:0!important;
-  box-sizing:border-box!important;width:100vw!important;height:100dvh!important;
-  min-width:0!important;min-height:0!important;
-  max-width:100vw!important;max-height:100dvh!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-}
-#workspace.assistant-doctor-screen.open .assistant-image-frame{
-  position:relative!important;inset:auto!important;
-  box-sizing:border-box!important;flex:0 1 auto!important;
-  width:100vw!important;height:100dvh!important;
-  min-width:0!important;min-height:0!important;
-  max-width:100vw!important;max-height:100dvh!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-}
-#workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
-  display:block!important;position:static!important;flex:0 1 auto!important;
-  width:auto!important;height:auto!important;
-  min-width:0!important;min-height:0!important;
-  max-width:100vw!important;max-height:100dvh!important;
-  object-fit:contain!important;object-position:center center!important;
-  transform:none!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-}
-</style>
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
@@ -3742,57 +3670,6 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
 </style>
 
 
-<style id="arash-doctor-edge-screen-v1">
-/* Doctor page: use the whole portrait viewport for its supplied dashboard image. */
-#workspace.assistant-doctor-screen.open{
- position:fixed!important;inset:0!important;
- width:100vw!important;height:100vh!important;height:100dvh!important;
- max-width:100vw!important;max-height:100dvh!important;
- margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
- overflow:hidden!important;display:block!important;background:#050719!important;
-}
-#workspace.assistant-doctor-screen.open>.back,
-#workspace.assistant-doctor-screen.open>#workspaceTitle,
-#workspace.assistant-doctor-screen.open>#workspaceText,
-#workspace.assistant-doctor-screen.open>#workspacePrompt,
-#workspace.assistant-doctor-screen.open>#workspaceRun,
-#workspace.assistant-doctor-screen.open>#workspaceResult{display:none!important}
-#workspace.assistant-doctor-screen.open>#workspaceContent{
- position:absolute!important;inset:0!important;
- width:100vw!important;height:100%!important;max-width:100vw!important;
- min-width:0!important;min-height:0!important;max-height:100%!important;
- margin:0!important;padding:0!important;border:0!important;
- display:block!important;overflow:hidden!important;gap:0!important;
-}
-#workspace.assistant-doctor-screen.open .assistant-image-frame{
- position:absolute!important;inset:0!important;display:block!important;
- box-sizing:border-box!important;width:100vw!important;height:100%!important;
- min-width:0!important;min-height:0!important;max-width:100vw!important;
- max-height:100%!important;flex:none!important;margin:0!important;padding:0!important;
- overflow:hidden!important;
-}
-#workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
- position:absolute!important;inset:0!important;display:block!important;
- box-sizing:border-box!important;width:100%!important;height:100%!important;
- min-width:0!important;min-height:0!important;max-width:100%!important;
- max-height:100%!important;margin:0!important;padding:0!important;
- border:0!important;border-radius:0!important;
- object-fit:fill!important;object-position:center center!important;
-}
-</style>
-
-
-<style id="arash-doctor-preserve-ratio-v2">
-/* Preserve the original artwork proportions; fit the entire image inside the phone. */
-#workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
-  width:100%!important;height:100%!important;
-  max-width:100%!important;max-height:100%!important;
-  object-fit:contain!important;
-  object-position:center center!important;
-}
-</style>
-
-
 <style id="arash-image-dashboard-controls">
 .artwork-stage,.video-artwork-stage,.nurse-pulse-stage{position:relative!important}
 .dashboard-hit-layer{position:absolute;inset:0;z-index:28;pointer-events:none}
@@ -3972,72 +3849,35 @@ function initArashMemoryPanel(){
 </script>
 
 
-<style id="arash-doctor-mobile-final-override">
-/* Highest-priority mobile layout for the doctor artwork. */
-#workspace.assistant-studio.assistant-doctor-screen.open{
-  position:fixed!important;inset:0!important;display:block!important;
-  width:100vw!important;height:100vh!important;height:100dvh!important;
-  min-width:0!important;min-height:0!important;max-width:100vw!important;max-height:100dvh!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  background:#050719!important;box-sizing:border-box!important;
-}
-#workspace.assistant-studio.assistant-doctor-screen.open #workspaceContent{
-  position:absolute!important;inset:0!important;display:flex!important;
-  flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
-  max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;
-  gap:0!important;overflow:hidden!important;box-sizing:border-box!important;
-}
-#workspace.assistant-studio.assistant-doctor-screen.open .assistant-image-frame{
-  position:relative!important;inset:auto!important;display:flex!important;
-  flex:0 1 auto!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
-  max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;
-  overflow:hidden!important;box-sizing:border-box!important;
-}
-#workspace.assistant-studio.assistant-doctor-screen.open .assistant-image-frame img.assistant-dashboard-image{
-  position:static!important;display:block!important;flex:0 1 auto!important;
-  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
-  max-width:100%!important;max-height:100%!important;
-  object-fit:contain!important;object-position:center!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-}
-</style>
 
-</body>
-</html>
-
-<style id="arash-doctor-mobile-viewport-final">
-/* Keep the complete doctor dashboard inside a portrait phone viewport. */
-html:has(#workspace.assistant-doctor-screen.open),
-body:has(#workspace.assistant-doctor-screen.open){
-  width:100%!important;max-width:100%!important;overflow:hidden!important;
-}
+<style id="arash-doctor-single-layout">
+/* One source of truth for the doctor page: full viewport, original image ratio,
+   no cropping, no stretching, no horizontal overflow. */
 #workspace.assistant-doctor-screen.open{
   position:fixed!important;inset:0!important;
-  box-sizing:border-box!important;width:100%!important;height:100vh!important;height:100dvh!important;
-  min-width:0!important;max-width:100%!important;min-height:0!important;max-height:100%!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  background:#050719!important;
+  display:block!important;box-sizing:border-box!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100vw!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  overflow:hidden!important;background:#050719!important;
 }
-#workspace.assistant-doctor-screen.open>#workspaceContent{
-  position:relative!important;inset:auto!important;
-  box-sizing:border-box!important;display:flex!important;
-  align-items:center!important;justify-content:center!important;
-  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
-  max-width:100%!important;max-height:100%!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
+#workspace.assistant-doctor-screen.open #workspaceContent{
+  position:absolute!important;inset:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;gap:0!important;overflow:hidden!important;
 }
 #workspace.assistant-doctor-screen.open .assistant-image-frame{
-  position:relative!important;inset:auto!important;display:flex!important;
-  align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;flex:0 1 auto!important;
+  position:relative!important;inset:auto!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:1 1 100%!important;box-sizing:border-box!important;
   width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
   max-width:100%!important;max-height:100%!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
+  margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
 }
-#workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
+#workspace.assistant-doctor-screen.open .assistant-image-frame img.assistant-dashboard-image{
   position:static!important;display:block!important;flex:0 1 auto!important;
   box-sizing:border-box!important;width:auto!important;height:auto!important;
   min-width:0!important;min-height:0!important;
@@ -4045,13 +3885,10 @@ body:has(#workspace.assistant-doctor-screen.open){
   object-fit:contain!important;object-position:center center!important;
   margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
 }
-@media (max-width:600px){
-  #workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
-    max-width:100vw!important;max-height:100dvh!important;
-  }
-}
 </style>
 
+</body>
+</html>
 
 <style id="arash-chat-translate-portrait-fullscreen">
 /* Chat & translate dashboard: preserve the complete artwork in portrait mobile view. */
@@ -4093,40 +3930,3 @@ body:has(#workspace.assistant-doctor-screen.open){
 </style>
 
 
-<style id="arash-doctor-fit-final-v2">
-/* Definitive doctor dashboard sizing: image fills the available viewport box
-   while object-fit:contain preserves every pixel and its original proportions. */
-#workspace.assistant-doctor-screen.open{
-  position:fixed!important;inset:0!important;
-  display:block!important;box-sizing:border-box!important;
-  width:100vw!important;height:100vh!important;height:100dvh!important;
-  min-width:0!important;min-height:0!important;
-  max-width:100vw!important;max-height:100dvh!important;
-  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
-  overflow:hidden!important;background:#050719!important;
-}
-#workspace.assistant-doctor-screen.open>.back,
-#workspace.assistant-doctor-screen.open>#workspaceTitle,
-#workspace.assistant-doctor-screen.open>#workspaceText{display:none!important}
-#workspace.assistant-doctor-screen.open>#workspaceContent{
-  position:absolute!important;inset:0!important;
-  display:block!important;box-sizing:border-box!important;
-  width:100vw!important;height:100vh!important;height:100dvh!important;
-  min-width:0!important;min-height:0!important;max-width:100vw!important;max-height:100dvh!important;
-  padding:0!important;margin:0!important;overflow:hidden!important;
-}
-#workspace.assistant-doctor-screen.open .assistant-image-frame{
-  position:absolute!important;inset:0!important;
-  display:block!important;box-sizing:border-box!important;
-  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
-  max-width:100%!important;max-height:100%!important;
-  padding:0!important;margin:0!important;overflow:hidden!important;
-}
-#workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
-  position:absolute!important;inset:0!important;display:block!important;
-  box-sizing:border-box!important;width:100%!important;height:100%!important;
-  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
-  object-fit:contain!important;object-position:center center!important;
-  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
-}
-</style>
