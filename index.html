@@ -1582,6 +1582,40 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
  #workspace .nurse-heart-pulse,#workspace .nurse-bottom-wave path{animation:none!important}
 }
 </style>
+
+<style id="arash-doctor-natural-ratio-final">
+/* Doctor dashboard: fit the original image by its natural aspect ratio.
+   This prevents stretching and keeps every edge and every baked-in button visible. */
+#workspace.assistant-doctor-screen.open{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:100vw!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  background:#050719!important;
+}
+#workspace.assistant-doctor-screen.open>#workspaceContent{
+  position:absolute!important;inset:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+}
+#workspace.assistant-doctor-screen.open .assistant-image-frame{
+  position:relative!important;inset:auto!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 1 auto!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+}
+#workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
+  position:static!important;display:block!important;flex:0 1 auto!important;
+  width:auto!important;height:auto!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center center!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+}
+</style>
+
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
