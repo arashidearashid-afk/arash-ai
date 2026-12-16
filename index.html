@@ -1879,8 +1879,8 @@ function openWorkspace(key) {
       <input id="localDisplayName" maxlength="40" placeholder="نام نمایشی">
       <button id="saveLocalName" class="back" style="position:static;margin:10px">ذخیره نام</button>
       <p id="accountStatus">این بخش فعلاً پروفایل محلی است؛ ورود امن و ثبت‌نام حساب هنوز به سامانه احراز هویت متصل نشده است.</p>
-      <button id="openMemoryFromAccount" type="button" class="back" style="position:static;margin:10px">مدیریت حافظه اختصاصی ARASH MEMORY</button>`;
-    document.getElementById('openMemoryFromAccount').addEventListener('click',()=>openWorkspace('memory'));
+      `;
+
     const savedName = localStorage.getItem('arash_display_name') || '';
     document.getElementById('localDisplayName').value = savedName;
     document.getElementById('saveLocalName').addEventListener('click', () => {
@@ -3442,7 +3442,8 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
  <div class="olm-row"><label>چپ / راست <input id="olmX" type="range" min="-35" max="35" step="0.2" value="0"></label><output id="olmXVal">0vw</output></div>
  <div class="olm-row"><label>بالا / پایین <input id="olmY" type="range" min="-35" max="35" step="0.2" value="0"></label><output id="olmYVal">0vh</output></div>
  <div class="olm-row">
-  <button type="button" id="olmSave">ذخیره همه تغییرات</button>
+  <button type="button" id="olmOpenMemory">مدیریت خصوصی ARASH MEMORY</button>
+   <button type="button" id="olmSave">ذخیره همه تغییرات</button>
   <button type="button" id="olmReset">بازنشانی این صفحه</button>
   <button type="button" id="olmClose">بستن پنل</button>
   <button type="button" id="olmLogout">خروج مدیر</button>
@@ -3546,7 +3547,7 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
   const pass=prompt('رمز مدیر ARASH AI را وارد کن:');if(!pass)return;
   ownerPassword=pass;
   try{
-   await call('login');launcher.classList.add('visible');
+   await call('login');sessionStorage.setItem('arash_owner_admin_session',ownerPassword);launcher.classList.add('visible');
    status.textContent='ورود مدیر تأیید شد. پنل تنظیمات فقط برای این نشست فعال است.';
    await open();
   }catch(err){ownerPassword='';alert(err.message||'ورود مدیر انجام نشد.');}
@@ -3595,9 +3596,10 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
   visibleButtons().forEach(b=>{b.style.removeProperty('translate');b.classList.remove('owner-layout-selected');});
   saveLocal();refreshSelect();status.textContent='چیدمان دکمه‌های این صفحه به حالت اولیه برگشت.';
  });
+ document.getElementById('olmOpenMemory').addEventListener('click',()=>{close();openWorkspace('memory');});
  document.getElementById('olmClose').addEventListener('click',close);
  document.getElementById('olmLogout').addEventListener('click',()=>{
-  close();ownerPassword='';launcher.classList.remove('visible');status.textContent='از پنل مدیر خارج شدی.';
+  close();ownerPassword='';sessionStorage.removeItem('arash_owner_admin_session');launcher.classList.remove('visible');status.textContent='از پنل مدیر خارج شدی.';
  });
  let sharedLayout={};
  const applySaved=()=>{
@@ -3833,7 +3835,7 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
 function initArashMemoryPanel(){
   const root=document.querySelector('.arash-memory-panel');
   if(!root)return;
-  const API='https://arash-ai-api.arashidearashid.workers.dev/api';
+  const API='https://arash-ai-api.arashidearashid.workers.dev/admin-api';
   const tokenKey='arash_memory_device_token_v1';
   const $=id=>root.querySelector('#'+id);
   const status=$('memoryStatus'),list=$('memoryList'),form=$('memoryForm');
@@ -3847,7 +3849,9 @@ function initArashMemoryPanel(){
     root.querySelectorAll('button,input,textarea').forEach(el=>{el.disabled=value;});
   };
   async function api(action,extra={}){
-    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
+    const ownerPassword=sessionStorage.getItem('arash_owner_admin_session')||'';
+     if(!ownerPassword)throw new Error('نشست مدیر معتبر نیست؛ ابتدا با رمز مدیر وارد شو.');
+     const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,password:ownerPassword,...extra})});
     const data=await response.json().catch(()=>({success:false,error:'پاسخ سرور قابل خواندن نیست.'}));
     if(!response.ok||!data.success)throw new Error(data.error||'عملیات حافظه انجام نشد.');
     return data;
