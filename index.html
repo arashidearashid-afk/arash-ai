@@ -1583,6 +1583,51 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
 }
 </style>
 
+<style id="arash-avatar-motion">
+/* Reactive motion for the existing flat avatar artwork (not skeletal lip-sync). */
+#workspace.assistant-chat-screen .assistant-image-frame{
+  position:relative!important;
+  isolation:isolate;
+}
+#workspace.assistant-chat-screen .assistant-image-frame>.assistant-dashboard-image{
+  transform-origin:50% 58%;
+  animation:arashAvatarIdle 5.2s ease-in-out infinite;
+  will-change:transform,filter;
+  transition:filter .25s ease;
+}
+#workspace.assistant-chat-screen .assistant-image-frame:has(.arash-voice-panel.is-speaking)>.assistant-dashboard-image{
+  animation:arashAvatarSpeaking .72s ease-in-out infinite alternate;
+  filter:brightness(1.13) saturate(1.16) drop-shadow(0 0 13px rgba(58,220,255,.62)) drop-shadow(0 0 18px rgba(190,70,255,.42));
+}
+#workspace.assistant-chat-screen .assistant-image-frame:has(.arash-voice-panel.is-speaking)::after{
+  content:"";
+  position:absolute;
+  inset:5% 7%;
+  border:1px solid rgba(80,220,255,.42);
+  border-radius:22px;
+  pointer-events:none;
+  box-shadow:inset 0 0 24px rgba(65,190,255,.12),0 0 22px rgba(170,75,255,.2);
+  animation:arashAvatarAura 1.15s ease-in-out infinite alternate;
+}
+@keyframes arashAvatarIdle{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-5px) scale(1.006)}
+}
+@keyframes arashAvatarSpeaking{
+  from{transform:translateY(-2px) scale(1.008) rotate(-.18deg)}
+  to{transform:translateY(-7px) scale(1.018) rotate(.18deg)}
+}
+@keyframes arashAvatarAura{
+  from{opacity:.35;filter:brightness(.9)}
+  to{opacity:.95;filter:brightness(1.35)}
+}
+@media(prefers-reduced-motion:reduce){
+  #workspace.assistant-chat-screen .assistant-image-frame>.assistant-dashboard-image,
+  #workspace.assistant-chat-screen .assistant-image-frame:has(.arash-voice-panel.is-speaking)::after{
+    animation:none!important;
+  }
+}
+</style>
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
