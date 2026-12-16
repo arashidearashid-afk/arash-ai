@@ -65,6 +65,49 @@ export default {
       return json({ success: true, core: "ARASH CORE", version: "0.2.0", providers: getCoreStatus(env) });
     }
 
+    // آزمون داخلی هسته بدون اجرای مدل یا مصرف Neurons
+    if (request.method === "GET" && url.pathname === "/core-diagnostics") {
+      const providers = getCoreStatus(env);
+      const brainChecks = [
+        { prompt: "یک تصویر بساز", expected: "image" },
+        { prompt: "یک فیلم بساز", expected: "video-generate" },
+        { prompt: "یک آهنگ بساز", expected: "music-plan" },
+        { prompt: "این متن را ترجمه کن", expected: "translate" }
+      ].map(item => {
+        const actual = classifyIntent(item.prompt);
+        return { expected: item.expected, actual: actual.action, passed: actual.action === item.expected };
+      });
+      let database = "unavailable";
+      if (env.DB) {
+        try {
+          await env.DB.prepare("SELECT 1 AS ok").first();
+          database = "connected";
+        } catch (_) {
+          database = "error";
+        }
+      }
+      const musicLibrary = getMusicLibrary();
+      const brainPassed = brainChecks.every(item => item.passed);
+      return json({
+        success: brainPassed,
+        core: "ARASH CORE",
+        version: "0.2.0",
+        checks: {
+          brain: brainPassed ? "passed" : "failed",
+          database,
+          musicLibrary: {
+            status: Array.isArray(musicLibrary.genres) && Array.isArray(musicLibrary.instruments) ? "available" : "invalid",
+            genres: musicLibrary.genres?.length || 0,
+            instruments: musicLibrary.instruments?.length || 0,
+            languages: musicLibrary.supportedLanguages?.length || 0
+          },
+          providers
+        },
+        brainTests: brainChecks,
+        note: "این آزمون هیچ مدل تولیدی را اجرا نمی‌کند و سهمیه AI مصرف نمی‌کند."
+      });
+    }
+
     // نمایش فایل‌های سایت
     if (request.method === "GET" || request.method === "HEAD") {
       if (env.ASSETS) {
