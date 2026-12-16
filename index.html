@@ -1878,7 +1878,9 @@ function openWorkspace(key) {
       <p>نام نمایشی خود را وارد کن تا در همین مرورگر ذخیره شود.</p>
       <input id="localDisplayName" maxlength="40" placeholder="نام نمایشی">
       <button id="saveLocalName" class="back" style="position:static;margin:10px">ذخیره نام</button>
-      <p id="accountStatus">این بخش فعلاً پروفایل محلی است؛ ورود امن و ثبت‌نام حساب هنوز به سامانه احراز هویت متصل نشده است.</p>`;
+      <p id="accountStatus">این بخش فعلاً پروفایل محلی است؛ ورود امن و ثبت‌نام حساب هنوز به سامانه احراز هویت متصل نشده است.</p>
+      <button id="openMemoryFromAccount" type="button" class="back" style="position:static;margin:10px">مدیریت حافظه اختصاصی ARASH MEMORY</button>`;
+    document.getElementById('openMemoryFromAccount').addEventListener('click',()=>openWorkspace('memory'));
     const savedName = localStorage.getItem('arash_display_name') || '';
     document.getElementById('localDisplayName').value = savedName;
     document.getElementById('saveLocalName').addEventListener('click', () => {
