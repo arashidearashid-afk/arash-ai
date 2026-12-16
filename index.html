@@ -3702,5 +3702,83 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
 }
 </style>
 
+
+<style id="arash-image-dashboard-controls">
+.artwork-stage,.video-artwork-stage,.nurse-pulse-stage{position:relative!important}
+.dashboard-hit-layer{position:absolute;inset:0;z-index:28;pointer-events:none}
+.dashboard-hit-layer button,.dashboard-hit-layer select{position:absolute;display:block;pointer-events:auto;min-width:0;min-height:0;padding:0;border:1px solid transparent!important;border-radius:9px;background:rgba(30,170,255,.001)!important;color:transparent!important;font-size:0!important;box-shadow:none!important;touch-action:manipulation}
+.dashboard-hit-layer button:focus-visible,.dashboard-hit-layer button.selected{outline:2px solid rgba(255,255,255,.9)!important;background:rgba(50,190,255,.18)!important;box-shadow:0 0 12px #42cfff!important}
+.dashboard-hit-layer select{opacity:.025;background:transparent;color:transparent}
+.nurse-pulse-stage{width:100%;height:100%}
+</style>
+<script id="arash-dashboard-hotspot-activation">
+(()=>{
+ const add=(root,items,handler)=>{
+  if(!root||root.querySelector(':scope > .dashboard-hit-layer'))return;
+  const layer=document.createElement('div');layer.className='dashboard-hit-layer';
+  items.forEach(item=>{
+   const el=document.createElement(item.tag||'button');
+   if(el.tagName==='SELECT'){el.setAttribute('aria-label',item.label);(item.options||[]).forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;el.append(o);});}
+   else{el.type='button';el.setAttribute('aria-label',item.label);el.title=item.label;}
+   Object.assign(el.style,{left:item.x+'%',top:item.y+'%',width:item.w+'%',height:item.h+'%'});
+   if(item.key)el.dataset.key=item.key;
+   layer.append(el);
+  });
+  layer.addEventListener('click',e=>{const el=e.target.closest('button,select');if(!el)return;handler(el);});
+  layer.addEventListener('change',e=>{if(e.target.matches('select'))handler(e.target);});
+  root.append(layer);
+ };
+ const artItems=[
+  ...[['480p',25],['HD',27.6],['Full HD',30.2],['4K',32.8]].map(([v,y])=>({label:'کیفیت '+v,key:'quality:'+v,x:3,y,w:17,h:2.5})),
+  {label:'نسبت تصویر 4:3',key:'ratio:4:3',x:3,y:35.4,w:6,h:2.8},{label:'نسبت تصویر 16:9',key:'ratio:16:9',x:9,y:35.4,w:8,h:2.8},
+  {label:'مدت 5 ثانیه',key:'duration:5s',x:3,y:39,w:8,h:2.8},{label:'مدت 5 دقیقه',key:'duration:5m',x:3,y:42,w:8,h:2.8},{label:'مدت یک ساعت',key:'duration:1h',x:11,y:42,w:8,h:2.8},
+  ...[['انیمه',3,78,21],['کارتون',25,78,22],['عکس',48,78,23],['انیمیشن',72,78,24],['جنگی',3,88,18],['ترسناک',22,88,18],['خانوادگی',41,88,18],['فانتزی',60,88,18],['کمدی',79,88,18]].map(([v,x,y,w])=>({label:'سبک '+v,key:'genre:'+v,x,y,w,h:8}))
+ ];
+ const filmItems=[
+  ...[['4K',24],['Full HD',27],['HD',30],['480p',33]].map(([v,y])=>({label:'کیفیت '+v,key:'quality:'+v,x:2,y,w:23,h:2.8})),
+  {tag:'select',label:'مدت فیلم',key:'duration',x:3,y:37,w:23,h:3,options:[['5s','۵ ثانیه'],['30s','۳۰ ثانیه'],['1m','۱ دقیقه'],['5m-1h','۵ دقیقه تا ۱ ساعت']]},
+  {tag:'select',label:'نسبت تصویر',key:'ratio',x:3,y:43,w:23,h:3,options:[['4:3','4:3'],['16:9','16:9']]},
+  {label:'جلوه‌های ویژه',key:'effect:fx',x:3,y:48,w:23,h:4},{label:'صدا و موسیقی',key:'effect:sound',x:3,y:52,w:23,h:4},
+  ...[['اکشن',3,68,22],['کمدی',27,68,22],['فانتزی',51,68,22],['ترسناک',75,68,22],['جنگی',3,78,22],['علمی تخیلی',27,78,22],['خانوادگی',51,78,46]].map(([v,x,y,w])=>({label:'ژانر '+v,key:'genre:'+v,x,y,w,h:8}))
+ ];
+ const nurseItems=[
+  ...[['یادآوری دارو',3,53,46],['آزمایش‌ها',51,53,46],['مراقبت در خانه',3,61,46],['مراقبت سالمندان',51,61,46],['مراقبت کودک',3,69,46],['تغذیه سالم',51,69,46],['کمک‌های اولیه',3,77,46],['آموزش پرستاری',51,77,46],['پرسش و پاسخ',18,86,64]].map(([v,x,y,w])=>({label:v,key:'nurse:'+v,x,y,w,h:7}))
+ ];
+ const activate=(el,kind)=>{
+  const key=el.dataset.key||'';
+  const p=document.getElementById('workspacePrompt');
+  const result=document.getElementById('workspaceResult');
+  const [type,value]=key.split(':');
+  el.classList.add('selected');
+  if(kind==='nurse'){
+   if(p){p.value='موضوع: '+value+'\nلطفاً راهنمایی عمومی و ایمن ارائه کن.';p.focus();}
+   if(result)result.textContent='موضوع «'+value+'» انتخاب شد. برای دریافت راهنمایی، متن را ارسال کن.';
+   return;
+  }
+  if(type==='genre'&&p)p.value=(p.value+' سبک: '+value).trim();
+  if(p&&['quality','ratio','duration'].includes(type))p.dataset[type]=value;
+  if(type==='effect'&&p)p.dataset[value]=p.dataset[value]==='on'?'off':'on';
+  if(result)result.textContent=type==='genre'?'ژانر '+value+' انتخاب شد.':type==='effect'?value+' تغییر کرد.':type==='quality'?'کیفیت '+value+' انتخاب شد.':type==='ratio'?'نسبت تصویر '+value+' انتخاب شد.':'مدت '+value+' انتخاب شد.';
+ };
+ const scan=()=>{
+  const art=document.getElementById('artworkStage');
+  if(art)add(art,artItems,e=>activate(e,'art'));
+  const film=document.getElementById('videoArtworkStage');
+  if(film)add(film,filmItems,e=>{
+   const key=e.dataset.key||'';
+   if(e.tagName==='SELECT'){
+    const p=document.getElementById('workspacePrompt');if(p)p.dataset[key]=e.value;
+    const r=document.getElementById('workspaceResult');if(r)r.textContent=(key==='ratio'?'نسبت تصویر ':'مدت فیلم ')+e.value+' انتخاب شد.';
+   }else activate(e,'film');
+  });
+  const nurse=document.querySelector('#workspace.assistant-studio.open .nurse-pulse-stage');
+  if(nurse)add(nurse,nurseItems,e=>activate(e,'nurse'));
+ };
+ new MutationObserver(scan).observe(document.getElementById('workspaceContent')||document.body,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{if(e.target.closest('.dashboard-hit-layer'))e.stopPropagation();},true);
+ scan();
+})();
+</script>
+
 </body>
 </html>
