@@ -3903,8 +3903,9 @@ function initArashMemoryPanel(){
     if(!t||!c){setStatus('عنوان و متن یادداشت را وارد کن.');return;}
     try{
       setBusy(true);
-      const data=await api('memory-save',{memoryToken:token,title:t,content:c,...(editingId?{itemId:editingId}:{})});
-      resetEditor();setStatus(editingId?'یادداشت ویرایش شد.':'یادداشت ذخیره شد.');
+      const wasEditing=!!editingId;
+      await api('memory-save',{memoryToken:token,title:t,content:c,...(wasEditing?{itemId:editingId}:{})});
+      resetEditor();setStatus(wasEditing?'یادداشت ویرایش شد.':'یادداشت ذخیره شد.');
       await refresh();
     }catch(e){setStatus(e.message);}finally{setBusy(false);}
   });
