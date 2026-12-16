@@ -1616,6 +1616,45 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
 }
 </style>
 
+<style id="arash-doctor-mobile-natural-fit-v4">
+/* Doctor artwork: show the complete original image inside the phone viewport.
+   Natural dimensions + contain prevent cropping, stretching, and hidden edges. */
+#workspace.assistant-doctor-screen.open{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100vw!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:#050719!important;
+}
+#workspace.assistant-doctor-screen.open>#workspaceContent{
+  position:absolute!important;inset:0!important;
+  box-sizing:border-box!important;width:100vw!important;height:100dvh!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100vw!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#workspace.assistant-doctor-screen.open .assistant-image-frame{
+  position:relative!important;inset:auto!important;
+  box-sizing:border-box!important;flex:0 1 auto!important;
+  width:100vw!important;height:100dvh!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100vw!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
+  display:block!important;position:static!important;flex:0 1 auto!important;
+  width:auto!important;height:auto!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100vw!important;max-height:100dvh!important;
+  object-fit:contain!important;object-position:center center!important;
+  transform:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+}
+</style>
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
