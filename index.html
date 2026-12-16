@@ -1542,7 +1542,7 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
 
 
 <style id="arash-nurse-heartbeat-animation">
-/* Animated heartbeat accents on the nurse dashboard artwork. */
+/* Proper heart-shaped neon outlines pulsing over the two heart logos. */
 #workspace .nurse-pulse-stage{
   position:relative!important;width:100%!important;height:100%!important;
   min-width:0!important;min-height:0!important;display:flex!important;
@@ -1552,11 +1552,12 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
   width:100%!important;height:100%!important;object-fit:contain!important;
   position:relative!important;z-index:1!important;
 }
-#workspace .nurse-heart-pulse{
-  position:absolute;z-index:3;pointer-events:none;border-radius:50%;
+#workspace svg.nurse-heart-pulse{
+  position:absolute;z-index:3;pointer-events:none;overflow:visible;
+  fill:rgba(0,125,255,.13);stroke:#39dcff;stroke-width:4.5;
+  stroke-linecap:round;stroke-linejoin:round;
   transform-origin:center;animation:nurseHeartBeat 1.15s ease-in-out infinite;
-  background:radial-gradient(circle,rgba(0,174,255,.24) 0%,rgba(0,95,255,.10) 48%,transparent 72%);
-  box-shadow:0 0 10px rgba(0,185,255,.85),0 0 22px rgba(0,95,255,.55),inset 0 0 12px rgba(80,220,255,.55);
+  filter:drop-shadow(0 0 3px #00bfff) drop-shadow(0 0 7px #126bff) drop-shadow(0 0 12px #00cfff);
 }
 #workspace .nurse-logo-heart{left:4.5%;top:1.5%;width:17%;height:11%;animation-delay:0s}
 #workspace .nurse-robot-heart{right:1.5%;top:43%;width:16%;height:12%;animation-delay:.22s}
@@ -1569,10 +1570,10 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
   stroke-dasharray:18 8;animation:nurseWaveFlow .8s linear infinite;
 }
 @keyframes nurseHeartBeat{
-  0%,100%{transform:scale(.88);opacity:.62;filter:brightness(.9)}
-  13%{transform:scale(1.08);opacity:1;filter:brightness(1.65)}
+  0%,100%{transform:scale(.88);opacity:.62}
+  13%{transform:scale(1.08);opacity:1}
   25%{transform:scale(.96);opacity:.82}
-  39%{transform:scale(1.13);opacity:1;filter:brightness(1.8)}
+  39%{transform:scale(1.13);opacity:1}
   55%{transform:scale(.9);opacity:.68}
 }
 @keyframes nurseWaveFlow{to{stroke-dashoffset:-52}}
@@ -2337,7 +2338,7 @@ function openWorkspace(key) {
       nurse: 'درباره مراقبت عمومی یا کمک‌های اولیه سؤال کن...'
     };
     content.innerHTML = `
-      ${key === 'chat' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد نئونی دستیار ARASH AI.png" alt="داشبورد نئونی دستیار ARASH AI" loading="eager" decoding="async"></div>` : key === 'doctor' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="داشبورد پزشکی هوشمند ARASH AI" loading="eager" decoding="async"></div>` : key === 'nurse' ? `<div class="assistant-image-frame"><div class="nurse-pulse-stage"><img class="assistant-dashboard-image" src="./gallery/داشبورد سلامت نئونی آرش AI.png" alt="داشبورد سلامت نئونی ARASH AI" loading="eager" decoding="async"><span class="nurse-heart-pulse nurse-logo-heart" aria-hidden="true"></span><span class="nurse-heart-pulse nurse-robot-heart" aria-hidden="true"></span><svg class="nurse-bottom-wave" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17 H48 L58 17 L68 5 L79 28 L91 11 L101 17 H145 L155 17 L165 4 L176 29 L188 11 L198 17 H245 L255 17 L265 5 L276 28 L287 17 H300"/></svg></div></div>` : ''}
+      ${key === 'chat' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد نئونی دستیار ARASH AI.png" alt="داشبورد نئونی دستیار ARASH AI" loading="eager" decoding="async"></div>` : key === 'doctor' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="داشبورد پزشکی هوشمند ARASH AI" loading="eager" decoding="async"></div>` : key === 'nurse' ? `<div class="assistant-image-frame"><div class="nurse-pulse-stage"><img class="assistant-dashboard-image" src="./gallery/داشبورد سلامت نئونی آرش AI.png" alt="داشبورد سلامت نئونی ARASH AI" loading="eager" decoding="async"><svg class="nurse-heart-pulse nurse-logo-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 84 C42 76 8 53 5 30 C2 10 27 1 43 16 L50 23 L57 16 C73 1 98 10 95 30 C92 53 58 76 50 84Z"/></svg><svg class="nurse-heart-pulse nurse-robot-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 84 C42 76 8 53 5 30 C2 10 27 1 43 16 L50 23 L57 16 C73 1 98 10 95 30 C92 53 58 76 50 84Z"/></svg><svg class="nurse-bottom-wave" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17 H48 L58 17 L68 5 L79 28 L91 11 L101 17 H145 L155 17 L165 4 L176 29 L188 11 L198 17 H245 L255 17 L265 5 L276 28 L287 17 H300"/></svg></div></div>` : ''}
       <textarea id="workspacePrompt" rows="4" placeholder="${placeholders[key]}" style="width:min(600px,90vw);"></textarea>
       ${key === 'music' ? `
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
