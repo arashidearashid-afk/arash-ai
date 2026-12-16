@@ -694,6 +694,9 @@ async function handleAdminVault(request, env) {
   if (action === "login") {
     return json({ success: true, message: "ورود مدیر تأیید شد." });
   }
+  if (action.startsWith("memory-")) {
+    return handleMemoryAction(body, env);
+  }
   try {
 
     if (action === "layout-get") {
