@@ -2341,7 +2341,7 @@ function openWorkspace(key) {
             <select id="videoAspect"><option value="16:9">16:9 سینمایی</option><option value="9:16">9:16 عمودی</option><option value="1:1">1:1 مربعی</option></select>
           </label>
           <label>مدت
-            <select id="videoDuration"><option value="5">۵ ثانیه</option><option value="8">۸ ثانیه</option><option value="10">۱۰ ثانیه</option></select>
+            <select id="videoDuration"><option value="5">۵ ثانیه</option><option value="30">۳۰ ثانیه</option><option value="300">۵ دقیقه</option><option value="3600">۱ ساعت</option></select>
           </label>
         </div>
         <input type="file" id="videoStudioUpload" accept="video/*" hidden>
@@ -2549,7 +2549,7 @@ async function runWorkspaceTool(key){
    action='image';
    promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
   } else if(key==='video'){
-   const created=await requestARASH('video-generate',prompt,'',{seconds:document.getElementById('videoDuration')?.value||'5',aspectRatio:document.getElementById('videoAspect')?.value||'16:9'});
+   const created=await requestARASH('video-generate',prompt,'',{seconds:document.getElementById('videoDuration')?.value||'5',aspectRatio:document.getElementById('videoAspect')?.value||'16:9',quality:document.getElementById('workspacePrompt')?.dataset.quality||'4K'});
    if(!created.videoId)throw new Error('سرویس شناسه ویدئو برنگرداند.');
    if(output)output.textContent='درخواست ثبت شد؛ در صف ساخت ویدئو هستیم...';
    let finished=null;
