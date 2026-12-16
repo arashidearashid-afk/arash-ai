@@ -3397,5 +3397,48 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
  observer.observe(document.getElementById('workspace')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
 })();
 </script>
+
+<style id="arash-assistant-full-width-artwork">
+/* Keep the complete portrait artwork, scale it to the phone width, and let the page scroll. */
+#workspace.assistant-studio #workspaceContent{
+  align-items:stretch!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+#workspace.assistant-studio .assistant-image-frame{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  flex:0 0 auto!important;
+  margin:0 auto!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+#workspace.assistant-studio .assistant-dashboard-image{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:top center!important;
+  margin:0 auto!important;
+}
+#workspace.assistant-studio #workspacePrompt,
+#workspace.assistant-studio #workspaceRun,
+#workspace.assistant-studio #workspaceResult{
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  #workspace.assistant-studio{padding-left:6px!important;padding-right:6px!important}
+  #workspace.assistant-studio #workspaceContent{gap:12px!important}
+}
+</style>
+
 </body>
 </html>
