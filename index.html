@@ -1484,6 +1484,62 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
 }
 </style>
 
+
+<style id="arash-assistant-fit-screen-v3">
+/* One-screen mobile presentation: no document scroll and no cropped artwork. */
+#workspace.assistant-studio.open{
+ position:fixed!important;inset:0!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;
+ padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+ gap:0!important;align-items:stretch!important;justify-content:flex-start!important;
+}
+#workspace.assistant-studio.open>.back{
+ position:absolute!important;top:8px!important;right:10px!important;
+ z-index:30!important;margin:0!important;max-width:42vw!important;
+}
+#workspace.assistant-studio.open>#workspaceTitle,
+#workspace.assistant-studio.open>#workspaceText{
+ display:none!important;
+}
+#workspace.assistant-studio.open>#workspaceContent{
+ box-sizing:border-box!important;flex:1 1 auto!important;
+ width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:0!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;justify-content:center!important;
+ gap:0!important;overflow:hidden!important;
+}
+#workspace.assistant-studio.open .assistant-image-frame{
+ box-sizing:border-box!important;flex:1 1 auto!important;
+ width:100%!important;max-width:100%!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ margin:0!important;padding:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ overflow:hidden!important;
+}
+#workspace.assistant-studio.open img.assistant-dashboard-image{
+ display:block!important;position:static!important;
+ width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;
+ max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center center!important;
+ margin:0 auto!important;border-radius:0!important;
+}
+#workspace.assistant-studio.open #workspacePrompt,
+#workspace.assistant-studio.open #workspaceRun,
+#workspace.assistant-studio.open #workspaceResult,
+#workspace.assistant-studio.open #workspaceContent>div:not(.assistant-image-frame){
+ display:none!important;
+}
+@media(orientation:landscape){
+ #workspace.assistant-studio.open img.assistant-dashboard-image{
+  width:100%!important;height:100%!important;object-fit:contain!important;
+ }
+}
+</style>
+
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
