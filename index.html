@@ -1766,6 +1766,8 @@ function selectGalleryImage(src, type) {
     return;
   }
 
+  if(type==='women'||type==='anime_girl') window.arashAvatarVoiceType='female';
+  else if(type==='men'||type==='anime_boy') window.arashAvatarVoiceType='male';
   const avatarImage = document.querySelector('.avatar-image');
 
   if (avatarImage) {
@@ -2389,7 +2391,7 @@ function openWorkspace(key) {
       nurse: 'درباره مراقبت عمومی یا کمک‌های اولیه سؤال کن...'
     };
     content.innerHTML = `
-      ${key === 'chat' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/رابط کاربری نئونی هوش مصنوعی کیهانی.png" alt="داشبورد نئونی دستیار ARASH AI" loading="eager" decoding="async"></div>` : key === 'doctor' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="داشبورد پزشکی هوشمند ARASH AI" loading="eager" decoding="async"></div>` : key === 'nurse' ? `<div class="assistant-image-frame"><div class="nurse-pulse-stage"><img class="assistant-dashboard-image" src="./gallery/داشبورد سلامت نئونی آرش AI.png" alt="داشبورد سلامت نئونی ARASH AI" loading="eager" decoding="async"><svg class="nurse-heart-pulse nurse-logo-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 84 C42 76 8 53 5 30 C2 10 27 1 43 16 L50 23 L57 16 C73 1 98 10 95 30 C92 53 58 76 50 84Z"/></svg><svg class="nurse-heart-pulse nurse-robot-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 84 C42 76 8 53 5 30 C2 10 27 1 43 16 L50 23 L57 16 C73 1 98 10 95 30 C92 53 58 76 50 84Z"/></svg><svg class="nurse-bottom-wave" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><path class="nurse-ecg-left" d="M0 23 H35 L43 23 L52 7 L62 39 L73 14 L82 23 H98"/><path class="nurse-ecg-right" d="M202 23 H218 L227 23 L237 7 L247 39 L258 14 L267 23 H300"/></svg></div></div>` : ''}
+      ${key === 'chat' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/رابط کاربری نئونی هوش مصنوعی کیهانی.png" alt="داشبورد نئونی دستیار ARASH AI" loading="eager" decoding="async"><div class="arash-voice-panel" dir="rtl" aria-label="تنظیمات صدای آواتار"><label>صدای آواتار <select id="arashVoiceType"><option value="auto">هوشمند / هماهنگ با شخصیت</option><option value="female">زن</option><option value="male">مرد</option><option value="child">کودک</option><option value="robot">ربات</option></select></label><label>زبان <select id="arashVoiceLanguage"><option value="auto">تشخیص خودکار</option><option value="fa">فارسی</option><option value="en">English</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="es">Español</option><option value="fr">Français</option><option value="tr">Türkçe</option></select></label><label class="arash-auto-speak"><input id="arashAutoSpeak" type="checkbox" checked> خواندن خودکار پاسخ</label><button type="button" id="arashSpeakLatest">پخش پاسخ</button><button type="button" id="arashStopSpeech">توقف صدا</button><span id="arashVoiceStatus" role="status">آمادهٔ گفتگو</span><span class="arash-speech-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div></div>` : key === 'doctor' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="داشبورد پزشکی هوشمند ARASH AI" loading="eager" decoding="async"></div>` : key === 'nurse' ? `<div class="assistant-image-frame"><div class="nurse-pulse-stage"><img class="assistant-dashboard-image" src="./gallery/داشبورد سلامت نئونی آرش AI.png" alt="داشبورد سلامت نئونی ARASH AI" loading="eager" decoding="async"><svg class="nurse-heart-pulse nurse-logo-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 84 C42 76 8 53 5 30 C2 10 27 1 43 16 L50 23 L57 16 C73 1 98 10 95 30 C92 53 58 76 50 84Z"/></svg><svg class="nurse-heart-pulse nurse-robot-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 84 C42 76 8 53 5 30 C2 10 27 1 43 16 L50 23 L57 16 C73 1 98 10 95 30 C92 53 58 76 50 84Z"/></svg><svg class="nurse-bottom-wave" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><path class="nurse-ecg-left" d="M0 23 H35 L43 23 L52 7 L62 39 L73 14 L82 23 H98"/><path class="nurse-ecg-right" d="M202 23 H218 L227 23 L237 7 L247 39 L258 14 L267 23 H300"/></svg></div></div>` : ''}
       <textarea id="workspacePrompt" rows="4" placeholder="${placeholders[key]}" style="width:min(600px,90vw);"></textarea>
       ${key === 'music' ? `
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
@@ -2409,6 +2411,7 @@ function openWorkspace(key) {
       <button id="workspaceRun" class="back" style="position:static;margin:8px">شروع</button>
       <div id="workspaceResult" style="width:min(700px,90vw);max-height:35vh;overflow:auto;white-space:pre-wrap;line-height:1.9;color:#fff;text-align:center"></div>`;
     document.getElementById('workspaceRun').addEventListener('click', () => runWorkspaceTool(key));
+    if(key==='chat') initArashVoiceControls();
 
   } else if (key === 'premium') {
     content.innerHTML = '<p>◇ اشتراک ویژه برای قابلیت‌های پیشرفته</p><p>دسترسی رایگان مالک باید با احراز هویت امن سمت سرور انجام شود.</p>';
@@ -2546,6 +2549,73 @@ function startStudioListening(){
  recognition.onend=()=>{wave?.classList.remove('active');if(status)status.textContent='متن گفتار در کادر داستان قرار گرفت.';};
  try{recognition.start();}catch(_){wave?.classList.remove('active');if(status)status.textContent='برای شروع دوباره چند لحظه صبر کن.';}
 }
+
+/* ARASH multilingual avatar speech: browser-native TTS. */
+window.arashAvatarVoiceType = window.arashAvatarVoiceType || 'auto';
+window.arashLastSpokenText = '';
+let arashCurrentUtterance = null;
+function arashDetectLanguage(text){
+ const t=String(text||'');
+ if(/[\u0600-\u06FF]/.test(t)) return /[پچژگکی]/.test(t)?'fa':'ar';
+ if(/[\u0400-\u04FF]/.test(t)) return 'ru';
+ if(/[\u4E00-\u9FFF]/.test(t)) return 'zh';
+ if(/[\u3040-\u30FF]/.test(t)) return 'ja';
+ if(/[\uAC00-\uD7AF]/.test(t)) return 'ko';
+ if(/[äöüß]/i.test(t)) return 'de';
+ if(/[ñ¿¡]/i.test(t)) return 'es';
+ if(/[àâçéèêëîïôûùüÿœ]/i.test(t)) return 'fr';
+ if(/[ğışçöü]/i.test(t)) return 'tr';
+ return 'en';
+}
+function arashVoiceFamily(){
+ const chosen=document.getElementById('arashVoiceType')?.value||'auto';
+ if(chosen!=='auto') return chosen;
+ const fromAvatar=window.arashAvatarVoiceType||'auto';
+ return ['female','male','child','robot'].includes(fromAvatar)?fromAvatar:'female';
+}
+function arashChooseVoice(lang,family){
+ const voices=window.speechSynthesis?.getVoices?.()||[];
+ const matching=voices.filter(v=>(v.lang||'').toLowerCase().startsWith(lang));
+ if(!matching.length) return null;
+ const hints={female:/female|woman|zira|susan|samantha|victoria|karen|aria|jenny|sara/i,male:/male|man|david|mark|guy|daniel|alex|thomas|george/i,child:/child|kid|junior|girl|boy/i,robot:/robot|synthetic|compact|eloquence/i};
+ if(family==='robot') return matching.find(v=>hints.robot.test(v.name))||matching[0];
+ if(family==='child') return matching.find(v=>hints.child.test(v.name))||matching.find(v=>hints.female.test(v.name))||matching[0];
+ return matching.find(v=>hints[family]?.test(v.name))||matching[0];
+}
+function arashStopSpeech(){
+ if(window.speechSynthesis) window.speechSynthesis.cancel();
+ arashCurrentUtterance=null;
+ document.querySelector('.arash-voice-panel')?.classList.remove('is-speaking');
+ const status=document.getElementById('arashVoiceStatus');if(status)status.textContent='پخش صدا متوقف شد';
+}
+function arashSpeak(text){
+ const clean=String(text||'').trim();if(!clean)return;
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
+  const status=document.getElementById('arashVoiceStatus');if(status)status.textContent='پخش گفتار در این مرورگر پشتیبانی نمی‌شود.';return;
+ }
+ arashStopSpeech();
+ const selected=document.getElementById('arashVoiceLanguage')?.value||'auto';
+ const lang=selected==='auto'?arashDetectLanguage(clean):selected;
+ const family=arashVoiceFamily(),utterance=new SpeechSynthesisUtterance(clean);
+ utterance.lang=({fa:'fa-IR',en:'en-US',de:'de-DE',ar:'ar-SA',es:'es-ES',fr:'fr-FR',tr:'tr-TR',ru:'ru-RU',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR'})[lang]||lang;
+ const voice=arashChooseVoice(lang,family);if(voice)utterance.voice=voice;
+ utterance.rate=family==='child'?0.96:family==='robot'?0.88:1;
+ utterance.pitch=family==='child'?1.42:family==='female'?1.12:family==='male'?0.88:0.62;
+ utterance.volume=1;
+ utterance.onstart=()=>{document.querySelector('.arash-voice-panel')?.classList.add('is-speaking');const el=document.getElementById('arashVoiceStatus');if(el)el.textContent='در حال صحبت · '+utterance.lang;};
+ utterance.onboundary=()=>document.querySelector('.arash-voice-panel')?.classList.add('is-speaking');
+ utterance.onend=()=>{document.querySelector('.arash-voice-panel')?.classList.remove('is-speaking');const el=document.getElementById('arashVoiceStatus');if(el)el.textContent='گفتار تمام شد';arashCurrentUtterance=null;};
+ utterance.onerror=()=>{document.querySelector('.arash-voice-panel')?.classList.remove('is-speaking');const el=document.getElementById('arashVoiceStatus');if(el)el.textContent='خطا در پخش صدا؛ صداهای مرورگر را بررسی کن.';arashCurrentUtterance=null;};
+ arashCurrentUtterance=utterance;window.arashLastSpokenText=clean;window.speechSynthesis.speak(utterance);
+}
+function initArashVoiceControls(){
+ const family=document.getElementById('arashVoiceType');
+ if(family){family.value='auto';family.addEventListener('change',()=>{if(family.value!=='auto')window.arashAvatarVoiceType=family.value;});}
+ document.getElementById('arashSpeakLatest')?.addEventListener('click',()=>arashSpeak(window.arashLastSpokenText||document.getElementById('workspaceResult')?.textContent||''));
+ document.getElementById('arashStopSpeech')?.addEventListener('click',arashStopSpeech);
+ if(window.speechSynthesis)window.speechSynthesis.getVoices();
+}
+
 let workspaceToolBusy=false;
 async function runWorkspaceTool(key){
  if(workspaceToolBusy)return;
@@ -2629,6 +2699,7 @@ async function runWorkspaceTool(key){
    output.textContent=(project.blueprint||'طرح موسیقی دریافت نشد.')+'\\n\\n'+(data.note||'');
   }else{
    output.textContent=data.reply||data.translation||data.result||'پاسخی دریافت نشد.';
+   if(key==='chat'){window.arashLastSpokenText=output.textContent;if(document.getElementById('arashAutoSpeak')?.checked)arashSpeak(window.arashLastSpokenText);}
   }
  }catch(error){if(output)output.textContent='خطا: '+error.message}
  finally{
@@ -3885,6 +3956,26 @@ function initArashMemoryPanel(){
   object-fit:contain!important;object-position:center center!important;
   margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
 }
+</style>
+
+
+<style id="arash-multilingual-avatar-voice">
+#workspace.assistant-chat-screen.open .assistant-image-frame{position:relative!important}
+.arash-voice-panel{position:absolute;z-index:60;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:9px;border:1px solid rgba(95,210,255,.55);border-radius:14px;background:rgba(5,8,30,.84);backdrop-filter:blur(8px);color:#fff;font:12px Tahoma,Arial,sans-serif}
+.arash-voice-panel label{display:flex;align-items:center;gap:5px}
+.arash-voice-panel select,.arash-voice-panel button{max-width:145px;padding:7px 9px;border:1px solid rgba(154,85,255,.8);border-radius:9px;background:#100b2e;color:#fff;font:inherit}
+.arash-voice-panel button{cursor:pointer}.arash-voice-panel .arash-auto-speak{white-space:nowrap}
+.arash-voice-panel .arash-auto-speak input{width:auto;min-height:auto}
+#arashVoiceStatus{font-size:11px;color:#b9f4ff}
+.arash-speech-bars{display:flex;align-items:center;gap:3px;height:20px}
+.arash-speech-bars i{display:block;width:3px;height:5px;border-radius:4px;background:#54eaff}
+.arash-voice-panel.is-speaking .arash-speech-bars i{animation:arashVoiceBar .48s ease-in-out infinite alternate}
+.arash-voice-panel.is-speaking .arash-speech-bars i:nth-child(2){animation-delay:.12s}
+.arash-voice-panel.is-speaking .arash-speech-bars i:nth-child(3){animation-delay:.24s}
+.arash-voice-panel.is-speaking .arash-speech-bars i:nth-child(4){animation-delay:.08s}
+.arash-voice-panel.is-speaking .arash-speech-bars i:nth-child(5){animation-delay:.18s}
+@keyframes arashVoiceBar{to{height:19px}}
+@media(max-width:520px){.arash-voice-panel{left:5px;right:5px;gap:5px;padding:7px;font-size:10px}.arash-voice-panel select,.arash-voice-panel button{padding:6px 7px;font-size:10px}.arash-voice-panel label{gap:3px}}
 </style>
 
 </body>
