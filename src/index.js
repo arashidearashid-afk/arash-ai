@@ -57,7 +57,8 @@ export default {
         service: "ARASH AI API",
         version: "2026-12-11-arash-brain-v2",
         aiBinding: Boolean(env.AI),
-        database
+        database,
+        adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD || env.OWNER_PANEL_PASSWORD)
       });
     }
 
