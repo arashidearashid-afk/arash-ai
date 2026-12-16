@@ -128,17 +128,6 @@ export default {
     try {
       const body = await request.json();
 
-      // ARASH MEMORY: private device-scoped notes. No chat is stored automatically.
-      if (typeof body.action === "string" && body.action.startsWith("memory-")) {
-        if (body.action === "memory-init") {
-          const quota = await consumeDailyLimit(env, request, "memory-init", 10);
-          if (!quota.allowed) {
-            return json({ success: false, error: "راه‌اندازی حافظه ممکن نیست؛ سهمیه روزانه یا دیتابیس را بررسی کن." }, quota.reason === "limit" ? 429 : 503);
-          }
-        }
-        return handleMemoryAction(body, env);
-      }
-
       // ARASH MUSIC LIBRARY: structured genre/instrument/vocal knowledge; no unlicensed recordings.
       if (body.action === "music-library") {
         return json({ success: true, engine: "ARASH MUSIC KNOWLEDGE LIBRARY", library: getMusicLibrary() });
@@ -695,6 +684,12 @@ async function handleAdminVault(request, env) {
     return json({ success: true, message: "ورود مدیر تأیید شد." });
   }
   if (action.startsWith("memory-")) {
+    if (action === "memory-init") {
+      const quota = await consumeDailyLimit(env, request, "memory-init", 10);
+      if (!quota.allowed) {
+        return json({ success: false, error: "راه‌اندازی حافظه ممکن نیست؛ سهمیه روزانه یا دیتابیس را بررسی کن." }, quota.reason === "limit" ? 429 : 503);
+      }
+    }
     return handleMemoryAction(body, env);
   }
   try {
