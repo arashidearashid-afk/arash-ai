@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { classifyIntent } from "../src/core/brain.js";
+import { CORE_CAPABILITIES, getCoreStatus, resolveProvider } from "../src/core/router.js";
+import { getMusicLibrary } from "../src/core/music-library.js";
+
+test("ARASH BRAIN routes image, video, music, translation and medical requests", () => {
+  const cases = [
+    ["یک تصویر از یک شهر بساز", "image", "art"],
+    ["برای من یک فیلم بساز", "video-generate", "video"],
+    ["یک آهنگ شاد بساز", "music-plan", "music"],
+    ["این متن را ترجمه کن", "translate", "chat"],
+    ["علائم بیماری چیست؟", "doctor", "doctor"],
+    ["کمک‌های اولیه برای سوختگی", "nurse", "nurse"]
+  ];
+
+  for (const [prompt, action, workspace] of cases) {
+    const route = classifyIntent(prompt);
+    assert.equal(route.action, action, prompt);
+    assert.equal(route.workspace, workspace, prompt);
+    assert.ok(route.confidence > 0);
+  }
+});
+
+test("ARASH BRAIN safely defaults to chat and handles empty input", () => {
+  assert.equal(classifyIntent("یک موضوع نامشخص").action, "chat");
+  assert.equal(classifyIntent("   ").reason, "empty-input");
+});
+
+test("provider registry exposes every declared capability", () => {
+  for (const key of ["brain", "chat", "translate", "image", "video", "music", "animation", "voice", "discovery"]) {
+    assert.ok(CORE_CAPABILITIES[key], key);
+    assert.equal(resolveProvider(key, { AI: {} }).supported, true, key);
+  }
+});
+
+test("free local configuration does not pretend external media adapters are connected", () => {
+  const status = getCoreStatus({ AI: {} });
+  const byName = Object.fromEntries(status.map(item => [item.capability, item]));
+  assert.equal(byName.brain.status, "ready");
+  assert.equal(byName.chat.configured, true);
+  assert.equal(byName.translate.configured, true);
+  assert.equal(byName.video.configured, false);
+  assert.equal(byName.music.configured, false);
+  assert.equal(byName.animation.configured, false);
+  assert.equal(byName.voice.configured, false);
+});
+
+test("music library has unique IDs and valid tempo ranges", () => {
+  const library = getMusicLibrary();
+  assert.ok(library.genres.length >= 8);
+  assert.ok(library.instruments.length >= 8);
+  for (const group of ["genres", "instruments", "supportedLanguages", "vocalDirections", "moods", "mixProfiles"]) {
+    const ids = library[group].map(item => item.id);
+    assert.equal(new Set(ids).size, ids.length, group + " IDs must be unique");
+  }
+  for (const genre of library.genres) {
+    assert.equal(genre.tempoBpm.length, 2, genre.id);
+    assert.ok(genre.tempoBpm[0] > 0 && genre.tempoBpm[0] < genre.tempoBpm[1], genre.id);
+  }
+  assert.ok(library.audioAssetRules.length > 0);
+});
