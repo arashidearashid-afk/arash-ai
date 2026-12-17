@@ -8,6 +8,7 @@
 
 import bpy
 import math
+import os
 
 RIG_NAME = "ARASH_CHARACTER_RIG"
 rig = bpy.data.objects.get(RIG_NAME)
@@ -98,14 +99,34 @@ run = build_action("ARASH_RUN_LOOP", phases(19), run_pose)
 talk = build_action("ARASH_TALK_LOOP", phases(49), talk_pose)
 dance = build_action("ARASH_DANCE_LOOP", phases(49), dance_pose)
 
-if idle is not None:
-    rig.animation_data.action = idle
-else:
-    rig.animation_data.action = walk
+# Put every action on its own NLA track. The glTF exporter can then emit
+# each track as a separately selectable animation clip.
+animation_data = rig.animation_data
+animation_data.action = None
+for old_track in list(animation_data.nla_tracks):
+    animation_data.nla_tracks.remove(old_track)
+
+motion_actions = [
+    idle,
+    bpy.data.actions.get("ARASH_WALK_LOOP"),
+    bpy.data.actions.get("ARASH_RUN_LOOP"),
+    bpy.data.actions.get("ARASH_TALK_LOOP"),
+    bpy.data.actions.get("ARASH_DANCE_LOOP"),
+]
+for action in motion_actions:
+    if action is None:
+        raise RuntimeError("Missing expected ARASH animation action.")
+    track = animation_data.nla_tracks.new()
+    track.name = action.name
+    strip = track.strips.new(action.name, 1, action)
+    strip.name = action.name
+    strip.blend_type = "REPLACE"
+    strip.extrapolation = "NOTHING"
+    track.mute = False
 
 scene = bpy.context.scene
 scene.frame_start = 1
 scene.frame_end = 49
 scene.render.fps = 24
-bpy.ops.wm.save_as_mainfile(filepath="//ARASH_CHARACTER_RIG.blend")
-print("ARASH motion library created: WALK, RUN, TALK, DANCE (+ existing IDLE).")
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
+print("ARASH motion library created and arranged as five separate NLA tracks.")
