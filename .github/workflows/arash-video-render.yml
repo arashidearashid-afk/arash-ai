@@ -1,0 +1,68 @@
+name: ARASH Free Video Renderer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/render_preview.py"
+      - ".github/workflows/arash-video-render.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arash-free-video-render
+  cancel-in-progress: false
+
+jobs:
+  render-preview:
+    name: Render ARASH portrait MP4 on free CPU runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1
+
+      - name: Download Blender 4.2
+        run: |
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+
+      - name: Render portrait preview
+        working-directory: tools/blender
+        run: |
+          test -s ARASH_CHARACTER_RIG.blend
+          blender --background ARASH_CHARACTER_RIG.blend --python render_preview.py
+          test -s arash-idle-preview.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 arash-idle-preview.mp4
+
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-animation-mp4-preview
+          path: tools/blender/arash-idle-preview.mp4
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish preview to GitHub Pages
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Publish rendered ARASH animation preview"
+          file_pattern: "assets/animation/previews/arash-idle-preview.mp4"
+          commit_user_name: github-actions[bot]
+          commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Copy MP4 into Pages directory
+        run: |
+          mkdir -p assets/animation/previews
+          cp tools/blender/arash-idle-preview.mp4 assets/animation/previews/arash-idle-preview.mp4
