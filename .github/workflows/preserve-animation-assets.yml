@@ -1,5 +1,9 @@
 name: Preserve ARASH 3D assets
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/preserve-animation-assets.yml"
   workflow_dispatch:
     inputs:
       run_id:
@@ -21,7 +25,7 @@ jobs:
       - name: Download successful Blender artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.run_id }}
+          RUN_ID: ${{ inputs.run_id || '50037271804' }}
         run: |
           gh run download "$RUN_ID" --repo "${{ github.repository }}" --name arash-animation-3d-assets --dir /tmp/arash-assets
           test -s /tmp/arash-assets/ARASH_CHARACTER.glb
