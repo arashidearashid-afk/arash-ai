@@ -1628,6 +1628,15 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
   }
 }
 </style>
+
+<style id="arash-3d-character-viewer">
+#arash3dViewer{position:absolute;z-index:18;left:12%;right:12%;top:8%;height:34%;min-height:145px;border:1px solid rgba(89,225,255,.55);border-radius:16px;background:radial-gradient(ellipse at 50% 35%,rgba(45,105,180,.26),rgba(4,7,30,.82));box-shadow:0 0 18px rgba(55,210,255,.25),inset 0 0 16px rgba(160,70,255,.15);overflow:hidden;display:flex;flex-direction:column}
+#arash3dViewer model-viewer{width:100%;height:calc(100% - 34px);background:transparent;--poster-color:transparent;}
+#arash3dViewer .arash3d-controls{height:34px;display:flex;align-items:center;justify-content:center;gap:7px;padding:3px 7px;background:rgba(4,7,30,.78);color:#fff;font-size:10px}
+#arash3dViewer select,#arash3dViewer button{max-width:48%;min-width:0;padding:4px 7px;border:1px solid rgba(90,220,255,.65);border-radius:8px;background:#11183e;color:#fff;font:inherit}
+#arash3dStatus{position:absolute;z-index:19;left:15%;right:15%;top:43%;color:#fff;text-align:center;font-size:10px;text-shadow:0 1px 5px #000;pointer-events:none}
+@media(max-width:700px){#arash3dViewer{top:7%;height:31%;left:10%;right:10%;min-height:130px}#arash3dStatus{top:39%;font-size:9px}}
+</style>
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
@@ -2237,6 +2246,41 @@ function openWorkspace(key) {
     sampleAnimationVideo.preload='auto';
     sampleAnimationVideo.load();
     sampleAnimationVideo.play().catch(()=>{});
+    sampleAnimationVideo.hidden=true;
+    const viewerHost=document.createElement('section');
+    viewerHost.id='arash3dViewer';
+    viewerHost.setAttribute('aria-label','نمایشگر سه‌بعدی شخصیت ARASH');
+    viewerHost.innerHTML=`
+      <model-viewer id="arashCharacterModel" src="./assets/animation/ARASH_CHARACTER.glb" alt="شخصیت سه‌بعدی ARASH" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" shadow-intensity="1" exposure="1.05" interaction-prompt="none" style="width:100%;height:calc(100% - 34px)">
+      </model-viewer>
+      <div class="arash3d-controls" dir="rtl">
+        <label for="arashMotionSelect">حرکت</label>
+        <select id="arashMotionSelect" aria-label="انتخاب حرکت">
+          <option value="ARASH_IDLE_LOOP">ایستادن</option>
+          <option value="ARASH_WALK_LOOP">راه‌رفتن</option>
+          <option value="ARASH_RUN_LOOP">دویدن</option>
+          <option value="ARASH_TALK_LOOP">صحبت‌کردن</option>
+          <option value="ARASH_DANCE_LOOP">رقص</option>
+        </select>
+        <button type="button" id="arashMotionPlay">پخش حرکت</button>
+        <button type="button" id="arashCameraReset">تنظیم دوربین</button>
+      </div>`;
+    document.getElementById('artworkStage').appendChild(viewerHost);
+    const viewer=document.getElementById('arashCharacterModel');
+    const motionSelect=document.getElementById('arashMotionSelect');
+    const motionPlay=document.getElementById('arashMotionPlay');
+    const cameraReset=document.getElementById('arashCameraReset');
+    const viewerStatus=document.createElement('div');viewerStatus.id='arash3dStatus';viewerStatus.textContent='در حال بارگذاری شخصیت سه‌بعدی...';document.getElementById('artworkStage').appendChild(viewerStatus);
+    viewer.addEventListener('load',()=>{
+      viewerStatus.textContent='شخصیت سه‌بعدی آماده است؛ با انگشت بچرخان و بزرگ‌نمایی کن.';
+      viewer.animationName=motionSelect.value;viewer.autoplay=true;
+    });
+    viewer.addEventListener('error',()=>{viewerStatus.textContent='فایل سه‌بعدی بارگذاری نشد؛ اتصال اینترنت و وجود فایل GLB را بررسی کن.';});
+    motionSelect.addEventListener('change',()=>{viewer.animationName=motionSelect.value;viewer.pause();viewer.currentTime=0;viewer.play();});
+    motionPlay.addEventListener('click',()=>{if(viewer.paused){viewer.play();motionPlay.textContent='توقف حرکت';}else{viewer.pause();motionPlay.textContent='پخش حرکت';}});
+    cameraReset.addEventListener('click',()=>{viewer.cameraOrbit='0deg 75deg 2.5m';viewer.fieldOfView='30deg';});
+    if(!customElements.get('model-viewer'))viewerStatus.textContent='در حال آماده‌سازی نمایشگر سه‌بعدی...';
+
     // اندازه واقعی تصویر را بخوان تا صفحه لاستیکی در هر دو جهت دقیقاً روی طرح بنشیند.
     const studioArtwork=document.querySelector('.artwork-base');
     const fitStudioArtwork=()=>{
@@ -4092,6 +4136,8 @@ function initArashMemoryPanel(){
 }
 </style>
 
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
 </body>
 </html>
 
