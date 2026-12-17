@@ -4078,6 +4078,17 @@ function initArashMemoryPanel(){
     width:100vw!important;height:100svh!important;height:100dvh!important;
     max-width:100vw!important;max-height:100dvh!important;
   }
+  /* Scale the complete dashboard by its height; never stretch or crop controls. */
+  #workspace.assistant-doctor-screen.open #workspaceContent>.assistant-image-frame{
+    width:100vw!important;height:100dvh!important;
+    align-items:center!important;justify-content:center!important;
+  }
+  #workspace.assistant-doctor-screen.open img.assistant-dashboard-image{
+    width:auto!important;height:100dvh!important;
+    min-width:0!important;min-height:0!important;
+    max-width:100vw!important;max-height:100dvh!important;
+    object-fit:contain!important;object-position:center center!important;
+  }
 }
 </style>
 
