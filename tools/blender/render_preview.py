@@ -17,12 +17,16 @@ for track in tracks:
     track.mute = (track != idle)
 
 scene.frame_start = 1
-scene.frame_end = 48
+scene.frame_end = 24
 scene.render.fps = 24
-scene.render.resolution_x = 480
-scene.render.resolution_y = 854
+scene.render.resolution_x = 360
+scene.render.resolution_y = 640
 scene.render.resolution_percentage = 100
 scene.render.engine = "BLENDER_EEVEE_NEXT"
+scene.eevee.taa_render_samples = 8
+scene.render.use_simplify = True
+scene.render.simplify_subdivision = 0
+scene.render.simplify_child_particles = 0
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.ffmpeg.format = "MPEG4"
 scene.render.ffmpeg.codec = "H264"
