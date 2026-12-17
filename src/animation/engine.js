@@ -7,8 +7,7 @@ const QUALITY_PROFILES = {
   "480p": { width: 854, height: 480, tier: "اقتصادی", relativeLoad: 1 },
   "hd": { width: 1280, height: 720, tier: "استاندارد", relativeLoad: 2 },
   "fhd": { width: 1920, height: 1080, tier: "سنگین", relativeLoad: 4 },
-  "4k": { width: 3840, height: 2160, tier: "بسیار سنگین", relativeLoad: 12 },
-  "7k": { width: 6720, height: 3780, tier: "آزمایشی و فوق‌سنگین", relativeLoad: 30 }
+  "4k": { width: 3840, height: 2160, tier: "بسیار سنگین", relativeLoad: 12 }
 };
 
 export function createAnimationPlan(input = {}) {
@@ -64,7 +63,7 @@ export function createAnimationPlan(input = {}) {
       tier: profile.tier,
       relativeLoad: profile.relativeLoad,
       executionReady: false,
-      note: "تنظیمات خروجی محاسبه شد؛ این نسخه هنوز رندر سفارشی بر اساس درخواست را اجرا نمی‌کند. کیفیت‌های 4K و 7K روی سرور رایگان تضمین‌شده نیستند."
+      note: "تنظیمات خروجی محاسبه شد؛ این نسخه هنوز رندر سفارشی بر اساس درخواست را اجرا نمی‌کند. اجرای 4K روی سرور رایگان تضمین‌شده نیست."
     }
   };
 }
