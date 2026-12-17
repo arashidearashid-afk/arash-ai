@@ -10,7 +10,7 @@ export const CORE_CAPABILITIES = {
   video: { label: "ساخت ویدئو", provider: "agnes-ai", model: "agnes-video-2.5-flash", binding: "AGNES_API_KEY", status: "external" },
   music: { label: "ساخت موسیقی", provider: "ace-step-compatible-api", model: "ACE-Step", binding: "MUSIC_API_URL", status: "optional-adapter" },
   animation: { label: "ساخت انیمیشن", provider: "blender-pipeline", model: null, binding: "ANIMATION_API_URL", status: "optional-adapter" },
-  voice: { label: "صدا و گویندگی", provider: "tts-pipeline", model: null, binding: "VOICE_API_URL", status: "optional-adapter" },
+  voice: { label: "گفتار و شنیدن", kind: "client", provider: "browser-native-speech", model: "Web Speech API", binding: null, status: "browser-dependent" },
   discovery: { label: "کشف متن‌باز", provider: "github-public-api", model: "GitHub REST API", binding: null, status: "public" }
 };
 
@@ -18,7 +18,7 @@ export function resolveProvider(action, env) {
   const capability = CORE_CAPABILITIES[action];
   if (!capability) return { supported: false, configured: false, reason: "unknown-capability" };
 
-  if (capability.kind === "internal") {
+  if (capability.kind === "client") {\n    return { supported: true, configured: true, provider: capability.provider, model: capability.model, binding: null, reason: null };\n  }\n\n  if (capability.kind === "internal") {
     return { supported: true, configured: true, provider: capability.provider, model: capability.model, binding: null, reason: null };
   }
 
@@ -68,7 +68,7 @@ export function getCoreStatus(env) {
       model: route.model,
       binding: route.binding || capability.binding || null,
       configured: Boolean(route.configured),
-      readyForUse: Boolean(route.configured && (!isExternalAdapter || isInternal)),
+      readyForUse: Boolean(route.configured && (!isExternalAdapter || isInternal || isClient)),
       verificationRequired: Boolean(route.configured && isExternalAdapter),
       fallback: route.fallback || null,
       status
