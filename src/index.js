@@ -4,6 +4,7 @@ import { discoverOpenSource } from "./core/discovery.js";
 import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
+import { createAnimationPlan } from "./animation/engine.js";
 
 export default {
   async fetch(request, env) {
@@ -168,6 +169,23 @@ export default {
               ? "مغز درخواست را به موتور ویدئو هدایت می‌کند؛ اجرای آن به کلید معتبر ارائه‌دهنده نیاز دارد."
               : "درخواست به ابزار مناسب هدایت شد."
         });
+      }
+
+      // ARASH ANIMATION ENGINE: create a validated scene plan without pretending to render.
+      if (body.action === "animation-plan") {
+        try {
+          const project = createAnimationPlan({
+            prompt: body.prompt,
+            durationSeconds: body.durationSeconds,
+            aspectRatio: body.aspectRatio,
+            style: body.style,
+            motion: body.motion
+          });
+          return json({ success: true, project });
+        } catch (error) {
+          const status = error instanceof RangeError ? 400 : 400;
+          return json({ success: false, error: String(error?.message || "درخواست انیمیشن معتبر نیست.") }, status);
+        }
       }
 
       // ARASH MUSIC BRAIN: تولید طرح خلاقانه و متن اولیه با موتور متنی؛ فایل صوتی هنوز به مدل موسیقی نیاز دارد.
