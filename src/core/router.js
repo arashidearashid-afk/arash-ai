@@ -18,7 +18,11 @@ export function resolveProvider(action, env) {
   const capability = CORE_CAPABILITIES[action];
   if (!capability) return { supported: false, configured: false, reason: "unknown-capability" };
 
-  if (capability.kind === "client") {\n    return { supported: true, configured: true, provider: capability.provider, model: capability.model, binding: null, reason: null };\n  }\n\n  if (capability.kind === "internal") {
+  if (capability.kind === "client") {
+    return { supported: true, configured: true, provider: capability.provider, model: capability.model, binding: null, reason: null };
+  }
+
+  if (capability.kind === "internal") {
     return { supported: true, configured: true, provider: capability.provider, model: capability.model, binding: null, reason: null };
   }
 
@@ -68,7 +72,7 @@ export function getCoreStatus(env) {
       model: route.model,
       binding: route.binding || capability.binding || null,
       configured: Boolean(route.configured),
-      readyForUse: Boolean(route.configured && (!isExternalAdapter || isInternal || isClient)),
+      readyForUse: Boolean(route.configured && (!isExternalAdapter || isInternal || capability.kind === "client")),
       verificationRequired: Boolean(route.configured && isExternalAdapter),
       fallback: route.fallback || null,
       status
