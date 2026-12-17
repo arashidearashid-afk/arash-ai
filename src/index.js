@@ -179,7 +179,8 @@ export default {
             durationSeconds: body.durationSeconds,
             aspectRatio: body.aspectRatio,
             style: body.style,
-            motion: body.motion
+            motion: body.motion,
+            quality: body.quality
           });
           return json({ success: true, project });
         } catch (error) {
