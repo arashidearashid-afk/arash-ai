@@ -1,5 +1,6 @@
 // ARASH CORE: central capability and provider registry.
 const TEXT_MODEL = "openai/gpt-oss-20b";
+const CLOUDFLARE_TEXT_MODEL = "@cf/zai-org/glm-4.7-flash";
 
 export const CORE_CAPABILITIES = {
   brain: { label: "مغز و مسیریابی هوشمند", kind: "internal", provider: "arash-brain-router", model: "rule-based-intent-v1", status: "connected" },
@@ -26,7 +27,7 @@ export function resolveProvider(action, env) {
     const configured = provider === "groq" ? true : Boolean(env?.AI);
     return {
       supported: true, configured, provider,
-      model: provider === "groq" ? TEXT_MODEL : "@cf/meta/llama-3.1-8b-instruct-fast",
+      model: provider === "groq" ? TEXT_MODEL : CLOUDFLARE_TEXT_MODEL,
       fallback: provider === "groq" && env?.AI ? "cloudflare-ai" : null,
       reason: configured ? null : "provider-not-configured"
     };
@@ -104,7 +105,7 @@ export async function runTextProvider(action, messages, env) {
   }
 
   if (!env?.AI) throw new Error("No fallback text provider is configured");
-  const model = "@cf/meta/llama-3.1-8b-instruct-fast";
+  const model = CLOUDFLARE_TEXT_MODEL;
   const result = await env.AI.run(model, { messages });
   return { provider: "cloudflare-ai", model, text: result?.response || "" };
 }
