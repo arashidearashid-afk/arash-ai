@@ -25,5 +25,6 @@ test("ARASH animation plan rejects empty prompts and unsupported settings", () =
   assert.throws(() => createAnimationPlan({ prompt: "test", durationSeconds: 90 }), /مدت انیمیشن/);
   assert.throws(() => createAnimationPlan({ prompt: "test", aspectRatio: "5:4" }), /نسبت تصویر/);
   assert.throws(() => createAnimationPlan({ prompt: "test", motion: "fly" }), /نوع حرکت/);
-  assert.throws(() => createAnimationPlan({ prompt: "test", quality: "8k" }), /کیفیت انتخاب‌شده/);
+  assert.throws(() => createAnimationPlan({ prompt: "test", quality: "8k" }), /کیفیت انتخاب‌شده/);\n  assert.throws(() => createAnimationPlan({ prompt: "test", quality: "7k" }), /کیفیت انتخاب‌شده/);
 });
+\n\ntest("ARASH animation plan calculates landscape, portrait and square output sizes", () => {\n  const base = { prompt: "A character walks", durationSeconds: 30, quality: "fhd" };\n  const landscape = createAnimationPlan({ ...base, aspectRatio: "16:9" });\n  const portrait = createAnimationPlan({ ...base, aspectRatio: "9:16" });\n  const square = createAnimationPlan({ ...base, aspectRatio: "1:1" });\n  assert.deepEqual([landscape.output.width, landscape.output.height], [1920, 1080]);\n  assert.deepEqual([portrait.output.width, portrait.output.height], [1080, 1920]);\n  assert.deepEqual([square.output.width, square.output.height], [1080, 1080]);\n  assert.equal(landscape.output.totalFrames, 720);\n  assert.equal(landscape.input.durationSeconds, 30);\n});\n
