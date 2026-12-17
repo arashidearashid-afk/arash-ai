@@ -1,0 +1,75 @@
+name: ARASH Blender asset build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/blender-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arash-blender-build
+  cancel-in-progress: false
+
+jobs:
+  build-character:
+    name: Build ARASH character with Blender
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1
+
+      - name: Download Blender 4.2 LTS
+        run: |
+          curl -L --fail --retry 3 \
+            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+
+      - name: Verify Blender
+        run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+
+      - name: Create base character and rig
+        working-directory: tools/blender
+        run: blender --background --factory-startup --python create_character.py
+
+      - name: Add hand and foot IK
+        working-directory: tools/blender
+        run: blender --background ARASH_CHARACTER_RIG.blend --python setup_ik_controls.py
+
+      - name: Create motion library
+        working-directory: tools/blender
+        run: blender --background ARASH_CHARACTER_RIG.blend --python create_motion_library.py
+
+      - name: Export GLB
+        working-directory: tools/blender
+        run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
+
+      - name: Verify generated assets
+        working-directory: tools/blender
+        run: |
+          test -s ARASH_CHARACTER_RIG.blend
+          test -s ARASH_CHARACTER.glb
+          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb
+
+      - name: Upload ARASH 3D assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-animation-3d-assets
+          path: |
+            tools/blender/ARASH_CHARACTER_RIG.blend
+            tools/blender/ARASH_CHARACTER.glb
+          if-no-files-found: error
+          retention-days: 14
