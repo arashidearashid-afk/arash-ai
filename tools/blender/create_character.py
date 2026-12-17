@@ -6,6 +6,7 @@
 
 import bpy
 import math
+import os
 from mathutils import Vector
 
 # Clean scene
@@ -165,5 +166,5 @@ fill.data.size = 3
 bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True)
 bpy.context.view_layer.objects.active = rig
-bpy.ops.wm.save_as_mainfile(filepath="//ARASH_CHARACTER_RIG.blend")
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
 print("ARASH starter character, bone rig and idle action created.")
