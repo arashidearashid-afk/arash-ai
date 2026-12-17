@@ -24,10 +24,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender runtime libraries
+      - name: Install Blender runtime libraries and ffprobe
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl xz-utils libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1
+          sudo apt-get install -y curl xz-utils ffmpeg libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1
 
       - name: Download Blender 4.2
         run: |
@@ -44,11 +44,16 @@ jobs:
           test -s arash-idle-preview.mp4
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 arash-idle-preview.mp4
 
+      - name: Prepare video for Pages
+        run: |
+          mkdir -p assets/animation/previews
+          cp tools/blender/arash-idle-preview.mp4 assets/animation/previews/arash-idle-preview.mp4
+
       - name: Upload rendered MP4
         uses: actions/upload-artifact@v4
         with:
           name: arash-animation-mp4-preview
-          path: tools/blender/arash-idle-preview.mp4
+          path: assets/animation/previews/arash-idle-preview.mp4
           if-no-files-found: error
           retention-days: 14
 
@@ -61,8 +66,3 @@ jobs:
           commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Copy MP4 into Pages directory
-        run: |
-          mkdir -p assets/animation/previews
-          cp tools/blender/arash-idle-preview.mp4 assets/animation/previews/arash-idle-preview.mp4
