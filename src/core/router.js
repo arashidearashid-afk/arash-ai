@@ -5,6 +5,8 @@ const CLOUDFLARE_TEXT_MODEL = "@cf/zai-org/glm-4.7-flash";
 export const CORE_CAPABILITIES = {
   brain: { label: "مغز و مسیریابی هوشمند", kind: "internal", provider: "arash-brain-router", model: "rule-based-intent-v1", status: "connected" },
   chat: { label: "گفتگو", kind: "text" },
+  doctor: { label: "راهنمای اطلاعات پزشکی", kind: "text" },
+  nurse: { label: "راهنمای پرستاری و کمک‌های اولیه", kind: "text" },
   translate: { label: "ترجمه", kind: "text" },
   image: { label: "ساخت تصویر", provider: "cloudflare-ai", model: "@cf/black-forest-labs/flux-1-schnell", binding: "AI", status: "connected" },
   video: { label: "ساخت ویدئو", provider: "agnes-ai", model: "agnes-video-2.5-flash", binding: "AGNES_API_KEY", status: "external" },
