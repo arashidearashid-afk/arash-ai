@@ -42,7 +42,9 @@ test("free local configuration does not pretend external media adapters are conn
   assert.equal(byName.brain.status, "ready");
   assert.equal(byName.chat.configured, true);
   assert.equal(byName.translate.configured, true);
-  assert.equal(byName.video.configured, false);
+  assert.equal(byName.video.configured, true);
+  assert.equal(byName.video.readyForUse, true);
+  assert.equal(byName.video.provider, "arash-local-browser-video-renderer");
   assert.equal(byName.music.configured, true);
   assert.equal(byName.music.readyForUse, true);
   assert.equal(byName.music.provider, "arash-local-browser-synth");
@@ -191,4 +193,10 @@ test("ARASH medical request bounds duration and preserves age context", () => {
   assert.match(result.userPrompt, /Age: 28/);
   assert.match(result.userPrompt, /Duration: از دیروز/);
   assert.ok(result.systemPrompt.includes("Never claim"));
+});
+
+test("ARASH local video engine validates prompt and duration before browser rendering", async () => {
+  const { renderPromptVideo } = await import("../src/video/local-renderer.js");
+  await assert.rejects(() => renderPromptVideo({ prompt: "" }), /توضیح/);
+  await assert.rejects(() => renderPromptVideo({ prompt: "x".repeat(241) }), /۲۴۰/);
 });
