@@ -337,6 +337,12 @@ export default {
         if (!["5", "8", "10", "12", "15"].includes(duration)) return json({ success: false, error: "مدت انتخاب‌شده معتبر نیست." }, 400);
         if (!["16:9", "9:16", "1:1"].includes(aspectRatio)) return json({ success: false, error: "نسبت تصویر معتبر نیست." }, 400);
         if (!["cinematic", "anime", "realistic", "fantasy"].includes(style)) return json({ success: false, error: "سبک انتخاب‌شده معتبر نیست." }, 400);
+        const quota = await consumeDailyLimit(env, request, "video-free-submit", 2);
+        if (!quota.allowed) {
+          return json({ success: false, error: quota.reason === "limit"
+            ? "سهمیه رندر رایگان امروز برای این اتصال تمام شده است."
+            : "برای کنترل مصرف، اتصال دیتابیس سهمیه باید فعال باشد." }, quota.reason === "limit" ? 429 : 503);
+        }
         const requestId = crypto.randomUUID();
         const dispatch = await fetch("https://api.github.com/repos/arashidearashid-afk/arash-ai/actions/workflows/arash-prompt-video.yml/dispatches", {
           method: "POST",
