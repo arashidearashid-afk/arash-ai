@@ -2738,30 +2738,29 @@ async function runWorkspaceTool(key){
    action='image';
    promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
   } else if(key==='video'){
-   const created=await requestARASH('video-free-submit',prompt,'',{
-    duration:document.getElementById('videoDuration')?.value||'8',
-    aspectRatio:document.getElementById('videoAspect')?.value||'16:9',
-    style:'cinematic'
+   if(output)output.textContent='در حال آماده‌سازی موتور ویدئوی محلی آرش...';
+   const {renderPromptVideo}=await import('./src/video/local-renderer.js');
+   const duration=Number(document.getElementById('videoDuration')?.value||'8');
+   const aspectRatio=document.getElementById('videoAspect')?.value||'16:9';
+   const rendered=await renderPromptVideo({
+    prompt,duration,aspectRatio,style:'cinematic',
+    onProgress:value=>{if(output)output.textContent='در حال ساخت ویدئو روی دستگاه شما: '+value+'٪';}
    });
-   if(!created.requestId)throw new Error('شناسه درخواست رندر دریافت نشد.');
-   if(output)output.textContent='درخواست به صف رندر رایگان Blender فرستاده شد...';
-   let finished=null;
-   for(let attempt=0;attempt<120;attempt++){
-    await new Promise(resolve=>setTimeout(resolve,5000));
-    const status=await requestARASH('video-free-status','', '',{requestId:created.requestId});
-    if(output)output.textContent=status.status==='queued'?'در صف رندر رایگان...':status.status==='running'?'در حال ساخت فیلم با Blender...':'در حال آماده‌سازی فایل MP4...';
-    if(status.status==='completed'&&status.videoUrl){finished=status;break}
-    if(status.status==='failed')throw new Error((status.error||'رندر ناموفق بود.')+(status.runUrl?' گزارش: '+status.runUrl:''));
+   const videoUrl=URL.createObjectURL(rendered.blob);
+   if(window.arashLocalVideoUrl)URL.revokeObjectURL(window.arashLocalVideoUrl);
+   window.arashLocalVideoUrl=videoUrl;
+   if(output){
+    output.textContent='';
+    const title=document.createElement('p');title.textContent='ویدئو ساخته شد · '+rendered.engine+' · '+rendered.duration+' ثانیه';
+    const note=document.createElement('p');note.textContent=rendered.details;
+    const video=document.createElement('video');video.src=videoUrl;video.controls=true;video.playsInline=true;video.preload='metadata';
+    video.style.cssText='display:block;width:min(720px,90vw);max-height:42vh;margin:12px auto;border-radius:14px;background:#000';
+    const link=document.createElement('a');link.href=videoUrl;link.download='arash-ai-video.webm';link.textContent='دانلود ویدئوی WebM';
+    link.style.cssText='display:inline-block;color:#9feaff;margin:10px auto;text-decoration:underline';
+    output.append(title,note,video,link);
    }
-   if(!finished)throw new Error('رندر هنوز تمام نشده است. بعداً دوباره وضعیت را بررسی کن.');
-   output.textContent='';
-   const video=document.createElement('video');video.src=finished.videoUrl;video.controls=true;video.playsInline=true;
-   video.style.cssText='display:block;width:min(720px,90vw);max-height:42vh;margin:12px auto;border-radius:14px;background:#000';
-   output.appendChild(video);
    const studioVideo=document.getElementById('studioPreviewVideo');
-   if(studioVideo){studioVideo.src=finished.videoUrl;studioVideo.hidden=false;studioVideo.controls=true;studioVideo.load();}
-   const link=document.createElement('a');link.href=finished.videoUrl;link.download='arash-ai-video.mp4';link.target='_blank';link.rel='noopener';link.textContent='پخش یا ذخیره فایل MP4';
-   link.style.cssText='display:block;color:#9feaff;margin:10px auto;text-decoration:underline';output.appendChild(link);
+   if(studioVideo){studioVideo.src=videoUrl;studioVideo.hidden=false;studioVideo.controls=true;studioVideo.load();}
    return;
   } else if(key==='music'){
    if(output)output.textContent='در حال ساخت موسیقی محلی و آماده‌سازی متن ترانه...';
