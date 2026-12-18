@@ -1,4 +1,5 @@
 name: ARASH Free Prompt Video Renderer
+run-name: ARASH_FREE_VIDEO_${{ inputs.request_id || github.run_id }}
 
 on:
   push:
@@ -24,6 +25,10 @@ on:
         default: "16:9"
         type: choice
         options: ["16:9", "9:16", "1:1"]
+      request_id:
+        description: "Unique request identifier"
+        required: false
+        type: string
       style:
         description: "Visual preset"
         required: true
@@ -32,7 +37,7 @@ on:
         options: ["cinematic", "anime", "realistic", "fantasy"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   render:
@@ -59,10 +64,14 @@ jobs:
           test -s arash-prompt-video.mp4
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 arash-prompt-video.mp4
 
-      - name: Upload MP4
-        uses: actions/upload-artifact@v4
-        with:
-          name: arash-free-prompt-video
-          path: arash-prompt-video.mp4
-          if-no-files-found: error
-          retention-days: 7
+      - name: Publish MP4 for in-site playback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p generated-videos
+          cp arash-prompt-video.mp4 "generated-videos/${GITHUB_RUN_ID}.mp4"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "generated-videos/${GITHUB_RUN_ID}.mp4"
+          git commit -m "Publish generated ARASH video ${GITHUB_RUN_ID}"
+          git push origin HEAD:main
