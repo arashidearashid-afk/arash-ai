@@ -100,11 +100,11 @@ export function phonemeUnits(text, language = "auto") {
           if(current.length>1 && !isLatinVowel(last)) {
             const onset=current.slice(-1); current=current.slice(0,-1);
             const vowelToken=current.split("").find(isLatinVowel) || "a";
-            units.push({text:current,formants:vowelMap[vowelToken]||vowelMap.a,voiced:true,syllable:true});
+            units.push({text:current,formants:vowelMap[baseLetter(vowelToken)]||vowelMap.a,voiced:true,syllable:true});
             current=onset;
           } else {
             const vowelToken=current.split("").find(isLatinVowel) || "a";
-            units.push({text:current,formants:vowelMap[vowelToken]||vowelMap.a,voiced:true,syllable:true});
+            units.push({text:current,formants:vowelMap[baseLetter(vowelToken)]||vowelMap.a,voiced:true,syllable:true});
             current="";
           }
           hasVowel=false;
@@ -114,7 +114,7 @@ export function phonemeUnits(text, language = "auto") {
       }
       if(current) {
         const vowelToken=current.split("").find(isLatinVowel) || "a";
-        units.push({text:current,formants:vowelMap[vowelToken]||[480,1450,2550],voiced:hasVowel,syllable:true});
+        units.push({text:current,formants:vowelMap[baseLetter(vowelToken)]||[480,1450,2550],voiced:hasVowel,syllable:true});
       }
       if(!lower) return;
       return;
@@ -309,5 +309,5 @@ export async function generateMusicWav({prompt="",style="cinematic",mood="auto",
     });
   }
   const rendered=await ctx.startRendering();
-  return {blob:wavBlob(rendered),duration:seconds,format:"WAV",engine:syllables.length&&vocal!=="instrumental"?"ARASH LOCAL SYNTH + MULTILINGUAL PHONEME FORMANTS v3":"ARASH LOCAL SYNTH v1",details:syllables.length&&vocal!=="instrumental"?"موسیقی با سنتز محلی و رنگ‌آمیزی تقریبی واج‌ها و واکه‌ها تولید شده؛ این موتور عصبی نیست و تلفظ هنوز طبیعی یا تضمین‌شده نیست.":"موسیقی بی‌کلام ساخته‌شده با سنتز محلی مرورگر"};
+  return {blob:wavBlob(rendered),duration:seconds,format:"WAV",engine:syllables.length&&vocal!=="instrumental"?"ARASH LOCAL SYNTH + PHRASE-TIMED MULTILINGUAL VOCALS v4":"ARASH LOCAL SYNTH v1",details:syllables.length&&vocal!=="instrumental"?"موسیقی با زمان‌بندی تقریبی هجاها، مکث‌های نشانه‌گذاری، فرمَنت‌های چندزبانه، لرزش ملایم زیر و بمی و افکت فضایی محلی تولید شده؛ این موتور عصبی نیست و تلفظ طبیعی یا دقیق تضمین نمی‌شود.":"موسیقی بی‌کلام ساخته‌شده با سنتز محلی مرورگر"};
 }
