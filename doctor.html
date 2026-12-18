@@ -3,11 +3,11 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="راهنمای اطلاعات عمومی پزشکی در ARASH AI"><title>دکتر هوشمند آرش | ARASH AI</title><style>
 :root{color-scheme:dark;--medical-accent:#6bdcff;font-family:Tahoma,Arial,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#20275b 0,#090d25 48%,#050716 100%);color:#f5f7ff;display:flex;justify-content:center;padding:22px}
-main{width:min(760px,100%);margin:auto}
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+html,body{width:100%;height:100%;min-height:0;overflow:hidden}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#20275b 0,#090d25 48%,#050716 100%);color:#f5f7ff;display:flex;justify-content:center;align-items:center;padding:10px;overscroll-behavior:none}
+main{width:min(760px,100%);height:100%;max-height:100%;margin:auto;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+nav{display:flex;flex:0 0 auto;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 a{color:var(--medical-accent);text-decoration:none}
-.panel{border:1px solid color-mix(in srgb,var(--medical-accent) 60%,transparent);border-radius:24px;padding:clamp(18px,4vw,32px);background:linear-gradient(145deg,rgba(17,25,61,.96),rgba(22,12,52,.96));box-shadow:0 0 34px color-mix(in srgb,var(--medical-accent) 16%,transparent)}
+.panel{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid color-mix(in srgb,var(--medical-accent) 60%,transparent);border-radius:24px;padding:clamp(18px,4vw,32px);background:linear-gradient(145deg,rgba(17,25,61,.96),rgba(22,12,52,.96));box-shadow:0 0 34px color-mix(in srgb,var(--medical-accent) 16%,transparent)}
 header{text-align:center}
 .mark{width:76px;height:76px;margin:0 auto 12px;border:1px solid var(--medical-accent);border-radius:50%;display:grid;place-items:center;font-size:34px;color:var(--medical-accent);box-shadow:0 0 22px color-mix(in srgb,var(--medical-accent) 30%,transparent)}
 h1{font-size:clamp(24px,5vw,36px);margin:8px 0;color:var(--medical-accent)}
@@ -15,7 +15,7 @@ h1{font-size:clamp(24px,5vw,36px);margin:8px 0;color:var(--medical-accent)}
 .notice{padding:12px 14px;border:1px solid #d5a45b;border-radius:13px;background:#392a1b;color:#ffe1ad;font-size:13px;line-height:1.9;margin:18px 0}
 label{display:block;color:#dce7ff;font-size:14px;margin:12px 0 6px}
 input,textarea{width:100%;border:1px solid #6579ae;border-radius:12px;padding:12px;background:#080e29;color:#fff;font:inherit;font-size:15px}
-textarea{min-height:150px;resize:vertical;line-height:1.8}
+textarea{min-height:90px;max-height:18vh;resize:vertical;line-height:1.8}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 button{border:1px solid var(--medical-accent);border-radius:12px;padding:12px 18px;background:linear-gradient(120deg,#164d77,#4b2879);color:white;font:inherit;cursor:pointer}
@@ -23,15 +23,15 @@ button:disabled{opacity:.55;cursor:wait}
 #medicalSubmit{flex:1}
 #medicalStatus{margin-top:16px;color:var(--medical-accent);font-size:13px;line-height:1.8}
 #medicalResult{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;margin-top:12px;padding:14px;border-radius:13px;background:rgba(3,8,27,.75);min-height:56px}
-footer{text-align:center;color:#aab7d7;font-size:12px;margin:16px}
-@media(max-width:520px){body{padding:12px}.row{grid-template-columns:1fr}.panel{border-radius:18px}}
+footer{flex:0 0 auto;text-align:center;color:#aab7d7;font-size:12px;margin:6px 0 0}
+@media(max-width:520px){body{padding:6px}.row{grid-template-columns:1fr;gap:4px}.panel{border-radius:18px;padding:12px}.notice{margin:8px 0;padding:8px 10px}.mark{width:54px;height:54px;font-size:26px;margin-bottom:6px}h1{font-size:24px}.subtitle{margin-bottom:8px}label{margin:7px 0 4px}input,textarea{padding:9px;font-size:14px}textarea{min-height:72px;max-height:14vh}.actions{margin-top:8px}footer{font-size:10px}}
 </style></head>
 <body data-medical-role="doctor">
 <main>
 <nav style="justify-content:flex-start"><a href="./index.html">← بازگشت به صفحهٔ اصلی</a></nav>
 <section class="panel">
 <header><div class="mark" aria-hidden="true">✚</div><h1 id="medicalTitle">دکتر هوشمند آرش</h1><p class="subtitle" id="medicalSubtitle">راهنمای اطلاعات عمومی پزشکی</p></header>
-<img src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="دکتر هوشمند آرش" style="display:block;width:min(640px,100%);height:auto;max-height:none;object-fit:contain;margin:0 auto 18px;border-radius:14px">
+<img src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="دکتر هوشمند آرش" style="display:block;width:100%;height:clamp(130px,24vh,220px);max-height:24vh;object-fit:contain;margin:0 auto 10px;border-radius:14px">
 <p id="medicalGreeting" style="text-align:center;line-height:1.9">سؤالت دربارهٔ علائم، سلامت یا اطلاعات پزشکی را بنویس.</p>
 <div class="notice">این ابزار فقط برای آموزش و راهنمایی عمومی است؛ تشخیص قطعی، تجویز یا تعیین دوز دارو انجام نمی‌دهد. در وضعیت خطرناک یا علائم شدید، فوراً با اورژانس محلی تماس بگیر.</div>
 <form id="medicalForm">
