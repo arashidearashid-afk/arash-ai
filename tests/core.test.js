@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { classifyIntent } from "../src/core/brain.js";
 import { CORE_CAPABILITIES, getCoreStatus, resolveProvider } from "../src/core/router.js";
 import { getMusicLibrary } from "../src/core/music-library.js";
+import { detectMedicalEmergency, prepareMedicalRequest, createMedicalEmergencyReply } from "../src/medical/engine.js";
 
 test("ARASH BRAIN routes image, video, music, translation and medical requests", () => {
   const cases = [
@@ -128,4 +129,24 @@ test("ARASH local music video engine exposes browser recording capability", asyn
     () => createMusicVideo(new Blob(["audio"]), "test"),
     /ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود/
   );
+});
+
+
+test("ARASH medical engine detects emergency red flags and provides immediate escalation", () => {
+ const result=prepareMedicalRequest({role:"doctor",prompt:"درد شدید قفسه سینه دارم و نفس کم می‌آورم"});
+ assert.equal(result.emergency.emergency,true);
+ assert.ok(result.emergency.redFlags.some(item=>item.id==="cardiac"));
+ assert.match(createMedicalEmergencyReply(result.emergency.redFlags),/اورژانس/);
+});
+test("ARASH medical engine does not escalate explicitly denied symptoms",()=>{
+ assert.equal(detectMedicalEmergency("درد قفسه سینه ندارم و تنگی نفس ندارم").emergency,false);
+});
+test("ARASH medical engine validates age, role and input length",()=>{
+ assert.equal(prepareMedicalRequest({role:"nurse",prompt:"مراقبت از زخم",age:"42"}).role,"nurse");
+ assert.throws(()=>prepareMedicalRequest({prompt:"سؤال",age:"999"}),/سن/);
+ assert.throws(()=>prepareMedicalRequest({prompt:""}),/شرح سؤال/);
+});
+test("ARASH medical engine builds role-specific safety prompts",()=>{
+ assert.match(prepareMedicalRequest({role:"doctor",prompt:"سردرد دارم"}).systemPrompt,/diagnose/);
+ assert.match(prepareMedicalRequest({role:"nurse",prompt:"کمک اولیه"}).systemPrompt,/first-aid/);
 });
