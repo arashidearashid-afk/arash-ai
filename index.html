@@ -2763,9 +2763,26 @@ async function runWorkspaceTool(key){
    link.style.cssText='display:block;color:#9feaff;margin:10px auto;text-decoration:underline';output.appendChild(link);
    return;
   } else if(key==='music'){
-   action='music-plan';
-   const modeLabel=({text:'ساخت بر اساس توضیح متنی',melody:'ساخت بر اساس ایده ملودی',random:'ایده‌پردازی تصادفی'})[window.arashMusicMode||'text'];
-   promptToSend='حالت انتخاب‌شده: '+modeLabel+'؛ درخواست کاربر: '+prompt;
+   if(output)output.textContent='در حال ساخت موسیقی با موتور محلی؛ ممکن است چند لحظه طول بکشد...';
+   const {generateMusicWav}=await import('./src/music/engine.js');
+   const style=document.getElementById('musicStyle')?.value||'cinematic';
+   const mood=document.getElementById('musicMood')?.value||'auto';
+   const generated=await generateMusicWav({prompt,style,mood,duration:24});
+   if(window.arashMusicGeneratedUrl)URL.revokeObjectURL(window.arashMusicGeneratedUrl);
+   window.arashMusicGeneratedUrl=URL.createObjectURL(generated.blob);
+   const player=document.getElementById('musicAudioPlayer');
+   if(player){player.src=window.arashMusicGeneratedUrl;player.controls=true;player.load();}
+   const track=document.getElementById('musicTrackName');
+   if(track)track.textContent='قطعه جدید آرش · '+style+' · '+generated.duration+' ثانیه';
+   if(output){
+    output.textContent='';
+    const title=document.createElement('p');title.textContent='موسیقی ساخته شد · '+generated.engine+' · '+generated.duration+' ثانیه';
+    const note=document.createElement('p');note.textContent=generated.details+'؛ این نسخه بی‌کلام است و هنوز آواز انسانی/هوش مصنوعی تولید نمی‌کند.';
+    const audio=document.createElement('audio');audio.src=window.arashMusicGeneratedUrl;audio.controls=true;audio.preload='metadata';audio.style.cssText='display:block;width:min(560px,90vw);margin:12px auto';
+    const link=document.createElement('a');link.href=window.arashMusicGeneratedUrl;link.download='arash-ai-original-music.wav';link.textContent='دانلود موسیقی WAV';link.style.cssText='display:inline-block;color:#9feaff;margin:8px;text-decoration:underline';
+    output.append(title,note,audio,link);
+   }
+   return;
   } else if(key==='chat'){
    action=document.getElementById('chatMode')?.value||'chat';
   } else if(key==='doctor'){
