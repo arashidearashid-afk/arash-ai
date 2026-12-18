@@ -56,15 +56,15 @@ const VOWELS = {
 };
 export function phonemeUnits(text, language = "auto") {
   const clean = String(text || "")
-    .replace(/\\[[^\\]]*\\]/g, " ")
-    .replace(/\\([^)]*\\)/g, " ")
-    .replace(/\\r/g, "")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\r/g, "")
     .trim();
   if (!clean) return [];
   const units = [];
-  const cjk = /[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af]/u;
-  const persian = /[\\u0600-\\u06ff\\u0750-\\u077f]/u;
-  const indic = /[\\u0900-\\u0dff]/u;
+  const cjk = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u;
+  const persian = /[\u0600-\u06ff\u0750-\u077f]/u;
+  const indic = /[\u0900-\u0dff]/u;
   const vowelMap = {
     a: [800, 1200, 2500], e: [500, 1900, 2600], i: [300, 2200, 3000],
     o: [500, 900, 2400], u: [350, 800, 2200], y: [390, 1850, 2700],
@@ -126,9 +126,9 @@ export function phonemeUnits(text, language = "auto") {
     const groups=[];
     for(let i=0;i<graphemes.length;) {
       const first=graphemes[i];
-      if(/[\\u064b-\\u065f\\u0670]/u.test(first) && groups.length){groups[groups.length-1]+=first;i++;continue;}
+      if(/[\u064b-\u065f\u0670]/u.test(first) && groups.length){groups[groups.length-1]+=first;i++;continue;}
       let take=1;
-      if(persian.test(word) && i+1<graphemes.length && !/[\\u064b-\\u065f\\u0670]/u.test(graphemes[i+1])) take=2;
+      if(persian.test(word) && i+1<graphemes.length && !/[\u064b-\u065f\u0670]/u.test(graphemes[i+1])) take=2;
       if(indic.test(word) && i+1<graphemes.length) take=2;
       groups.push(graphemes.slice(i,i+take).join(""));i+=take;
     }
@@ -140,7 +140,7 @@ export function phonemeUnits(text, language = "auto") {
       units.push({text:token,formants,voiced,syllable:true});
     }
   };
-  const pieces = clean.match(/[\\p{L}\\p{M}]+|[.,!?;:،؛؟…]+/gu) || [];
+  const pieces = clean.match(/[\p{L}\p{M}]+|[.,!?;:،؛؟…]+/gu) || [];
   for(const piece of pieces) {
     if(/^[.,!?;:،؛؟…]+$/u.test(piece)) {
       const mark=piece.slice(-1);
