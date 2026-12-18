@@ -150,3 +150,45 @@ test("ARASH medical engine builds role-specific safety prompts",()=>{
  assert.match(prepareMedicalRequest({role:"doctor",prompt:"سردرد دارم"}).systemPrompt,/diagnose/);
  assert.match(prepareMedicalRequest({role:"nurse",prompt:"کمک اولیه"}).systemPrompt,/first-aid/);
 });
+
+
+test("ARASH medical red-flag matrix covers breathing, stroke, poisoning, pregnancy and severe abdominal pain", () => {
+  const cases = [
+    ["تنگی نفس دارم", "breathing"],
+    ["ناگهان یک طرف صورتم افتاده", "stroke"],
+    ["I may have overdosed on pills", "poisoning"],
+    ["I am pregnant and bleeding", "pregnancy"],
+    ["sudden severe abdominal pain", "abdominal"],
+    ["Schlaganfall symptoms with sudden numbness", "stroke"],
+    ["Atemnot", "breathing"]
+  ];
+  for (const [prompt, expected] of cases) {
+    const result = detectMedicalEmergency(prompt);
+    assert.equal(result.emergency, true, prompt);
+    assert.ok(result.redFlags.some(flag => flag.id === expected), prompt);
+  }
+});
+
+test("ARASH medical red-flag matrix respects common Persian and English negation", () => {
+  const cases = [
+    "درد قفسه سینه ندارم",
+    "تنگی نفس ندارم",
+    "I do not have chest pain",
+    "No shortness of breath"
+  ];
+  for (const prompt of cases) {
+    assert.equal(detectMedicalEmergency(prompt).emergency, false, prompt);
+  }
+});
+
+test("ARASH medical request bounds duration and preserves age context", () => {
+  const result = prepareMedicalRequest({
+    role: "doctor",
+    prompt: "برای سردرد چه اطلاعاتی لازم است؟",
+    age: "28",
+    duration: "از دیروز"
+  });
+  assert.match(result.userPrompt, /Age: 28/);
+  assert.match(result.userPrompt, /Duration: از دیروز/);
+  assert.ok(result.systemPrompt.includes("Never claim"));
+});
