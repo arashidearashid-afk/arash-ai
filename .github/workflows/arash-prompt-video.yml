@@ -1,0 +1,63 @@
+name: ARASH Free Prompt Video Renderer
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Video text / story prompt (up to 240 characters)"
+        required: true
+        type: string
+      duration:
+        description: "Duration in seconds (5–15)"
+        required: true
+        default: "8"
+        type: choice
+        options: ["5", "8", "10", "12", "15"]
+      aspect_ratio:
+        description: "Video aspect ratio"
+        required: true
+        default: "16:9"
+        type: choice
+        options: ["16:9", "9:16", "1:1"]
+      style:
+        description: "Visual preset"
+        required: true
+        default: "cinematic"
+        type: choice
+        options: ["cinematic", "anime", "realistic", "fantasy"]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render prompt-based MP4 with free Blender CPU
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+
+      - name: Render MP4
+        env:
+          ARASH_PROMPT: ${{ inputs.prompt }}
+          ARASH_DURATION: ${{ inputs.duration }}
+          ARASH_RATIO: ${{ inputs.aspect_ratio }}
+          ARASH_STYLE: ${{ inputs.style }}
+        run: |
+          blender --background --python tools/blender/render_prompt_video.py
+          test -s arash-prompt-video.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 arash-prompt-video.mp4
+
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-free-prompt-video
+          path: arash-prompt-video.mp4
+          if-no-files-found: error
+          retention-days: 7
