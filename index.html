@@ -2275,7 +2275,7 @@ function openWorkspace(key) {
     viewer.addEventListener('error',()=>{viewerStatus.textContent='فایل سه‌بعدی بارگذاری نشد؛ اتصال اینترنت و وجود فایل GLB را بررسی کن.';});
     motionSelect.addEventListener('change',()=>{viewer.animationName=motionSelect.value;viewer.pause();viewer.currentTime=0;viewer.play();});
     motionPlay.addEventListener('click',()=>{if(viewer.paused){viewer.play();motionPlay.textContent='توقف حرکت';}else{viewer.pause();motionPlay.textContent='پخش حرکت';}});
-    cameraReset.addEventListener('click',()=>{viewer.cameraOrbit='0deg 75deg 2.5m';viewer.fieldOfView='30deg';});
+    if(cameraReset) cameraReset.addEventListener('click',()=>{viewer.cameraOrbit='0deg 75deg 2.5m';viewer.fieldOfView='30deg';});
     if(!customElements.get('model-viewer'))viewerStatus.textContent='در حال آماده‌سازی نمایشگر سه‌بعدی...';
 
     // اندازه واقعی تصویر را بخوان تا صفحه لاستیکی در هر دو جهت دقیقاً روی طرح بنشیند.
