@@ -325,6 +325,53 @@ export default {
         return json({ success: true, project });
       }
 
+      // ARASH FREE BLENDER VIDEO: dispatch a prompt-based render through GitHub Actions.
+      if (body.action === "video-free-submit") {
+        const token = env.GITHUB_TOKEN;
+        if (!token) return json({ success: false, error: "اتصال امن GitHub هنوز کامل نشده است؛ مدیر باید Secret با نام GITHUB_TOKEN را در Cloudflare تنظیم کند." }, 503);
+        const prompt = String(body.prompt || "").trim();
+        const duration = String(body.duration || "8");
+        const aspectRatio = String(body.aspectRatio || "16:9");
+        const style = String(body.style || "cinematic");
+        if (!prompt || prompt.length > 240) return json({ success: false, error: "توضیح فیلم باید بین ۱ تا ۲۴۰ نویسه باشد." }, 400);
+        if (!["5", "8", "10", "12", "15"].includes(duration)) return json({ success: false, error: "مدت انتخاب‌شده معتبر نیست." }, 400);
+        if (!["16:9", "9:16", "1:1"].includes(aspectRatio)) return json({ success: false, error: "نسبت تصویر معتبر نیست." }, 400);
+        if (!["cinematic", "anime", "realistic", "fantasy"].includes(style)) return json({ success: false, error: "سبک انتخاب‌شده معتبر نیست." }, 400);
+        const requestId = crypto.randomUUID();
+        const dispatch = await fetch("https://api.github.com/repos/arashidearashid-afk/arash-ai/actions/workflows/arash-prompt-video.yml/dispatches", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "ARASH-AI" },
+          body: JSON.stringify({ ref: "main", inputs: { prompt, duration, aspect_ratio: aspectRatio, style, request_id: requestId } })
+        });
+        if (!dispatch.ok) {
+          const detail = await dispatch.text().catch(() => "");
+          console.error("GitHub video dispatch failed:", dispatch.status, detail.slice(0, 300));
+          return json({ success: false, error: dispatch.status === 401 || dispatch.status === 403
+            ? "توکن GitHub مجوز Actions: write ندارد یا معتبر نیست."
+            : "شروع رندر در GitHub ناموفق بود؛ تنظیمات توکن و Workflow را بررسی کن." }, 502);
+        }
+        return json({ success: true, requestId, engine: "ARASH FREE BLENDER", status: "queued", note: "درخواست به صف رندر رایگان فرستاده شد." });
+      }
+
+      if (body.action === "video-free-status") {
+        const token = env.GITHUB_TOKEN;
+        if (!token) return json({ success: false, error: "Secret اتصال GitHub تنظیم نشده است." }, 503);
+        const requestId = String(body.requestId || "");
+        if (!/^[0-9a-f-]{36}$/i.test(requestId)) return json({ success: false, error: "شناسه درخواست معتبر نیست." }, 400);
+        const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "ARASH-AI" };
+        const runsResponse = await fetch("https://api.github.com/repos/arashidearashid-afk/arash-ai/actions/workflows/arash-prompt-video.yml/runs?event=workflow_dispatch&branch=main&per_page=20", { headers });
+        if (!runsResponse.ok) return json({ success: false, error: "وضعیت صف رندر از GitHub خوانده نشد." }, 502);
+        const runsData = await runsResponse.json();
+        const run = (runsData.workflow_runs || []).find(item => String(item.display_title || "").includes(requestId) || String(item.name || "").includes(requestId));
+        if (!run) return json({ success: true, status: "queued", progress: 5, requestId });
+        const status = run.status === "completed" ? (run.conclusion === "success" ? "completed" : "failed") : "running";
+        const videoUrl = status === "completed"
+          ? "https://raw.githubusercontent.com/arashidearashid-afk/arash-ai/main/generated-videos/" + run.id + ".mp4"
+          : null;
+        return json({ success: true, status, progress: status === "completed" ? 100 : run.status === "in_progress" ? 55 : 15,
+          runId: run.id, runUrl: run.html_url, videoUrl, error: status === "failed" ? "رندر ناموفق بود؛ گزارش اجرای GitHub را بررسی کن." : null });
+      }
+
       // ARASH CORE — اتصال آزمایشی به Agnes AI Video 2.5 Flash
       // کلید فقط از Cloudflare Worker Secret خوانده می‌شود و هرگز به مرورگر فرستاده نمی‌شود.
       if (body.action === "video-generate") {
