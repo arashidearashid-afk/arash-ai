@@ -75,7 +75,8 @@ export function phonemeUnits(text, language = "auto") {
     "ु": [400, 900, 2250], "ू": [350, 800, 2200], "ે": [500, 1850, 2600],
     "ી": [330, 2150, 2900], "ો": [500, 950, 2400], "ા": [800, 1250, 2500]
   };
-  const isLatinVowel = ch => /[aeiouy]/i.test(ch);
+  const baseLetter = ch => String(ch || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const isLatinVowel = ch => /[aeiouy]/i.test(baseLetter(ch));
   const pushWord = word => {
     if (cjk.test(word)) {
       for (const ch of Array.from(word)) units.push({ text: ch, formants: [520, 1450, 2450], voiced: true, syllable: true });
@@ -121,7 +122,10 @@ export function phonemeUnits(text, language = "auto") {
     // Script-aware grapheme grouping: keep combining marks attached and form short pronounceable units.
     let graphemes;
     if (typeof Intl !== "undefined" && Intl.Segmenter) {
-      graphemes = Array.from(new Intl.Segmenter(language === "auto" ? undefined : language, {granularity:"grapheme"}).segment(word), x=>x.segment);
+      try {
+        const locale = /^[a-z]{2,3}(-[A-Z]{2})?$/i.test(language) ? language : undefined;
+        graphemes = Array.from(new Intl.Segmenter(locale, {granularity:"grapheme"}).segment(word), x=>x.segment);
+      } catch { graphemes = chars; }
     } else graphemes = chars;
     const groups=[];
     for(let i=0;i<graphemes.length;) {
