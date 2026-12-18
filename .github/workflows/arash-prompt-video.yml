@@ -43,7 +43,7 @@ jobs:
   render:
     name: Render prompt-based MP4 with free Blender CPU
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
