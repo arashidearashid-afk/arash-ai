@@ -80,6 +80,21 @@ main{width:100vw!important;height:100dvh!important;max-height:100dvh!important;m
 #medicalBackToDashboard{margin:0 0 12px;border-radius:50px;padding:9px 16px}
 @media(min-width:700px){.medical-dashboard-stage{width:min(100vw,56.25vh);height:100dvh;margin:0 auto}.medical-hotspot-layer{width:100%;height:100%}}
 
+
+/* Final mobile layout: dashboard is the only initial screen; no page scrolling. */
+html,body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important}
+body{display:block!important}
+main{position:fixed!important;inset:0!important;width:100vw!important;height:100%!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important}
+nav,footer{display:none!important}
+.panel{position:fixed!important;inset:0!important;width:100vw!important;height:100%!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;box-shadow:none!important}
+#medicalDashboard{position:absolute!important;inset:0!important;width:100vw!important;height:100%!important;height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#050716!important}
+#medicalDashboard>.medical-hero-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;object-fit:contain!important;object-position:center center!important}
+.medical-hotspot-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+#medicalFeaturePanel{position:fixed!important;inset:0!important;z-index:20!important;width:100vw!important;height:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:14px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:linear-gradient(145deg,#11193d,#160c34)!important;box-sizing:border-box!important}
+#medicalFeaturePanel[hidden],#medicalDashboard[hidden]{display:none!important}
+#medicalBackToDashboard{position:sticky!important;top:0!important;z-index:30!important;display:block!important;margin:0 0 12px auto!important;padding:10px 18px!important;border-radius:999px!important}
+@media(min-width:521px){.medical-dashboard-stage{width:100vw!important;height:100dvh!important}}
+
 </style></head>
 <body data-medical-role="doctor">
 <main>
@@ -118,6 +133,8 @@ main{width:100vw!important;height:100dvh!important;max-height:100dvh!important;m
  const feature=document.getElementById('medicalFeaturePanel');
  const prompt=document.getElementById('medicalPrompt');
  if(!dashboard||!feature||!prompt)return;
+ dashboard.hidden=false;
+ feature.hidden=true;
  dashboard.addEventListener('click',e=>{
   const hit=e.target.closest('.medical-hotspot');if(!hit)return;
   prompt.value=hit.dataset.prompt||('لطفاً درباره «'+hit.dataset.feature+'» راهنمایی‌ام کن.');
