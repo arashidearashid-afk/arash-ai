@@ -2463,6 +2463,7 @@ function openWorkspace(key) {
             <select id="videoDuration"><option value="5">۵ ثانیه</option><option value="8">۸ ثانیه</option><option value="10">۱۰ ثانیه</option><option value="12">۱۲ ثانیه</option><option value="15">۱۵ ثانیه</option></select>
           </label>
         </div>
+        <button type="button" class="video-art-button" id="cinematicPlanButton">🎬 طراحی فیلمنامه و استوری‌بورد</button>
         <input type="file" id="videoStudioUpload" accept="video/*" hidden>
         <button type="button" class="video-art-button video-art-upload" id="videoStudioUploadButton">بارگذاری ویدئو</button>
         <button type="button" class="video-art-button video-art-music" id="videoStudioMusic">موسیقی</button>
@@ -2470,6 +2471,45 @@ function openWorkspace(key) {
       </div>`;
     document.querySelector('.video-art-home').addEventListener('click', closeWorkspace);
     document.getElementById('workspaceRun').addEventListener('click', () => runWorkspaceTool('video'));
+    document.getElementById('cinematicPlanButton').addEventListener('click', async () => {
+      const button=document.getElementById('cinematicPlanButton');
+      const output=document.getElementById('workspaceResult');
+      const story=document.getElementById('workspacePrompt')?.value.trim();
+      if(!story){output.textContent='ابتدا ایده یا داستان فیلم را بنویس.';return;}
+      button.disabled=true; output.textContent='کارگردان آرش در حال طراحی داستان، شخصیت‌ها و نماهای سینمایی است...';
+      try{
+        const data=await requestARASH('cinematic-plan',story,'',{
+          durationSeconds:30,
+          aspectRatio:document.getElementById('videoAspect')?.value||'16:9',
+          style:'cinematic'
+        });
+        const plan=data.plan;
+        output.textContent='';
+        const heading=document.createElement('h3');heading.textContent=plan.title+' — استوری‌بورد آرش AI';
+        const logline=document.createElement('p');logline.textContent=plan.logline;
+        output.append(heading,logline);
+        const bible=document.createElement('p');bible.textContent='هویت بصری: '+(plan.visualBible?.palette||'')+' | نور: '+(plan.visualBible?.lighting||'');
+        output.append(bible);
+        const cast=document.createElement('p');cast.textContent='شخصیت‌ها: '+(plan.characters||[]).map(person=>person.name+' — '+person.description).join('؛ ');
+        output.append(cast);
+        for(const scene of plan.scenes){
+          const section=document.createElement('section');
+          section.style.cssText='text-align:right;padding:10px;margin:10px 0;border:1px solid #ffffff30;border-radius:12px';
+          const title=document.createElement('h4');title.textContent='صحنه '+scene.number+': '+scene.heading;
+          const purpose=document.createElement('p');purpose.textContent=scene.purpose||'';
+          section.append(title,purpose);
+          for(const shot of scene.shots){
+            const item=document.createElement('p');
+            item.textContent='نمای '+shot.number+' · '+shot.shotType+' · '+shot.camera+'\n'+shot.visualPrompt;
+            section.append(item);
+          }
+          output.append(section);
+        }
+        const note=document.createElement('p');note.textContent=plan.render.reason;output.append(note);
+        window.arashCinematicPlan=plan;
+      }catch(error){output.textContent='طراحی فیلمنامه ناموفق بود: '+(error?.message||error);}
+      finally{button.disabled=false;}
+    });
     document.getElementById('videoStudioUploadButton').addEventListener('click', () => document.getElementById('videoStudioUpload').click());
     document.getElementById('videoStudioUpload').addEventListener('change', event => {
       const file = event.target.files?.[0]; if (!file) return;
