@@ -8,7 +8,7 @@ export const CORE_CAPABILITIES = {
   translate: { label: "ترجمه", kind: "text" },
   image: { label: "ساخت تصویر", provider: "cloudflare-ai", model: "@cf/black-forest-labs/flux-1-schnell", binding: "AI", status: "connected" },
   video: { label: "ساخت ویدئو", provider: "agnes-ai", model: "agnes-video-2.5-flash", binding: "AGNES_API_KEY", status: "external" },
-  music: { label: "ساخت موسیقی", provider: "ace-step-compatible-api", model: "ACE-Step", binding: "MUSIC_API_URL", status: "optional-adapter" },
+  music: { label: "ساخت موسیقی", kind: "client", provider: "arash-local-browser-synth", model: "Web Audio OfflineAudioContext", binding: null, status: "local" },
   animation: { label: "ساخت انیمیشن", provider: "blender-pipeline", model: null, binding: "ANIMATION_API_URL", status: "optional-adapter" },
   voice: { label: "گفتار و شنیدن", kind: "client", provider: "browser-native-speech", model: "Web Speech API", binding: null, status: "browser-dependent" },
   discovery: { label: "کشف متن‌باز", provider: "github-public-api", model: "GitHub REST API", binding: null, status: "public" }
@@ -56,7 +56,7 @@ export function resolveProvider(action, env) {
 export function getCoreStatus(env) {
   return Object.entries(CORE_CAPABILITIES).map(([key, capability]) => {
     const route = resolveProvider(key, env);
-    const isExternalAdapter = ["video", "music", "animation", "voice"].includes(key);
+    const isExternalAdapter = ["video", "animation"].includes(key);
     const isInternal = capability.kind === "internal";
     const status = isInternal ? "ready"
       : !route.configured
