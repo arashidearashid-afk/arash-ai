@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09051d">
+<title>آزمایش GPU موبایل | ARASH AI</title>
+<style>
+:root{color-scheme:dark;--bg:#09051d;--panel:#17102f;--line:#6841a0;--cyan:#37d9ff;--violet:#b34cff;--muted:#c9b9e8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 16px 40px;background:radial-gradient(ellipse at top,#29104a,var(--bg) 62%);color:#fff;font-family:Tahoma,Arial,sans-serif}
+main{width:min(720px,100%);margin:auto}header{text-align:center;margin:10px 0 24px}h1{font-size:clamp(25px,6vw,38px);margin:8px 0;color:#f5eaff;text-shadow:0 0 18px #9b42ff}header p{color:var(--muted);line-height:1.9;margin:8px auto;max-width:560px}
+.card{background:rgba(23,16,47,.9);border:1px solid rgba(179,76,255,.42);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 32px #0005}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff16}.row:last-child{border:0}.key{color:var(--muted)}.value{font-weight:bold;text-align:left;overflow-wrap:anywhere}
+button{width:100%;padding:15px;border:0;border-radius:13px;background:linear-gradient(100deg,#7c32d6,#167ca8);color:white;font: bold 16px Tahoma;cursor:pointer;margin-top:10px}button:disabled{opacity:.55;cursor:wait}
+#log{white-space:pre-wrap;direction:rtl;line-height:1.9;color:#d9ceef;font-size:13px;min-height:60px}
+.meter{height:10px;background:#ffffff18;border-radius:20px;overflow:hidden;margin-top:8px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .25s}
+.note{font-size:13px;color:var(--muted);line-height:1.9}.good{color:#7dffbd}.warn{color:#ffd27d}.bad{color:#ff9090}
+a{color:#79e5ff}footer{text-align:center;color:#9989b9;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div style="font-size:13px;color:#8cecff;letter-spacing:2px">ARASH AI · DEVICE LAB</div>
+<h1>آزمایش GPU گوشی</h1>
+<p>بررسی توان گرافیکی همین گوشی برای کمک به پردازش تصویر و پیش‌نمایش موتور فیلم آرش.</p>
+</header>
+<section class="card" aria-live="polite">
+<div class="row"><span class="key">دستگاه</span><span class="value" id="device">در حال بررسی…</span></div>
+<div class="row"><span class="key">WebGPU</span><span class="value" id="webgpu">بررسی نشده</span></div>
+<div class="row"><span class="key">WebGL 2</span><span class="value" id="webgl">بررسی نشده</span></div>
+<div class="row"><span class="key">وضعیت آزمایش</span><span class="value" id="status">آماده</span></div>
+<div class="row"><span class="key">نتیجه محاسبه</span><span class="value" id="result">—</span></div>
+<div class="meter"><span id="progress"></span></div>
+<button id="run">شروع آزمایش GPU</button>
+<p class="note">آزمایش فقط پس از لمس دکمه اجرا می‌شود. هنگام تست، گوشی را خنک نگه دار و برنامه‌های سنگین دیگر را ببند.</p>
+</section>
+<section class="card"><strong>گزارش فنی</strong><p id="log">برای شروع، دکمه آزمایش را بزن.</p></section>
+<section class="card note">
+<strong>نکته مهم</strong>
+<p>این صفحه فقط دسترسی مرورگر به GPU و اجرای یک محاسبه کوتاه را می‌سنجد؛ نتیجه آن به معنی توانایی اجرای کامل Blender یا مدل‌های سنگین تولید ویدئو روی گوشی نیست. پشتیبانی WebGPU به نسخه Chrome، اندروید و درایور گرافیک بستگی دارد.</p>
+</section>
+<footer><a href="./index.html">بازگشت به ARASH AI</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const log=m=>{$("log").textContent+= "\n"+m};
+function detect(){
+ const ua=navigator.userAgent;
+ $("device").textContent=/Android/i.test(ua)?"گوشی اندرویدی · "+(ua.match(/Android [0-9.]+/)||["نسخه اندروید نامشخص"])[0]:"دستگاه فعلی";
+ $("webgl").textContent=(()=>{try{const c=document.createElement("canvas");const g=c.getContext("webgl2");return g?"در دسترس":"در دسترس نیست"}catch(e){return "در دسترس نیست"}})();
+ $("webgpu").textContent=("gpu" in navigator)?"API موجود؛ نیازمند آزمایش":"API در این مرورگر موجود نیست";
+}
+async function testWebGPU(){
+ const adapter=await navigator.gpu.requestAdapter();
+ if(!adapter)throw new Error("مرورگر GPU adapter پیدا نکرد.");
+ const device=await adapter.requestDevice();
+ const count=65536;
+ const shader=`
+ @group(0) @binding(0) var<storage, read_write> values: array<u32>;
+ @compute @workgroup_size(256)
+ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+   let i=id.x;
+   if(i<arrayLength(&values)){
+     var x=i;
+     for(var j=0u;j<256u;j=j+1u){x=(x*1664525u+1013904223u)^(x>>13u);}
+     values[i]=x;
+   }
+ }`;
+ const module=device.createShaderModule({code:shader});
+ const pipeline=device.createComputePipeline({layout:"auto",compute:{module,entryPoint:"main"}});
+ const buffer=device.createBuffer({size:count*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+ const read=device.createBuffer({size:count*4,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+ const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer}}]});
+ const times=[];
+ for(let n=0;n<6;n++){
+   const enc=device.createCommandEncoder();const pass=enc.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(count/256));pass.end();enc.copyBufferToBuffer(buffer,0,read,0,count*4);
+   const t=performance.now();device.queue.submit([enc.finish()]);await read.mapAsync(GPUMapMode.READ);times.push(performance.now()-t);const view=new Uint32Array(read.getMappedRange().slice(0));read.unmap();
+   if(n===5 && view[1234]===0)throw new Error("خروجی محاسبه معتبر نیست.");
+   $("progress").style.width=((n+1)/6*100)+"%";
+ }
+ buffer.destroy();read.destroy();device.destroy();
+ return {average:times.reduce((a,b)=>a+b,0)/times.length,count};
+}
+async function testWebGL(){
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=512;
+ const gl=canvas.getContext("webgl2",{antialias:false});
+ if(!gl)throw new Error("WebGL 2 در دسترس نیست.");
+ const ext=gl.getExtension("WEBGL_debug_renderer_info");
+ const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):"renderer مخفی‌شده توسط مرورگر";
+ const start=performance.now();
+ for(let i=0;i<80;i++){gl.viewport(0,0,512,512);gl.clearColor((i%10)/10,.2,.6,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.finish();$("progress").style.width=((i+1)/80*100)+"%";}
+ return {renderer,ms:performance.now()-start};
+}
+$("run").addEventListener("click",async()=>{
+ const b=$("run");b.disabled=true;$("progress").style.width="0%";$("log").textContent="آزمایش آغاز شد…";$("status").textContent="در حال اجرا";$("result").textContent="—";
+ try{
+  if(navigator.gpu){
+   $("webgpu").textContent="در حال آزمایش…";
+   const r=await testWebGPU();
+   $("webgpu").textContent="فعال و آزمایش موفق";
+   $("status").textContent="موفق";
+   $("status").className="value good";
+   $("result").textContent="میانگین "+r.average.toFixed(1)+" ms";
+   log("WebGPU: اجرای محاسبه موازی با "+r.count.toLocaleString("en")+" عنصر موفق بود.");
+   log("زمان میانگین ارسال و خواندن نتیجه: "+r.average.toFixed(1)+" میلی‌ثانیه.");
+  }else{
+   $("webgpu").textContent="پشتیبانی نمی‌شود";
+   const r=await testWebGL();
+   $("status").textContent="WebGL موفق";
+   $("status").className="value warn";
+   $("result").textContent=r.ms.toFixed(1)+" ms · WebGL";
+   log("WebGL renderer: "+r.renderer);
+   log("آزمایش رسم گرافیکی: "+r.ms.toFixed(1)+" میلی‌ثانیه.");
+  }
+ }catch(e){
+  $("status").textContent="آزمایش ناموفق";
+  $("status").className="value bad";
+  log("خطا: "+(e&&e.message?e.message:String(e)));
+  if(navigator.gpu)$("webgpu").textContent="API موجود است اما اجرا نشد";
+  try{const r=await testWebGL();$("webgl").textContent="فعال · "+r.renderer;log("آزمایش جایگزین WebGL موفق بود ("+r.ms.toFixed(1)+" ms).");}catch(_){}
+ }finally{b.disabled=false;}
+});
+detect();
+</script>
+</body>
+</html>
