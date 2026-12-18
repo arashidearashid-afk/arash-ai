@@ -4,6 +4,8 @@
 import bpy
 import math
 import os
+import shutil
+import subprocess
 import textwrap
 
 prompt = os.environ.get("ARASH_PROMPT", "A new story begins").strip()[:240]
@@ -34,13 +36,16 @@ scene.render.resolution_percentage = 100
 scene.render.fps = 24
 scene.frame_start = 1
 scene.frame_end = duration * scene.render.fps
-scene.render.image_settings.file_format = "FFMPEG"
-scene.render.ffmpeg.format = "MPEG4"
-scene.render.ffmpeg.codec = "H264"
-scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-scene.render.ffmpeg.ffmpeg_preset = "GOOD"
+# Blender 5 removed FFMPEG from ImageSettings.file_format. Render a PNG
+# sequence, then let the installed FFmpeg executable encode the MP4.
+scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
-scene.render.filepath = os.path.abspath("arash-prompt-video.mp4")
+frames_dir = os.path.abspath("arash-prompt-video-frames")
+os.makedirs(frames_dir, exist_ok=True)
+for filename in os.listdir(frames_dir):
+    if filename.endswith(".png"):
+        os.remove(os.path.join(frames_dir, filename))
+scene.render.filepath = os.path.join(frames_dir, "frame_")
 scene.world.color = (0.008, 0.004, 0.035)
 
 # Emission materials keep rendering fast and deterministic on free CPU runners.
@@ -127,7 +132,18 @@ scene.render.film_transparent = False
 scene.frame_set(1)
 bpy.ops.render.render(animation=True)
 
-output = scene.render.filepath
+output = os.path.abspath("arash-prompt-video.mp4")
+ffmpeg = shutil.which("ffmpeg")
+if not ffmpeg:
+    raise RuntimeError("FFmpeg executable is required to encode the rendered PNG frames")
+subprocess.run([
+    ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+    "-framerate", str(scene.render.fps),
+    "-i", os.path.join(frames_dir, "frame_%04d.png"),
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
+    "-movflags", "+faststart", output
+], check=True)
+
 if not os.path.isfile(output) or os.path.getsize(output) < 5000:
     raise RuntimeError("MP4 render did not produce a valid video")
 print("ARASH_PROMPT_VIDEO=" + output)
