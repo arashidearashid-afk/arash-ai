@@ -40,6 +40,43 @@ function addHat(ctx, destination, start, volume, random) {
   src.buffer=buffer; filter.type="highpass"; filter.frequency.value=6500;
   gain.gain.value=volume; src.connect(filter); filter.connect(gain); gain.connect(destination); src.start(start);
 }
+
+function splitSyllables(text) {
+  const clean=String(text||"").replace(/\[[^\]]*\]/g," ").replace(/\([^)]*\)/g," ").trim();
+  if(!clean)return [];
+  const out=[];
+  for(const word of clean.split(/\s+/).filter(Boolean)){
+    const chars=Array.from(word);
+    if(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(word)) out.push(...chars);
+    else for(let i=0;i<chars.length;i+=2) out.push(chars.slice(i,i+2).join(""));
+  }
+  return out.slice(0,240);
+}
+function addSungSyllable(ctx,destination,frequency,start,duration,voice,index) {
+  const fundamental=ctx.createOscillator(), envelope=ctx.createGain();
+  const pitch=voice==="female"?1.38:voice==="child"?1.62:voice==="duet"?1.16:1;
+  fundamental.type="sawtooth";fundamental.frequency.setValueAtTime(frequency*pitch,start);
+  fundamental.frequency.linearRampToValueAtTime(frequency*pitch*1.012,start+duration*.45);
+  envelope.gain.setValueAtTime(.0001,start);
+  envelope.gain.linearRampToValueAtTime(voice==="choir"?.075:.11,start+Math.min(.075,duration*.22));
+  envelope.gain.setTargetAtTime(.0001,start+duration*.78,Math.max(.035,duration*.12));
+  fundamental.connect(envelope);
+  const formants=[{f:520+(index%4)*55,q:5,g:.42},{f:1450+(index%3)*130,q:7,g:.25},{f:2450+(index%5)*90,q:9,g:.12}];
+  for(const formant of formants){
+    const filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    filter.type="bandpass";filter.frequency.value=formant.f;filter.Q.value=formant.q;
+    gain.gain.value=formant.g;envelope.connect(filter);filter.connect(gain);gain.connect(destination);
+  }
+  fundamental.start(start);fundamental.stop(start+duration+.04);
+  if(voice==="duet"||voice==="choir"){
+    const harmony=ctx.createOscillator(),hg=ctx.createGain(),filter=ctx.createBiquadFilter();
+    harmony.type="triangle";harmony.frequency.value=frequency*(voice==="choir"?1.5:1.26);
+    filter.type="bandpass";filter.frequency.value=1050;filter.Q.value=2;
+    hg.gain.setValueAtTime(.0001,start);hg.gain.linearRampToValueAtTime(.035,start+.06);hg.gain.setTargetAtTime(.0001,start+duration*.75,.08);
+    harmony.connect(filter);filter.connect(hg);hg.connect(destination);harmony.start(start);harmony.stop(start+duration+.04);
+  }
+}
+
 function wavBlob(buffer) {
   const channels=buffer.numberOfChannels, frames=buffer.length, bytes=44+frames*channels*2;
   const out=new ArrayBuffer(bytes), view=new DataView(out);
@@ -56,7 +93,7 @@ function wavBlob(buffer) {
   }
   return new Blob([out],{type:"audio/wav"});
 }
-export async function generateMusicWav({prompt="",style="cinematic",mood="auto",duration=24}={}) {
+export async function generateMusicWav({prompt="",style="cinematic",mood="auto",duration=24,lyrics="",vocal="instrumental"}={}) {
   const preset=STYLE[style]||STYLE.cinematic, seed=seeded(prompt+"|"+style+"|"+mood);
   const seconds=Math.max(12,Math.min(36,Number(duration)||24)), sampleRate=22050;
   const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
@@ -89,6 +126,19 @@ export async function generateMusicWav({prompt="",style="cinematic",mood="auto",
       addTone(ctx,master,freq,t,beat*.36,preset.wave,.065,seed()*.8-.4,seed()*8-4);
     }
   }
+  const syllables=splitSyllables(lyrics);
+  if(vocal!=="instrumental"&&syllables.length){
+    const voiceRoot=vocal==="female"?196:vocal==="child"?220:vocal==="choir"?164.81:146.83;
+    const noteStep=beat*.48, noteDuration=Math.min(noteStep*.92,.42);
+    syllables.forEach((syllable,i)=>{
+      const start=.35+i*noteStep;
+      if(start+noteDuration>=seconds)return;
+      const degree=preset.scale[(i*3+Math.floor(seed()*preset.scale.length))%preset.scale.length];
+      const octave=(i%7===5)?2:1;
+      const freq=voiceRoot*Math.pow(2,(degree+12*octave)/12);
+      addSungSyllable(ctx,master,freq,start,noteDuration,vocal,i);
+    });
+  }
   const rendered=await ctx.startRendering();
-  return {blob:wavBlob(rendered),duration:seconds,format:"WAV",engine:"ARASH LOCAL SYNTH v1",details:"موسیقی بی‌کلام ساخته‌شده با سنتز محلی مرورگر"};
+  return {blob:wavBlob(rendered),duration:seconds,format:"WAV",engine:syllables.length&&vocal!=="instrumental"?"ARASH LOCAL SYNTH + FORMANT VOICE v2":"ARASH LOCAL SYNTH v1",details:syllables.length&&vocal!=="instrumental"?"موسیقی و صدای آوازی مصنوعی فرمَنتی، به‌صورت محلی تولید شده؛ تلفظ هنوز طبیعی و در حد خواننده انسانی نیست.":"موسیقی بی‌کلام ساخته‌شده با سنتز محلی مرورگر"};
 }
