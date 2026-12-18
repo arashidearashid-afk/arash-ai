@@ -43,6 +43,7 @@ export function resolveProvider(action, env) {
 
   let configured = false;
   if (action === "image") configured = Boolean(env?.AI);
+  else if (action === "web") configured = Boolean(env?.BRAVE_SEARCH_API_KEY);
   else if (action === "video") configured = Boolean(env?.AGNES_API_KEY);
   else if (action === "music") configured = Boolean(env?.MUSIC_API_URL && env?.MUSIC_API_KEY);
   else if (action === "animation") configured = Boolean(env?.ANIMATION_API_URL && env?.ANIMATION_API_KEY);
