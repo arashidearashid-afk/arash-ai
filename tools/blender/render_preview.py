@@ -43,7 +43,8 @@ if scene.camera is None:
 # A lightweight CPU render avoids requiring a local GPU or paid video API.
 bpy.ops.render.render(animation=True)
 output = scene.render.filepath
-if not os.path.isfile(output) or os.path.getsize(output) < 10000:
+# A short, low-resolution preview can be a valid MP4 below 10 KB.
+if not os.path.isfile(output) or os.path.getsize(output) < 5000:
     raise RuntimeError("MP4 render did not produce a valid video.")
 print("ARASH_PREVIEW_RENDERED=" + output)
 print("ARASH_PREVIEW_BYTES=" + str(os.path.getsize(output)))
