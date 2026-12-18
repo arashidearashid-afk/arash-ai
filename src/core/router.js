@@ -9,7 +9,7 @@ export const CORE_CAPABILITIES = {
   nurse: { label: "راهنمای پرستاری و کمک‌های اولیه", kind: "text" },
   translate: { label: "ترجمه", kind: "text" },
   image: { label: "ساخت تصویر", provider: "cloudflare-ai", model: "@cf/black-forest-labs/flux-1-schnell", binding: "AI", status: "connected" },
-  video: { label: "ساخت ویدئو", provider: "agnes-ai", model: "agnes-video-2.5-flash", binding: "AGNES_API_KEY", status: "external" },
+  video: { label: "ساخت ویدئو", kind: "client", provider: "arash-local-browser-video-renderer", model: "Canvas + MediaRecorder WebM", binding: null, status: "local" },
   music: { label: "ساخت موسیقی", kind: "client", provider: "arash-local-browser-synth", model: "Web Audio OfflineAudioContext", binding: null, status: "local" },
   animation: { label: "ساخت انیمیشن", provider: "blender-pipeline", model: null, binding: "ANIMATION_API_URL", status: "optional-adapter" },
   voice: { label: "گفتار و شنیدن", kind: "client", provider: "browser-native-speech", model: "Web Speech API", binding: null, status: "browser-dependent" },
@@ -58,7 +58,7 @@ export function resolveProvider(action, env) {
 export function getCoreStatus(env) {
   return Object.entries(CORE_CAPABILITIES).map(([key, capability]) => {
     const route = resolveProvider(key, env);
-    const isExternalAdapter = ["video", "animation"].includes(key);
+    const isExternalAdapter = ["animation"].includes(key);
     const isInternal = capability.kind === "internal";
     const status = isInternal ? "ready"
       : !route.configured
