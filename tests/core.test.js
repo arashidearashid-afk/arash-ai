@@ -93,6 +93,27 @@ test("ARASH vocal tokenizer handles Latin, Persian and CJK lyric scripts", async
   assert.ok(persian.every(unit => Array.isArray(unit.formants) && unit.formants.length === 3));
 });
 
+test("ARASH vocal schedule respects punctuation pauses and fits the track", async () => {
+  const { phonemeUnits, createVocalSchedule } = await import("../src/music/engine.js");
+  const units = phonemeUnits("Hello, world! سلام دنیا", "both");
+  const schedule = createVocalSchedule(units, { duration: 12, secondsPerSyllable: 0.3 });
+  assert.ok(schedule.length > 4);
+  assert.ok(schedule.every(item => item.start >= 0 && item.duration > 0));
+  assert.ok(schedule.every(item => item.start + item.duration < 12));
+  const comma = units.findIndex(item => item.pause);
+  assert.ok(comma >= 0);
+  assert.ok(units.some(item => item.text === "سلا" || item.text === "سل"));
+});
+
+test("ARASH vocal tokenizer handles accented Latin text and ignores bracketed directions", async () => {
+  const { phonemeUnits } = await import("../src/music/engine.js");
+  const units = phonemeUnits("[Verse] corazón, été!");
+  assert.ok(units.length > 0);
+  assert.ok(units.every(unit => unit.text !== "Verse"));
+  assert.ok(units.some(unit => unit.voiced));
+  assert.ok(units.some(unit => unit.pause));
+});
+
 test("ARASH local music engine exposes offline WAV generation without a provider adapter", async () => {
   const { generateMusicWav } = await import("../src/music/engine.js");
   assert.equal(typeof generateMusicWav, "function");
