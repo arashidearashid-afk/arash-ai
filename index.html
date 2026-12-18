@@ -2928,9 +2928,22 @@ async function sendChat(){
  const sendButton=document.getElementById('chatSendButton');
  if(sendButton)sendButton.disabled=true;
  try{
-  // گفتگوی اصلی روی صفحه خانه می‌ماند و کاربر را به صفحه «چت و ترجمه» نمی‌فرستد.
-  const data=await requestARASH('chat',value);
-  const answer=data.reply||data.result||data.translation||'پاسخی دریافت نشد.';
+  // ARASH BRAIN selects the web/crew path when the user explicitly asks for it.
+  const brain=await requestARASH('brain',value);
+  let data,answer;
+  if(brain.route?.action==='web-search'){
+   data=await requestARASH('web-search',value,'',{count:5,country:'DE',searchLang:'fa'});
+   answer=data.results?.length
+    ? data.results.map((item,index)=>(index+1)+'. '+item.title+'\\n'+item.description+'\\n'+item.url).join('\\n\\n')
+    : 'در جست‌وجوی وب نتیجه‌ای پیدا نشد.';
+  }else if(brain.route?.action==='crew'){
+   data=await requestARASH('crew',value);
+   answer=data.final||'گروه هوشمند پاسخی تولید نکرد.';
+  }else{
+   // Normal chat remains on the home screen and keeps its existing visual design.
+   data=await requestARASH('chat',value);
+   answer=data.reply||data.result||data.translation||'پاسخی دریافت نشد.';
+  }
   if(replyBox)replyBox.textContent=answer;
   window.arashLastSpokenText=answer;
   arashSpeak(answer);
