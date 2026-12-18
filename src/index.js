@@ -3,7 +3,9 @@ import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.j
 import { discoverOpenSource } from "./core/discovery.js";
 import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
-import { handleMemoryAction } from "./core/memory.js";\nimport { searchWeb } from "./core/web.js";\nimport { runCrew } from "./core/crew.js";
+import { handleMemoryAction } from "./core/memory.js";
+import { searchWeb } from "./core/web.js";
+import { runCrew } from "./core/crew.js";
 import { createAnimationPlan } from "./animation/engine.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
