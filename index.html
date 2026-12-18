@@ -2934,7 +2934,7 @@ async function sendChat(){
   if(brain.route?.action==='web-search'){
    data=await requestARASH('web-search',value,'',{count:5,country:'DE',searchLang:'fa'});
    answer=data.results?.length
-    ? data.results.map((item,index)=>(index+1)+'. '+item.title+'\\n'+item.description+'\\n'+item.url).join('\\n\\n')
+    ? data.results.map((item,index)=>(index+1)+'. '+item.title+'\n'+item.description+'\n'+item.url).join('\n\n')
     : 'در جست‌وجوی وب نتیجه‌ای پیدا نشد.';
   }else if(brain.route?.action==='crew'){
    data=await requestARASH('crew',value);
