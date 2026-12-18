@@ -42,7 +42,9 @@ test("free local configuration does not pretend external media adapters are conn
   assert.equal(byName.chat.configured, true);
   assert.equal(byName.translate.configured, true);
   assert.equal(byName.video.configured, false);
-  assert.equal(byName.music.configured, false);
+  assert.equal(byName.music.configured, true);
+  assert.equal(byName.music.readyForUse, true);
+  assert.equal(byName.music.provider, "arash-local-browser-synth");
   assert.equal(byName.animation.configured, false);
   assert.equal(byName.voice.configured, true); // Browser-native speech is available when supported by the client.
 });
