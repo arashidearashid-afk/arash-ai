@@ -5,7 +5,8 @@ export async function createMusicVideo(audioBlob, title = "ARASH AI") {
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AC || !globalThis.MediaRecorder) throw new Error("ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود.");
   const audio = new Audio();
-  audio.src = URL.createObjectURL(audioBlob);
+  const audioUrl = URL.createObjectURL(audioBlob);
+  audio.src = audioUrl;
   audio.preload = "auto";
   const canvas = document.createElement("canvas");
   canvas.width = 640; canvas.height = 360;
@@ -60,7 +61,7 @@ export async function createMusicVideo(audioBlob, title = "ARASH AI") {
   } finally {
     if(recorder.state!=="inactive")recorder.stop();
     audio.pause();audio.src="";
-    URL.revokeObjectURL(audio.src);
+    URL.revokeObjectURL(audioUrl);
     stream.getTracks().forEach(track=>track.stop());
     await audioContext.close().catch(()=>{});
   }
