@@ -1,6 +1,11 @@
 name: ARASH Free Prompt Video Renderer
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/render_prompt_video.py"
+      - ".github/workflows/arash-prompt-video.yml"
   workflow_dispatch:
     inputs:
       prompt:
@@ -45,10 +50,10 @@ jobs:
 
       - name: Render MP4
         env:
-          ARASH_PROMPT: ${{ inputs.prompt }}
-          ARASH_DURATION: ${{ inputs.duration }}
-          ARASH_RATIO: ${{ inputs.aspect_ratio }}
-          ARASH_STYLE: ${{ inputs.style }}
+          ARASH_PROMPT: ${{ inputs.prompt || 'A glowing futuristic city at night' }}
+          ARASH_DURATION: ${{ inputs.duration || '5' }}
+          ARASH_RATIO: ${{ inputs.aspect_ratio || '16:9' }}
+          ARASH_STYLE: ${{ inputs.style || 'cinematic' }}
         run: |
           blender --background --python tools/blender/render_prompt_video.py
           test -s arash-prompt-video.mp4
