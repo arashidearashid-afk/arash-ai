@@ -18,7 +18,18 @@ input,textarea{width:100%;border:1px solid #6579ae;border-radius:12px;padding:12
 textarea{min-height:90px;max-height:18vh;resize:vertical;line-height:1.8}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-button{border:1px solid var(--medical-accent);border-radius:12px;padding:12px 18px;background:linear-gradient(120deg,#164d77,#4b2879);color:white;font:inherit;cursor:pointer}
+button{
+ border:2px solid #20dfff;border-radius:18px;padding:13px 22px;
+ background:linear-gradient(145deg,rgba(0,37,105,.96),rgba(0,12,54,.98));
+ color:#fff;font:inherit;font-weight:700;cursor:pointer;
+ box-shadow:inset 0 0 14px rgba(0,190,255,.25),0 0 12px rgba(0,190,255,.55),0 0 26px rgba(0,100,255,.28);
+ text-shadow:0 0 8px rgba(70,220,255,.65);
+ transition:transform .15s ease,box-shadow .15s ease;
+}
+button:active{transform:scale(.98);box-shadow:inset 0 0 18px rgba(0,220,255,.35),0 0 18px rgba(0,190,255,.75)}
+.actions button{min-height:52px}
+#medicalSubmit{background:linear-gradient(135deg,#0757a8,#06255f);border-color:#43eaff}
+#medicalClear{background:linear-gradient(135deg,#102b67,#101943);border-color:#159fe5}
 button:disabled{opacity:.55;cursor:wait}
 #medicalSubmit{flex:1}
 #medicalStatus{margin-top:16px;color:var(--medical-accent);font-size:13px;line-height:1.8}
