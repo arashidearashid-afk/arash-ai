@@ -2460,7 +2460,7 @@ function openWorkspace(key) {
             <select id="videoAspect"><option value="16:9">16:9 سینمایی</option><option value="9:16">9:16 عمودی</option><option value="1:1">1:1 مربعی</option></select>
           </label>
           <label>مدت کلیپ آزمایشی
-            <select id="videoDuration"><option value="5">۵ ثانیه</option><option value="8">۸ ثانیه</option><option value="10">۱۰ ثانیه</option><option value="12">۱۲ ثانیه</option></select>
+            <select id="videoDuration"><option value="5">۵ ثانیه</option><option value="8">۸ ثانیه</option><option value="10">۱۰ ثانیه</option><option value="12">۱۲ ثانیه</option><option value="15">۱۵ ثانیه</option></select>
           </label>
         </div>
         <input type="file" id="videoStudioUpload" accept="video/*" hidden>
@@ -2737,27 +2737,29 @@ async function runWorkspaceTool(key){
    action='image';
    promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
   } else if(key==='video'){
-   const created=await requestARASH('video-generate',prompt,'',{seconds:document.getElementById('videoDuration')?.value||'5',aspectRatio:document.getElementById('videoAspect')?.value||'16:9',quality:document.getElementById('workspacePrompt')?.dataset.quality||'4K'});
-   if(!created.videoId)throw new Error('سرویس شناسه ویدئو برنگرداند.');
-   if(output)output.textContent='درخواست ثبت شد؛ در صف ساخت ویدئو هستیم...';
+   const created=await requestARASH('video-free-submit',prompt,'',{
+    duration:document.getElementById('videoDuration')?.value||'8',
+    aspectRatio:document.getElementById('videoAspect')?.value||'16:9',
+    style:'cinematic'
+   });
+   if(!created.requestId)throw new Error('شناسه درخواست رندر دریافت نشد.');
+   if(output)output.textContent='درخواست به صف رندر رایگان Blender فرستاده شد...';
    let finished=null;
-   for(let attempt=0;attempt<50;attempt++){
-    await new Promise(resolve=>setTimeout(resolve,6000));
-    const status=await requestARASH('video-status','', '',{videoId:created.videoId});
-    if(output)output.textContent='در حال ساخت ویدئو... '+Math.max(0,Math.min(100,status.progress||0))+'٪';
+   for(let attempt=0;attempt<120;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,5000));
+    const status=await requestARASH('video-free-status','', '',{requestId:created.requestId});
+    if(output)output.textContent=status.status==='queued'?'در صف رندر رایگان...':status.status==='running'?'در حال ساخت فیلم با Blender...':'در حال آماده‌سازی فایل MP4...';
     if(status.status==='completed'&&status.videoUrl){finished=status;break}
-    if(status.status==='failed')throw new Error(status.error||'ساخت ویدئو ناموفق بود.');
+    if(status.status==='failed')throw new Error((status.error||'رندر ناموفق بود.')+(status.runUrl?' گزارش: '+status.runUrl:''));
    }
-   if(!finished)throw new Error('ساخت ویدئو هنوز تمام نشده است. بعداً دوباره امتحان کن.');
+   if(!finished)throw new Error('رندر هنوز تمام نشده است. بعداً دوباره وضعیت را بررسی کن.');
    output.textContent='';
    const video=document.createElement('video');video.src=finished.videoUrl;video.controls=true;video.playsInline=true;
    video.style.cssText='display:block;width:min(720px,90vw);max-height:42vh;margin:12px auto;border-radius:14px;background:#000';
    output.appendChild(video);
    const studioVideo=document.getElementById('studioPreviewVideo');
-   if(studioVideo){studioVideo.src=finished.videoUrl;studioVideo.hidden=false;studioVideo.controls=true;}
-   const studioImage=document.getElementById('studioPreviewImage');if(studioImage)studioImage.hidden=true;
-   const studioPlay=document.getElementById('studioPlay');if(studioPlay)studioPlay.hidden=true;
-   const link=document.createElement('a');link.href=finished.videoUrl;link.target='_blank';link.rel='noopener';link.textContent='باز کردن یا ذخیره ویدئو';
+   if(studioVideo){studioVideo.src=finished.videoUrl;studioVideo.hidden=false;studioVideo.controls=true;studioVideo.load();}
+   const link=document.createElement('a');link.href=finished.videoUrl;link.download='arash-ai-video.mp4';link.target='_blank';link.rel='noopener';link.textContent='پخش یا ذخیره فایل MP4';
    link.style.cssText='display:block;color:#9feaff;margin:10px auto;text-decoration:underline';output.appendChild(link);
    return;
   } else if(key==='music'){
