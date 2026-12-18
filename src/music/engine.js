@@ -96,6 +96,14 @@ function addSungSyllable(ctx, destination, frequency, start, duration, voice, un
   fundamental.type = "sawtooth";
   fundamental.frequency.setValueAtTime(frequency * pitch, start);
   fundamental.frequency.linearRampToValueAtTime(frequency * pitch * (index % 2 ? .994 : 1.012), start + duration * .45);
+  // A restrained, delayed vibrato gives sustained notes a less static character.
+  const vibrato = ctx.createOscillator(), vibratoDepth = ctx.createGain();
+  vibrato.type = "sine";
+  vibrato.frequency.value = voice === "choir" ? 4.8 : 5.2;
+  vibratoDepth.gain.value = duration > .18 ? 5.5 : 2.5;
+  vibrato.connect(vibratoDepth); vibratoDepth.connect(fundamental.detune);
+  vibrato.start(start + Math.min(.07, duration * .2));
+  vibrato.stop(start + duration + .04);
   envelope.gain.setValueAtTime(.0001, start);
   envelope.gain.linearRampToValueAtTime(voice === "choir" ? .065 : .09, start + Math.min(.055, duration * .2));
   envelope.gain.setTargetAtTime(.0001, start + duration * .76, Math.max(.025, duration * .1));
@@ -107,6 +115,7 @@ function addSungSyllable(ctx, destination, frequency, start, duration, voice, un
     const filter = ctx.createBiquadFilter(), gain = ctx.createGain();
     filter.type = "bandpass";
     filter.frequency.setValueAtTime(hz, start);
+    filter.frequency.linearRampToValueAtTime(hz * (unit.voiced ? 1.018 : .99), start + duration * .62);
     filter.Q.value = i === 0 ? 5 : 8;
     gain.gain.value = gains[i];
     envelope.connect(filter); filter.connect(gain); gain.connect(destination);
