@@ -6,6 +6,7 @@ import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
+import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
 
 export default {
   async fetch(request, env) {
@@ -211,6 +212,37 @@ export default {
         } catch (error) {
           const status = error instanceof RangeError ? 400 : 400;
           return json({ success: false, error: String(error?.message || "درخواست انیمیشن معتبر نیست.") }, status);
+        }
+      }
+
+      // ARASH CINEMATIC DIRECTOR: create a validated screenplay and shot list; no footage is falsely claimed.
+      if (body.action === "cinematic-plan") {
+        let input;
+        try {
+          input = buildCinematicDirectorPrompt({
+            prompt: body.prompt, durationSeconds: body.durationSeconds,
+            aspectRatio: body.aspectRatio, style: body.style
+          });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "درخواست فیلم معتبر نیست.") }, 400);
+        }
+        const route = resolveProvider("chat", env);
+        if (!route.configured) return json({ success: false, error: "برای طراحی هوشمند فیلمنامه، موتور متنی ARASH CORE باید فعال باشد." }, 503);
+        const quota = await consumeDailyLimit(env, request, "cinematic-plan", 5);
+        if (!quota.allowed) return json({ success: false, error: quota.reason === "limit"
+          ? "سهمیه روزانه کارگردان سینمایی تمام شده است."
+          : "بررسی سهمیه کارگردان ناموفق بود؛ درخواست متوقف شد." }, quota.reason === "limit" ? 429 : 503);
+        try {
+          const result = await runTextProvider("chat", [
+            { role: "system", content: input.systemPrompt },
+            { role: "user", content: input.userPrompt }
+          ], env);
+          const plan = parseCinematicPlan(result.text, input);
+          return json({ success: true, engine: "ARASH CINEMATIC DIRECTOR", status: "storyboard-ready",
+            provider: result.provider, model: result.model, plan,
+            note: "فیلمنامه و فهرست نماها آماده است؛ هنوز فوتیج سینمایی تولید نشده است." });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "ساخت فیلمنامه ناموفق بود.") }, 502);
         }
       }
 
