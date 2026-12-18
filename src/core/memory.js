@@ -152,7 +152,7 @@ function response(success, error, status = 200, extra = {}) {
 
 export function selectMemoryContext(items, prompt) {
   const stopWords = new Set(["از","با","برای","این","آن","که","را","در","به","و","یا","من","منو","حافظه","استفاده","کن","کنید","my","use","memory","please","the","and","for","with"]);
-  const terms = String(prompt || "").toLocaleLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(term => term.length > 2 && !stopWords.has(term));
+  const terms = String(prompt || "").toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter(term => term.length > 2 && !stopWords.has(term));
   const ranked = (Array.isArray(items) ? items : []).map((item, index) => {
     const title = String(item.title || "");
     const content = String(item.content || "");
