@@ -4,6 +4,9 @@ const CLOUDFLARE_TEXT_MODEL = "@cf/zai-org/glm-4.7-flash";
 
 export const CORE_CAPABILITIES = {
   brain: { label: "مغز و مسیریابی هوشمند", kind: "internal", provider: "arash-brain-router", model: "rule-based-intent-v1", status: "connected" },
+  crew: { label: "گروه عامل‌های همکار", kind: "text", provider: "arash-crew-orchestrator", model: "three-role-sequential-v1", status: "connected" },
+  web: { label: "جست‌وجوی وب", provider: "brave-search", model: "Brave Search API", binding: "BRAVE_SEARCH_API_KEY", status: "optional-adapter" },
+  memory: { label: "حافظه اختصاصی", kind: "database", provider: "cloudflare-d1", model: "device-scoped-notes-v1", binding: "DB", status: "configured-unverified" },
   chat: { label: "گفتگو", kind: "text" },
   doctor: { label: "راهنمای اطلاعات پزشکی", kind: "text" },
   nurse: { label: "راهنمای پرستاری و کمک‌های اولیه", kind: "text" },
@@ -41,6 +44,8 @@ export function resolveProvider(action, env) {
 
   let configured = false;
   if (action === "image") configured = Boolean(env?.AI);
+  else if (action === "memory") configured = Boolean(env?.DB);
+  else if (action === "web") configured = Boolean(env?.BRAVE_SEARCH_API_KEY);
   else if (action === "video") configured = Boolean(env?.AGNES_API_KEY);
   else if (action === "music") configured = Boolean(env?.MUSIC_API_URL && env?.MUSIC_API_KEY);
   else if (action === "animation") configured = Boolean(env?.ANIMATION_API_URL && env?.ANIMATION_API_KEY);

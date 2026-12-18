@@ -1,6 +1,8 @@
 // ARASH BRAIN: deterministic intent router.
 // It selects an existing capability; it does not pretend an unconnected model exists.
 const RULES = [
+  { action: "crew", workspace: "chat", patterns: [/چند عامل|گروهی بررسی|گروه هوشمند|تیم هوشمند|چند متخصص|multi.?agent|agent team|crew review/i] },
+  { action: "web-search", workspace: "chat", patterns: [/جستجو(?:ی)? (?:وب|اینترنت)|در اینترنت بگرد|در وب بگرد|منابع آنلاین|search the web|web search|look up online/i] },
   { action: "music-plan", workspace: "music", patterns: [/آهنگ|موسیقی|ترانه|سرود|ملودی|بیت|موزیک|song|music|lyrics|melody|beat/i] },
   { action: "video-generate", workspace: "video", patterns: [/فیلم|ویدئو|ویدیو|کلیپ|movie|video|clip/i] },
   { action: "image", workspace: "art", patterns: [/عکس|تصویر|پوستر|نقاشی|تصویرسازی|image|picture|poster|illustration|draw/i] },

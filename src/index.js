@@ -4,6 +4,8 @@ import { discoverOpenSource } from "./core/discovery.js";
 import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
+import { searchWeb } from "./core/web.js";
+import { runCrew } from "./core/crew.js";
 import { createAnimationPlan } from "./animation/engine.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
@@ -177,6 +179,29 @@ export default {
       }
 
       // ARASH BRAIN: تشخیص نوع درخواست و انتخاب قابلیت مناسب؛ این مرحله مدل تولیدی را جعل نمی‌کند.
+      // ARASH MEMORY: private note retrieval is available only with the device bearer token.
+      if (body.action === "memory-context") {
+        const quota = await consumeDailyLimit(env, request, "memory-context", 20);
+        if (!quota.allowed) return json({ success: false, error: "بازیابی حافظه ممکن نیست؛ سهمیه روزانه یا دیتابیس را بررسی کن." }, quota.reason === "limit" ? 429 : 503);
+        return handleMemoryAction(body, env);
+      }
+
+      // ARASH WEB: explicit search through the configured Brave Search adapter.
+      if (body.action === "web-search") {
+        const quota = await consumeDailyLimit(env, request, "web-search", 15);
+        if (!quota.allowed) return json({ success: false, error: "سهمیه جست‌وجوی وب تمام شده یا دیتابیس سهمیه در دسترس نیست." }, quota.reason === "limit" ? 429 : 503);
+        try { return json({ success: true, ...(await searchWeb(body.prompt, env, { count: body.count, country: body.country })) }); }
+        catch (error) { return json({ success: false, engine: "ARASH WEB", error: String(error?.message || "جست‌وجوی وب ناموفق بود.") }, Number(error?.status) || 502); }
+      }
+
+      // ARASH CREW: analyst -> reviewer -> synthesizer.
+      if (body.action === "crew") {
+        const quota = await consumeDailyLimit(env, request, "crew", 5);
+        if (!quota.allowed) return json({ success: false, error: "سهمیه روزانه ARASH CREW تمام شده یا دیتابیس سهمیه در دسترس نیست." }, quota.reason === "limit" ? 429 : 503);
+        try { return json({ success: true, ...(await runCrew(body.prompt, env)) }); }
+        catch (error) { return json({ success: false, engine: "ARASH CREW", error: String(error?.message || "اجرای گروه عامل‌ها ناموفق بود.") }, Number(error?.status) || 502); }
+      }
+
       if (body.action === "brain") {
         const input = String(body.prompt || "").trim();
         if (!input) return json({ success: false, error: "متن درخواست خالی است." }, 400);
@@ -187,7 +212,7 @@ export default {
           engine: "ARASH BRAIN",
           version: "0.2.0",
           route,
-          availableCapabilities: ["chat", "translate", "image", "video-generate", "music-plan", "doctor", "nurse"],
+          availableCapabilities: ["chat", "translate", "image", "video-generate", "music-plan", "doctor", "nurse", "web-search", "crew"],
           execution: "intent-routed",
           note: route.action === "music-plan"
             ? "مغز درخواست را به استودیوی موسیقی هدایت می‌کند؛ تولید فایل صوتی به مدل موسیقی متصل نیاز دارد."

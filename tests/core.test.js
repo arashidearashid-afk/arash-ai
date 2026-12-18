@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import { classifyIntent } from "../src/core/brain.js";
 import { CORE_CAPABILITIES, getCoreStatus, resolveProvider } from "../src/core/router.js";
 import { getMusicLibrary } from "../src/core/music-library.js";
+import { buildCrewTasks } from "../src/core/crew.js";
+import { searchWeb } from "../src/core/web.js";
+import { selectMemoryContext } from "../src/core/memory.js";
 import { detectMedicalEmergency, prepareMedicalRequest, createMedicalEmergencyReply } from "../src/medical/engine.js";
 
 test("ARASH BRAIN routes image, video, music, translation and medical requests", () => {
@@ -13,7 +16,9 @@ test("ARASH BRAIN routes image, video, music, translation and medical requests",
     ["یک آهنگ شاد بساز", "music-plan", "music"],
     ["این متن را ترجمه کن", "translate", "chat"],
     ["علائم بیماری چیست؟", "doctor", "doctor"],
-    ["کمک‌های اولیه برای سوختگی", "nurse", "nurse"]
+    ["کمک‌های اولیه برای سوختگی", "nurse", "nurse"],
+    ["در اینترنت بگرد و منابع آنلاین را پیدا کن", "web-search", "chat"],
+    ["این موضوع را گروه هوشمند بررسی کند", "crew", "chat"]
   ];
 
   for (const [prompt, action, workspace] of cases) {
@@ -30,7 +35,7 @@ test("ARASH BRAIN safely defaults to chat and handles empty input", () => {
 });
 
 test("provider registry exposes every declared capability", () => {
-  for (const key of ["brain", "chat", "translate", "image", "video", "music", "animation", "voice", "discovery"]) {
+  for (const key of ["brain", "chat", "translate", "image", "video", "music", "animation", "voice", "discovery", "crew", "web", "memory"]) {
     assert.ok(CORE_CAPABILITIES[key], key);
     assert.equal(resolveProvider(key, { AI: {} }).supported, true, key);
   }
@@ -199,4 +204,30 @@ test("ARASH local video engine validates prompt and duration before browser rend
   const { renderPromptVideo } = await import("../src/video/local-renderer.js");
   await assert.rejects(() => renderPromptVideo({ prompt: "" }), /توضیح/);
   await assert.rejects(() => renderPromptVideo({ prompt: "x".repeat(241) }), /۲۴۰/);
+});
+
+test("ARASH CREW creates three bounded specialist stages", () => {
+  const tasks = buildCrewTasks("یک طرح تجاری را ارزیابی کن");
+  assert.deepEqual(tasks.map(task => task.role), ["analyst", "reviewer", "synthesizer"]);
+  assert.ok(tasks.every(task => task.input === "یک طرح تجاری را ارزیابی کن"));
+  assert.throws(() => buildCrewTasks(" "), /خالی/);
+  assert.throws(() => buildCrewTasks("x".repeat(4001)), /۴۰۰۰/);
+});
+
+test("ARASH WEB fails closed when its provider key is absent", async () => {
+  await assert.rejects(() => searchWeb("latest AI news", {}), /BRAVE_SEARCH_API_KEY/);
+});
+
+test("ARASH WEB reports provider setup honestly", () => {
+  assert.equal(resolveProvider("web", {}).configured, false);
+  assert.equal(resolveProvider("web", { BRAVE_SEARCH_API_KEY: "configured" }).configured, true);
+});
+
+test("ARASH MEMORY retrieves relevant notes first and falls back to recent notes", () => {
+  const notes = [
+    { title: "پروژه آرش", content: "ساخت موتور هوش مصنوعی", updated_at: "2026-01-01" },
+    { title: "برنامه سفر", content: "سفر به برلین", updated_at: "2026-02-01" }
+  ];
+  assert.equal(selectMemoryContext(notes, "درباره پروژه آرش از حافظه استفاده کن")[0].title, "پروژه آرش");
+  assert.equal(selectMemoryContext(notes, "از حافظه‌ام استفاده کن").length, 2);
 });
