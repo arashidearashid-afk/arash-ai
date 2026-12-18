@@ -88,6 +88,9 @@ main{position:fixed!important;inset:0!important;width:100vw!important;height:100
 nav,footer{display:none!important}
 .panel{position:fixed!important;inset:0!important;width:100vw!important;height:100%!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;box-shadow:none!important}
 #medicalDashboard{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#050716!important;z-index:100!important}
+#medicalDashboard::before{content:"";position:absolute;inset:-22px;background-image:url("./gallery/داشبورد پزشکی هوشمند آرش AI.png");background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(24px) brightness(.72) saturate(1.2);transform:scale(1.06);z-index:0}
+#medicalDashboard>.medical-hero-image{z-index:1!important}
+#medicalDashboard>.medical-hotspot-layer{z-index:2!important}
 #medicalDashboard>.medical-hero-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;object-fit:contain!important;object-position:center center!important}
 .medical-hotspot-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 #medicalFeaturePanel{position:fixed!important;inset:0!important;z-index:20!important;width:100vw!important;height:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:14px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:linear-gradient(145deg,#11193d,#160c34)!important;box-sizing:border-box!important}
