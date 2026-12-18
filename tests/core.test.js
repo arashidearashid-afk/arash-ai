@@ -87,3 +87,12 @@ test("ARASH local music engine exposes offline WAV generation without a provider
   // Node has no OfflineAudioContext; the browser-only engine must fail clearly rather than call a paid API.
   await assert.rejects(() => generateMusicWav({ prompt: "original test", style: "pop" }), /مرورگر از تولید صوت آفلاین پشتیبانی نمی‌کند/);
 });
+
+test("ARASH local music video engine exposes browser recording capability", async () => {
+  const { createMusicVideo } = await import("../src/music/video.js");
+  assert.equal(typeof createMusicVideo, "function");
+  await assert.rejects(
+    () => createMusicVideo(new Blob(["audio"]), "test"),
+    /ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود/
+  );
+});
