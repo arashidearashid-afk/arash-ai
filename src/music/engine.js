@@ -41,39 +41,100 @@ function addHat(ctx, destination, start, volume, random) {
   gain.gain.value=volume; src.connect(filter); filter.connect(gain); gain.connect(destination); src.start(start);
 }
 
-function splitSyllables(text) {
-  const clean=String(text||"").replace(/\[[^\]]*\]/g," ").replace(/\([^)]*\)/g," ").trim();
-  if(!clean)return [];
-  const out=[];
-  for(const word of clean.split(/\s+/).filter(Boolean)){
-    const chars=Array.from(word);
-    if(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(word)) out.push(...chars);
-    else for(let i=0;i<chars.length;i+=2) out.push(chars.slice(i,i+2).join(""));
+// Lightweight multilingual phoneme approximation. This is a formant synthesizer,
+// not a neural singing model; vowel colour is selected from the lyric script.
+const VOWELS = {
+  a: [800, 1200, 2500], e: [500, 1900, 2600], i: [300, 2200, 3000],
+  o: [500, 900, 2400], u: [350, 800, 2200],
+  "ا": [780, 1250, 2500], "آ": [780, 1250, 2500], "َ": [800, 1300, 2500],
+  "ِ": [350, 2050, 2850], "ُ": [400, 900, 2300], "و": [420, 900, 2250],
+  "ی": [330, 2150, 2900], "ې": [480, 1800, 2600], "ە": [600, 1500, 2500],
+  "َا": [780, 1250, 2500], "ा": [750, 1300, 2500], "ि": [350, 2100, 2900],
+  "ी": [320, 2200, 2950], "ु": [400, 900, 2250], "ू": [350, 800, 2200],
+  "ે": [500, 1850, 2600], "ી": [330, 2150, 2900], "ો": [500, 950, 2400],
+  "ા": [800, 1250, 2500]
+};
+function phonemeUnits(text, language = "auto") {
+  const clean = String(text || "").replace(/\\[[^\\]]*\\]/g, " ").replace(/\\([^)]*\\)/g, " ").trim();
+  if (!clean) return [];
+  const units = [];
+  const cjk = /[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af]/u;
+  const persian = /[\\u0600-\\u06ff\\u0750-\\u077f]/u;
+  const indic = /[\\u0900-\\u0dff]/u;
+  for (const word of clean.split(/\\s+/).filter(Boolean)) {
+    if (cjk.test(word)) {
+      for (const ch of Array.from(word)) units.push({ text: ch, formants: [520, 1450, 2450] });
+      continue;
+    }
+    const chars = Array.from(word.normalize("NFC"));
+    // Keep common digraphs together for English and European languages.
+    if (!persian.test(word) && !indic.test(word)) {
+      let i = 0;
+      while (i < chars.length) {
+        const pair = (chars[i] + (chars[i + 1] || "")).toLowerCase();
+        const digraph = ["sh","ch","th","ph","ng","ee","oo","ai","ay","ou","ow","ea"].includes(pair);
+        const token = digraph ? pair : chars[i];
+        const vowelChar = token.match(/[aeiou]/i)?.[0]?.toLowerCase();
+        const formants = vowelChar ? VOWELS[vowelChar] : [480, 1450, 2550];
+        units.push({ text: token, formants, voiced: !!vowelChar });
+        i += digraph ? 2 : 1;
+      }
+    } else {
+      for (const ch of chars) {
+        const key = ch.toLowerCase();
+        const vowel = VOWELS[key] || (indic.test(ch) ? [520, 1500, 2500] : null);
+        units.push({ text: ch, formants: vowel || [480, 1450, 2550], voiced: !!vowel });
+      }
+    }
   }
-  return out.slice(0,240);
+  return units.slice(0, 240);
 }
-function addSungSyllable(ctx,destination,frequency,start,duration,voice,index) {
-  const fundamental=ctx.createOscillator(), envelope=ctx.createGain();
-  const pitch=voice==="female"?1.38:voice==="child"?1.62:(voice==="duet"||voice==="both")?1.16:1;
-  fundamental.type="sawtooth";fundamental.frequency.setValueAtTime(frequency*pitch,start);
-  fundamental.frequency.linearRampToValueAtTime(frequency*pitch*1.012,start+duration*.45);
-  envelope.gain.setValueAtTime(.0001,start);
-  envelope.gain.linearRampToValueAtTime(voice==="choir"?.075:.11,start+Math.min(.075,duration*.22));
-  envelope.gain.setTargetAtTime(.0001,start+duration*.78,Math.max(.035,duration*.12));
+function addSungSyllable(ctx, destination, frequency, start, duration, voice, unit, index) {
+  const fundamental = ctx.createOscillator(), envelope = ctx.createGain();
+  const pitch = voice === "female" ? 1.38 : voice === "child" ? 1.62 :
+    (voice === "duet" || voice === "both") ? 1.16 : 1;
+  fundamental.type = "sawtooth";
+  fundamental.frequency.setValueAtTime(frequency * pitch, start);
+  fundamental.frequency.linearRampToValueAtTime(frequency * pitch * (index % 2 ? .994 : 1.012), start + duration * .45);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.linearRampToValueAtTime(voice === "choir" ? .065 : .09, start + Math.min(.055, duration * .2));
+  envelope.gain.setTargetAtTime(.0001, start + duration * .76, Math.max(.025, duration * .1));
   fundamental.connect(envelope);
-  const formants=[{f:520+(index%4)*55,q:5,g:.42},{f:1450+(index%3)*130,q:7,g:.25},{f:2450+(index%5)*90,q:9,g:.12}];
-  for(const formant of formants){
-    const filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-    filter.type="bandpass";filter.frequency.value=formant.f;filter.Q.value=formant.q;
-    gain.gain.value=formant.g;envelope.connect(filter);filter.connect(gain);gain.connect(destination);
+
+  const formants = unit.formants || [520, 1450, 2450];
+  const gains = [.55, .28, .12];
+  formants.forEach((hz, i) => {
+    const filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(hz, start);
+    filter.Q.value = i === 0 ? 5 : 8;
+    gain.gain.value = gains[i];
+    envelope.connect(filter); filter.connect(gain); gain.connect(destination);
+  });
+
+  // Short, quiet breath/noise onset makes consonants less like a continuous organ tone.
+  if (!unit.voiced && duration > .09) {
+    const length = Math.max(32, Math.floor(ctx.sampleRate * Math.min(.035, duration * .18)));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const noise = ctx.createBufferSource(), high = ctx.createBiquadFilter(), ng = ctx.createGain();
+    noise.buffer = buffer; high.type = "highpass"; high.frequency.value = 1800;
+    ng.gain.setValueAtTime(.0001, start); ng.gain.linearRampToValueAtTime(.012, start + .008);
+    ng.gain.exponentialRampToValueAtTime(.0001, start + length / ctx.sampleRate);
+    noise.connect(high); high.connect(ng); ng.connect(destination); noise.start(start);
   }
-  fundamental.start(start);fundamental.stop(start+duration+.04);
-  if(voice==="duet"||voice==="both"||voice==="choir"){
-    const harmony=ctx.createOscillator(),hg=ctx.createGain(),filter=ctx.createBiquadFilter();
-    harmony.type="triangle";harmony.frequency.value=frequency*(voice==="choir"?1.5:1.26);
-    filter.type="bandpass";filter.frequency.value=1050;filter.Q.value=2;
-    hg.gain.setValueAtTime(.0001,start);hg.gain.linearRampToValueAtTime(.035,start+.06);hg.gain.setTargetAtTime(.0001,start+duration*.75,.08);
-    harmony.connect(filter);filter.connect(hg);hg.connect(destination);harmony.start(start);harmony.stop(start+duration+.04);
+  fundamental.start(start); fundamental.stop(start + duration + .04);
+
+  if (voice === "duet" || voice === "both" || voice === "choir") {
+    const harmony = ctx.createOscillator(), hg = ctx.createGain(), filter = ctx.createBiquadFilter();
+    harmony.type = "triangle";
+    harmony.frequency.value = frequency * (voice === "choir" ? 1.5 : 1.26);
+    filter.type = "bandpass"; filter.frequency.value = formants[1] || 1050; filter.Q.value = 2;
+    hg.gain.setValueAtTime(.0001, start);
+    hg.gain.linearRampToValueAtTime(.025, start + .05);
+    hg.gain.setTargetAtTime(.0001, start + duration * .72, .07);
+    harmony.connect(filter); filter.connect(hg); hg.connect(destination);
+    harmony.start(start); harmony.stop(start + duration + .04);
   }
 }
 
@@ -93,7 +154,7 @@ function wavBlob(buffer) {
   }
   return new Blob([out],{type:"audio/wav"});
 }
-export async function generateMusicWav({prompt="",style="cinematic",mood="auto",duration=24,lyrics="",vocal="instrumental"}={}) {
+export async function generateMusicWav({prompt="",style="cinematic",mood="auto",duration=24,lyrics="",vocal="instrumental",language="auto"}={}) {
   const preset=STYLE[style]||STYLE.cinematic, seed=seeded(prompt+"|"+style+"|"+mood);
   const seconds=Math.max(12,Math.min(36,Number(duration)||24)), sampleRate=22050;
   const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
@@ -126,19 +187,19 @@ export async function generateMusicWav({prompt="",style="cinematic",mood="auto",
       addTone(ctx,master,freq,t,beat*.36,preset.wave,.065,seed()*.8-.4,seed()*8-4);
     }
   }
-  const syllables=splitSyllables(lyrics);
+  const syllables=phonemeUnits(lyrics,language);
   if(vocal!=="instrumental"&&syllables.length){
     const voiceRoot=vocal==="female"?196:vocal==="child"?220:vocal==="choir"?164.81:146.83;
-    const noteStep=beat*.48, noteDuration=Math.min(noteStep*.92,.42);
+    const noteStep=beat*.48, noteDuration=Math.min(noteStep*.88,.36);
     syllables.forEach((syllable,i)=>{
       const start=.35+i*noteStep;
       if(start+noteDuration>=seconds)return;
       const degree=preset.scale[(i*3+Math.floor(seed()*preset.scale.length))%preset.scale.length];
       const octave=(i%7===5)?2:1;
       const freq=voiceRoot*Math.pow(2,(degree+12*octave)/12);
-      addSungSyllable(ctx,master,freq,start,noteDuration,vocal,i);
+      addSungSyllable(ctx,master,freq,start,noteDuration,vocal,unit,i);
     });
   }
   const rendered=await ctx.startRendering();
-  return {blob:wavBlob(rendered),duration:seconds,format:"WAV",engine:syllables.length&&vocal!=="instrumental"?"ARASH LOCAL SYNTH + FORMANT VOICE v2":"ARASH LOCAL SYNTH v1",details:syllables.length&&vocal!=="instrumental"?"موسیقی و صدای آوازی مصنوعی فرمَنتی، به‌صورت محلی تولید شده؛ تلفظ هنوز طبیعی و در حد خواننده انسانی نیست.":"موسیقی بی‌کلام ساخته‌شده با سنتز محلی مرورگر"};
+  return {blob:wavBlob(rendered),duration:seconds,format:"WAV",engine:syllables.length&&vocal!=="instrumental"?"ARASH LOCAL SYNTH + MULTILINGUAL PHONEME FORMANTS v3":"ARASH LOCAL SYNTH v1",details:syllables.length&&vocal!=="instrumental"?"موسیقی با سنتز محلی و رنگ‌آمیزی تقریبی واج‌ها و واکه‌ها تولید شده؛ این موتور عصبی نیست و تلفظ هنوز طبیعی یا تضمین‌شده نیست.":"موسیقی بی‌کلام ساخته‌شده با سنتز محلی مرورگر"};
 }
