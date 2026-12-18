@@ -2,7 +2,7 @@
 const RULES = [
  {id:"cardiac",label:"احتمال وضعیت قلبی یا درد قفسه سینه",pattern:/درد (?:شدید )?قفسه سینه|فشار (?:شدید )?روی سینه|سکته قلبی|chest pain|chest pressure|heart attack|Brustschmerz|Herzinfarkt/i},
  {id:"breathing",label:"تنگی نفس یا مشکل تنفسی",pattern:/نمی.?توانم نفس بکشم|تنگی نفس|نفس کشیدن سخت|خفگی|shortness of breath|difficulty breathing|can.?t breathe|choking|Atemnot|Atembeschwerden/i},
- {id:"stroke",label:"نشانه‌های احتمالی سکته مغزی",pattern:/کج شدن صورت|افتادگی یک طرف صورت|ضعف ناگهانی یک طرف|اختلال ناگهانی گفتار|بی.?حسی ناگهانی یک طرف|علائم سکته مغزی|face droop|arm weakness|slurred speech|sudden numbness|stroke symptoms|Schlaganfall/i},
+ {id:"stroke",label:"نشانه‌های احتمالی سکته مغزی",pattern:/کج شدن صورت|افتادگی (?:یک طرف )?صورت|یک طرف صورت.{0,18}(?:افتاده|کج شده)|ضعف ناگهانی یک طرف|اختلال ناگهانی گفتار|بی.?حسی ناگهانی یک طرف|علائم سکته مغزی|face droop|arm weakness|slurred speech|sudden numbness|stroke symptoms|Schlaganfall/i},
  {id:"consciousness",label:"بیهوشی یا کاهش سطح هوشیاری",pattern:/بیهوش|هوشیاری ندارد|بیدار نمی.?شود|unconscious|not waking|unresponsive|bewusstlos/i},
  {id:"bleeding",label:"خونریزی شدید یا کنترل‌نشده",pattern:/خونریزی شدید|خون بند نمی.?آید|خونریزی کنترل.?نشده|severe bleeding|won.?t stop bleeding|starke Blutung/i},
  {id:"allergy",label:"واکنش آلرژیک شدید",pattern:/حساسیت شدید|ورم زبان|ورم گلو|آنافیلاکسی|anaphylaxis|tongue swelling|throat swelling/i},
