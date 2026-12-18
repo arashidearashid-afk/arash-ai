@@ -5,6 +5,7 @@ import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
+import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 
 export default {
   async fetch(request, env) {
@@ -129,6 +130,30 @@ export default {
 
     try {
       const body = await request.json();
+
+      // ARASH MEDICAL ASSIST: safety-first doctor/nurse guidance with deterministic emergency escalation.
+      if (body.action === "medical-assist") {
+        let medical;
+        try { medical = prepareMedicalRequest({ role: body.role, prompt: body.prompt, age: body.age, duration: body.duration }); }
+        catch (error) { return json({ success: false, error: String(error?.message || "درخواست پزشکی معتبر نیست.") }, 400); }
+        if (medical.emergency.emergency) {
+          return json({ success: true, engine: "ARASH MEDICAL ASSIST", status: "emergency-escalation", triage: "urgent",
+            redFlags: medical.emergency.redFlags, reply: createMedicalEmergencyReply(medical.emergency.redFlags),
+            safetyNote: "این ابزار جایگزین خدمات اورژانس یا ارزیابی پزشک نیست." });
+        }
+        const medicalRoute = resolveProvider(medical.role, env);
+        if (!medicalRoute.configured) return json({ success: false, error: "موتور متنی برای راهنمای سلامت در دسترس نیست. در صورت نگرانی پزشکی با پزشک یا مرکز درمانی تماس بگیر." }, 503);
+        const medicalQuota = await consumeDailyLimit(env, request, "medical-assist", 20);
+        if (!medicalQuota.allowed) return json({ success: false, error: medicalQuota.reason === "limit"
+          ? "سهمیه روزانه راهنمای سلامت تمام شده است؛ برای ارزیابی پزشکی با مرکز درمانی تماس بگیر."
+          : "بررسی سهمیه امن راهنمای سلامت ناموفق بود؛ درخواست متوقف شد." }, medicalQuota.reason === "limit" ? 429 : 503);
+        const result = await runTextProvider(medical.role, [
+          { role: "system", content: medical.systemPrompt }, { role: "user", content: medical.userPrompt }
+        ], env);
+        return json({ success: true, engine: "ARASH MEDICAL ASSIST", role: medical.role, status: "general-guidance",
+          triage: "not-determined", provider: result.provider, model: result.model, reply: result.text || "پاسخی دریافت نشد.",
+          safetyNote: "اطلاعات عمومی است و تشخیص یا نسخه پزشکی محسوب نمی‌شود. در صورت بدترشدن علائم یا نگرانی، با پزشک تماس بگیر." });
+      }
 
       // ARASH MUSIC LIBRARY: structured genre/instrument/vocal knowledge; no unlicensed recordings.
       if (body.action === "music-library") {
