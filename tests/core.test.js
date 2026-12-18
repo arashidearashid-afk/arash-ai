@@ -81,6 +81,18 @@ test("ARASH ANIMATION rejects invalid requests", async () => {
   assert.throws(() => createAnimationPlan({ prompt: "test", durationSeconds: 100 }), /مدت/);
 });
 
+test("ARASH vocal tokenizer handles Latin, Persian and CJK lyric scripts", async () => {
+  const { phonemeUnits } = await import("../src/music/engine.js");
+  const latin = phonemeUnits("shine together", "en");
+  const persian = phonemeUnits("سلام دنیا", "fa");
+  const japanese = phonemeUnits("こんにちは", "ja");
+  assert.ok(latin.length > 0);
+  assert.ok(persian.length > 0);
+  assert.ok(japanese.length > 0);
+  assert.ok(latin.every(unit => Array.isArray(unit.formants) && unit.formants.length === 3));
+  assert.ok(persian.every(unit => Array.isArray(unit.formants) && unit.formants.length === 3));
+});
+
 test("ARASH local music engine exposes offline WAV generation without a provider adapter", async () => {
   const { generateMusicWav } = await import("../src/music/engine.js");
   assert.equal(typeof generateMusicWav, "function");
