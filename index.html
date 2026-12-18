@@ -2493,6 +2493,7 @@ function openWorkspace(key) {
     };
     content.innerHTML = `
       ${key === 'chat' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/رابط کاربری نئونی هوش مصنوعی کیهانی.png" alt="داشبورد نئونی دستیار ARASH AI" loading="eager" decoding="async"><div class="arash-voice-panel" dir="rtl" aria-label="تنظیمات صدای آواتار"><label>صدای آواتار <select id="arashVoiceType"><option value="auto">هوشمند / هماهنگ با شخصیت</option><option value="female">زن</option><option value="male">مرد</option><option value="child">کودک</option><option value="robot">ربات</option></select></label><label>زبان <select id="arashVoiceLanguage"><option value="auto">تشخیص خودکار</option><option value="fa">فارسی</option><option value="en">English</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="es">Español</option><option value="fr">Français</option><option value="tr">Türkçe</option></select></label><label class="arash-auto-speak"><input id="arashAutoSpeak" type="checkbox" checked> خواندن خودکار پاسخ</label><button type="button" id="arashSpeakLatest">پخش پاسخ</button><button type="button" id="arashStopSpeech">توقف صدا</button><span id="arashVoiceStatus" role="status">آمادهٔ گفتگو</span><span class="arash-speech-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div></div>` : key === 'doctor' ? `<div class="assistant-image-frame"><img class="assistant-dashboard-image" src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="داشبورد پزشکی هوشمند ARASH AI" loading="eager" decoding="async"></div>` : key === 'nurse' ? `<div class="assistant-image-frame"><div class="nurse-pulse-stage"><img class="assistant-dashboard-image" src="./gallery/داشبورد سلامت نئونی آرش AI.png" alt="داشبورد سلامت نئونی ARASH AI" loading="eager" decoding="async"><svg class="nurse-heart-pulse nurse-logo-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 84 C42 76 8 53 5 30 C2 10 27 1 43 16 L50 23 L57 16 C73 1 98 10 95 30 C92 53 58 76 50 84Z"/></svg><svg class="nurse-heart-pulse nurse-robot-heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 84 C42 76 8 53 5 30 C2 10 27 1 43 16 L50 23 L57 16 C73 1 98 10 95 30 C92 53 58 76 50 84Z"/></svg><svg class="nurse-bottom-wave" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><path class="nurse-ecg-left" d="M0 23 H35 L43 23 L52 7 L62 39 L73 14 L82 23 H98"/><path class="nurse-ecg-right" d="M202 23 H218 L227 23 L237 7 L247 39 L258 14 L267 23 H300"/></svg></div></div>` : ''}
+      ${['doctor','nurse'].includes(key) ? `<div dir="rtl" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px auto;max-width:600px"><label style="color:#d8eaff">سن (اختیاری) <input id="medicalAge" type="number" min="0" max="120" inputmode="numeric" placeholder="۳۵" style="width:90px;padding:9px;border-radius:9px"></label><label style="color:#d8eaff">مدت علائم (اختیاری) <input id="medicalDuration" maxlength="80" placeholder="مثلاً از صبح امروز" style="width:170px;padding:9px;border-radius:9px"></label></div><p style="max-width:600px;margin:6px auto;color:#ffdca8;font-size:12px;line-height:1.8;text-align:center">راهنمای آموزشی و کمک‌های اولیه است، نه تشخیص یا نسخه پزشکی. در وضعیت خطرناک با اورژانس تماس بگیر.</p>` : ''}
       <textarea id="workspacePrompt" rows="4" placeholder="${placeholders[key]}" style="width:min(600px,90vw);"></textarea>
       ${key === 'music' ? `
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
@@ -2824,19 +2825,26 @@ async function runWorkspaceTool(key){
    return;
   } else if(key==='chat'){
    action=document.getElementById('chatMode')?.value||'chat';
-  } else if(key==='doctor'){
-   promptToSend='به‌عنوان راهنمای اطلاعات عمومی سلامت، با احتیاط پاسخ بده، تشخیص قطعی یا تجویز دارو نده و در موارد اورژانسی مراجعه فوری را توصیه کن. پرسش: '+prompt;
-  } else if(key==='nurse'){
-   promptToSend='به‌عنوان راهنمای مراقبت عمومی و کمک‌های اولیه، پاسخ ایمن و روشن بده و در موارد خطر توصیه به دریافت کمک پزشکی فوری کن. پرسش: '+prompt;
+  } else if(key==='doctor' || key==='nurse'){
+   action='medical-assist';
+   promptToSend=prompt;
   }
   const target=document.getElementById('translateTarget')?.value||'English';
   let data;
   if(key==='music'){
    data=await requestARASH(action,promptToSend,'',{language:document.getElementById('musicLanguage')?.value||'fa',vocal:document.getElementById('musicVocal')?.value||'both',style:document.getElementById('musicStyle')?.value||'cinematic',mood:document.getElementById('musicMood')?.value||'auto',mixProfile:document.getElementById('musicMixProfile')?.value||'balanced'});
+  }else if(key==='doctor' || key==='nurse'){
+   data=await requestARASH(action,promptToSend,target,{
+    role:key,
+    age:document.getElementById('medicalAge')?.value||'',
+    duration:document.getElementById('medicalDuration')?.value||''
+   });
   }else{
    data=await requestARASH(action,promptToSend,target);
   }
-  if(action==='image'){
+  if(action==='medical-assist'){
+   output.textContent=(data.reply||'پاسخی دریافت نشد.')+(data.safetyNote?'\\n\\n'+data.safetyNote:'');
+  }else if(action==='image'){
    const src=data.image||data.imageUrl||data.result;
    if(!src)throw new Error('تصویری از سرور دریافت نشد.');
    output.textContent='';
