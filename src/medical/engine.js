@@ -10,13 +10,15 @@ const RULES = [
  {id:"seizure",label:"تشنج طولانی یا تکرارشونده",pattern:/تشنج.{0,30}(?:پنج دقیقه|۵ دقیقه|قطع نمی|متوقف نمی)|تشنج پشت سر هم|seizure.{0,30}(?:five minutes|5 minutes|won.?t stop)/i},
  {id:"suicide",label:"خطر فوری آسیب به خود",pattern:/قصد خودکشی دارم|می.?خواهم به خودم آسیب بزنم|الان خودم را می.?کشم|going to kill myself|about to hurt myself|suicidal intent/i}
 ];
-function negated(text,index){
+function negated(text,index,matchLength=0){
  const before=text.slice(Math.max(0,index-32),index);
- return /(?:ندارم|ندارد|نداشته|بدون|وجود ندارد|no |not |denies |without |kein |keine )[^.!?؟؛]{0,24}$/i.test(before);
+ const after=text.slice(index+matchLength,index+matchLength+28);
+ return /(?:ندارم|ندارد|نداشته|بدون|وجود ندارد|no |not |denies |without |kein |keine )[^.!?؟؛]{0,24}$/i.test(before)
+  || /^\\s*(?:ندارم|ندارد|نداشته|وجود ندارد|نیست|no|not|absent)\\b?/i.test(after);
 }
 export function detectMedicalEmergency(prompt){
  const text=String(prompt||"").trim(),redFlags=[];
- for(const rule of RULES){const m=rule.pattern.exec(text);if(m&&!negated(text,m.index))redFlags.push({id:rule.id,label:rule.label});}
+ for(const rule of RULES){const m=rule.pattern.exec(text);if(m&&!negated(text,m.index,m[0].length))redFlags.push({id:rule.id,label:rule.label});}
  return {emergency:redFlags.length>0,redFlags};
 }
 export function buildMedicalSystemPrompt(role="doctor"){
