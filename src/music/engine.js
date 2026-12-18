@@ -55,40 +55,121 @@ const VOWELS = {
   "ા": [800, 1250, 2500]
 };
 export function phonemeUnits(text, language = "auto") {
-  const clean = String(text || "").replace(/\\[[^\\]]*\\]/g, " ").replace(/\\([^)]*\\)/g, " ").trim();
+  const clean = String(text || "")
+    .replace(/\\[[^\\]]*\\]/g, " ")
+    .replace(/\\([^)]*\\)/g, " ")
+    .replace(/\\r/g, "")
+    .trim();
   if (!clean) return [];
   const units = [];
   const cjk = /[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af]/u;
   const persian = /[\\u0600-\\u06ff\\u0750-\\u077f]/u;
   const indic = /[\\u0900-\\u0dff]/u;
-  for (const word of clean.split(/\\s+/).filter(Boolean)) {
+  const vowelMap = {
+    a: [800, 1200, 2500], e: [500, 1900, 2600], i: [300, 2200, 3000],
+    o: [500, 900, 2400], u: [350, 800, 2200], y: [390, 1850, 2700],
+    "ا": [780, 1250, 2500], "آ": [780, 1250, 2500], "َ": [800, 1300, 2500],
+    "ِ": [350, 2050, 2850], "ُ": [400, 900, 2300], "و": [420, 900, 2250],
+    "ی": [330, 2150, 2900], "ې": [480, 1800, 2600], "ە": [600, 1500, 2500],
+    "ा": [750, 1300, 2500], "ि": [350, 2100, 2900], "ी": [320, 2200, 2950],
+    "ु": [400, 900, 2250], "ू": [350, 800, 2200], "ે": [500, 1850, 2600],
+    "ી": [330, 2150, 2900], "ો": [500, 950, 2400], "ા": [800, 1250, 2500]
+  };
+  const isLatinVowel = ch => /[aeiouy]/i.test(ch);
+  const pushWord = word => {
     if (cjk.test(word)) {
-      for (const ch of Array.from(word)) units.push({ text: ch, formants: [520, 1450, 2450] });
-      continue;
+      for (const ch of Array.from(word)) units.push({ text: ch, formants: [520, 1450, 2450], voiced: true, syllable: true });
+      return;
     }
     const chars = Array.from(word.normalize("NFC"));
-    // Keep common digraphs together for English and European languages.
     if (!persian.test(word) && !indic.test(word)) {
-      let i = 0;
-      while (i < chars.length) {
-        const pair = (chars[i] + (chars[i + 1] || "")).toLowerCase();
-        const digraph = ["sh","ch","th","ph","ng","ee","oo","ai","ay","ou","ow","ea"].includes(pair);
-        const token = digraph ? pair : chars[i];
-        const vowelChar = token.match(/[aeiou]/i)?.[0]?.toLowerCase();
-        const formants = vowelChar ? VOWELS[vowelChar] : [480, 1450, 2550];
-        units.push({ text: token, formants, voiced: !!vowelChar });
-        i += digraph ? 2 : 1;
+      const lower = chars.join("").toLowerCase();
+      const digraphs = ["sh","ch","th","ph","ng","ee","oo","ai","ay","ou","ow","ea","oi","oy","au"];
+      const tokens = [];
+      for (let i=0;i<chars.length;) {
+        const pair=(chars[i]+(chars[i+1]||"")).toLowerCase();
+        if(digraphs.includes(pair)){tokens.push(pair);i+=2;}else{tokens.push(chars[i]);i++;}
       }
-    } else {
-      for (const ch of chars) {
-        const key = ch.toLowerCase();
-        const vowel = VOWELS[key] || (indic.test(ch) ? [520, 1500, 2500] : null);
-        units.push({ text: ch, formants: vowel || [480, 1450, 2550], voiced: !!vowel });
+      // Approximate syllable grouping around vowel nuclei, retaining consonant onsets.
+      let current = "", hasVowel = false;
+      for (let i=0;i<tokens.length;i++) {
+        const token=tokens[i], vowel=isLatinVowel(token[0]);
+        if(vowel && hasVowel && current) {
+          const last=current.slice(-1);
+          if(current.length>1 && !isLatinVowel(last)) {
+            const onset=current.slice(-1); current=current.slice(0,-1);
+            const vowelToken=current.split("").find(isLatinVowel) || "a";
+            units.push({text:current,formants:vowelMap[vowelToken]||vowelMap.a,voiced:true,syllable:true});
+            current=onset;
+          } else {
+            const vowelToken=current.split("").find(isLatinVowel) || "a";
+            units.push({text:current,formants:vowelMap[vowelToken]||vowelMap.a,voiced:true,syllable:true});
+            current="";
+          }
+          hasVowel=false;
+        }
+        current+=token;
+        if(vowel)hasVowel=true;
       }
+      if(current) {
+        const vowelToken=current.split("").find(isLatinVowel) || "a";
+        units.push({text:current,formants:vowelMap[vowelToken]||[480,1450,2550],voiced:hasVowel,syllable:true});
+      }
+      if(!lower) return;
+      return;
     }
+    // Script-aware grapheme grouping: keep combining marks attached and form short pronounceable units.
+    let graphemes;
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      graphemes = Array.from(new Intl.Segmenter(language === "auto" ? undefined : language, {granularity:"grapheme"}).segment(word), x=>x.segment);
+    } else graphemes = chars;
+    const groups=[];
+    for(let i=0;i<graphemes.length;) {
+      const first=graphemes[i];
+      if(/[\\u064b-\\u065f\\u0670]/u.test(first) && groups.length){groups[groups.length-1]+=first;i++;continue;}
+      let take=1;
+      if(persian.test(word) && i+1<graphemes.length && !/[\\u064b-\\u065f\\u0670]/u.test(graphemes[i+1])) take=2;
+      if(indic.test(word) && i+1<graphemes.length) take=2;
+      groups.push(graphemes.slice(i,i+take).join(""));i+=take;
+    }
+    for(const token of groups) {
+      const charsIn=Array.from(token);
+      const vowelChar=charsIn.find(ch=>vowelMap[ch]);
+      const formants=vowelMap[vowelChar] || (indic.test(token)?[520,1500,2500]:[480,1450,2550]);
+      const voiced=!!vowelChar || /[بجدرزژعغلمهنوی]/u.test(token);
+      units.push({text:token,formants,voiced,syllable:true});
+    }
+  };
+  const pieces = clean.match(/[\\p{L}\\p{M}]+|[.,!?;:،؛؟…]+/gu) || [];
+  for(const piece of pieces) {
+    if(/^[.,!?;:،؛؟…]+$/u.test(piece)) {
+      const mark=piece.slice(-1);
+      units.push({text:mark,pause:mark==="."||mark==="؟"||mark==="!"||mark==="?"?0.34:0.18});
+    } else pushWord(piece);
   }
   return units.slice(0, 240);
 }
+
+export function createVocalSchedule(units, {duration=24, secondsPerSyllable=0.34}={}) {
+  const syllables=units.filter(unit=>!unit.pause);
+  const pauses=units.filter(unit=>unit.pause).length;
+  if(!syllables.length)return [];
+  const totalPause=units.reduce((sum,unit)=>sum+(unit.pause||0),0);
+  const available=Math.max(1,Number(duration)-0.6-totalPause);
+  const step=Math.min(secondsPerSyllable,available/syllables.length);
+  const noteDuration=Math.max(0.07,step*0.86);
+  const schedule=[];
+  let cursor=0.35;
+  let index=0;
+  for(const unit of units) {
+    if(unit.pause){cursor+=Math.min(unit.pause,available*.08);continue;}
+    schedule.push({unit,index,start:cursor,duration:noteDuration});
+    cursor+=step;
+    index++;
+  }
+  return schedule.filter(item=>item.start+item.duration<Number(duration));
+}
+
 function addSungSyllable(ctx, destination, frequency, start, duration, voice, unit, index, random) {
   const fundamental = ctx.createOscillator(), envelope = ctx.createGain();
   const pitch = voice === "female" ? 1.38 : voice === "child" ? 1.62 :
@@ -197,16 +278,30 @@ export async function generateMusicWav({prompt="",style="cinematic",mood="auto",
     }
   }
   const syllables=phonemeUnits(lyrics,language);
+  const vocalBus=ctx.createGain();
+  vocalBus.gain.value=.86;
+  vocalBus.connect(master);
+  // A small generated impulse gives the synthetic lead a shared acoustic space.
   if(vocal!=="instrumental"&&syllables.length){
+    const impulseLength=Math.floor(sampleRate*.55);
+    const impulse=ctx.createBuffer(2,impulseLength,sampleRate);
+    for(let channel=0;channel<2;channel++){
+      const data=impulse.getChannelData(channel);
+      for(let i=0;i<impulseLength;i++) data[i]=(seed()*2-1)*Math.pow(1-i/impulseLength,3);
+    }
+    const reverb=ctx.createConvolver(), wet=ctx.createGain();
+    reverb.buffer=impulse; wet.gain.value=.12;
+    vocalBus.connect(reverb); reverb.connect(wet); wet.connect(master);
+    const echo=ctx.createDelay(.3), feedback=ctx.createGain(), echoWet=ctx.createGain();
+    echo.delayTime.value=.16; feedback.gain.value=.11; echoWet.gain.value=.07;
+    vocalBus.connect(echo); echo.connect(feedback); feedback.connect(echo); echo.connect(echoWet); echoWet.connect(master);
     const voiceRoot=vocal==="female"?196:vocal==="child"?220:vocal==="choir"?164.81:146.83;
-    const noteStep=beat*.48, noteDuration=Math.min(noteStep*.88,.36);
-    syllables.forEach((syllable,i)=>{
-      const start=.35+i*noteStep;
-      if(start+noteDuration>=seconds)return;
+    const schedule=createVocalSchedule(syllables,{duration:seconds,secondsPerSyllable:Math.min(.36,beat*.52)});
+    schedule.forEach(({unit,start,duration},i)=>{
       const degree=preset.scale[(i*3+Math.floor(seed()*preset.scale.length))%preset.scale.length];
       const octave=(i%7===5)?2:1;
       const freq=voiceRoot*Math.pow(2,(degree+12*octave)/12);
-      addSungSyllable(ctx,master,freq,start,noteDuration,vocal,syllable,i,seed);
+      addSungSyllable(ctx,vocalBus,freq,start,duration,vocal,unit,i,seed);
     });
   }
   const rendered=await ctx.startRendering();
