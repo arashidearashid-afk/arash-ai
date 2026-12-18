@@ -203,7 +203,7 @@ export default {
           engine: "ARASH BRAIN",
           version: "0.2.0",
           route,
-          availableCapabilities: ["chat", "translate", "image", "video-generate", "music-plan", "doctor", "nurse"],
+          availableCapabilities: ["chat", "translate", "image", "video-generate", "music-plan", "doctor", "nurse", "web-search", "crew"],
           execution: "intent-routed",
           note: route.action === "music-plan"
             ? "مغز درخواست را به استودیوی موسیقی هدایت می‌کند؛ تولید فایل صوتی به مدل موسیقی متصل نیاز دارد."
