@@ -54,7 +54,7 @@ function splitSyllables(text) {
 }
 function addSungSyllable(ctx,destination,frequency,start,duration,voice,index) {
   const fundamental=ctx.createOscillator(), envelope=ctx.createGain();
-  const pitch=voice==="female"?1.38:voice==="child"?1.62:voice==="duet"?1.16:1;
+  const pitch=voice==="female"?1.38:voice==="child"?1.62:(voice==="duet"||voice==="both")?1.16:1;
   fundamental.type="sawtooth";fundamental.frequency.setValueAtTime(frequency*pitch,start);
   fundamental.frequency.linearRampToValueAtTime(frequency*pitch*1.012,start+duration*.45);
   envelope.gain.setValueAtTime(.0001,start);
@@ -68,7 +68,7 @@ function addSungSyllable(ctx,destination,frequency,start,duration,voice,index) {
     gain.gain.value=formant.g;envelope.connect(filter);filter.connect(gain);gain.connect(destination);
   }
   fundamental.start(start);fundamental.stop(start+duration+.04);
-  if(voice==="duet"||voice==="choir"){
+  if(voice==="duet"||voice==="both"||voice==="choir"){
     const harmony=ctx.createOscillator(),hg=ctx.createGain(),filter=ctx.createBiquadFilter();
     harmony.type="triangle";harmony.frequency.value=frequency*(voice==="choir"?1.5:1.26);
     filter.type="bandpass";filter.frequency.value=1050;filter.Q.value=2;
