@@ -14,7 +14,7 @@ function negated(text,index,matchLength=0){
  const before=text.slice(Math.max(0,index-32),index);
  const after=text.slice(index+matchLength,index+matchLength+28);
  return /(?:ندارم|ندارد|نداشته|بدون|وجود ندارد|no |not |denies |without |kein |keine )[^.!?؟؛]{0,24}$/i.test(before)
-  || /^\\s*(?:ندارم|ندارد|نداشته|وجود ندارد|نیست|no|not|absent)\\b?/i.test(after);
+  || /^\s*(?:ندارم|ندارد|نداشته|وجود ندارد|نیست|no|not|absent)(?:\s|$|[.!?؟؛])/i.test(after);
 }
 export function detectMedicalEmergency(prompt){
  const text=String(prompt||"").trim(),redFlags=[];
