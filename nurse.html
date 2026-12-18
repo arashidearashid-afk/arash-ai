@@ -98,6 +98,31 @@ nav,footer{display:none!important}
 #medicalBackToDashboard{position:sticky!important;top:0!important;z-index:30!important;display:block!important;margin:0 0 12px auto!important;padding:10px 18px!important;border-radius:999px!important}
 @media(min-width:521px){.medical-dashboard-stage{width:100vw!important;height:100dvh!important}}
 
+
+/* FINAL FIX: stretch the existing dashboard artwork edge-to-edge on mobile */
+@media(max-width:520px){
+ html,body,main,.panel,#medicalDashboard{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-height:0!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+ }
+ #medicalDashboard{
+  display:block!important;background:#050716!important;
+ }
+ #medicalDashboard::before{display:none!important}
+ #medicalDashboard>.medical-hero-image{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  object-fit:fill!important;object-position:center!important;
+ }
+ .medical-hotspot-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+ #medicalDashboard[hidden],#medicalFeaturePanel[hidden]{display:none!important}
+}
+
 </style></head>
 <body data-medical-role="nurse">
 <main>
