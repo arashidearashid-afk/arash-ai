@@ -1637,7 +1637,7 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
 #arash3dStatus{position:absolute;z-index:19;left:15%;right:15%;top:43%;color:#fff;text-align:center;font-size:10px;text-shadow:0 1px 5px #000;pointer-events:none}
 @media(max-width:700px){#arash3dViewer{top:7%;height:31%;left:10%;right:10%;min-height:130px}#arash3dStatus{top:39%;font-size:9px}}
 </style>
-</head>
+<style id="arash-monitor-preview-controls">\n/* Monitor preview: keep generated media inside the existing screen; reveal controls only after tapping it. */\n.video-art-preview{cursor:pointer;background:rgba(3,6,25,.92)!important}\n.video-preview-actions{position:absolute;z-index:18;left:27%;top:26%;width:70%;height:24%;display:flex;align-items:center;justify-content:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .18s ease;background:linear-gradient(180deg,transparent,rgba(0,0,0,.24));}\n.video-artwork-stage.preview-active .video-preview-actions{opacity:1;pointer-events:auto}\n.video-preview-actions button,.video-preview-actions a{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(160,225,255,.9);border-radius:50%;background:rgba(8,12,42,.82);color:#fff;text-decoration:none;font-size:20px;box-shadow:0 0 14px rgba(90,190,255,.65);cursor:pointer}\n.video-artwork-stage.preview-active .video-art-preview{outline:1px solid rgba(100,210,255,.45)}\n</style>\n</head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
  <img class="crystal-menu-art" src="./gallery/منوی کریستالی نئونی کهکشانی.png" alt="منوی کریستالی ARASH AI">
@@ -2453,7 +2453,11 @@ function openWorkspace(key) {
       <div class="artwork-stage video-artwork-stage" id="videoArtworkStage" dir="rtl">
         <img class="artwork-base" src="./gallery/رابط کاربری نئونی استودیو فیلم آرش AI.png" alt="استودیوی سینمایی آینده‌نگر ARASH AI">
         <button type="button" class="video-art-home" aria-label="بازگشت به خانه" title="خانه">⌂</button>
-        <video id="studioPreviewVideo" class="video-art-preview" controls playsinline preload="metadata" hidden></video>
+        <video id="studioPreviewVideo" class="video-art-preview" playsinline preload="metadata" hidden></video>
+        <div class="video-preview-actions" id="videoPreviewActions" aria-label="دکمه‌های نمایشگر ویدئو">
+          <button type="button" id="videoPreviewPlay" aria-label="پخش یا توقف">▶</button>
+          <a id="videoPreviewDownload" href="#" download="arash-ai-video.webm" aria-label="دانلود ویدئو">⬇</a>
+        </div>
         <div class="video-art-status" id="workspaceResult" aria-live="polite">استودیو آماده است؛ داستان فیلمت را وارد کن.</div>
         <textarea id="workspacePrompt" class="video-art-prompt" rows="2" placeholder="داستان فیلم، صحنه‌ها، شخصیت‌ها و سبک دلخواهت را بنویس..." aria-label="داستان فیلم"></textarea>
         <div class="video-art-options">
@@ -2794,16 +2798,28 @@ async function runWorkspaceTool(key){
    window.arashLocalVideoUrl=videoUrl;
    if(output){
     output.textContent='';
-    const title=document.createElement('p');title.textContent='ویدئو ساخته شد · '+rendered.engine+' · '+rendered.duration+' ثانیه';
+    const title=document.createElement('p');title.textContent='ویدئو ساخته شد و در نمایشگر بالای همین صفحه قرار گرفت · '+rendered.engine+' · '+rendered.duration+' ثانیه';
     const note=document.createElement('p');note.textContent=rendered.details;
-    const video=document.createElement('video');video.src=videoUrl;video.controls=true;video.playsInline=true;video.preload='metadata';
-    video.style.cssText='display:block;width:min(720px,90vw);max-height:42vh;margin:12px auto;border-radius:14px;background:#000';
-    const link=document.createElement('a');link.href=videoUrl;link.download='arash-ai-video.webm';link.textContent='دانلود ویدئوی WebM';
-    link.style.cssText='display:inline-block;color:#9feaff;margin:10px auto;text-decoration:underline';
-    output.append(title,note,video,link);
+    output.append(title,note);
    }
    const studioVideo=document.getElementById('studioPreviewVideo');
-   if(studioVideo){studioVideo.src=videoUrl;studioVideo.hidden=false;studioVideo.controls=true;studioVideo.load();}
+   const stage=document.getElementById('videoArtworkStage');
+   const download=document.getElementById('videoPreviewDownload');
+   const actions=document.getElementById('videoPreviewActions');
+   if(studioVideo){
+    studioVideo.pause();studioVideo.src=videoUrl;studioVideo.hidden=false;studioVideo.controls=false;studioVideo.load();
+    stage?.classList.remove('preview-active');
+    if(actions)actions.setAttribute('aria-hidden','true');
+    if(download)download.href=videoUrl;
+    studioVideo.onclick=()=>{
+      stage?.classList.toggle('preview-active');
+      if(actions)actions.setAttribute('aria-hidden',String(!stage?.classList.contains('preview-active')));
+      if(studioVideo.paused)studioVideo.play().catch(()=>{});
+      else studioVideo.pause();
+    };
+   }
+   const playButton=document.getElementById('videoPreviewPlay');
+   if(playButton&&studioVideo)playButton.onclick=()=>{if(studioVideo.paused)studioVideo.play().catch(()=>{});else studioVideo.pause();};
    return;
   } else if(key==='music'){
    if(output)output.textContent='در حال ساخت موسیقی محلی و آماده‌سازی متن ترانه...';
