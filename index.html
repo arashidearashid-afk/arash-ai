@@ -2771,7 +2771,7 @@ async function runWorkspaceTool(key){
    const languageNames={fa:'فارسی',en:'انگلیسی',ar:'عربی',es:'اسپانیایی',fr:'فرانسوی',de:'آلمانی',tr:'ترکی',hi:'هندی',zh:'چینی',ja:'ژاپنی',ko:'کره‌ای',pt:'پرتغالی',ru:'روسی',it:'ایتالیایی',both:'فارسی و انگلیسی'};
    const languageName=language==='other'?(document.getElementById('musicCustomLanguage')?.value.trim()||'زبان انتخابی کاربر'):(languageNames[language]||language);
    const vocal=document.getElementById('musicVocal')?.value||'both';
-   const generated=await generateMusicWav({prompt,style,mood,duration:24});
+   let generated=await generateMusicWav({prompt,style,mood,duration:24});
    if(window.arashMusicGeneratedUrl)URL.revokeObjectURL(window.arashMusicGeneratedUrl);
    window.arashMusicGeneratedUrl=URL.createObjectURL(generated.blob);
    const player=document.getElementById('musicAudioPlayer');
@@ -2787,10 +2787,17 @@ async function runWorkspaceTool(key){
      lyrics=lyricData.reply||lyricData.result||lyricData.translation||'';
     }catch(lyricError){lyrics='ساخت خودکار متن ترانه در حال حاضر در دسترس نیست. برای دریافت ترانه، اتصال موتور گفت‌وگو را بررسی کن.';}
    }
+   if(vocal!=='instrumental'&&lyrics&&!lyrics.startsWith('ساخت خودکار متن ترانه در حال حاضر')){
+    if(output)output.textContent='در حال ساخت خط آواز و میکس خواننده با موسیقی...';
+    generated=await generateMusicWav({prompt,style,mood,duration:24,lyrics,vocal});
+    URL.revokeObjectURL(window.arashMusicGeneratedUrl);
+    window.arashMusicGeneratedUrl=URL.createObjectURL(generated.blob);
+    if(player){player.src=window.arashMusicGeneratedUrl;player.load();}
+   }
    if(output){
     output.textContent='';
     const title=document.createElement('p');title.textContent='موسیقی ساخته شد · '+generated.engine+' · '+generated.duration+' ثانیه';
-    const note=document.createElement('p');note.textContent=generated.details+'؛ این نسخه موسیقی بی‌کلام سنتزشده است؛ متن ترانه جداگانه تولید می‌شود و هنوز به آواز خوانده‌شده تبدیل نمی‌شود.';
+    const note=document.createElement('p');note.textContent=generated.details;
     const audio=document.createElement('audio');audio.src=window.arashMusicGeneratedUrl;audio.controls=true;audio.preload='metadata';audio.style.cssText='display:block;width:min(560px,90vw);margin:12px auto';
     const link=document.createElement('a');link.href=window.arashMusicGeneratedUrl;link.download='arash-ai-original-music.wav';link.textContent='دانلود موسیقی WAV';link.style.cssText='display:inline-block;color:#9feaff;margin:8px;text-decoration:underline';
     output.append(title,note,audio,link);
@@ -2800,7 +2807,7 @@ async function runWorkspaceTool(key){
      const lyricLink=document.createElement('a');const lyricBlob=new Blob([lyrics],{type:'text/plain;charset=utf-8'});lyricLink.href=URL.createObjectURL(lyricBlob);lyricLink.download='arash-ai-lyrics-'+language+'.txt';lyricLink.textContent='دانلود متن ترانه';lyricLink.style.cssText='display:inline-block;color:#9feaff;margin:8px;text-decoration:underline';
      output.append(lyricTitle,lyricText,lyricLink);
     }
-    const videoButton=document.createElement('button');videoButton.type='button';videoButton.textContent='🎬 ساخت موزیک‌ویدئو از این آهنگ';videoButton.style.cssText='display:block;margin:14px auto;padding:10px 16px;border:1px solid #65dfff;border-radius:12px;background:#241052;color:#fff;font:inherit;cursor:pointer';
+    const videoButton=document.createElement('button');videoButton.type='button';videoButton.textContent='🎬 ساخت موزیک‌ویدئو از آهنگ و آواز';videoButton.style.cssText='display:block;margin:14px auto;padding:10px 16px;border:1px solid #65dfff;border-radius:12px;background:#241052;color:#fff;font:inherit;cursor:pointer';
     const videoStatus=document.createElement('p');videoStatus.setAttribute('role','status');
     videoButton.addEventListener('click',async()=>{
      videoButton.disabled=true;videoStatus.textContent='در حال ضبط موزیک‌ویدئوی تصویری؛ لطفاً تا پایان پخش صبر کن...';
