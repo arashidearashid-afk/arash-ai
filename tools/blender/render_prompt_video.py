@@ -27,7 +27,7 @@ for datablocks in (bpy.data.materials, bpy.data.curves, bpy.data.cameras, bpy.da
     pass
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x = width
 scene.render.resolution_y = height
 scene.render.resolution_percentage = 100
