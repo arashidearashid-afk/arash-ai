@@ -2789,7 +2789,7 @@ async function runWorkspaceTool(key){
    }
    if(vocal!=='instrumental'&&lyrics&&!lyrics.startsWith('ساخت خودکار متن ترانه در حال حاضر')){
     if(output)output.textContent='در حال ساخت خط آواز و میکس خواننده با موسیقی...';
-    generated=await generateMusicWav({prompt,style,mood,duration:24,lyrics,vocal});
+    generated=await generateMusicWav({prompt,style,mood,duration:24,lyrics,vocal,language});
     URL.revokeObjectURL(window.arashMusicGeneratedUrl);
     window.arashMusicGeneratedUrl=URL.createObjectURL(generated.blob);
     if(player){player.src=window.arashMusicGeneratedUrl;player.load();}
