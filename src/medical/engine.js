@@ -6,7 +6,7 @@ const RULES = [
  {id:"consciousness",label:"بیهوشی یا کاهش سطح هوشیاری",pattern:/بیهوش|هوشیاری ندارد|بیدار نمی.?شود|unconscious|not waking|unresponsive|bewusstlos/i},
  {id:"bleeding",label:"خونریزی شدید یا کنترل‌نشده",pattern:/خونریزی شدید|خون بند نمی.?آید|خونریزی کنترل.?نشده|severe bleeding|won.?t stop bleeding|starke Blutung/i},
  {id:"allergy",label:"واکنش آلرژیک شدید",pattern:/حساسیت شدید|ورم زبان|ورم گلو|آنافیلاکسی|anaphylaxis|tongue swelling|throat swelling/i},
- {id:"poisoning",label:"مسمومیت یا مصرف بیش از حد",pattern:/مسمومیت|دوز بیش از حد|بیش از حد دارو خورده|قرص زیادی خورده|overdose|poisoning|Vergiftung/i},
+ {id:"poisoning",label:"مسمومیت یا مصرف بیش از حد",pattern:/مسمومیت|دوز بیش از حد|بیش از حد دارو خورده|قرص زیادی خورده|overdos(?:e|ed|ing)|poisoning|Vergiftung/i},
  {id:"seizure",label:"تشنج طولانی یا تکرارشونده",pattern:/تشنج.{0,30}(?:پنج دقیقه|۵ دقیقه|قطع نمی|متوقف نمی)|تشنج پشت سر هم|seizure.{0,30}(?:five minutes|5 minutes|won.?t stop)|ongoing seizure|Krampfanfall.{0,30}(?:fünf Minuten|5 Minuten|hört nicht auf)/i},
  {id:"abdominal",label:"درد شدید و ناگهانی شکم",pattern:/درد شدید شکم|درد ناگهانی و شدید شکم|severe abdominal pain|sudden severe stomach pain|starke Bauchschmerzen/i},
  {id:"pregnancy",label:"خونریزی یا درد شدید در بارداری",pattern:/باردار.{0,35}(?:خونریزی|درد شدید)|حامله.{0,35}(?:خونریزی|درد شدید)|خونریزی.{0,35}(?:بارداری|حامله)|pregnan.{0,40}(?:bleeding|severe pain)|Schwangerschaft.{0,40}(?:Blutung|starke Schmerzen)/i},
