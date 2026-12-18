@@ -1333,7 +1333,7 @@ main{top:var(--header-h)!important}
 .video-artwork-stage{position:relative;width:min(100vw,calc(100dvh * .555));height:min(100dvh,calc(100vw / .555));aspect-ratio:928/1672;flex:none;overflow:hidden;background:#070a29;touch-action:pan-y}
 .video-artwork-stage>.artwork-base{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
 .video-art-home{position:absolute;z-index:30;right:3%;top:2%;width:12%;height:5%;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;font-size:0!important;cursor:pointer}
-.video-art-preview{position:absolute;z-index:6;left:13%;top:25%;width:74%;height:35%;object-fit:contain;background:transparent;border:0;border-radius:0}
+.video-art-preview{position:absolute;z-index:7;left:27%;top:26%;width:70%;height:24%;object-fit:contain;background:#050719;border:0;border-radius:0;pointer-events:auto}
 .video-art-status{position:absolute;z-index:8;left:12%;right:12%;top:61%;height:7%;overflow:auto;text-align:center;color:#fff;font-size:clamp(9px,2vw,13px);text-shadow:0 1px 5px #000;white-space:pre-wrap;pointer-events:none}
 .video-art-prompt{position:absolute;z-index:10;left:13%;bottom:18%;width:74%;height:10%;resize:none;overflow:auto;padding:8px 11px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff;text-align:right;font:inherit;font-size:clamp(10px,2.1vw,14px);caret-color:#fff}
 .video-art-prompt::placeholder{color:rgba(255,255,255,.88);text-shadow:0 1px 5px #09031b}
@@ -2453,7 +2453,7 @@ function openWorkspace(key) {
       <div class="artwork-stage video-artwork-stage" id="videoArtworkStage" dir="rtl">
         <img class="artwork-base" src="./gallery/رابط کاربری نئونی استودیو فیلم آرش AI.png" alt="استودیوی سینمایی آینده‌نگر ARASH AI">
         <button type="button" class="video-art-home" aria-label="بازگشت به خانه" title="خانه">⌂</button>
-        <video id="studioPreviewVideo" class="video-art-preview" controls playsinline hidden></video>
+        <video id="studioPreviewVideo" class="video-art-preview" controls playsinline preload="metadata" hidden></video>
         <div class="video-art-status" id="workspaceResult" aria-live="polite">استودیو آماده است؛ داستان فیلمت را وارد کن.</div>
         <textarea id="workspacePrompt" class="video-art-prompt" rows="2" placeholder="داستان فیلم، صحنه‌ها، شخصیت‌ها و سبک دلخواهت را بنویس..." aria-label="داستان فیلم"></textarea>
         <div class="video-art-options">
@@ -2515,8 +2515,10 @@ function openWorkspace(key) {
     document.getElementById('videoStudioUpload').addEventListener('change', event => {
       const file = event.target.files?.[0]; if (!file) return;
       const preview = document.getElementById('studioPreviewVideo');
-      preview.src = URL.createObjectURL(file); preview.hidden = false; preview.load();
-      document.getElementById('workspaceResult').textContent = 'ویدئوی انتخاب‌شده آماده پیش‌نمایش است.';
+      if(window.arashStudioUploadUrl)URL.revokeObjectURL(window.arashStudioUploadUrl);
+      window.arashStudioUploadUrl=URL.createObjectURL(file);
+      preview.src = window.arashStudioUploadUrl; preview.hidden = false; preview.controls = true; preview.load();
+      const status=document.getElementById('workspaceResult');if(status)status.textContent = 'ویدئوی انتخاب‌شده آماده پخش در مانیتور است؛ دکمه پخش را لمس کن.';
     });
     document.getElementById('videoStudioMusic').addEventListener('click', event => {
       toggleMusic();
@@ -3977,6 +3979,10 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
   ...[['انیمه',3,78,21],['کارتون',25,78,22],['عکس',48,78,23],['انیمیشن',72,78,24],['جنگی',3,88,18],['ترسناک',22,88,18],['خانوادگی',41,88,18],['فانتزی',60,88,18],['کمدی',79,88,18]].map(([v,x,y,w])=>({label:'سبک '+v,key:'genre:'+v,x,y,w,h:8}))
  ];
  const filmItems=[
+  {label:'پخش یا توقف فیلم روی مانیتور',key:'player:toggle',x:48,y:29,w:25,h:15},
+  {label:'پخش یا توقف از نوار پایین',key:'player:toggle',x:28,y:49,w:8,h:3.5},
+  {label:'بی‌صدا یا باصدا',key:'player:mute',x:82,y:49,w:8,h:3.5},
+  {label:'تمام‌صفحه',key:'player:fullscreen',x:91,y:49,w:7,h:3.5},
   ...[['4K',24],['Full HD',27],['HD',30],['480p',33]].map(([v,y])=>({label:'کیفیت '+v,key:'quality:'+v,x:2,y,w:23,h:2.8})),
   {tag:'select',label:'مدت فیلم',key:'duration',x:3,y:37,w:23,h:3,options:[['5s','۵ ثانیه'],['30s','۳۰ ثانیه'],['1m','۱ دقیقه'],['5m-1h','۵ دقیقه تا ۱ ساعت']]},
   {tag:'select',label:'نسبت تصویر',key:'ratio',x:3,y:43,w:23,h:3,options:[['4:3','4:3'],['16:9','16:9']]},
@@ -3991,6 +3997,22 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
   const p=document.getElementById('workspacePrompt');
   const result=document.getElementById('workspaceResult');
   const [type,value]=key.split(':');
+  if(kind==='film'&&type==='player'){
+   const video=document.getElementById('studioPreviewVideo');
+   if(!video)return;
+   if(!video.src){video.src='./gallery/biscuit-from-stray-dog-to-superhero.mp4';video.hidden=false;video.load();}
+   if(value==='toggle'){
+    video.hidden=false;
+    if(video.paused){const attempt=video.play();if(attempt?.catch)attempt.catch(()=>{const r=document.getElementById('workspaceResult');if(r)r.textContent='برای پخش، دوباره دکمه پخش را لمس کن یا کنترل‌های خود ویدئو را بزن.';});}
+    else video.pause();
+   }else if(value==='mute'){video.muted=!video.muted;}
+   else if(value==='fullscreen'){
+    if(document.fullscreenElement){document.exitFullscreen?.();}
+    else if(video.requestFullscreen){video.requestFullscreen().catch(()=>{});}
+    else if(video.webkitEnterFullscreen){video.webkitEnterFullscreen();}
+   }
+   return;
+  }
   el.classList.add('selected');
   if(kind==='nurse'){
    if(p){p.value='موضوع: '+value+'\nلطفاً راهنمایی عمومی و ایمن ارائه کن.';p.focus();}
