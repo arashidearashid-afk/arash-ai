@@ -48,7 +48,7 @@ export async function handleMemoryAction(body, env) {
       engine: "ARASH MEMORY",
       retrieval: "keyword-and-recency",
       count: selected.length,
-      context: selected.map(item => "عنوان: " + item.title + "\\nیادداشت: " + item.content).join("\\n\\n")
+      context: selected.map(item => "عنوان: " + item.title + "\nیادداشت: " + item.content).join("\n\n")
     });
   }
 
