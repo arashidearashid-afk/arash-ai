@@ -89,7 +89,7 @@ function phonemeUnits(text, language = "auto") {
   }
   return units.slice(0, 240);
 }
-function addSungSyllable(ctx, destination, frequency, start, duration, voice, unit, index) {
+function addSungSyllable(ctx, destination, frequency, start, duration, voice, unit, index, random) {
   const fundamental = ctx.createOscillator(), envelope = ctx.createGain();
   const pitch = voice === "female" ? 1.38 : voice === "child" ? 1.62 :
     (voice === "duet" || voice === "both") ? 1.16 : 1;
@@ -116,7 +116,7 @@ function addSungSyllable(ctx, destination, frequency, start, duration, voice, un
   if (!unit.voiced && duration > .09) {
     const length = Math.max(32, Math.floor(ctx.sampleRate * Math.min(.035, duration * .18)));
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate), data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    for (let i = 0; i < length; i++) data[i] = (random() * 2 - 1) * (1 - i / length);
     const noise = ctx.createBufferSource(), high = ctx.createBiquadFilter(), ng = ctx.createGain();
     noise.buffer = buffer; high.type = "highpass"; high.frequency.value = 1800;
     ng.gain.setValueAtTime(.0001, start); ng.gain.linearRampToValueAtTime(.012, start + .008);
@@ -197,7 +197,7 @@ export async function generateMusicWav({prompt="",style="cinematic",mood="auto",
       const degree=preset.scale[(i*3+Math.floor(seed()*preset.scale.length))%preset.scale.length];
       const octave=(i%7===5)?2:1;
       const freq=voiceRoot*Math.pow(2,(degree+12*octave)/12);
-      addSungSyllable(ctx,master,freq,start,noteDuration,vocal,unit,i);
+      addSungSyllable(ctx,master,freq,start,noteDuration,vocal,syllable,i,seed);
     });
   }
   const rendered=await ctx.startRendering();
