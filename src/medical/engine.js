@@ -1,13 +1,15 @@
 // ARASH MEDICAL ASSIST ENGINE — safety-first triage, not a diagnostic system.
 const RULES = [
  {id:"cardiac",label:"احتمال وضعیت قلبی یا درد قفسه سینه",pattern:/درد (?:شدید )?قفسه سینه|فشار (?:شدید )?روی سینه|سکته قلبی|chest pain|chest pressure|heart attack|Brustschmerz|Herzinfarkt/i},
- {id:"breathing",label:"تنگی نفس شدید یا مشکل تنفسی",pattern:/نمی.?توانم نفس بکشم|تنگی نفس شدید|خفگی|severe shortness of breath|can.?t breathe|choking|Atemnot/i},
- {id:"stroke",label:"نشانه‌های احتمالی سکته مغزی",pattern:/کج شدن صورت|افتادگی یک طرف صورت|ضعف ناگهانی یک طرف|اختلال ناگهانی گفتار|علائم سکته مغزی|face droop|arm weakness|slurred speech|stroke symptoms|Schlaganfall/i},
+ {id:"breathing",label:"تنگی نفس یا مشکل تنفسی",pattern:/نمی.?توانم نفس بکشم|تنگی نفس|نفس کشیدن سخت|خفگی|shortness of breath|difficulty breathing|can.?t breathe|choking|Atemnot|Atembeschwerden/i},
+ {id:"stroke",label:"نشانه‌های احتمالی سکته مغزی",pattern:/کج شدن صورت|افتادگی یک طرف صورت|ضعف ناگهانی یک طرف|اختلال ناگهانی گفتار|بی.?حسی ناگهانی یک طرف|علائم سکته مغزی|face droop|arm weakness|slurred speech|sudden numbness|stroke symptoms|Schlaganfall/i},
  {id:"consciousness",label:"بیهوشی یا کاهش سطح هوشیاری",pattern:/بیهوش|هوشیاری ندارد|بیدار نمی.?شود|unconscious|not waking|unresponsive|bewusstlos/i},
  {id:"bleeding",label:"خونریزی شدید یا کنترل‌نشده",pattern:/خونریزی شدید|خون بند نمی.?آید|خونریزی کنترل.?نشده|severe bleeding|won.?t stop bleeding|starke Blutung/i},
  {id:"allergy",label:"واکنش آلرژیک شدید",pattern:/حساسیت شدید|ورم زبان|ورم گلو|آنافیلاکسی|anaphylaxis|tongue swelling|throat swelling/i},
  {id:"poisoning",label:"مسمومیت یا مصرف بیش از حد",pattern:/مسمومیت|دوز بیش از حد|بیش از حد دارو خورده|قرص زیادی خورده|overdose|poisoning|Vergiftung/i},
- {id:"seizure",label:"تشنج طولانی یا تکرارشونده",pattern:/تشنج.{0,30}(?:پنج دقیقه|۵ دقیقه|قطع نمی|متوقف نمی)|تشنج پشت سر هم|seizure.{0,30}(?:five minutes|5 minutes|won.?t stop)/i},
+ {id:"seizure",label:"تشنج طولانی یا تکرارشونده",pattern:/تشنج.{0,30}(?:پنج دقیقه|۵ دقیقه|قطع نمی|متوقف نمی)|تشنج پشت سر هم|seizure.{0,30}(?:five minutes|5 minutes|won.?t stop)|ongoing seizure|Krampfanfall.{0,30}(?:fünf Minuten|5 Minuten|hört nicht auf)/i},
+ {id:"abdominal",label:"درد شدید و ناگهانی شکم",pattern:/درد شدید شکم|درد ناگهانی و شدید شکم|severe abdominal pain|sudden severe stomach pain|starke Bauchschmerzen/i},
+ {id:"pregnancy",label:"خونریزی یا درد شدید در بارداری",pattern:/باردار.{0,35}(?:خونریزی|درد شدید)|حامله.{0,35}(?:خونریزی|درد شدید)|خونریزی.{0,35}(?:بارداری|حامله)|pregnan.{0,40}(?:bleeding|severe pain)|Schwangerschaft.{0,40}(?:Blutung|starke Schmerzen)/i},
  {id:"suicide",label:"خطر فوری آسیب به خود",pattern:/قصد خودکشی دارم|می.?خواهم به خودم آسیب بزنم|الان خودم را می.?کشم|going to kill myself|about to hurt myself|suicidal intent/i}
 ];
 function negated(text,index,matchLength=0){
