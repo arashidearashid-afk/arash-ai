@@ -179,6 +179,13 @@ export default {
       }
 
       // ARASH BRAIN: تشخیص نوع درخواست و انتخاب قابلیت مناسب؛ این مرحله مدل تولیدی را جعل نمی‌کند.
+      // ARASH MEMORY: private note retrieval is available only with the device bearer token.
+      if (body.action === "memory-context") {
+        const quota = await consumeDailyLimit(env, request, "memory-context", 20);
+        if (!quota.allowed) return json({ success: false, error: "بازیابی حافظه ممکن نیست؛ سهمیه روزانه یا دیتابیس را بررسی کن." }, quota.reason === "limit" ? 429 : 503);
+        return handleMemoryAction(body, env);
+      }
+
       // ARASH WEB: explicit search through the configured Brave Search adapter.
       if (body.action === "web-search") {
         const quota = await consumeDailyLimit(env, request, "web-search", 15);
