@@ -58,12 +58,46 @@ footer{flex:0 0 auto;text-align:center;color:#aab7d7;font-size:12px;margin:6px 0
  .panel>header{padding-top:14px}
  footer{padding:10px 12px 18px}
 }
+
+/* Full-screen interactive dashboard artwork */
+html,body{overflow:hidden!important}
+body{padding:0!important;display:block!important}
+main{width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;overflow:hidden!important}
+.panel{width:100vw!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+.medical-dashboard-stage{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#050716}
+.medical-dashboard-stage>.medical-hero-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;border:0!important;border-radius:0!important;object-fit:contain!important;object-position:center center!important}
+.medical-hotspot-layer{position:absolute;inset:0;pointer-events:none;direction:ltr}
+.medical-hotspot{position:absolute;display:block;pointer-events:auto;min-width:0;min-height:0;padding:0!important;margin:0;border:1px solid transparent!important;border-radius:18px!important;background:rgba(0,180,255,.001)!important;box-shadow:none!important;touch-action:manipulation}
+.medical-hotspot:focus-visible,.medical-hotspot:active{outline:2px solid rgba(75,225,255,.95)!important;background:rgba(20,170,255,.17)!important;box-shadow:0 0 18px rgba(0,190,255,.75)!important}
+.hs-1{left:0%;top:40%;width:29%;height:20%}
+.hs-2{left:29%;top:40%;width:41%;height:20%}
+.hs-3{left:70%;top:40%;width:30%;height:20%}
+.hs-4{left:0%;top:61%;width:29%;height:20%}
+.hs-5{left:29%;top:61%;width:41%;height:20%}
+.hs-6{left:70%;top:61%;width:30%;height:20%}
+#medicalFeaturePanel{height:100%;width:100%;overflow-y:auto;overflow-x:hidden;padding:14px;box-sizing:border-box}
+#medicalFeaturePanel[hidden],#medicalDashboard[hidden]{display:none!important}
+#medicalBackToDashboard{margin:0 0 12px;border-radius:50px;padding:9px 16px}
+@media(min-width:700px){.medical-dashboard-stage{width:min(100vw,56.25vh);height:100dvh;margin:0 auto}.medical-hotspot-layer{width:100%;height:100%}}
+
 </style></head>
 <body data-medical-role="doctor">
 <main>
 <nav style="justify-content:flex-start"><a href="./index.html">← بازگشت به صفحهٔ اصلی</a></nav>
 <section class="panel">
+<div class="medical-dashboard-stage" id="medicalDashboard">
 <img src="./gallery/داشبورد پزشکی هوشمند آرش AI.png" alt="دکتر هوشمند آرش" class="medical-hero-image">
+<div class="medical-hotspot-layer" aria-label="دکمه‌های داشبورد">
+<button type="button" class="medical-hotspot hs-1" aria-label="ویزیت آنلاین" data-feature="ویزیت آنلاین" data-prompt="برای ویزیت آنلاین، علائم و پرسش پزشکی من را بررسی کن."></button>
+<button type="button" class="medical-hotspot hs-2" aria-label="بررسی آزمایش‌ها" data-feature="بررسی آزمایش‌ها" data-prompt="نتایج آزمایش من را به زبان ساده توضیح بده. نوع آزمایش و مقادیر را وارد می‌کنم."></button>
+<button type="button" class="medical-hotspot hs-3" aria-label="موقعیت مراکز درمانی" data-feature="موقعیت مراکز درمانی" data-prompt="برای پیدا کردن مرکز درمانی مناسب راهنمایی‌ام کن."></button>
+<button type="button" class="medical-hotspot hs-4" aria-label="اطلاعات دارویی" data-feature="اطلاعات دارویی" data-prompt="اطلاعات عمومی و هشدارهای ایمنی داروی موردنظر من را توضیح بده."></button>
+<button type="button" class="medical-hotspot hs-5" aria-label="تاریخچه مشاوره" data-feature="تاریخچه مشاوره" data-prompt="می‌خواهم درباره سوابق و تاریخچه مشاوره پزشکی‌ام سؤال کنم."></button>
+<button type="button" class="medical-hotspot hs-6" aria-label="مشاوره صوتی" data-feature="مشاوره صوتی" data-prompt="می‌خواهم پرسش پزشکی‌ام را برای مشاوره صوتی آماده کنم."></button>
+</div>
+</div>
+<div id="medicalFeaturePanel" hidden>
+<button type="button" id="medicalBackToDashboard" class="medical-back">بازگشت به داشبورد</button>
 <header><div class="mark" aria-hidden="true">✚</div><h1 id="medicalTitle">دکتر هوشمند آرش</h1><p class="subtitle" id="medicalSubtitle">راهنمای اطلاعات عمومی پزشکی</p></header>
 <p id="medicalGreeting" style="text-align:center;line-height:1.9">سؤالت دربارهٔ علائم، سلامت یا اطلاعات پزشکی را بنویس.</p>
 <div class="notice">این ابزار فقط برای آموزش و راهنمایی عمومی است؛ تشخیص قطعی، تجویز یا تعیین دوز دارو انجام نمی‌دهد. در وضعیت خطرناک یا علائم شدید، فوراً با اورژانس محلی تماس بگیر.</div>
@@ -74,6 +108,29 @@ footer{flex:0 0 auto;text-align:center;color:#aab7d7;font-size:12px;margin:6px 0
 <div class="actions"><button id="medicalSubmit" type="submit">دریافت راهنمایی</button><button id="medicalClear" type="button">پاک‌کردن فرم</button></div>
 </form>
 <p id="medicalStatus" role="status" aria-live="polite"></p><div id="medicalResult" role="region" aria-live="polite" aria-label="پاسخ موتور پزشکی"></div>
+</div>
 </section>
 <footer>ARASH AI · صفحهٔ اختصاصی دکتر · اطلاعات پزشکی را با متخصص بررسی کن.</footer>
-</main><script src="./src/medical/page.js" defer></script></body></html>
+</main>
+<script id="medical-dashboard-hotspot-actions">
+(()=>{
+ const dashboard=document.getElementById('medicalDashboard');
+ const feature=document.getElementById('medicalFeaturePanel');
+ const prompt=document.getElementById('medicalPrompt');
+ if(!dashboard||!feature||!prompt)return;
+ dashboard.addEventListener('click',e=>{
+  const hit=e.target.closest('.medical-hotspot');if(!hit)return;
+  prompt.value=hit.dataset.prompt||('لطفاً درباره «'+hit.dataset.feature+'» راهنمایی‌ام کن.');
+  dashboard.hidden=true;feature.hidden=false;
+  const title=document.getElementById('medicalTitle');
+  if(title)title.textContent=hit.dataset.feature;
+  prompt.focus({preventScroll:true});
+ });
+ document.getElementById('medicalBackToDashboard')?.addEventListener('click',()=>{
+  feature.hidden=true;dashboard.hidden=false;
+  const title=document.getElementById('medicalTitle');
+  if(title)title.textContent=document.body.dataset.medicalRole==='doctor'?'دکتر هوشمند آرش':'پرستار هوشمند آرش';
+ });
+})();
+</script>
+<script src="./src/medical/page.js" defer></script></body></html>
