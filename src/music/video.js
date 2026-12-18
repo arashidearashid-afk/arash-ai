@@ -51,9 +51,11 @@ export async function createMusicVideo(audioBlob, title = "ARASH AI") {
   try {
     await audioContext.resume();
     await new Promise((resolve,reject)=>{audio.oncanplay=resolve;audio.onerror=()=>reject(new Error("فایل صوتی برای ویدئو آماده نشد."));audio.load();});
-    recorder.start(250); draw();
+    recorder.start(250);
+    const ended = new Promise(resolve=>audio.addEventListener("ended",resolve,{once:true}));
     await audio.play();
-    await new Promise(resolve=>{audio.onended=resolve;});
+    draw();
+    await ended;
     if(recorder.state!=="inactive")recorder.stop();
     const blob=await done;
     if(blob.size<1000)throw new Error("فایل موزیک‌ویدئو خالی است.");
