@@ -1637,6 +1637,33 @@ button:not(:disabled):not([aria-disabled="true"]):focus-visible{
 #arash3dStatus{position:absolute;z-index:19;left:15%;right:15%;top:43%;color:#fff;text-align:center;font-size:10px;text-shadow:0 1px 5px #000;pointer-events:none}
 @media(max-width:700px){#arash3dViewer{top:7%;height:31%;left:10%;right:10%;min-height:130px}#arash3dStatus{top:39%;font-size:9px}}
 </style>
+<style id="arash-animation-studio-v2">
+#workspace.art-studio #workspaceContent{overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important;justify-content:center!important;padding:10px 8px max(16px,env(safe-area-inset-bottom))!important}
+.arash-animation-studio{width:min(920px,100%);display:flex;flex-direction:column;gap:9px;color:#fff;padding:4px 0 12px}
+.arash-animation-monitor{position:relative;width:100%;height:clamp(210px,42dvh,520px);min-height:0;display:grid;place-items:center;overflow:hidden;border:2px solid #55dfff;border-radius:17px;background:#05091d;box-shadow:0 0 18px #238dff,0 0 30px #822bdb}
+.arash-animation-monitor>img,.arash-animation-monitor>video{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#05091d}
+.arash-animation-monitor.is-moving>img{animation:arashReferenceMotion 3.2s ease-in-out infinite alternate}
+@keyframes arashReferenceMotion{from{transform:scale(1) translateX(-1%)}to{transform:scale(1.09) translateX(1%)}}
+.arash-animation-overlay{position:absolute;left:8px;right:8px;bottom:7px;padding:5px 9px;border-radius:9px;background:rgba(3,8,28,.68);font-size:11px;text-align:center;pointer-events:none}
+.arash-animation-transport{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.arash-animation-transport button,.arash-animation-prompt-wrap button{border:1px solid #68dfff;border-radius:11px;padding:9px 13px;background:linear-gradient(140deg,#123e81,#6420a1);color:white;font:inherit;font-size:12px}
+.arash-animation-panel{border:1px solid rgba(89,213,255,.62);border-radius:12px;background:rgba(5,13,44,.91);overflow:hidden}
+.arash-animation-panel summary{list-style:none;cursor:pointer;padding:11px 13px;font-weight:bold;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.arash-animation-panel summary::-webkit-details-marker{display:none}
+.arash-animation-panel summary span{color:#8cecff;font-weight:normal}
+.arash-animation-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:9px}
+.arash-animation-card{min-width:0;padding:4px;border:2px solid transparent;border-radius:11px;background:#111b48;color:white}
+.arash-animation-card.selected{border-color:#5ff4ff;box-shadow:0 0 12px #42cfff}
+.arash-animation-card img{width:100%;height:85px;object-fit:contain;display:block}
+.arash-animation-card span{display:block;font-size:11px;padding:4px 0}
+.arash-animation-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px}
+.arash-animation-options label{display:grid;gap:5px;font-size:11px}
+.arash-animation-options select{min-width:0;width:100%;padding:8px 5px;border:1px solid #56cfff;border-radius:8px;background:#0a1740;color:white;font:inherit}
+.arash-animation-prompt-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.arash-animation-prompt-wrap textarea{min-width:0;min-height:62px;padding:10px;border:1px solid #67dfff;border-radius:11px;background:rgba(4,10,35,.95);color:white;font:inherit;font-size:13px;line-height:1.6}
+#arashAnimationStatus{padding:9px 11px;border:1px solid rgba(89,213,255,.4);border-radius:10px;background:rgba(4,9,30,.82);font-size:11px;line-height:1.7;white-space:pre-wrap}
+@media(max-width:600px){.arash-animation-monitor{height:clamp(190px,34dvh,330px)}.arash-animation-options{grid-template-columns:repeat(2,minmax(0,1fr))}.arash-animation-prompt-wrap{grid-template-columns:1fr}.arash-animation-prompt-wrap button{min-height:42px}.arash-animation-card img{height:72px}}
+</style>
 </head>
 <body>
 <header class="arash-main-header crystal-menu-header" aria-label="منوی کریستالی ARASH AI">
@@ -2199,254 +2226,136 @@ function openWorkspace(key) {
     musicPrompt.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')runWorkspaceTool('music');});
 
   } else if (key === 'art') {
-    const picks = ['./gallery/gallery/cartoon_01.png','./gallery/gallery/anime_girl_01.png','./gallery/gallery/anime_boy_01.png','./gallery/gallery/fantasy_01.png','./gallery/gallery/cartoon_02.png','./gallery/gallery/fantasy_02.png'];
+    const picks = [
+      {src:'./gallery/gallery/cartoon_01.png',name:'حیوان قطبی'},
+      {src:'./gallery/gallery/cartoon_02.png',name:'حیوان جنگلی'},
+      {src:'./gallery/gallery/fantasy_01.png',name:'دختر پری'},
+      {src:'./gallery/gallery/anime_girl_01.png',name:'دختر پرنسس'},
+      {src:'./gallery/gallery/anime_boy_01.png',name:'پسر شوالیه'},
+      {src:'./gallery/gallery/cartoon_03.png',name:'کارتون'}
+    ];
     content.innerHTML = `
-      <div class="artwork-stage" id="artworkStage" dir="rtl">
-        <img class="artwork-base" src="./gallery/رابط کاربری فانتزی نئون آرش AI.png" alt="استودیوی جادویی ساخت انیمیشن ARASH AI">
-        <button class="art-hotspot art-home" type="button" aria-label="بازگشت به صفحه اصلی"></button>
-        
-        <div id="studioLayoutPanel" hidden dir="rtl">
-          <div class="studio-layout-head">تنظیم قاب‌ها</div>
-          <div class="studio-layout-items">
-            <button type="button" data-layout-target="prompt">کادر گفتگو</button>
-            <button type="button" data-layout-target="characters">قاب شخصیت‌ها</button>
-            <button type="button" data-layout-target="mic">میکروفون</button>
-            <button type="button" data-layout-target="wave">موج صدا</button>
-          </div>
-          <div class="studio-layout-directions" aria-label="حرکت قاب">
-            <button type="button" data-layout-move="up">↑</button>
-            <button type="button" data-layout-move="left">←</button>
-            <button type="button" data-layout-move="down">↓</button>
-            <button type="button" data-layout-move="right">→</button>
-          </div>
-          <div class="studio-layout-actions">
-            <button type="button" id="studioLayoutSave">ذخیره</button>
-            <button type="button" id="studioLayoutReset">بازنشانی</button>
-            <button type="button" id="studioLayoutClose">پایان</button>
-          </div>
-          <div class="studio-layout-hint">قاب را با انگشت جابه‌جا کن؛ گوشه آن را برای تغییر اندازه بکش.</div>
+      <section class="arash-animation-studio" dir="rtl" aria-label="استودیوی انیمیشن آرش">
+        <div class="arash-animation-monitor" id="arashAnimationMonitor">
+          <img id="arashAnimationStill" src="${picks[0].src}" alt="تصویر مرجع حیوان قطبی">
+          <video id="arashAnimationVideo" controls playsinline hidden></video>
+          <div class="arash-animation-overlay" id="arashAnimationOverlay" aria-live="polite">تصویر مرجع: حیوان قطبی</div>
         </div>
-        <video id="studioPreviewVideo" class="art-video-preview" controls playsinline hidden></video>
-        <div class="art-hotspot art-characters" aria-label="انتخاب شخصیت">${picks.map((src,i)=>`<button type="button" class="art-character-hit" data-character-src="${src}" aria-label="انتخاب شخصیت ${i+1}"></button>`).join('')}</div>
-        <div class="art-hotspot art-mic-zone"><div class="art-live-wave" id="studioWave" aria-hidden="true">${Array.from({length:32},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><button type="button" id="studioMic" aria-label="ضبط داستان"></button></div>
-        <textarea id="workspacePrompt" class="art-hotspot art-prompt" rows="2" placeholder="داستانت را بنویس..." aria-label="داستان"></textarea>
-        <button type="button" id="studioMagic" class="art-hotspot art-magic-hit" aria-label="ساخت تصویر"></button>
-        <button type="button" id="studioSend" class="art-hotspot art-send-hit" aria-label="ارسال داستان"></button>
-        <input type="file" id="studioVideoUpload" accept="video/*" hidden>
-        <button type="button" id="studioUpload" class="art-hotspot art-upload-hit" aria-label="بارگذاری ویدئو"></button>
-        <button type="button" id="studioVideoRun" class="art-hotspot art-video-hit" aria-label="ساخت ویدئو"></button>
-        <button type="button" id="studioMusic" class="art-hotspot art-music-hit" aria-label="موسیقی" aria-pressed="false"></button>
-        <div id="workspaceResult" class="art-studio-result" aria-live="polite"></div>
-        <div class="art-selected-character" id="artSelectedCharacter">شخصیت انتخاب‌شده: ۱</div>
-      </div>`;
-    // نمایش خودکار نمونه ویدئوی آماده در صفحه ساخت انیمیشن
-    const sampleAnimationVideo=document.getElementById('studioPreviewVideo');
-    sampleAnimationVideo.src='./gallery/biscuit-from-stray-dog-to-superhero.mp4';
-    sampleAnimationVideo.hidden=false;
-    sampleAnimationVideo.muted=true;
-    sampleAnimationVideo.preload='auto';
-    sampleAnimationVideo.load();
-    sampleAnimationVideo.play().catch(()=>{});
-    sampleAnimationVideo.hidden=true;
-    const viewerHost=document.createElement('section');
-    viewerHost.id='arash3dViewer';
-    viewerHost.setAttribute('aria-label','نمایشگر سه‌بعدی شخصیت ARASH');
-    viewerHost.innerHTML=`
-      <model-viewer id="arashCharacterModel" src="./assets/animation/ARASH_CHARACTER.glb" alt="شخصیت سه‌بعدی ARASH" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" shadow-intensity="1" exposure="1.05" interaction-prompt="none" style="width:100%;height:calc(100% - 34px)">
-      </model-viewer>
-      <div class="arash3d-controls" dir="rtl">
-        <label for="arashMotionSelect">حرکت</label>
-        <select id="arashMotionSelect" aria-label="انتخاب حرکت"><option value="ARASH_IDLE_LOOP">ایستادن</option><option value="ARASH_WALK_LOOP">راه‌رفتن</option><option value="ARASH_RUN_LOOP">دویدن</option><option value="ARASH_TALK_LOOP">صحبت‌کردن</option><option value="ARASH_DANCE_LOOP">رقص</option></select>
-        <select id="arashDurationSelect" aria-label="مدت انیمیشن"><option value="5">۵ ثانیه</option><option value="10" selected>۱۰ ثانیه</option><option value="20">۲۰ ثانیه</option><option value="30">۳۰ ثانیه</option><option value="60">۶۰ ثانیه</option></select>
-        <select id="arashAspectRatioSelect" aria-label="نسبت تصویر"><option value="9:16" selected>عمودی 9:16</option><option value="16:9">افقی 16:9</option><option value="1:1">مربعی 1:1</option></select>
-        <select id="arashQualitySelect" aria-label="کیفیت خروجی"><option value="480p" selected>480p</option><option value="hd">HD</option><option value="fhd">Full HD</option><option value="4k">4K</option></select>
-        <button type="button" id="arashMotionPlay">پخش حرکت</button>
-      </div>`;
-    document.getElementById('artworkStage').appendChild(viewerHost);
-    const viewer=document.getElementById('arashCharacterModel');
-    const motionSelect=document.getElementById('arashMotionSelect');
-    const motionPlay=document.getElementById('arashMotionPlay');
-    const cameraReset=document.getElementById('arashCameraReset');
-    const viewerStatus=document.createElement('div');viewerStatus.id='arash3dStatus';viewerStatus.textContent='در حال بارگذاری شخصیت سه‌بعدی...';document.getElementById('artworkStage').appendChild(viewerStatus);
-    viewer.addEventListener('load',()=>{
-      viewerStatus.textContent='شخصیت سه‌بعدی آماده است؛ با انگشت بچرخان و بزرگ‌نمایی کن.';
-      viewer.animationName=motionSelect.value;viewer.autoplay=true;
-    });
-    viewer.addEventListener('error',()=>{viewerStatus.textContent='فایل سه‌بعدی بارگذاری نشد؛ اتصال اینترنت و وجود فایل GLB را بررسی کن.';});
-    motionSelect.addEventListener('change',()=>{viewer.animationName=motionSelect.value;viewer.pause();viewer.currentTime=0;viewer.play();});
-    motionPlay.addEventListener('click',()=>{if(viewer.paused){viewer.play();motionPlay.textContent='توقف حرکت';}else{viewer.pause();motionPlay.textContent='پخش حرکت';}});
-    if(cameraReset) cameraReset.addEventListener('click',()=>{viewer.cameraOrbit='0deg 75deg 2.5m';viewer.fieldOfView='30deg';});
-    if(!customElements.get('model-viewer'))viewerStatus.textContent='در حال آماده‌سازی نمایشگر سه‌بعدی...';
-
-    // اندازه واقعی تصویر را بخوان تا صفحه لاستیکی در هر دو جهت دقیقاً روی طرح بنشیند.
-    const studioArtwork=document.querySelector('.artwork-base');
-    const fitStudioArtwork=()=>{
-      if(!studioArtwork?.naturalWidth||!studioArtwork?.naturalHeight)return;
-      const ratio=studioArtwork.naturalWidth/studioArtwork.naturalHeight;
-      document.documentElement.style.setProperty('--art-studio-ratio',String(ratio));
+        <div class="arash-animation-transport">
+          <button type="button" id="arashAnimationPlay">▶ پیش‌نمایش حرکت</button>
+          <button type="button" id="arashAnimationPause">Ⅱ مکث</button>
+          <button type="button" id="arashAnimationStop">■ توقف</button>
+          <button type="button" id="arashAnimationUpload">انتخاب عکس</button>
+          <input type="file" id="arashAnimationFile" accept="image/*,video/*" hidden>
+        </div>
+        <details class="arash-animation-panel" id="arashCharacterPanel">
+          <summary>انتخاب عکس و شخصیت <span id="arashCharacterChosen">حیوان قطبی</span></summary>
+          <div class="arash-animation-cards" id="arashAnimationCharacters">
+            ${picks.map((p,i)=>`<button type="button" class="arash-animation-card ${i===0?'selected':''}" data-src="${p.src}" data-name="${p.name}"><img src="${p.src}" alt=""><span>${p.name}</span></button>`).join('')}
+          </div>
+        </details>
+        <details class="arash-animation-panel">
+          <summary>ژانر و سبک ساخت <span id="arashStyleChosen">فانتزی · انیمیشن</span></summary>
+          <div class="arash-animation-options">
+            <label>ژانر<select id="arashGenre"><option>فانتزی</option><option>کمدی</option><option>ترسناک</option><option>خانوادگی</option><option>جنگی</option></select></label>
+            <label>سبک<select id="arashStyle"><option value="cartoon">انیمیشن</option><option value="anime">انیمه</option><option value="2d">دوبعدی</option><option value="3d">سه‌بعدی</option><option value="realistic">واقع‌گرا</option></select></label>
+            <label>حرکت<select id="arashMotion"><option value="idle">ایستادن</option><option value="walk">راه‌رفتن</option><option value="run">دویدن</option><option value="talk">صحبت‌کردن</option><option value="dance">رقص</option></select></label>
+          </div>
+        </details>
+        <details class="arash-animation-panel">
+          <summary>کیفیت، اندازه و زمان <span id="arashOutputChosen">HD · عمودی · ۱۰ ثانیه</span></summary>
+          <div class="arash-animation-options">
+            <label>کیفیت<select id="arashQuality"><option value="480p">480p</option><option value="HD" selected>HD</option><option value="FHD">Full HD</option><option value="4K">4K</option></select></label>
+            <label>نسبت تصویر<select id="arashRatio"><option value="9:16">عمودی 9:16</option><option value="16:9">افقی 16:9</option><option value="1:1">مربعی 1:1</option><option value="4:3">4:3</option></select></label>
+            <label>مدت<select id="arashDuration"><option value="5">۵ ثانیه</option><option value="10" selected>۱۰ ثانیه</option><option value="30">۳۰ ثانیه</option><option value="60">۱ دقیقه</option></select></label>
+          </div>
+        </details>
+        <div class="arash-animation-prompt-wrap">
+          <textarea id="arashAnimationPrompt" rows="2" placeholder="توضیح بده در عکس چه حرکتی انجام شود؛ مثلاً حیوان قطبی راه برود و سرش را بچرخاند..."></textarea>
+          <button type="button" id="arashAnimationSend">ارسال و طراحی انیمیشن</button>
+        </div>
+        <div id="arashAnimationStatus" role="status" aria-live="polite">عکس مرجع حفظ می‌شود. شخصیت یا عکس دیگری انتخاب کن یا توضیحت را بنویس.</div>
+      </section>`;
+    const still=document.getElementById('arashAnimationStill');
+    const video=document.getElementById('arashAnimationVideo');
+    const monitor=document.getElementById('arashAnimationMonitor');
+    const status=document.getElementById('arashAnimationStatus');
+    let referenceUrl=picks[0].src;
+    let ownedObjectUrl=null;
+    const setReference=(src,name)=>{
+      referenceUrl=src;
+      still.src=src; still.hidden=false;
+      video.pause(); video.hidden=true; video.removeAttribute('src'); video.load();
+      document.getElementById('arashCharacterChosen').textContent=name;
+      document.getElementById('arashAnimationOverlay').textContent='تصویر مرجع: '+name;
+      document.querySelectorAll('.arash-animation-card').forEach(b=>b.classList.toggle('selected',b.dataset.src===src));
+      monitor.classList.remove('is-moving');
+      status.textContent='عکس مرجع «'+name+'» انتخاب شد و بدون تغییر نگه داشته می‌شود.';
     };
-    if(studioArtwork){
-      if(studioArtwork.complete)fitStudioArtwork();
-      else studioArtwork.addEventListener('load',fitStudioArtwork,{once:true});
-    }
-    // Touch layout editor: drag and resize overlays, then persist percentages in this browser.
-    (function setupStudioLayoutEditor(){
-      const stage=document.getElementById('artworkStage');
-      const toggle=document.getElementById('studioLayoutToggle');
-      const panel=document.getElementById('studioLayoutPanel');
-      if(!stage||!toggle||!panel)return;
-      const storageKey='arash_art_studio_layout_v2';
-      const targets={
-        prompt:document.getElementById('workspacePrompt'),
-        characters:stage.querySelector('.art-characters'),
-        mic:stage.querySelector('.art-mic-zone'),
-        wave:stage.querySelector('.art-live-wave')
-      };
-      let activeKey='prompt',editMode=false;
-      const parentFor=key=>key==='wave'?targets.mic:stage;
-      const readBox=(el,parent)=>{
-        const r=el.getBoundingClientRect(),p=parent.getBoundingClientRect();
-        return {left:(r.left-p.left)/p.width*100,top:(r.top-p.top)/p.height*100,width:r.width/p.width*100,height:r.height/p.height*100};
-      };
-      const applyBox=(key,box)=>{
-        const el=targets[key];if(!el||!box)return;
-        const clean={left:Math.max(0,Math.min(99,Number(box.left)||0)),top:Math.max(0,Math.min(99,Number(box.top)||0)),width:Math.max(3,Math.min(100-(Number(box.left)||0),Number(box.width)||5)),height:Math.max(3,Math.min(100-(Number(box.top)||0),Number(box.height)||5))};
-        ['left','top','width','height'].forEach(prop=>el.style.setProperty(prop,clean[prop]+'%','important'));
-        el.style.setProperty('right','auto','important');
-        el.style.setProperty('bottom','auto','important');
-        if(key==='wave'){el.style.setProperty('inset','auto','important');el.style.setProperty('transform','none','important');}
-        if(key==='mic'){el.style.setProperty('display','flex','important');el.style.setProperty('align-items','center','important');el.style.setProperty('justify-content','center','important');}
-      };
-      const clearMarks=()=>{
-        Object.values(targets).forEach(el=>{
-          if(!el)return;
-          el.classList.remove('layout-selected');
-          el.querySelectorAll('.layout-resize-handle').forEach(h=>h.remove());
-        });
-      };
-      const setSelected=key=>{
-        if(!targets[key])return;
-        activeKey=key;
-        clearMarks();
-        panel.querySelectorAll('[data-layout-target]').forEach(b=>b.classList.toggle('active',b.dataset.layoutTarget===key));
-        if(!editMode)return;
-        targets[key].classList.add('layout-selected');
-        [
-          ['layout-resize-handle layout-resize-corner','corner','تغییر اندازه از گوشه'],
-          ['layout-resize-handle layout-resize-left','left','تغییر عرض از چپ'],
-          ['layout-resize-handle layout-resize-right','right','تغییر عرض از راست']
-        ].forEach(([cls,mode,label])=>{
-          const h=document.createElement('span');h.className=cls;h.setAttribute('aria-label',label);h.dataset.resizeMode=mode;
-          targets[key].appendChild(h);
-          h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startPointer(e,mode);});
-        });
-      };
-      const startPointer=(e,mode='move')=>{
-        if(!editMode)return;
-        e.preventDefault();e.stopPropagation();
-        const key=activeKey,el=targets[key],parent=parentFor(key);if(!el||!parent)return;
-        const p=parent.getBoundingClientRect(),box=readBox(el,parent),sx=e.clientX,sy=e.clientY;
-        const move=ev=>{
-          ev.preventDefault();
-          const dx=(ev.clientX-sx)/p.width*100,dy=(ev.clientY-sy)/p.height*100;
-          let next={...box};
-          if(mode==='corner'){next.width=Math.max(3,Math.min(100-box.left,box.width+dx));next.height=Math.max(3,Math.min(100-box.top,box.height+dy));}
-          else if(mode==='right')next.width=Math.max(3,Math.min(100-box.left,box.width+dx));
-          else if(mode==='left'){const left=Math.max(0,Math.min(box.left+box.width-3,box.left+dx));next.left=left;next.width=box.width+box.left-left;}
-          else{next.left=Math.max(0,Math.min(100-box.width,box.left+dx));next.top=Math.max(0,Math.min(100-box.height,box.top+dy));}
-          applyBox(key,next);
-        };
-        const end=()=>{
-          window.removeEventListener('pointermove',move);
-          window.removeEventListener('pointerup',end);
-          window.removeEventListener('pointercancel',end);
-        };
-        window.addEventListener('pointermove',move,{passive:false});
-        window.addEventListener('pointerup',end,{once:true});
-        window.addEventListener('pointercancel',end,{once:true});
-      };
-      Object.entries(targets).forEach(([key,el])=>{
-        if(!el)return;
-        el.addEventListener('pointerdown',e=>{
-          if(!editMode||e.target.closest('.layout-resize-handle'))return;
-          e.preventDefault();e.stopPropagation();
-          if(activeKey!==key)setSelected(key);
-          startPointer(e,'move');
-        });
-      });
-      const hint=message=>{const el=panel.querySelector('.studio-layout-hint');if(el)el.textContent=message;};
-      const close=()=>{
-        editMode=false;panel.hidden=true;toggle.textContent='⚙';
-        clearMarks();
-      };
-      panel.addEventListener('click',e=>{
-        const target=e.target.closest('button');if(!target)return;
-        e.preventDefault();e.stopPropagation();
-        if(target.dataset.layoutTarget){setSelected(target.dataset.layoutTarget);return;}
-        if(target.dataset.layoutMove){
-          const key=activeKey,parent=parentFor(key),el=targets[key];if(!el||!parent)return;
-          const box=readBox(el,parent),step=2,dir=target.dataset.layoutMove;
-          if(dir==='up')box.top=Math.max(0,box.top-step);
-          if(dir==='down')box.top=Math.min(100-box.height,box.top+step);
-          if(dir==='left')box.left=Math.max(0,box.left-step);
-          if(dir==='right')box.left=Math.min(100-box.width,box.left+step);
-          applyBox(key,box);return;
-        }
-        if(target.id==='studioLayoutSave'){
-          try{
-            const result={};Object.keys(targets).forEach(key=>result[key]=readBox(targets[key],parentFor(key)));
-            localStorage.setItem(storageKey,JSON.stringify(result));
-            hint('ذخیره شد؛ با باز کردن دوباره استودیو باقی می‌ماند.');
-          }catch(_){hint('ذخیره‌سازی در این مرورگر در دسترس نیست.');}
-          return;
-        }
-        if(target.id==='studioLayoutReset'){
-          try{localStorage.removeItem(storageKey);}catch(_){}
-          Object.keys(targets).forEach(key=>{
-            const el=targets[key];if(!el)return;
-            ['left','top','width','height','right','bottom','inset','transform'].forEach(prop=>el.style.removeProperty(prop));
-          });
-          setSelected(activeKey);hint('همه قاب‌ها به جای اولیه برگشتند.');return;
-        }
-        if(target.id==='studioLayoutClose')close();
-      });
-      toggle.addEventListener('click',e=>{
-        e.preventDefault();e.stopPropagation();
-        editMode=!editMode;panel.hidden=!editMode;toggle.textContent=editMode?'×':'⚙';
-        if(editMode)setSelected(activeKey);else close();
-      });
-      let saved={};
-      try{saved=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('arash_art_studio_layout_v1')||'{}')||{};}catch(_){saved={};}
-      requestAnimationFrame(()=>Object.keys(targets).forEach(key=>{if(saved[key])applyBox(key,saved[key]);}));
-    })();
-    document.querySelectorAll('.art-character-hit').forEach((button,i)=>button.addEventListener('click',()=>{
-      document.querySelectorAll('.art-character-hit').forEach(x=>x.classList.remove('selected'));
-      button.classList.add('selected');
-      document.getElementById('artSelectedCharacter').textContent='شخصیت انتخاب‌شده: '+(i+1);
-      document.getElementById('studioPreviewVideo').dataset.character=picks[i];
-    }));
-    document.querySelector('.art-home').addEventListener('click',closeWorkspace);
-    document.getElementById('studioMagic').addEventListener('click',()=>runWorkspaceTool('art'));
-    document.getElementById('studioSend').addEventListener('click',async()=>{const prompt=document.getElementById('workspacePrompt')?.value.trim();const output=document.getElementById('workspaceResult');if(!prompt){if(output)output.textContent='ابتدا داستان انیمیشن را بنویس.';return;}if(output)output.textContent='در حال طراحی صحنه‌های انیمیشن...';const send=document.getElementById('studioSend');if(send)send.disabled=true;try{const motion=(document.getElementById('arashMotionSelect')?.value||'ARASH_IDLE_LOOP').replace('ARASH_','').replace('_LOOP','').toLowerCase();const response=await fetch('https://arash-ai-api.arashidearashid.workers.dev/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'animation-plan',prompt,durationSeconds:Number(document.getElementById('arashDurationSelect')?.value||10),quality:document.getElementById('arashQualitySelect')?.value||'480p',aspectRatio:document.getElementById('arashAspectRatioSelect')?.value||'9:16',style:'3d',motion})});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||'طراحی انیمیشن ناموفق بود.');const project=data.project;if(output)output.textContent='تنظیمات خروجی: '+project.input.aspectRatio+'، '+project.input.quality+'، '+project.output.width+'×'+project.output.height+' پیکسل، '+project.input.durationSeconds+' ثانیه، '+project.output.totalFrames+' فریم با ۲۴ فریم بر ثانیه.\\n'+'طرح انیمیشن آماده شد؛ '+project.scenes.length+' صحنه، سبک سه‌بعدی.\n'+project.scenes.map(scene=>'صحنه '+scene.index+' — '+scene.durationSeconds+' ثانیه').join('\n')+'\n\nنمونه MP4 رندرشده در پایین نمایش داده می‌شود، اگر ساخت و انتشار آن موفق شده باشد. این نمونه حرکت پایه شخصیت است و هنوز متن اختصاصی تو را به ویدئوی تازه تبدیل نمی‌کند.';window.arashLastAnimationPlan=project;
-      if(output){
-        const previewTitle=document.createElement('p');
-        previewTitle.textContent='نمونه خروجی واقعی موتور رندر (حرکت ایستادن):';
-        previewTitle.style.cssText='color:#9ff4ff;font-size:12px;margin:8px 0 4px';
-        const preview=document.createElement('video');
-        preview.controls=true;preview.playsInline=true;preview.preload='metadata';
-        preview.src='./assets/animation/previews/arash-idle-preview.mp4';
-        preview.style.cssText='display:block;width:min(100%,260px);max-height:42vh;object-fit:contain;margin:6px auto;border-radius:12px;background:#050816';
-        preview.addEventListener('error',()=>{previewTitle.textContent='نمونه MP4 هنوز منتشر نشده است؛ پس از موفقیت رندر دوباره تلاش کن.';});
-        output.append(previewTitle,preview);
-      }}catch(error){if(output)output.textContent='خطا: '+error.message;}finally{if(send)send.disabled=false;}});
-    document.getElementById('studioVideoRun').addEventListener('click',()=>runWorkspaceTool('video'));
-    document.getElementById('studioMic').addEventListener('click',startStudioListening);
-    document.getElementById('studioUpload').addEventListener('click',()=>document.getElementById('studioVideoUpload').click());
-    document.getElementById('studioVideoUpload').addEventListener('change',event=>{
-      const file=event.target.files?.[0];if(!file)return;
-      const video=document.getElementById('studioPreviewVideo');video.src=URL.createObjectURL(file);video.hidden=false;video.play().catch(()=>{});
+    document.getElementById('arashAnimationCharacters').addEventListener('click',e=>{
+      const b=e.target.closest('.arash-animation-card'); if(!b)return;
+      setReference(b.dataset.src,b.dataset.name);
     });
-    document.getElementById('studioMusic').addEventListener('click',event=>{toggleMusic();event.currentTarget.classList.toggle('active');event.currentTarget.setAttribute('aria-pressed',String(event.currentTarget.classList.contains('active')));});
+    document.getElementById('arashAnimationUpload').addEventListener('click',()=>document.getElementById('arashAnimationFile').click());
+    document.getElementById('arashAnimationFile').addEventListener('change',e=>{
+      const file=e.target.files?.[0]; if(!file)return;
+      if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){status.textContent='فقط عکس یا ویدئو انتخاب کن.';return;}
+      if(ownedObjectUrl)URL.revokeObjectURL(ownedObjectUrl);
+      ownedObjectUrl=URL.createObjectURL(file); referenceUrl=ownedObjectUrl;
+      if(file.type.startsWith('video/')){
+        still.hidden=true;video.src=ownedObjectUrl;video.hidden=false;video.load();
+        document.getElementById('arashAnimationOverlay').textContent='ویدئوی مرجع انتخاب شد';
+      }else{
+        video.pause();video.hidden=true;video.removeAttribute('src');video.load();
+        still.src=ownedObjectUrl;still.hidden=false;
+        document.getElementById('arashAnimationOverlay').textContent='عکس مرجع بارگذاری‌شده';
+      }
+      document.getElementById('arashCharacterChosen').textContent=file.name;
+      status.textContent='فایل مرجع انتخاب شد؛ فایل اصلی حذف یا بازنویسی نمی‌شود.';
+    });
+    document.getElementById('arashAnimationPlay').addEventListener('click',()=>{
+      if(!video.hidden){video.play().catch(()=>status.textContent='پخش ویدئو ممکن نشد.');return;}
+      monitor.classList.add('is-moving');
+      status.textContent='پیش‌نمایش حرکت نمایشی روی عکس مرجع؛ هنوز رندر انیمیشن اختصاصی انجام نشده است.';
+    });
+    document.getElementById('arashAnimationPause').addEventListener('click',()=>{
+      if(!video.hidden)video.pause(); monitor.classList.remove('is-moving');
+    });
+    document.getElementById('arashAnimationStop').addEventListener('click',()=>{
+      if(!video.hidden){video.pause();video.currentTime=0;} monitor.classList.remove('is-moving');
+    });
+    const syncLabels=()=>{
+      const genre=document.getElementById('arashGenre').value;
+      const style=document.getElementById('arashStyle');
+      document.getElementById('arashStyleChosen').textContent=genre+' · '+style.options[style.selectedIndex].text;
+      document.getElementById('arashOutputChosen').textContent=
+        document.getElementById('arashQuality').value+' · '+document.getElementById('arashRatio').value+' · '+document.getElementById('arashDuration').value+' ثانیه';
+    };
+    ['arashGenre','arashStyle','arashQuality','arashRatio','arashDuration','arashMotion'].forEach(id=>document.getElementById(id).addEventListener('change',syncLabels));
+    document.getElementById('arashAnimationSend').addEventListener('click',async()=>{
+      const prompt=document.getElementById('arashAnimationPrompt').value.trim();
+      if(!prompt){status.textContent='ابتدا توضیح حرکت را بنویس.';return;}
+      const send=document.getElementById('arashAnimationSend');send.disabled=true;
+      status.textContent='در حال آماده‌سازی طرح انیمیشن و مشخصات خروجی...';
+      const quality=document.getElementById('arashQuality').value;
+      const style=document.getElementById('arashStyle').value;
+      const duration=Number(document.getElementById('arashDuration').value);
+      const ratio=document.getElementById('arashRatio').value;
+      const genre=document.getElementById('arashGenre').value;
+      const motion=document.getElementById('arashMotion').value;
+      try{
+        const response=await fetch('https://arash-ai-api.arashidearashid.workers.dev/api',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'animation-plan',prompt:prompt+' ژانر: '+genre+'؛ شخصیت مرجع: '+document.getElementById('arashCharacterChosen').textContent, durationSeconds:duration,quality,aspectRatio:ratio,style,motion,referenceImage:referenceUrl.startsWith('blob:')?'local-upload-selected':referenceUrl})
+        });
+        const data=await response.json();
+        if(!response.ok||!data.success)throw new Error(data.error||'آماده‌سازی طرح ناموفق بود.');
+        window.arashLastAnimationPlan=data.project;
+        status.textContent='طرح انیمیشن آماده شد؛ '+data.project.scenes.length+' صحنه، '+data.project.input.durationSeconds+' ثانیه، '+data.project.input.quality+'، '+data.project.input.aspectRatio+'. عکس مرجع دست‌نخورده باقی مانده است. توجه: این مرحله هنوز فایل انیمیشن اختصاصی رندر نمی‌کند.';
+      }catch(error){status.textContent='خطا: '+error.message;}
+      finally{send.disabled=false;}
+    });
+    document.querySelector('.art-home')?.addEventListener('click',closeWorkspace);
   } else if (key === 'video') {
     const picks = ['./gallery/gallery/cartoon_01.png','./gallery/gallery/anime_girl_01.png','./gallery/gallery/anime_boy_01.png','./gallery/gallery/fantasy_01.png'];
     content.innerHTML = `
