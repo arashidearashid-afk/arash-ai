@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 
 import { classifyIntent } from "../src/core/brain.js";
 import { CORE_CAPABILITIES, getCoreStatus, resolveProvider } from "../src/core/router.js";
-import { getMusicLibrary } from "../src/core/music-library.js";\nimport { buildCrewTasks } from "../src/core/crew.js";\nimport { searchWeb } from "../src/core/web.js";
+import { getMusicLibrary } from "../src/core/music-library.js";
+import { buildCrewTasks } from "../src/core/crew.js";
+import { searchWeb } from "../src/core/web.js";
 import { detectMedicalEmergency, prepareMedicalRequest, createMedicalEmergencyReply } from "../src/medical/engine.js";
 
 test("ARASH BRAIN routes image, video, music, translation and medical requests", () => {
@@ -13,7 +15,9 @@ test("ARASH BRAIN routes image, video, music, translation and medical requests",
     ["یک آهنگ شاد بساز", "music-plan", "music"],
     ["این متن را ترجمه کن", "translate", "chat"],
     ["علائم بیماری چیست؟", "doctor", "doctor"],
-    ["کمک‌های اولیه برای سوختگی", "nurse", "nurse"],\n    ["در اینترنت بگرد و منابع آنلاین را پیدا کن", "web-search", "chat"],\n    ["این موضوع را گروه هوشمند بررسی کند", "crew", "chat"]
+    ["کمک‌های اولیه برای سوختگی", "nurse", "nurse"],
+    ["در اینترنت بگرد و منابع آنلاین را پیدا کن", "web-search", "chat"],
+    ["این موضوع را گروه هوشمند بررسی کند", "crew", "chat"]
   ];
 
   for (const [prompt, action, workspace] of cases) {
