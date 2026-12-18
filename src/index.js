@@ -3,7 +3,7 @@ import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.j
 import { discoverOpenSource } from "./core/discovery.js";
 import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
-import { handleMemoryAction } from "./core/memory.js";
+import { handleMemoryAction } from "./core/memory.js";\nimport { searchWeb } from "./core/web.js";\nimport { runCrew } from "./core/crew.js";
 import { createAnimationPlan } from "./animation/engine.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
@@ -177,6 +177,22 @@ export default {
       }
 
       // ARASH BRAIN: تشخیص نوع درخواست و انتخاب قابلیت مناسب؛ این مرحله مدل تولیدی را جعل نمی‌کند.
+      // ARASH WEB: explicit search through the configured Brave Search adapter.
+      if (body.action === "web-search") {
+        const quota = await consumeDailyLimit(env, request, "web-search", 15);
+        if (!quota.allowed) return json({ success: false, error: "سهمیه جست‌وجوی وب تمام شده یا دیتابیس سهمیه در دسترس نیست." }, quota.reason === "limit" ? 429 : 503);
+        try { return json({ success: true, ...(await searchWeb(body.prompt, env, { count: body.count, country: body.country })) }); }
+        catch (error) { return json({ success: false, engine: "ARASH WEB", error: String(error?.message || "جست‌وجوی وب ناموفق بود.") }, Number(error?.status) || 502); }
+      }
+
+      // ARASH CREW: analyst -> reviewer -> synthesizer.
+      if (body.action === "crew") {
+        const quota = await consumeDailyLimit(env, request, "crew", 5);
+        if (!quota.allowed) return json({ success: false, error: "سهمیه روزانه ARASH CREW تمام شده یا دیتابیس سهمیه در دسترس نیست." }, quota.reason === "limit" ? 429 : 503);
+        try { return json({ success: true, ...(await runCrew(body.prompt, env)) }); }
+        catch (error) { return json({ success: false, engine: "ARASH CREW", error: String(error?.message || "اجرای گروه عامل‌ها ناموفق بود.") }, Number(error?.status) || 502); }
+      }
+
       if (body.action === "brain") {
         const input = String(body.prompt || "").trim();
         if (!input) return json({ success: false, error: "متن درخواست خالی است." }, 400);
