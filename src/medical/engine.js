@@ -48,7 +48,8 @@ export function createMedicalEmergencyReply(redFlags=[]){
  ].join("\n");
 }
 export function prepareMedicalRequest({role="doctor",prompt="",age="",duration=""}={}){
- const normalizedRole=role==="nurse"?"nurse":"doctor",question=String(prompt||"").trim();
+ if(!["doctor","nurse"].includes(role))throw new RangeError("نقش راهنمای پزشکی معتبر نیست.");
+ const normalizedRole=role,question=String(prompt||"").trim();
  if(!question)throw new RangeError("شرح سؤال یا علائم را وارد کن.");
  if(question.length>4000)throw new RangeError("شرح درخواست پزشکی حداکثر ۴۰۰۰ نویسه باشد.");
  const patientAge=String(age||"").trim();
