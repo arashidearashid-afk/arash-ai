@@ -54,7 +54,7 @@ const VOWELS = {
   "ે": [500, 1850, 2600], "ી": [330, 2150, 2900], "ો": [500, 950, 2400],
   "ા": [800, 1250, 2500]
 };
-function phonemeUnits(text, language = "auto") {
+export function phonemeUnits(text, language = "auto") {
   const clean = String(text || "").replace(/\\[[^\\]]*\\]/g, " ").replace(/\\([^)]*\\)/g, " ").trim();
   if (!clean) return [];
   const units = [];
