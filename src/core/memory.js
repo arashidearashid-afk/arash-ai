@@ -37,6 +37,21 @@ export async function handleMemoryAction(body, env) {
   ).bind(tokenHash, nowIso).first();
   if (!session) return response(false, "نشست حافظه منقضی یا نامعتبر است؛ حافظه را دوباره راه‌اندازی کن.", 401);
 
+  if (action === "memory-context") {
+    const prompt = String(body.prompt || "").trim();
+    if (!prompt || prompt.length > 1000) return response(false, "درخواست بازیابی حافظه معتبر نیست.", 400);
+    const result = await env.DB.prepare(
+      "SELECT title, content, updated_at FROM arash_memory_items WHERE token_hash = ? ORDER BY updated_at DESC LIMIT ?"
+    ).bind(tokenHash, MAX_ITEMS).all();
+    const selected = selectMemoryContext(result.results || [], prompt);
+    return response(true, null, 200, {
+      engine: "ARASH MEMORY",
+      retrieval: "keyword-and-recency",
+      count: selected.length,
+      context: selected.map(item => "عنوان: " + item.title + "\\nیادداشت: " + item.content).join("\\n\\n")
+    });
+  }
+
   if (action === "memory-list") {
     const result = await env.DB.prepare(
       "SELECT item_id, title, content, created_at, updated_at FROM arash_memory_items WHERE token_hash = ? ORDER BY updated_at DESC LIMIT ?"
@@ -133,4 +148,22 @@ function response(success, error, status = 200, extra = {}) {
       "Cache-Control": "no-store"
     }
   });
+}
+
+export function selectMemoryContext(items, prompt) {
+  const stopWords = new Set(["از","با","برای","این","آن","که","را","در","به","و","یا","من","منو","حافظه","استفاده","کن","کنید","my","use","memory","please","the","and","for","with"]);
+  const terms = String(prompt || "").toLocaleLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(term => term.length > 2 && !stopWords.has(term));
+  const ranked = (Array.isArray(items) ? items : []).map((item, index) => {
+    const title = String(item.title || "");
+    const content = String(item.content || "");
+    const haystack = (title + " " + content).toLocaleLowerCase();
+    const score = terms.reduce((total, term) => total + (title.toLocaleLowerCase().includes(term) ? 3 : 0) + (haystack.includes(term) ? 1 : 0), 0);
+    return { title, content, updated_at: item.updated_at || "", score, index };
+  }).sort((a, b) => b.score - a.score || b.updated_at.localeCompare(a.updated_at) || a.index - b.index);
+  const matching = ranked.filter(item => item.score > 0);
+  return (matching.length ? matching : ranked).slice(0, 3).map(item => ({
+    title: item.title.slice(0, MAX_TITLE),
+    content: item.content.slice(0, 1400),
+    updated_at: item.updated_at
+  }));
 }
