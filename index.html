@@ -1846,6 +1846,7 @@ function openWorkspace(key) {
   document.getElementById('workspace').classList.toggle('music-studio', key === 'music');
   document.getElementById('workspace').classList.toggle('assistant-studio', ['chat','doctor','nurse'].includes(key));
   document.getElementById('workspace').classList.toggle('assistant-doctor-screen', key === 'doctor');
+  document.getElementById('workspace').classList.toggle('assistant-nurse-screen', key === 'nurse');
   document.getElementById('workspace').classList.toggle('assistant-chat-screen', key === 'chat');
 
   if (key === 'memory') {
@@ -4332,4 +4333,55 @@ function initArashMemoryPanel(){
 #workspace.assistant-doctor-screen.open>#workspacePrompt,
 #workspace.assistant-doctor-screen.open>#workspaceRun,
 #workspace.assistant-doctor-screen.open>#workspaceResult{display:none!important}
+</style>
+
+
+<style id="arash-nurse-portrait-fullscreen">
+/* Nurse dashboard: fit the complete original artwork to a portrait phone viewport.
+   Preserve its intrinsic ratio; do not crop, stretch, scroll, or shift it. */
+#workspace.assistant-nurse-screen.open{
+  position:fixed!important;inset:0!important;display:block!important;
+  box-sizing:border-box!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-width:0!important;min-height:0!important;max-width:100vw!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  overscroll-behavior:none!important;touch-action:pan-y!important;background:#050719!important;
+}
+#workspace.assistant-nurse-screen.open>.back,
+#workspace.assistant-nurse-screen.open>#workspaceTitle,
+#workspace.assistant-nurse-screen.open>#workspaceText,
+#workspace.assistant-nurse-screen.open>#workspacePrompt,
+#workspace.assistant-nurse-screen.open>#workspaceRun,
+#workspace.assistant-nurse-screen.open>#workspaceResult{display:none!important}
+#workspace.assistant-nurse-screen.open>#workspaceContent{
+  position:absolute!important;inset:0!important;display:block!important;
+  box-sizing:border-box!important;width:100vw!important;height:100dvh!important;
+  min-width:0!important;min-height:0!important;max-width:100vw!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+}
+#workspace.assistant-nurse-screen.open #workspaceContent>.assistant-image-frame{
+  position:absolute!important;inset:0!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
+#workspace.assistant-nurse-screen.open .nurse-pulse-stage{
+  position:relative!important;display:block!important;flex:none!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;overflow:hidden!important;
+}
+#workspace.assistant-nurse-screen.open img.assistant-dashboard-image{
+  position:absolute!important;inset:0!important;display:block!important;
+  box-sizing:border-box!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  object-fit:contain!important;object-position:center center!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+  #workspace.assistant-nurse-screen.open,
+  #workspace.assistant-nurse-screen.open>#workspaceContent{
+    width:100vw!important;height:100svh!important;height:100dvh!important;
+    max-width:100vw!important;max-height:100dvh!important;
+  }
+}
 </style>
