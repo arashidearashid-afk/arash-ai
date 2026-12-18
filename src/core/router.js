@@ -3,7 +3,8 @@ const TEXT_MODEL = "openai/gpt-oss-20b";
 const CLOUDFLARE_TEXT_MODEL = "@cf/zai-org/glm-4.7-flash";
 
 export const CORE_CAPABILITIES = {
-  brain: { label: "مغز و مسیریابی هوشمند", kind: "internal", provider: "arash-brain-router", model: "rule-based-intent-v1", status: "connected" },\n  crew: { label: "گروه عامل‌های همکار", kind: "text", provider: "arash-crew-orchestrator", model: "three-role-sequential-v1", status: "connected" },\n  web: { label: "جست‌وجوی وب", provider: "brave-search", model: "Brave Search API", binding: "BRAVE_SEARCH_API_KEY", status: "optional-adapter" },
+  brain: { label: "مغز و مسیریابی هوشمند", kind: "internal", provider: "arash-brain-router", model: "rule-based-intent-v1", status: "connected" },
+  crew: { label: "گروه عامل‌های همکار", kind: "text", provider: "arash-crew-orchestrator", model: "three-role-sequential-v1", status: "connected" },\n  web: { label: "جست‌وجوی وب", provider: "brave-search", model: "Brave Search API", binding: "BRAVE_SEARCH_API_KEY", status: "optional-adapter" },
   chat: { label: "گفتگو", kind: "text" },
   doctor: { label: "راهنمای اطلاعات پزشکی", kind: "text" },
   nurse: { label: "راهنمای پرستاری و کمک‌های اولیه", kind: "text" },
