@@ -78,3 +78,10 @@ test("ARASH ANIMATION rejects invalid requests", async () => {
   assert.throws(() => createAnimationPlan({ prompt: "" }), /توضیح/);
   assert.throws(() => createAnimationPlan({ prompt: "test", durationSeconds: 100 }), /مدت/);
 });
+
+test("ARASH local music engine exposes offline WAV generation without a provider adapter", async () => {
+  const { generateMusicWav } = await import("../src/music/engine.js");
+  assert.equal(typeof generateMusicWav, "function");
+  // Node has no OfflineAudioContext; the browser-only engine must fail clearly rather than call a paid API.
+  await assert.rejects(() => generateMusicWav({ prompt: "original test", style: "pop" }), /مرورگر از تولید صوت آفلاین پشتیبانی نمی‌کند/);
+});
