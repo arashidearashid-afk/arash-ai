@@ -6,6 +6,7 @@ import { CORE_CAPABILITIES, getCoreStatus, resolveProvider } from "../src/core/r
 import { getMusicLibrary } from "../src/core/music-library.js";
 import { buildCrewTasks } from "../src/core/crew.js";
 import { searchWeb } from "../src/core/web.js";
+import { selectMemoryContext } from "../src/core/memory.js";
 import { detectMedicalEmergency, prepareMedicalRequest, createMedicalEmergencyReply } from "../src/medical/engine.js";
 
 test("ARASH BRAIN routes image, video, music, translation and medical requests", () => {
@@ -34,7 +35,7 @@ test("ARASH BRAIN safely defaults to chat and handles empty input", () => {
 });
 
 test("provider registry exposes every declared capability", () => {
-  for (const key of ["brain", "chat", "translate", "image", "video", "music", "animation", "voice", "discovery"]) {
+  for (const key of ["brain", "chat", "translate", "image", "video", "music", "animation", "voice", "discovery", "crew", "web", "memory"]) {
     assert.ok(CORE_CAPABILITIES[key], key);
     assert.equal(resolveProvider(key, { AI: {} }).supported, true, key);
   }
@@ -215,4 +216,18 @@ test("ARASH CREW creates three bounded specialist stages", () => {
 
 test("ARASH WEB fails closed when its provider key is absent", async () => {
   await assert.rejects(() => searchWeb("latest AI news", {}), /BRAVE_SEARCH_API_KEY/);
+});
+
+test("ARASH WEB reports provider setup honestly", () => {
+  assert.equal(resolveProvider("web", {}).configured, false);
+  assert.equal(resolveProvider("web", { BRAVE_SEARCH_API_KEY: "configured" }).configured, true);
+});
+
+test("ARASH MEMORY retrieves relevant notes first and falls back to recent notes", () => {
+  const notes = [
+    { title: "پروژه آرش", content: "ساخت موتور هوش مصنوعی", updated_at: "2026-01-01" },
+    { title: "برنامه سفر", content: "سفر به برلین", updated_at: "2026-02-01" }
+  ];
+  assert.equal(selectMemoryContext(notes, "درباره پروژه آرش از حافظه استفاده کن")[0].title, "پروژه آرش");
+  assert.equal(selectMemoryContext(notes, "از حافظه‌ام استفاده کن").length, 2);
 });
