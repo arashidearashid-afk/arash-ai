@@ -137,7 +137,7 @@ export default {
         try { medical = prepareMedicalRequest({ role: body.role, prompt: body.prompt, age: body.age, duration: body.duration }); }
         catch (error) { return json({ success: false, error: String(error?.message || "درخواست پزشکی معتبر نیست.") }, 400); }
         if (medical.emergency.emergency) {
-          return json({ success: true, engine: "ARASH MEDICAL ASSIST", status: "emergency-escalation", triage: "urgent",
+          return json({ success: true, engine: "ARASH MEDICAL ASSIST", status: "emergency-escalation", triage: "red-flag-detected",
             redFlags: medical.emergency.redFlags, reply: createMedicalEmergencyReply(medical.emergency.redFlags),
             safetyNote: "این ابزار جایگزین خدمات اورژانس یا ارزیابی پزشک نیست." });
         }
@@ -151,7 +151,7 @@ export default {
           { role: "system", content: medical.systemPrompt }, { role: "user", content: medical.userPrompt }
         ], env);
         return json({ success: true, engine: "ARASH MEDICAL ASSIST", role: medical.role, status: "general-guidance",
-          triage: "not-determined", provider: result.provider, model: result.model, reply: result.text || "پاسخی دریافت نشد.",
+          triage: "not-assessed", provider: result.provider, model: result.model, reply: result.text || "پاسخی دریافت نشد.",
           safetyNote: "اطلاعات عمومی است و تشخیص یا نسخه پزشکی محسوب نمی‌شود. در صورت بدترشدن علائم یا نگرانی، با پزشک تماس بگیر." });
       }
 
