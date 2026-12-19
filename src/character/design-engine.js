@@ -63,7 +63,8 @@ export function createCharacterDesign(input = {}) {
     design,
     prompt,
     expressionLibrary: [...EXPRESSIONS],
-    poseLibrary: [...POSES],\n    bodyMotionLibrary: [...BODY_MOTIONS],
+    poseLibrary: [...POSES],
+    bodyMotionLibrary: [...BODY_MOTIONS],
     render: { submitted: false, provider: null, artifactUrl: null, status: "provider-required" },
     limitations: ["این خروجی برگه مشخصات و پرامپت شخصیت است؛ تصویر نهایی تا اتصال مدل تولید تصویر ساخته نمی‌شود.", "ثبات چهره بین چند تصویر به مدل تصویر و تنظیمات seed/reference وابسته است."]
   };
