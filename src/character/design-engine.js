@@ -45,6 +45,7 @@ export function createCharacterDesign(input = {}) {
     },
     body: { type: bodyType, proportions: text(input.proportions, style === "anime" ? "stylized anime proportions" : "balanced cartoon proportions") },
     pose,
+    bodyMotion,
     identity: { seed: Number.isInteger(input.seed) ? input.seed : null, keepFaceConsistent: input.keepFaceConsistent !== false }
   };
   const prompt = [
