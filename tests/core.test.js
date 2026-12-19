@@ -70,12 +70,12 @@ test("music library has unique IDs and valid tempo ranges", () => {
  
 test("ARASH ANIMATION creates a bounded scene plan without claiming rendered output", async () => {
   const { createAnimationPlan } = await import("../src/animation/engine.js");
-  const plan = createAnimationPlan({ prompt: "A small robot waves", durationSeconds: 12, motion: "talk" });
+  const plan = createAnimationPlan({ prompt: "A small robot waves", durationSeconds: 12, motion: "climb", aspectRatio: "4:3" });
   assert.equal(plan.engine, "ARASH ANIMATION ENGINE");
   assert.equal(plan.status, "planned");
   assert.equal(plan.scenes.reduce((sum, scene) => sum + scene.durationSeconds, 0), 12);
   assert.equal(plan.render.enabled, false);
-  assert.equal(plan.input.motion, "talk");
+  assert.equal(plan.input.motion, "climb");\n  assert.equal(plan.input.aspectRatio, "4:3");\n  assert.equal(plan.output.width / plan.output.height, 4 / 3);
 });
 
 test("ARASH ANIMATION rejects invalid requests", async () => {
