@@ -1,6 +1,6 @@
 // ARASH IMAGE — provider-neutral text-to-image and image-edit request builder.
 // No external model is called here. A configured inference endpoint is required for real files.
-const MODES = new Set(["text-to-image", "image-to-image", "inpaint", "outpaint"]);
+const MODES = new Set(["text-to-image", "image-to-image", "inpaint", "outpaint", "mirror"]);
 const RATIOS = new Set(["1:1", "3:2", "2:3", "16:9", "9:16", "4:3"]);
 const QUALITIES = new Set(["draft", "standard", "high"]);
 const clean = (v, label, max) => {
@@ -43,7 +43,9 @@ export function createImageJob(input = {}) {
     },
     execution: { submitted: false, jobId: null, artifactUrl: null, status: "not-connected" },
     limitations: [
-      "این مرحله فقط درخواست معتبر و قابل ارسال می‌سازد؛ هنوز مدل تولید تصویر اجرا نشده است.",
+      mode === "mirror"
+        ? "حالت آینه‌ای به یک پردازشگر تصویر سمت سرور نیاز دارد؛ این ماژول فقط دستور flip را آماده می‌کند."
+        : "این مرحله فقط درخواست معتبر و قابل ارسال می‌سازد؛ هنوز مدل تولید تصویر اجرا نشده است.",
       "برای تولید واقعی باید یک سرور دارای GPU و مدل متن‌باز یا endpoint سازگار متصل شود؛ GitHub Actions محل اجرای دائمی مدل تصویر نیست.",
       "رایگان بودن کد و مدل به معنی رایگان بودن برق، GPU یا میزبانی نیست."
     ]
