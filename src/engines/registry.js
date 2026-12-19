@@ -3,8 +3,9 @@
 const ENGINES = Object.freeze({
   brain: { name: "ARASH BRAIN", kind: "router", stage: "prototype", output: "intent-route" },
   world: { name: "ARASH WORLD", kind: "scene-planner", stage: "foundation", output: "editable-scene-spec" },
+  character: { name: "ARASH CHARACTER", kind: "character-design", stage: "specification", output: "character-sheet-spec" },
   animation: { name: "ARASH ANIMATION", kind: "animation-planner", stage: "prototype", output: "animation-plan" },
-  image: { name: "ARASH IMAGE", kind: "image-generator", stage: "provider-required", output: "image-file" },
+  image: { name: "ARASH IMAGE", kind: "image-generator-and-editor", stage: "provider-required", output: "image-file" },
   video: { name: "ARASH AI VIDEO", kind: "video-generator", stage: "provider-required", output: "video-file" },
   movie: { name: "ARASH MOVIE", kind: "film-orchestrator", stage: "foundation", output: "movie-project-manifest" },
   music: { name: "ARASH MUSIC", kind: "audio-generator", stage: "library-only", output: "audio-file" },
@@ -16,8 +17,9 @@ const ENGINES = Object.freeze({
 
 const REQUESTS = Object.freeze({
   world: new Set(["scene", "animation"]),
+  character: new Set(["character-design"]),
   animation: new Set(["animation"]),
-  image: new Set(["image"]),
+  image: new Set(["image", "image-edit"]),
   video: new Set(["video"]),
   movie: new Set(["movie-project"]),
   music: new Set(["audio"]),
