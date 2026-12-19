@@ -30,6 +30,9 @@ MAT_ACCENT = material("ARASH | Neon Cyan", (0.02, 0.65, 0.95), 0.55, 0.25)
 MAT_FACE = material("ARASH | Face", (0.72, 0.48, 0.32), 0.0)
 MAT_EYE = material("ARASH | Eyes", (0.015, 0.025, 0.04), 0.1)
 MAT_JOINT = material("ARASH | Joints", (0.18, 0.25, 0.32), 0.65)
+MAT_HAIR = material("ARASH | Hair", (0.025, 0.035, 0.055), 0.05, 0.32)
+MAT_MOUTH = material("ARASH | Mouth", (0.18, 0.025, 0.035), 0.0, 0.5)
+MAT_WHITE = material("ARASH | Eye White", (0.92, 0.95, 1.0), 0.0, 0.22)
 
 # Armature in a neutral T-pose, Z-up.
 arm_data = bpy.data.armatures.new("ARASH_RIG_DATA")
@@ -103,12 +106,32 @@ uv_part("Eye_L", (0.09,-0.195,2.07), (0.035,0.022,0.045), MAT_EYE, "head", 16)
 uv_part("Eye_R", (-0.09,-0.195,2.07), (0.035,0.022,0.045), MAT_EYE, "head", 16)
 uv_part("Visor", (0,-0.205,2.17), (0.19,0.025,0.045), MAT_ACCENT, "head")
 
+# Complete stylized head: ears, hair cap/fringe, visible eye whites, brows,
+# nose and mouth. These remain attached to the head bone during animation.
+for side, sign in (("L",1),("R",-1)):
+    uv_part("Ear_"+side, (sign*0.245,0,2.015), (0.075,0.075,0.105), MAT_FACE, "head", 20)
+    uv_part("EyeWhite_"+side, (sign*0.09,-0.211,2.075), (0.045,0.018,0.052), MAT_WHITE, "head", 20)
+    uv_part("Pupil_"+side, (sign*0.09,-0.231,2.075), (0.018,0.012,0.026), MAT_EYE, "head", 16)
+    capsule("Eyebrow_"+side, (sign*0.045,-0.225,2.145), (sign*0.14,-0.225,2.145), 0.018, MAT_HAIR, "head")
+uv_part("Hair_Cap", (0,0.015,2.245), (0.255,0.225,0.13), MAT_HAIR, "head", 24)
+uv_part("Hair_Fringe", (0,-0.165,2.235), (0.19,0.07,0.075), MAT_HAIR, "head", 20)
+uv_part("Nose", (0,-0.235,2.015), (0.045,0.055,0.065), MAT_FACE, "head", 16)
+capsule("Mouth", (-0.065,-0.221,1.955), (0.065,-0.221,1.955), 0.012, MAT_MOUTH, "head")
+
 # Arms
 for side, sign in (("L",1),("R",-1)):
     capsule("UpperArm_"+side, (sign*0.28,0,1.55), (sign*0.48,0,1.55), 0.105, MAT_BODY, "upper_arm."+side)
     uv_part("Elbow_"+side, (sign*0.48,0,1.55), (0.105,0.105,0.105), MAT_JOINT, "forearm."+side)
     capsule("Forearm_"+side, (sign*0.48,0,1.55), (sign*0.86,0,1.55), 0.075, MAT_BODY, "forearm."+side)
-    uv_part("Hand_"+side, (sign*0.94,0,1.55), (0.11,0.075,0.09), MAT_ACCENT, "hand."+side)
+    # Shoulder cap and a clearly formed palm, thumb and four fingers.
+    uv_part("Shoulder_"+side, (sign*0.29,0,1.55), (0.15,0.14,0.145), MAT_JOINT, "upper_arm."+side)
+    uv_part("Palm_"+side, (sign*0.94,-0.005,1.55), (0.105,0.075,0.09), MAT_FACE, "hand."+side)
+    for finger in range(4):
+        z = 1.615 - finger*0.043
+        start_x = sign*(0.99 + (finger-1.5)*0.004)
+        end_x = sign*(1.105 + (finger-1.5)*0.009)
+        capsule("Finger_%s_%d" % (side,finger+1), (start_x,-0.005,z), (end_x,-0.005,z-0.012), 0.018, MAT_FACE, "hand."+side)
+    capsule("Thumb_"+side, (sign*0.93,-0.025,1.49), (sign*1.015,-0.03,1.455), 0.025, MAT_FACE, "hand."+side)
 
 # Legs and feet
 for side, sign in (("L",1),("R",-1)):
@@ -116,6 +139,13 @@ for side, sign in (("L",1),("R",-1)):
     uv_part("Knee_"+side, (sign*0.18,0,0.52), (0.12,0.12,0.12), MAT_JOINT, "shin."+side)
     capsule("Shin_"+side, (sign*0.18,0,0.5), (sign*0.18,0,0.12), 0.09, MAT_BODY, "shin."+side)
     uv_part("Foot_"+side, (sign*0.18,-0.11,0.08), (0.13,0.24,0.08), MAT_ACCENT, "foot."+side)
+    # Hip joint and toe detail make the lower body read as complete limbs.
+    uv_part("Hip_"+side, (sign*0.16,0,0.91), (0.16,0.17,0.16), MAT_JOINT, "thigh."+side)
+    for toe in range(3):
+        offset = (toe-1)*0.065
+        uv_part("Toe_%s_%d" % (side,toe+1),
+                (sign*0.18+offset,-0.305,0.085), (0.035,0.075,0.045),
+                MAT_BODY, "foot."+side, 16)
 
 # Simple looping idle action: spine sway and subtle head movement.
 bpy.context.view_layer.objects.active = rig
