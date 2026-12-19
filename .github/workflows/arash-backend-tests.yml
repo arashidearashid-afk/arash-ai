@@ -27,11 +27,10 @@ jobs:
       - name: Verify Blender EGL runtime libraries
         run: |
           ldconfig -p | grep -E 'libEGL.so.1|libGL.so.1'
-      - name: Install Blender 4.2.3
+      - name: Install Blender
         run: |
-          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -O /tmp/blender.tar.xz
-          tar -xf /tmp/blender.tar.xz -C /tmp
-          echo "/tmp/blender-4.2.3-linux-x64" >> "$GITHUB_PATH"
+          sudo apt-get install -y blender
+          blender --version
       - name: Render real Blender animation
         env:
           ARASH_ANIMATION_SPEC: '{"action":"swim","durationSeconds":5,"aspectRatio":"16:9","quality":"480p"}'
