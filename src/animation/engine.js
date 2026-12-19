@@ -1,8 +1,8 @@
 // ARASH ANIMATION ENGINE — deterministic project planner.
 // This module prepares validated animation jobs; it does not claim to render media.
-const ALLOWED_RATIOS = new Set(["16:9", "9:16", "1:1"]);
+const ALLOWED_RATIOS = new Set(["16:9", "9:16", "1:1", "4:3"]);
 const ALLOWED_STYLES = new Set(["3d", "2d", "anime", "realistic", "cartoon"]);
-const ALLOWED_MOTIONS = new Set(["idle", "walk", "run", "talk", "dance", "custom"]);
+const ALLOWED_MOTIONS = new Set(["idle", "walk", "run", "climb", "talk", "dance", "custom"]);
 const QUALITY_PROFILES = {
   "480p": { width: 854, height: 480, tier: "اقتصادی", relativeLoad: 1 },
   "hd": { width: 1280, height: 720, tier: "استاندارد", relativeLoad: 2 },
@@ -33,6 +33,12 @@ export function createAnimationPlan(input = {}) {
   let height = profile.height;
   if (aspectRatio === "9:16") [width, height] = [height, width];
   if (aspectRatio === "1:1") width = height = Math.min(width, height);
+  if (aspectRatio === "4:3") {
+    const longEdge = Math.max(width, height);
+    // Keep integer dimensions on an exact 4:3 pixel grid.
+    width = Math.floor(longEdge / 4) * 4;
+    height = width * 3 / 4;
+  }
   const fps = 24;
   const totalFrames = durationSeconds * fps;
   const sceneCount = Math.max(1, Math.min(6, Math.ceil(durationSeconds / 10)));
