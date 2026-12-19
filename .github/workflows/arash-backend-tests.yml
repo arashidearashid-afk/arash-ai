@@ -43,6 +43,7 @@ jobs:
           blender --background --python tools/blender/render_prompt_animation.py
           test -s ARASH_ANIMATION_swim.blend
           test -s ARASH_ANIMATION_swim.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 ARASH_ANIMATION_swim.mp4
           ls -lh ARASH_ANIMATION_swim.blend ARASH_ANIMATION_swim.mp4
       - name: Render multi-scene ARASH MOVIE preview
         env:
@@ -51,6 +52,7 @@ jobs:
           blender --background --python tools/blender/render_movie_project.py
           test -s ARASH_MOVIE_preview.blend
           test -s ARASH_MOVIE_preview.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 ARASH_MOVIE_preview.mp4
           ls -lh ARASH_MOVIE_preview.blend ARASH_MOVIE_preview.mp4
       - name: Upload Blender render proofs
         uses: actions/upload-artifact@v4
