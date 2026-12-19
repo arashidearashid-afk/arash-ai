@@ -67,7 +67,6 @@ test("music library has unique IDs and valid tempo ranges", () => {
   assert.ok(library.audioAssetRules.length > 0);
 });
 
- 
 test("ARASH ANIMATION creates a bounded scene plan without claiming rendered output", async () => {
   const { createAnimationPlan } = await import("../src/animation/engine.js");
   const plan = createAnimationPlan({ prompt: "A small robot waves", durationSeconds: 12, motion: "climb", aspectRatio: "4:3" });
@@ -77,7 +76,8 @@ test("ARASH ANIMATION creates a bounded scene plan without claiming rendered out
   assert.equal(plan.render.enabled, false);
   assert.equal(plan.input.motion, "climb");
   assert.equal(plan.input.aspectRatio, "4:3");
-  assert.equal(plan.output.width / plan.output.height, 4 / 3);
+  // Pixel dimensions are integers, so 4:3 can differ by a fraction of a pixel.
+  assert.ok(Math.abs(plan.output.width / plan.output.height - 4 / 3) < 0.002);
 });
 
 test("ARASH ANIMATION rejects invalid requests", async () => {
@@ -135,26 +135,27 @@ test("ARASH local music video engine exposes browser recording capability", asyn
   );
 });
 
-
 test("ARASH medical engine detects emergency red flags and provides immediate escalation", () => {
- const result=prepareMedicalRequest({role:"doctor",prompt:"درد شدید قفسه سینه دارم و نفس کم می‌آورم"});
- assert.equal(result.emergency.emergency,true);
- assert.ok(result.emergency.redFlags.some(item=>item.id==="cardiac"));
- assert.match(createMedicalEmergencyReply(result.emergency.redFlags),/اورژانس/);
-});
-test("ARASH medical engine does not escalate explicitly denied symptoms",()=>{
- assert.equal(detectMedicalEmergency("درد قفسه سینه ندارم و تنگی نفس ندارم").emergency,false);
-});
-test("ARASH medical engine validates age, role and input length",()=>{
- assert.equal(prepareMedicalRequest({role:"nurse",prompt:"مراقبت از زخم",age:"42"}).role,"nurse");
- assert.throws(()=>prepareMedicalRequest({prompt:"سؤال",age:"999"}),/سن/);
- assert.throws(()=>prepareMedicalRequest({prompt:""}),/شرح سؤال/);
-});
-test("ARASH medical engine builds role-specific safety prompts",()=>{
- assert.match(prepareMedicalRequest({role:"doctor",prompt:"سردرد دارم"}).systemPrompt,/diagnose/);
- assert.match(prepareMedicalRequest({role:"nurse",prompt:"کمک اولیه"}).systemPrompt,/first-aid/);
+  const result = prepareMedicalRequest({ role: "doctor", prompt: "درد شدید قفسه سینه دارم و نفس کم می‌آورم" });
+  assert.equal(result.emergency.emergency, true);
+  assert.ok(result.emergency.redFlags.some(item => item.id === "cardiac"));
+  assert.match(createMedicalEmergencyReply(result.emergency.redFlags), /اورژانس/);
 });
 
+test("ARASH medical engine does not escalate explicitly denied symptoms", () => {
+  assert.equal(detectMedicalEmergency("درد قفسه سینه ندارم و تنگی نفس ندارم").emergency, false);
+});
+
+test("ARASH medical engine validates age, role and input length", () => {
+  assert.equal(prepareMedicalRequest({ role: "nurse", prompt: "مراقبت از زخم", age: "42" }).role, "nurse");
+  assert.throws(() => prepareMedicalRequest({ prompt: "سؤال", age: "999" }), /سن/);
+  assert.throws(() => prepareMedicalRequest({ prompt: "" }), /شرح سؤال/);
+});
+
+test("ARASH medical engine builds role-specific safety prompts", () => {
+  assert.match(prepareMedicalRequest({ role: "doctor", prompt: "سردرد دارم" }).systemPrompt, /diagnose/);
+  assert.match(prepareMedicalRequest({ role: "nurse", prompt: "کمک اولیه" }).systemPrompt, /first-aid/);
+});
 
 test("ARASH medical red-flag matrix covers breathing, stroke, poisoning, pregnancy and severe abdominal pain", () => {
   const cases = [
