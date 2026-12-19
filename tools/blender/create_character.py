@@ -177,7 +177,7 @@ scene.render.fps = 24
 scene.render.resolution_x, scene.render.resolution_y = 720, 1280
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
-scene.render.filepath = "//arash_character_preview.png"
+scene.render.filepath = "//ARASH_CHARACTER_PREVIEW.png"
 
 # Camera and lights for a ready-to-preview portrait render.
 bpy.ops.object.camera_add(location=(3.6,-6.5,2.7))
@@ -204,5 +204,8 @@ fill.data.size = 3
 bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True)
 bpy.context.view_layer.objects.active = rig
+# Produce a visible still as part of CI so character completeness is inspected,
+# not inferred merely from successful armature creation.
+bpy.ops.render.render(write_still=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
-print("ARASH starter character, bone rig and idle action created.")
+print("ARASH stylized full-body character, rig, idle action and preview created.")
