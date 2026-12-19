@@ -18,3 +18,5 @@ jobs:
           node-version: "20"
       - name: Run backend tests
         run: npm test
+      - name: Check Blender Python syntax
+        run: python -m py_compile tools/blender/build_prompt_scene.py tools/blender/create_character.py tools/blender/render_prompt_animation.py
