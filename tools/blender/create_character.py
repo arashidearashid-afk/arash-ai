@@ -73,11 +73,15 @@ def uv_part(name, location, scale, mat, bone_name, segments=24):
     obj.scale = scale
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     obj.data.materials.append(mat)
-    # Parent to a rig bone: predictable deformation for a modular starter rig.
+    # Bone-parent while preserving the part's exact world-space placement.
+    # Without restoring matrix_world, Blender interprets the original world
+    # coordinates as parent-local coordinates and limbs can jump away from joints.
+    world_matrix = obj.matrix_world.copy()
     obj.parent = rig
     obj.parent_type = "BONE"
     obj.parent_bone = bone_name
     obj.matrix_parent_inverse = (rig.matrix_world @ rig.data.bones[bone_name].matrix_local).inverted()
+    obj.matrix_world = world_matrix
     for poly in obj.data.polygons:
         poly.use_smooth = True
     return obj
