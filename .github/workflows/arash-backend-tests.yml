@@ -20,3 +20,25 @@ jobs:
         run: npm test
       - name: Check Blender Python syntax
         run: python -m py_compile tools/blender/build_prompt_scene.py tools/blender/create_character.py tools/blender/render_prompt_animation.py
+      - name: Install Blender 4.2.3
+        run: |
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -O /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          echo "/tmp/blender-4.2.3-linux-x64" >> "$GITHUB_PATH"
+      - name: Render real Blender animation
+        env:
+          ARASH_ANIMATION_SPEC: '{"action":"walk","durationSeconds":2,"aspectRatio":"16:9","quality":"480p"}'
+        run: |
+          blender --version
+          blender --background --python tools/blender/render_prompt_animation.py
+          test -s ARASH_ANIMATION_walk.blend
+          test -s ARASH_ANIMATION_walk.mp4
+          ls -lh ARASH_ANIMATION_walk.blend ARASH_ANIMATION_walk.mp4
+      - name: Upload Blender render proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-blender-walk-render
+          path: |
+            ARASH_ANIMATION_walk.blend
+            ARASH_ANIMATION_walk.mp4
+          if-no-files-found: error
