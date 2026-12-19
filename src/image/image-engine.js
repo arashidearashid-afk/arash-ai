@@ -19,6 +19,8 @@ export function createImageJob(input = {}) {
   if (!RATIOS.has(aspectRatio)) throw new TypeError("نسبت تصویر معتبر نیست.");
   if (!QUALITIES.has(quality)) throw new TypeError("کیفیت تصویر معتبر نیست.");
   const sourceImage = input.sourceImage ? String(input.sourceImage).trim() : null;
+  const mirrorDirection = String(input.mirrorDirection || "horizontal").toLowerCase();
+  if (mode === "mirror" && !new Set(["horizontal", "vertical"]).has(mirrorDirection)) throw new TypeError("جهت آینه‌ای معتبر نیست.");
   if (mode !== "text-to-image" && !sourceImage) throw new TypeError("برای ویرایش تصویر، تصویر ورودی لازم است.");
   if (sourceImage && sourceImage.length > 200000) throw new RangeError("شناسه یا نشانی تصویر ورودی بیش از حد طولانی است.");
   const strength = Number(input.strength ?? 0.65);
@@ -29,6 +31,7 @@ export function createImageJob(input = {}) {
     status: "validated-awaiting-provider",
     mode, prompt, negativePrompt, aspectRatio, quality,
     sourceImage,
+    ...(mode === "mirror" ? { transform: { operation: "flip", direction: mirrorDirection, deterministic: true } } : {}),
     edit: {
       strength: mode === "text-to-image" ? null : strength,
       preserveComposition: input.preserveComposition !== false,
@@ -36,7 +39,7 @@ export function createImageJob(input = {}) {
       mask: input.mask ? String(input.mask).slice(0, 200000) : null
     },
     provider: {
-      preferred: "self-hosted-comfyui",
+      preferred: mode === "mirror" ? "server-side-image-transform" : "self-hosted-comfyui",
       alternatives: ["local-diffusers"],
       endpointConfigured: false,
       modelConfigured: false
