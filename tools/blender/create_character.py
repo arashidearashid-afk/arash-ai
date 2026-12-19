@@ -77,7 +77,7 @@ def uv_part(name, location, scale, mat, bone_name, segments=24):
     obj.parent = rig
     obj.parent_type = "BONE"
     obj.parent_bone = bone_name
-    obj.matrix_parent_inverse = rig.matrix_world.inverted() @ obj.matrix_world
+    obj.matrix_parent_inverse = (rig.matrix_world @ rig.data.bones[bone_name].matrix_local).inverted()
     for poly in obj.data.polygons:
         poly.use_smooth = True
     return obj
@@ -147,7 +147,7 @@ camera = bpy.context.object
 camera.name = "ARASH_PORTRAIT_CAMERA"
 camera.rotation_euler = (Vector((0,0,1.15)) - camera.location).to_track_quat("-Z","Y").to_euler()
 camera.data.type = "ORTHO"
-camera.data.ortho_scale = 3.1
+camera.data.ortho_scale = 4.6
 scene.camera = camera
 bpy.ops.object.light_add(type="AREA", location=(2,-4,4))
 key = bpy.context.object
