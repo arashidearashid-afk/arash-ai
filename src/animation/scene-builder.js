@@ -11,7 +11,7 @@ export function buildSceneSpec(input = {}) {
 
   const text = prompt.toLowerCase();
   const style = ["3d", "cartoon", "anime", "realistic"].includes(input.style) ? input.style : "3d";
-  const ratio = ["16:9", "9:16", "1:1"].includes(input.aspectRatio) ? input.aspectRatio : "16:9";
+  const ratio = ["16:9", "9:16", "1:1", "4:3"].includes(input.aspectRatio) ? input.aspectRatio : "16:9";
   const quality = ["480p", "hd", "fhd"].includes(input.quality) ? input.quality : "hd";
 
   const environment = includes(text, ["دریا", "ساحل", "اقیانوس", "sea", "ocean", "beach"])
@@ -72,7 +72,7 @@ export function buildSceneSpec(input = {}) {
   const dimensions = quality === "fhd" ? [1920, 1080] : quality === "480p" ? [854, 480] : [1280, 720];
   let [width, height] = dimensions;
   if (ratio === "9:16") [width, height] = [height, width];
-  if (ratio === "1:1") width = height = Math.min(width, height);
+  if (ratio === "1:1") width = height = Math.min(width, height);\n  if (ratio === "4:3") { const longEdge = Math.max(width, height); width = Math.round(longEdge * 4 / 3); height = longEdge; }
 
   return {
     engine: "ARASH WORLD",
