@@ -32,7 +32,12 @@ export function createAnimationPlan(input = {}) {
   let width = profile.width;
   let height = profile.height;
   if (aspectRatio === "9:16") [width, height] = [height, width];
-  if (aspectRatio === "1:1") width = height = Math.min(width, height);\n  if (aspectRatio === "4:3") {\n    const longEdge = Math.max(width, height);\n    width = Math.round(longEdge * 4 / 3);\n    height = longEdge;\n  }
+  if (aspectRatio === "1:1") width = height = Math.min(width, height);
+  if (aspectRatio === "4:3") {
+    const longEdge = Math.max(width, height);
+    width = Math.round(longEdge * 4 / 3);
+    height = longEdge;
+  }
   const fps = 24;
   const totalFrames = durationSeconds * fps;
   const sceneCount = Math.max(1, Math.min(6, Math.ceil(durationSeconds / 10)));
