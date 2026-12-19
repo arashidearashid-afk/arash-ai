@@ -29,3 +29,5 @@ test("character sheet records a separate reusable body motion cycle", () => {
   assert.match(result.prompt, /motion cycle: climb/);
   assert.throws(() => createCharacterDesign({ bodyMotion: "teleport" }), /حرکت بدن/);
 });
+
+// Regression coverage for the repaired character motion library syntax.
