@@ -20,3 +20,12 @@ test("character designer validates controlled fields", () => {
   assert.throws(() => createCharacterDesign({ expression: "sleepy" }), /حالت چهره/);
   assert.throws(() => createCharacterDesign({ pose: "fly" }), /حالت بدن/);
 });
+
+test("character sheet records a separate reusable body motion cycle", () => {
+  const result = createCharacterDesign({ style: "cartoon", pose: "climbing", bodyMotion: "climb" });
+  assert.equal(result.design.pose, "climbing");
+  assert.equal(result.design.bodyMotion, "climb");
+  assert.ok(result.bodyMotionLibrary.includes("swim"));
+  assert.match(result.prompt, /motion cycle: climb/);
+  assert.throws(() => createCharacterDesign({ bodyMotion: "teleport" }), /حرکت بدن/);
+});
