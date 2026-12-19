@@ -72,6 +72,16 @@ scene.render.filepath = os.path.join(frames_dir, "frame_")
 
 # Replace idle keys with a deterministic action on the starter armature.
 rig.animation_data_clear()
+# Swimming is a prone action: rotate the complete rig as one unit and lift
+# its origin so the body remains above the ground plane and inside the camera.
+if action_name == "swim":
+    rig.rotation_mode = "XYZ"
+    rig.location = (0, 0, 1.05)
+    rig.rotation_euler = (0, math.pi / 2, 0)
+else:
+    rig.rotation_mode = "XYZ"
+    rig.location = (0, 0, 0)
+    rig.rotation_euler = (0, 0, 0)
 bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="POSE")
 for pb in rig.pose.bones:
