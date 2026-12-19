@@ -41,3 +41,29 @@ test("ARASH animation plan calculates landscape, portrait and square output size
   assert.equal(landscape.output.totalFrames, 720);
   assert.equal(landscape.input.durationSeconds, 30);
 });
+
+
+test("ARASH animation manifest carries scene semantics into the Blender worker contract", () => {
+  const plan = createAnimationPlan({
+    prompt: "یک پسر در جنگل می دود و باران می بارد",
+    durationSeconds: 12,
+    motion: "run",
+    style: "cartoon",
+    aspectRatio: "16:9",
+    quality: "480p"
+  });
+  assert.equal(plan.sceneSpec.scene.environment, "forest");
+  assert.equal(plan.sceneSpec.scene.weather, "rain");
+  assert.equal(plan.render.provider, "blender-cli");
+  assert.equal(plan.render.status, "worker-required");
+  assert.equal(plan.render.manifest.action, "run");
+  assert.equal(plan.render.manifest.environment, "forest");
+  assert.equal(plan.scenes[0].weather, "rain");
+});
+
+test("ARASH animation accepts the expanded action library", () => {
+  for (const motion of ["jump", "swim", "fight", "climb", "dance", "talk"]) {
+    const plan = createAnimationPlan({ prompt: "یک شخصیت در حال حرکت", motion });
+    assert.equal(plan.render.manifest.action, motion);
+  }
+});
