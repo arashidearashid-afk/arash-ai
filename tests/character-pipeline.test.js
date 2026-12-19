@@ -16,7 +16,7 @@ test("shared pipeline selects a dedicated renderer profile per style", () => {
   const classic = createCharacterPipelinePlan({ style: "cartoon-2d-classic", prompt: "A child running", motion: "run" });
   const anime = createCharacterPipelinePlan({ style: "anime", prompt: "A hero jumping", motion: "jump" });
   const photo = createCharacterPipelinePlan({ style: "photo", prompt: "Portrait of a person", output: "jpg" });
-  assert.equal(classic.pipeline, "shared-character-core");
+  assert.equal(classic.profile.pipeline, "shared-character-core");
   assert.notEqual(classic.profile.renderer, anime.profile.renderer);
   assert.equal(photo.profile.kind, "still-image");
   assert.equal(photo.render.submitted, false);
