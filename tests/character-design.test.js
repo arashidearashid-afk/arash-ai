@@ -16,7 +16,8 @@ test("cartoon and anime character sheets retain face, outfit and motion details"
 });
 
 test("character designer validates controlled fields", () => {
-  assert.throws(() => createCharacterDesign({ style: "photo" }), /سبک شخصیت/);
+  assert.equal(createCharacterDesign({ style: "photo" }).design.style, "photo");
+  assert.throws(() => createCharacterDesign({ style: "unknown" }), /سبک شخصیت/);
   assert.throws(() => createCharacterDesign({ expression: "sleepy" }), /حالت چهره/);
   assert.throws(() => createCharacterDesign({ pose: "fly" }), /حالت بدن/);
 });
