@@ -13,6 +13,8 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import bpy
 from mathutils import Vector
 
@@ -66,10 +68,12 @@ scene.render.engine = next(
 )
 if scene.render.engine is None:
     raise RuntimeError("No supported Blender render engine is available")
-scene.render.image_settings.file_format = "FFMPEG"
-scene.render.ffmpeg.format = "MPEG4"
-scene.render.ffmpeg.codec = "H264"
-scene.render.filepath = os.path.abspath("ARASH_MOVIE_preview.mp4")
+output_video = os.path.abspath("ARASH_MOVIE_preview.mp4")
+frames_dir = os.path.abspath("ARASH_MOVIE_preview_frames")
+os.makedirs(frames_dir, exist_ok=True)
+scene.render.image_settings.file_format = "PNG"
+scene.render.image_settings.color_mode = "RGB"
+scene.render.filepath = os.path.join(frames_dir, "frame_")
 scene.render.image_settings.color_mode = "RGB"
 scene.world.color = (0.025, 0.035, 0.07)
 
@@ -98,9 +102,11 @@ def key_visibility(obj, start, end):
         obj.hide_render = hidden
         obj.keyframe_insert(data_path="hide_render", frame=frame)
     if obj.animation_data and obj.animation_data.action:
-        for curve in obj.animation_data.action.fcurves:
-            for point in curve.keyframe_points:
-                point.interpolation = "CONSTANT"
+        action_data = obj.animation_data.action
+        if hasattr(action_data, "fcurves"):
+            for curve in action_data.fcurves:
+                for point in curve.keyframe_points:
+                    point.interpolation = "CONSTANT"
 
 def mesh_object(name, location, scale, mat, start, end, kind="cube"):
     if kind == "sphere":
@@ -210,7 +216,18 @@ for index, beat in enumerate(beats):
 scene.frame_set(1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_MOVIE_preview.blend"))
 bpy.ops.render.render(animation=True)
-print("ARASH_MOVIE_MP4=" + scene.render.filepath)
+ffmpeg = shutil.which("ffmpeg")
+if not ffmpeg:
+    raise RuntimeError("FFmpeg executable is required to encode the rendered PNG frames")
+subprocess.run([
+    ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+    "-framerate", str(fps), "-i", os.path.join(frames_dir, "frame_%04d.png"),
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+    output_video
+], check=True)
+if not os.path.isfile(output_video) or os.path.getsize(output_video) == 0:
+    raise RuntimeError("FFmpeg did not produce the movie MP4")
+print("ARASH_MOVIE_MP4=" + output_video)
 print("ARASH_MOVIE_BLEND=" + os.path.abspath("ARASH_MOVIE_preview.blend"))
 print("ARASH_MOVIE_SCENES=" + json.dumps(manifest, ensure_ascii=False))
 print("ARASH_MOVIE_RESOLUTION=%dx%d" % (width, height))
