@@ -20,7 +20,7 @@ import bpy
 raw = os.environ.get("ARASH_ANIMATION_SPEC", "{}")
 spec = json.loads(raw)
 action_name = str(spec.get("action", "idle")).lower()
-if action_name not in {"idle", "walk", "run", "climb", "dance", "talk", "swim"}:
+if action_name not in {"idle", "walk", "run", "jump", "climb", "dance", "talk", "swim", "fight"}:
     raise ValueError("Unsupported action: " + action_name)
 
 duration = max(2, min(30, int(spec.get("durationSeconds", 5))))
@@ -127,6 +127,34 @@ elif action_name == "swim":
             "shin.L": (0.22 * math.sin(phase * 2 + 0.5), 0, 0),
             "shin.R": (-0.22 * math.sin(phase * 2 + 0.5), 0, 0),
             "spine": (0, 0.08 * math.sin(phase), 0)
+        })
+elif action_name == "jump":
+    # Repeated crouch, take-off, airborne and landing poses.
+    for frame, amount in zip(frames, [0, 1, 0, 1, 0]):
+        airborne = math.sin(amount * math.pi / 2)
+        key_pose(frame, {
+            "thigh.L": (-0.42 * amount, 0, 0),
+            "thigh.R": (-0.42 * amount, 0, 0),
+            "shin.L": (0.55 * amount, 0, 0),
+            "shin.R": (0.55 * amount, 0, 0),
+            "upper_arm.L": (-0.8 * amount, 0, 0),
+            "upper_arm.R": (-0.8 * amount, 0, 0),
+            "spine": (0.12 * amount, 0, 0),
+            "root": (0, 0, 0)
+        })
+elif action_name == "fight":
+    # Stylized guard stance with alternating punches and torso turns.
+    for frame, phase in zip(frames, [0, math.pi/2, math.pi, 3*math.pi/2, 2*math.pi]):
+        punch = math.sin(phase)
+        key_pose(frame, {
+            "upper_arm.L": (-0.55 + 0.8 * max(0, punch), 0, 0.12),
+            "upper_arm.R": (-0.55 + 0.8 * max(0, -punch), 0, -0.12),
+            "forearm.L": (-0.65 + 0.55 * max(0, punch), 0, 0),
+            "forearm.R": (-0.65 + 0.55 * max(0, -punch), 0, 0),
+            "thigh.L": (0.12 * punch, 0, 0),
+            "thigh.R": (-0.12 * punch, 0, 0),
+            "spine": (0, 0, 0.12 * punch),
+            "head": (0, 0, -0.08 * punch)
         })
 elif action_name == "climb":
     for frame, amount in zip(frames, [0, 0.5, 1, 0.5, 0]):
