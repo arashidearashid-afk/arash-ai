@@ -31,3 +31,5 @@ test("character sheet records a separate reusable body motion cycle", () => {
 });
 
 // Regression coverage for the repaired character motion library syntax.
+
+// Regression run: validate Blender 5 compatibility fix.
