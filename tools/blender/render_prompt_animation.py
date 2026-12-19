@@ -147,7 +147,7 @@ else:
     camera = bpy.context.object
     camera.rotation_euler = (Vector((0, 0, 1.15)) - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera.data.type = "ORTHO"
-    camera.data.ortho_scale = 3.1
+    camera.data.ortho_scale = 4.6
     scene.camera = camera
 
 blend_path = os.path.abspath("ARASH_ANIMATION_" + action_name + ".blend")
