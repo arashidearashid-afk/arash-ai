@@ -2,7 +2,6 @@
 // Converts a natural-language brief into a deterministic, editable scene recipe.
 // Rendering is performed by the optional Blender worker script, not by this module.
 const includes = (text, words) => words.some(word => text.includes(word));
-const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 export function buildSceneSpec(input = {}) {
   const prompt = String(input.prompt || "").trim();
@@ -16,7 +15,7 @@ export function buildSceneSpec(input = {}) {
 
   const environment = includes(text, ["دریا", "ساحل", "اقیانوس", "sea", "ocean", "beach"])
     ? "coast"
-    : includes(text, ["جنگل", "درخت", "forest", "tree"])
+    : includes(text, ["جنگل", "درخت", "forest", " trees", "tree "])
       ? "forest"
       : includes(text, ["شهر", "خیابان", "ساختمان", "city", "street"])
         ? "city"
@@ -73,7 +72,7 @@ export function buildSceneSpec(input = {}) {
   let [width, height] = dimensions;
   if (ratio === "9:16") [width, height] = [height, width];
   if (ratio === "1:1") width = height = Math.min(width, height);
-  if (ratio === "4:3") { const longEdge = Math.max(width, height); width = Math.round(longEdge * 4 / 3); height = longEdge; }
+  if (ratio === "4:3") { const longEdge = Math.max(width, height); width = longEdge; height = Math.round(longEdge * 3 / 4); }
 
   return {
     engine: "ARASH WORLD",
