@@ -75,7 +75,9 @@ test("ARASH ANIMATION creates a bounded scene plan without claiming rendered out
   assert.equal(plan.status, "planned");
   assert.equal(plan.scenes.reduce((sum, scene) => sum + scene.durationSeconds, 0), 12);
   assert.equal(plan.render.enabled, false);
-  assert.equal(plan.input.motion, "climb");\n  assert.equal(plan.input.aspectRatio, "4:3");\n  assert.equal(plan.output.width / plan.output.height, 4 / 3);
+  assert.equal(plan.input.motion, "climb");
+  assert.equal(plan.input.aspectRatio, "4:3");
+  assert.equal(plan.output.width / plan.output.height, 4 / 3);
 });
 
 test("ARASH ANIMATION rejects invalid requests", async () => {
