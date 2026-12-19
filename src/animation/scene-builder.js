@@ -72,7 +72,8 @@ export function buildSceneSpec(input = {}) {
   const dimensions = quality === "fhd" ? [1920, 1080] : quality === "480p" ? [854, 480] : [1280, 720];
   let [width, height] = dimensions;
   if (ratio === "9:16") [width, height] = [height, width];
-  if (ratio === "1:1") width = height = Math.min(width, height);\n  if (ratio === "4:3") { const longEdge = Math.max(width, height); width = Math.round(longEdge * 4 / 3); height = longEdge; }
+  if (ratio === "1:1") width = height = Math.min(width, height);
+  if (ratio === "4:3") { const longEdge = Math.max(width, height); width = Math.round(longEdge * 4 / 3); height = longEdge; }
 
   return {
     engine: "ARASH WORLD",
