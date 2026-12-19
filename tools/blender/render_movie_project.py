@@ -57,7 +57,15 @@ scene.render.fps = fps
 scene.render.resolution_x = width
 scene.render.resolution_y = height
 scene.render.resolution_percentage = 100
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+engine_items = bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
+available_engines = {item.identifier for item in engine_items}
+scene.render.engine = next(
+    (candidate for candidate in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE", "BLENDER_WORKBENCH", "CYCLES")
+     if candidate in available_engines),
+    None
+)
+if scene.render.engine is None:
+    raise RuntimeError("No supported Blender render engine is available")
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.ffmpeg.format = "MPEG4"
 scene.render.ffmpeg.codec = "H264"
