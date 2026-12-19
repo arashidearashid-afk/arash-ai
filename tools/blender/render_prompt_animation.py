@@ -52,7 +52,15 @@ scale = long_edge / max(base_w, base_h)
 scene.render.resolution_x = max(256, int(base_w * scale))
 scene.render.resolution_y = max(256, int(base_h * scale))
 scene.render.resolution_percentage = 100
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+engine_items = bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
+available_engines = {item.identifier for item in engine_items}
+scene.render.engine = next(
+    (candidate for candidate in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE", "BLENDER_WORKBENCH", "CYCLES")
+     if candidate in available_engines),
+    None
+)
+if scene.render.engine is None:
+    raise RuntimeError("No supported Blender render engine is available")
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.ffmpeg.format = "MPEG4"
 scene.render.ffmpeg.codec = "H264"
@@ -139,11 +147,13 @@ else:
 bpy.ops.object.mode_set(mode="OBJECT")
 if rig.animation_data and rig.animation_data.action:
     rig.animation_data.action.name = "ARASH_" + action_name.upper() + "_LOOP"
-    for curve in rig.animation_data.action.fcurves:
-        for point in curve.keyframe_points:
-            point.interpolation = "BEZIER"
-            point.handle_left_type = "AUTO"
-            point.handle_right_type = "AUTO"
+    action = rig.animation_data.action
+    if hasattr(action, "fcurves"):
+        for curve in action.fcurves:
+            for point in curve.keyframe_points:
+                point.interpolation = "BEZIER"
+                point.handle_left_type = "AUTO"
+                point.handle_right_type = "AUTO"
 
 # Keep a visible ground plane and frame the existing mannequin.
 bpy.ops.mesh.primitive_plane_add(size=12, location=(0, 0, -0.02))
