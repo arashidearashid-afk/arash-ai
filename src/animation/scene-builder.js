@@ -15,7 +15,7 @@ export function buildSceneSpec(input = {}) {
 
   const environment = includes(text, ["دریا", "ساحل", "اقیانوس", "sea", "ocean", "beach"])
     ? "coast"
-    : includes(text, ["جنگل", "درخت", "forest", " trees", "tree "])
+    : includes(text, ["جنگل", "درخت", "forest", " trees"])
       ? "forest"
       : includes(text, ["شهر", "خیابان", "ساختمان", "city", "street"])
         ? "city"
