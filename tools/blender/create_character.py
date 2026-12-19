@@ -177,7 +177,7 @@ scene.render.fps = 24
 scene.render.resolution_x, scene.render.resolution_y = 720, 1280
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
-scene.render.filepath = "//ARASH_CHARACTER_PREVIEW.png"
+scene.render.filepath = os.path.abspath("ARASH_CHARACTER_PREVIEW.png")
 
 # Camera and lights for a ready-to-preview portrait render.
 bpy.ops.object.camera_add(location=(3.6,-6.5,2.7))
