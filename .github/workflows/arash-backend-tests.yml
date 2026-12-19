@@ -19,7 +19,7 @@ jobs:
       - name: Run backend tests
         run: npm test
       - name: Check Blender Python syntax
-        run: python -m py_compile tools/blender/build_prompt_scene.py tools/blender/create_character.py tools/blender/render_prompt_animation.py
+        run: python -m py_compile tools/blender/build_prompt_scene.py tools/blender/create_character.py tools/blender/render_prompt_animation.py tools/blender/render_movie_project.py
       - name: Install Blender runtime libraries
         run: |
           sudo apt-get update
@@ -41,11 +41,21 @@ jobs:
           test -s ARASH_ANIMATION_walk.blend
           test -s ARASH_ANIMATION_walk.mp4
           ls -lh ARASH_ANIMATION_walk.blend ARASH_ANIMATION_walk.mp4
-      - name: Upload Blender render proof
+      - name: Render multi-scene ARASH MOVIE preview
+        env:
+          ARASH_MOVIE_SPEC: '{"story":"مردی در جنگل راه می‌رود. سپس به شهر می‌رسد.","durationSeconds":6,"aspectRatio":"16:9","quality":"480p","fps":24}'
+        run: |
+          blender --background --python tools/blender/render_movie_project.py
+          test -s ARASH_MOVIE_preview.blend
+          test -s ARASH_MOVIE_preview.mp4
+          ls -lh ARASH_MOVIE_preview.blend ARASH_MOVIE_preview.mp4
+      - name: Upload Blender render proofs
         uses: actions/upload-artifact@v4
         with:
-          name: arash-blender-walk-render
+          name: arash-blender-animation-and-movie-proofs
           path: |
             ARASH_ANIMATION_walk.blend
             ARASH_ANIMATION_walk.mp4
+            ARASH_MOVIE_preview.blend
+            ARASH_MOVIE_preview.mp4
           if-no-files-found: error
