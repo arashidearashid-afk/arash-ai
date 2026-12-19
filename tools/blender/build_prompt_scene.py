@@ -128,11 +128,14 @@ key.data.size = 12
 scene.render.engine = "BLENDER_EEVEE_NEXT"
 scene.render.resolution_x = int(spec.get("renderTarget", {}).get("width", 1280))
 scene.render.resolution_y = int(spec.get("renderTarget", {}).get("height", 720))
-scene.render.resolution_percentage = 60
+scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.filepath = os.path.abspath("ARASH_WORLD_PREVIEW.png")
 scene.world.color = (0.035, 0.045, 0.08)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_WORLD_SCENE.blend"))
-print("ARASH_WORLD_SCENE=" + scene.render.filepath)
+# Render a real PNG when this script runs under Blender; this still requires a Blender host.
+bpy.ops.render.render(write_still=True)
+print("ARASH_WORLD_SCENE=" + os.path.abspath("ARASH_WORLD_SCENE.blend"))
+print("ARASH_WORLD_RENDER=" + scene.render.filepath)
 print("ARASH_WORLD_ENVIRONMENT=" + environment)
 print("ARASH_WORLD_WEATHER=" + weather)
