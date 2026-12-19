@@ -51,6 +51,9 @@ export function createAnimationPlan(input = {}) {
     durationSeconds: base + (index < remainder ? 1 : 0),
     characterAction: motion,
     camera: index === 0 ? "establishing" : index === sceneCount - 1 ? "closing" : "continuous",
+    environment: sceneSpec.scene.environment,
+    weather: sceneSpec.scene.weather,
+    subject: sceneSpec.scene.subject,
     prompt
   }));
 
