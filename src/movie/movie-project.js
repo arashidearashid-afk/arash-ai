@@ -1,5 +1,6 @@
 // ARASH MOVIE — film project orchestrator and render manifest builder.
 // Planning only: provider dispatch, asset generation, rendering and MP4 delivery are not connected yet.
+import { randomUUID } from "node:crypto";
 import { buildStoryPlan } from "./story-planner.js";
 
 const RATIOS = new Set(["16:9", "9:16", "1:1", "4:3"]);
@@ -43,13 +44,36 @@ export function createMovieProject(input = {}) {
   const { width, height } = dimensionsFor(quality, aspectRatio);
   const totalFrames = durationSeconds * fps;
 
+  const characterTypes = [...new Set(storyPlan.scenes.flatMap(scene => scene.characters))];
+  const locations = [...new Set(storyPlan.scenes.map(scene => scene.location))];
+  const characterAssets = characterTypes.map(type => ({
+    characterId: "arash_character_" + type,
+    type,
+    continuity: "reuse-same-character-design-across-scenes",
+    assetStatus: "not-generated"
+  }));
+  const locationAssets = locations.map(location => ({
+    locationId: "arash_location_" + location,
+    type: location,
+    assetStatus: "not-generated"
+  }));
+  const audioPlan = storyPlan.scenes.map(scene => ({
+    sceneId: scene.sceneId,
+    ambience: scene.location === "water" ? "water-ambience" : scene.location === "forest" ? "forest-ambience" : scene.location === "airport-or-flight" ? "airport-or-flight-ambience" : scene.location === "city" ? "city-ambience" : "neutral-ambience",
+    effects: scene.action === "fight" ? ["action-impact"] : scene.action === "rescue" ? ["water-rescue"] : scene.action === "travel" ? ["aircraft-travel"] : [],
+    dialogueRequired: scene.action === "dialogue",
+    generationStatus: "not-generated"
+  }));
+
   return {
-    projectId: "arash_movie_" + storyPlan.source.characterCount + "_" + durationSeconds,
+    projectId: "arash_movie_" + randomUUID(),
     engine: "ARASH MOVIE",
     version: "0.1.0",
     status: "project-plan-ready",
     input: { aspectRatio, quality, style, fps, durationSeconds },
     screenplay: storyPlan,
+    assets: { characters: characterAssets, locations: locationAssets },
+    audioPlan,
     timeline: {
       totalFrames,
       scenes: storyPlan.scenes.map((scene, index) => ({
