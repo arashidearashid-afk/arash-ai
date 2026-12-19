@@ -28,3 +28,12 @@ test("job planner rejects mismatched and empty requests", () => {
   assert.throws(() => createGenerationJob({engine:"image",output:"image",prompt:" "}));
   assert.throws(() => createGenerationJob({engine:"nope",output:"image",prompt:"x"}));
 });
+
+test("registry accepts character design and image editing jobs", () => {
+  const character = createGenerationJob({ engine: "character", output: "character-design", prompt: "طراحی شخصیت انیمه با لباس جنگجو" });
+  const image = createGenerationJob({ engine: "image", output: "image-edit", prompt: "Change only the background" });
+  assert.equal(character.engineId, "character");
+  assert.equal(image.output, "image-edit");
+  assert.equal(character.execution.submitted, false);
+  assert.equal(getEngineCapability("character").stage, "specification");
+});
