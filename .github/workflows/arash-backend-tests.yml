@@ -34,13 +34,13 @@ jobs:
           echo "/tmp/blender-4.2.3-linux-x64" >> "$GITHUB_PATH"
       - name: Render real Blender animation
         env:
-          ARASH_ANIMATION_SPEC: '{"action":"walk","durationSeconds":5,"aspectRatio":"16:9","quality":"480p"}'
+          ARASH_ANIMATION_SPEC: '{"action":"swim","durationSeconds":5,"aspectRatio":"16:9","quality":"480p"}'
         run: |
           blender --version
           blender --background --python tools/blender/render_prompt_animation.py
-          test -s ARASH_ANIMATION_walk.blend
-          test -s ARASH_ANIMATION_walk.mp4
-          ls -lh ARASH_ANIMATION_walk.blend ARASH_ANIMATION_walk.mp4
+          test -s ARASH_ANIMATION_swim.blend
+          test -s ARASH_ANIMATION_swim.mp4
+          ls -lh ARASH_ANIMATION_swim.blend ARASH_ANIMATION_swim.mp4
       - name: Render multi-scene ARASH MOVIE preview
         env:
           ARASH_MOVIE_SPEC: '{"story":"مردی در جنگل راه می‌رود. سپس به شهر می‌رسد.","durationSeconds":6,"aspectRatio":"16:9","quality":"480p","fps":24}'
@@ -54,8 +54,8 @@ jobs:
         with:
           name: arash-blender-animation-and-movie-proofs
           path: |
-            ARASH_ANIMATION_walk.blend
-            ARASH_ANIMATION_walk.mp4
+            ARASH_ANIMATION_swim.blend
+            ARASH_ANIMATION_swim.mp4
             ARASH_MOVIE_preview.blend
             ARASH_MOVIE_preview.mp4
           if-no-files-found: error
