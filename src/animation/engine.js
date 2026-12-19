@@ -35,8 +35,9 @@ export function createAnimationPlan(input = {}) {
   if (aspectRatio === "1:1") width = height = Math.min(width, height);
   if (aspectRatio === "4:3") {
     const longEdge = Math.max(width, height);
-    width = longEdge;
-    height = Math.round(longEdge * 3 / 4);
+    // Keep integer dimensions on an exact 4:3 pixel grid.
+    width = Math.floor(longEdge / 4) * 4;
+    height = width * 3 / 4;
   }
   const fps = 24;
   const totalFrames = durationSeconds * fps;
