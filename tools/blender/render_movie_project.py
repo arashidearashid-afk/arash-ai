@@ -23,8 +23,8 @@ if not story:
     raise ValueError("ARASH_MOVIE_SPEC.story is required")
 
 def split_story(text):
-    text = re.sub(r"\\s*(?:سپس|بعد از آن|بعدش|و بعد)\\s*", ". ", text)
-    return [p.strip(" ،,:؛") for p in re.split(r"[.!؟?؛;\\n]+", text) if p.strip(" ،,:؛")]
+    text = re.sub(r"\s*(?:سپس|بعد از آن|بعدش|و بعد)\\s*", ". ", text)
+    return [p.strip(" ،,:؛") for p in re.split(r"[.!؟?؛;\n]+", text) if p.strip(" ،,:؛")]
 
 beats = split_story(story)[:12]
 if not beats:
