@@ -6,6 +6,7 @@ const ENGINES = Object.freeze({
   animation: { name: "ARASH ANIMATION", kind: "animation-planner", stage: "prototype", output: "animation-plan" },
   image: { name: "ARASH IMAGE", kind: "image-generator", stage: "provider-required", output: "image-file" },
   video: { name: "ARASH AI VIDEO", kind: "video-generator", stage: "provider-required", output: "video-file" },
+  movie: { name: "ARASH MOVIE", kind: "film-orchestrator", stage: "foundation", output: "movie-project-manifest" },
   music: { name: "ARASH MUSIC", kind: "audio-generator", stage: "library-only", output: "audio-file" },
   voice: { name: "ARASH VOICE", kind: "speech-generator", stage: "browser-limited", output: "audio-file" },
   medical: { name: "ARASH MEDICAL ASSIST", kind: "text-assistant", stage: "text-guidance", output: "medical-guidance" },
@@ -18,6 +19,7 @@ const REQUESTS = Object.freeze({
   animation: new Set(["animation"]),
   image: new Set(["image"]),
   video: new Set(["video"]),
+  movie: new Set(["movie-project"]),
   music: new Set(["audio"]),
   voice: new Set(["audio"])
 });
