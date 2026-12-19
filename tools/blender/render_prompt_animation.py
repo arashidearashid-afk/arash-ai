@@ -5,7 +5,7 @@ Run:
   ARASH_ANIMATION_SPEC='{"action":"walk","durationSeconds":5,"aspectRatio":"16:9","quality":"hd"}' \
     blender --background --python tools/blender/render_prompt_animation.py
 
-Actions: idle, walk, run, climb, dance, talk.
+Actions: idle, walk, run, climb, dance, talk, swim.
 This is a procedural stylized mannequin prototype, not a text-to-3D human generator.
 """
 import json
@@ -18,7 +18,7 @@ import bpy
 raw = os.environ.get("ARASH_ANIMATION_SPEC", "{}")
 spec = json.loads(raw)
 action_name = str(spec.get("action", "idle")).lower()
-if action_name not in {"idle", "walk", "run", "climb", "dance", "talk"}:
+if action_name not in {"idle", "walk", "run", "climb", "dance", "talk", "swim"}:
     raise ValueError("Unsupported action: " + action_name)
 
 duration = max(2, min(30, int(spec.get("durationSeconds", 5))))
@@ -91,6 +91,20 @@ if action_name in {"walk", "run"}:
             "upper_arm.L": (-arm_amp * math.sin(phase), 0, 0),
             "upper_arm.R": (arm_amp * math.sin(phase), 0, 0),
             "spine": (0, 0, 0.035 * math.sin(phase * 2))
+        })
+elif action_name == "swim":
+    # Procedural freestyle arm strokes and flutter kicks.
+    for frame, phase in zip(frames, [0, math.pi/2, math.pi, 3*math.pi/2, 2*math.pi]):
+        key_pose(frame, {
+            "upper_arm.L": (-1.05 * math.sin(phase), 0, 0.18),
+            "upper_arm.R": (1.05 * math.sin(phase), 0, -0.18),
+            "forearm.L": (-0.55 * max(0, math.cos(phase)), 0, 0),
+            "forearm.R": (-0.55 * max(0, -math.cos(phase)), 0, 0),
+            "thigh.L": (0.32 * math.sin(phase * 2), 0, 0),
+            "thigh.R": (-0.32 * math.sin(phase * 2), 0, 0),
+            "shin.L": (0.22 * math.sin(phase * 2 + 0.5), 0, 0),
+            "shin.R": (-0.22 * math.sin(phase * 2 + 0.5), 0, 0),
+            "spine": (0, 0.08 * math.sin(phase), 0)
         })
 elif action_name == "climb":
     for frame, amount in zip(frames, [0, 0.5, 1, 0.5, 0]):
