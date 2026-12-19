@@ -127,11 +127,15 @@ bpy.ops.object.mode_set(mode="OBJECT")
 action = rig.animation_data.action if rig.animation_data else None
 if action:
     action.name = "ARASH_IDLE_LOOP"
-    for fc in action.fcurves:
-        for key in fc.keyframe_points:
-            key.interpolation = "BEZIER"
-            key.handle_left_type = "AUTO"
-            key.handle_right_type = "AUTO"
+    # Blender 4.x exposes Action.fcurves directly. Blender 5.x uses
+    # layered actions; keyframes already use Bezier defaults, so keep the
+    # generated action valid on both APIs without assuming legacy fcurves.
+    if hasattr(action, "fcurves"):
+        for fc in action.fcurves:
+            for key in fc.keyframe_points:
+                key.interpolation = "BEZIER"
+                key.handle_left_type = "AUTO"
+                key.handle_right_type = "AUTO"
 
 scene = bpy.context.scene
 scene.frame_start, scene.frame_end = 1, 48
