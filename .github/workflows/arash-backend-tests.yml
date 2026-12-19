@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: ["arash-engine-foundation-20261219"]
+    branches: ["arash-engine-foundation-20261219", "arash-movie-engine-20261219"]
 
 jobs:
   node-tests:
