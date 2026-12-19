@@ -24,3 +24,12 @@ test("image engine rejects invalid modes and edit strengths", () => {
   assert.throws(() => createImageJob({ prompt: "test", quality: "8k" }), /کیفیت تصویر/);
   assert.throws(() => createImageJob({ mode: "image-to-image", prompt: "edit", sourceImage: "x", strength: 2 }), /قدرت ویرایش/);
 });
+
+test("mirror mode creates a deterministic flip instruction and requires an image", () => {
+  assert.throws(() => createImageJob({ mode: "mirror", prompt: "mirror" }), /تصویر ورودی/);
+  const job = createImageJob({ mode: "mirror", prompt: "آینه‌ای کن", sourceImage: "upload:mirror-1", mirrorDirection: "horizontal" });
+  assert.deepEqual(job.transform, { operation: "flip", direction: "horizontal", deterministic: true });
+  assert.equal(job.provider.preferred, "server-side-image-transform");
+  assert.equal(job.execution.submitted, false);
+  assert.throws(() => createImageJob({ mode: "mirror", prompt: "flip", sourceImage: "x", mirrorDirection: "diagonal" }), /جهت آینه‌ای/);
+});
