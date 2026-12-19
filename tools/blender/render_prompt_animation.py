@@ -12,6 +12,8 @@ import json
 import math
 import os
 import runpy
+import shutil
+import subprocess
 from mathutils import Vector
 import bpy
 
@@ -61,10 +63,12 @@ scene.render.engine = next(
 )
 if scene.render.engine is None:
     raise RuntimeError("No supported Blender render engine is available")
-scene.render.image_settings.file_format = "FFMPEG"
-scene.render.ffmpeg.format = "MPEG4"
-scene.render.ffmpeg.codec = "H264"
-scene.render.filepath = os.path.abspath("ARASH_ANIMATION_" + action_name + ".mp4")
+output_video = os.path.abspath("ARASH_ANIMATION_" + action_name + ".mp4")
+frames_dir = os.path.abspath("ARASH_ANIMATION_" + action_name + "_frames")
+os.makedirs(frames_dir, exist_ok=True)
+scene.render.image_settings.file_format = "PNG"
+scene.render.image_settings.color_mode = "RGB"
+scene.render.filepath = os.path.join(frames_dir, "frame_")
 
 # Replace idle keys with a deterministic action on the starter armature.
 rig.animation_data_clear()
@@ -177,7 +181,18 @@ else:
 blend_path = os.path.abspath("ARASH_ANIMATION_" + action_name + ".blend")
 bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 bpy.ops.render.render(animation=True)
+ffmpeg = shutil.which("ffmpeg")
+if not ffmpeg:
+    raise RuntimeError("FFmpeg executable is required to encode the rendered PNG frames")
+subprocess.run([
+    ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+    "-framerate", str(fps), "-i", os.path.join(frames_dir, "frame_%04d.png"),
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+    output_video
+], check=True)
+if not os.path.isfile(output_video) or os.path.getsize(output_video) == 0:
+    raise RuntimeError("FFmpeg did not produce the animation MP4")
 print("ARASH_ANIMATION_BLEND=" + blend_path)
-print("ARASH_ANIMATION_MP4=" + scene.render.filepath)
+print("ARASH_ANIMATION_MP4=" + output_video)
 print("ARASH_ANIMATION_ACTION=" + action_name)
 print("ARASH_ANIMATION_RESOLUTION=%dx%d" % (scene.render.resolution_x, scene.render.resolution_y))
