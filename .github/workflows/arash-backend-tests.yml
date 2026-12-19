@@ -35,6 +35,13 @@ jobs:
         run: |
           sudo apt-get install -y blender
           blender --version
+      - name: Build and render complete ARASH character
+        run: |
+          blender --background --python tools/blender/create_character.py
+          test -s ARASH_CHARACTER_RIG.blend
+          test -s ARASH_CHARACTER_PREVIEW.png
+          file ARASH_CHARACTER_PREVIEW.png
+          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER_PREVIEW.png
       - name: Render real Blender animation
         env:
           ARASH_ANIMATION_SPEC: '{"action":"swim","durationSeconds":5,"aspectRatio":"16:9","quality":"480p"}'
@@ -59,6 +66,8 @@ jobs:
         with:
           name: arash-blender-animation-and-movie-proofs
           path: |
+            ARASH_CHARACTER_RIG.blend
+            ARASH_CHARACTER_PREVIEW.png
             ARASH_ANIMATION_swim.blend
             ARASH_ANIMATION_swim.mp4
             ARASH_MOVIE_preview.blend
