@@ -41,6 +41,10 @@ test("ARASH MOVIE builds a consistent timeline and MP4 render manifest", () => {
     format: "mp4", codec: "h264", width: 1280, height: 720, fps: 24
   });
   assert.equal(project.renderManifest.execution.submitted, false);
+  assert.ok(project.assets.characters.some(character => character.type === "batman"));
+  assert.ok(project.assets.characters.some(character => character.type === "joker"));
+  assert.equal(project.audioPlan[0].effects[0], "action-impact");
+  assert.equal(project.assets.characters.find(character => character.type === "batman").continuity, "reuse-same-character-design-across-scenes");
   assert.equal(project.renderManifest.stages.render, "not-connected");
 });
 
