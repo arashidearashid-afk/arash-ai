@@ -1,8 +1,9 @@
-// ARASH ANIMATION ENGINE — deterministic project planner.
-// This module prepares validated animation jobs; it does not claim to render media.
+// ARASH ANIMATION ENGINE — validated prompt, scene and Blender render manifest.
+// Planning is local and deterministic. A manifest is not a rendered media file.
+import { buildSceneSpec } from "./scene-builder.js";
 const ALLOWED_RATIOS = new Set(["16:9", "9:16", "1:1", "4:3"]);
 const ALLOWED_STYLES = new Set(["3d", "2d", "anime", "realistic", "cartoon"]);
-const ALLOWED_MOTIONS = new Set(["idle", "walk", "run", "climb", "talk", "dance", "custom"]);
+const ALLOWED_MOTIONS = new Set(["idle", "walk", "run", "jump", "climb", "talk", "dance", "swim", "fight", "custom"]);
 const QUALITY_PROFILES = {
   "480p": { width: 854, height: 480, tier: "اقتصادی", relativeLoad: 1 },
   "hd": { width: 1280, height: 720, tier: "استاندارد", relativeLoad: 2 },
@@ -29,6 +30,7 @@ export function createAnimationPlan(input = {}) {
   if (!Object.hasOwn(QUALITY_PROFILES, quality)) throw new TypeError("کیفیت انتخاب‌شده معتبر نیست.");
 
   const profile = QUALITY_PROFILES[quality];
+  const sceneSpec = buildSceneSpec({ prompt, style, aspectRatio, quality });
   let width = profile.width;
   let height = profile.height;
   if (aspectRatio === "9:16") [width, height] = [height, width];
@@ -61,15 +63,27 @@ export function createAnimationPlan(input = {}) {
     input: { prompt, durationSeconds, aspectRatio, style, motion, quality },
     output: { width, height, fps, totalFrames, format: "mp4", codec: "h264" },
     scenes,
+    sceneSpec,
     render: {
       enabled: false,
-      provider: null,
-      status: "not-connected",
+      provider: "blender-cli",
+      status: "worker-required",
+      manifest: {
+        script: "tools/blender/render_prompt_animation.py",
+        action: motion === "custom" ? sceneSpec.scene.action : motion,
+        environment: sceneSpec.scene.environment,
+        weather: sceneSpec.scene.weather,
+        subject: sceneSpec.scene.subject,
+        durationSeconds,
+        aspectRatio,
+        quality,
+        fps
+      },
       profile: quality,
       tier: profile.tier,
       relativeLoad: profile.relativeLoad,
       executionReady: false,
-      note: "تنظیمات خروجی محاسبه شد؛ این نسخه هنوز رندر سفارشی بر اساس درخواست را اجرا نمی‌کند. اجرای 4K روی سرور رایگان تضمین‌شده نیست."
+      note: "پرامپت به مشخصات صحنه و manifest قابل اجرای Blender تبدیل شد؛ برای ساخت MP4 باید worker رندر به API متصل شود. این مرحله به‌تنهایی فایل نهایی تولید نمی‌کند. اجرای 4K روی زیرساخت رایگان تضمین‌شده نیست."
     }
   };
 }
