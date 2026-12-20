@@ -5,6 +5,9 @@ import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
+import { createCharacterDesign } from "./character/design-engine.js";
+import { createCharacterPipelinePlan } from "./character/pipeline.js";
+import { createImageJob } from "./image/image-engine.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
 
@@ -212,6 +215,39 @@ export default {
         } catch (error) {
           const status = error instanceof RangeError ? 400 : 400;
           return json({ success: false, error: String(error?.message || "درخواست انیمیشن معتبر نیست.") }, status);
+        }
+      }
+
+      // ARASH CHARACTER: shared character identity and style-specific design specification.
+      if (body.action === "character-design") {
+        try {
+          const design = createCharacterDesign(body);
+          const pipeline = createCharacterPipelinePlan({
+            style: design.design.style,
+            prompt: body.prompt || design.prompt,
+            output: body.output,
+            motion: body.bodyMotion || (design.design.style === "photo" ? "still" : "idle")
+          });
+          return json({
+            success: true,
+            engine: "ARASH CHARACTER",
+            status: "design-and-render-plan-ready",
+            design,
+            pipeline,
+            rendering: { submitted: false, note: "این پاسخ مشخصات طراحی و برنامه رندر است؛ فایل نهایی فقط پس از اجرای رندرر تولید می‌شود." }
+          });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "طراحی شخصیت معتبر نیست.") }, 400);
+        }
+      }
+
+      // ARASH IMAGE: validate text-to-image or image-edit requests without claiming a generated file.
+      if (body.action === "image-plan") {
+        try {
+          const job = createImageJob(body);
+          return json({ success: true, engine: "ARASH IMAGE", status: job.execution.status, job });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "درخواست تصویر معتبر نیست.") }, 400);
         }
       }
 
