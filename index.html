@@ -2698,7 +2698,7 @@ async function runCharacterRender(){
  if(output)output.textContent='در حال ساخت تصویر واقعی شخصیت با موتور تصویر ARASH AI...';
  try{
   const data=await requestARASH('character-render',prompt,'',{
-   style:style==='anime-3d'?'animation-3d':style,
+   style,
    name:'ARASH Original Character',
    expression:'determined',
    pose:'standing',
