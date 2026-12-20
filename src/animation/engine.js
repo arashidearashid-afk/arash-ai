@@ -1,5 +1,6 @@
 // ARASH ANIMATION ENGINE — deterministic project planner.
 // This module prepares validated animation jobs; it does not claim to render media.
+import { buildCharacterSheetSpec, buildSceneContinuity } from "./character.js";
 const ALLOWED_RATIOS = new Set(["16:9", "9:16", "1:1"]);
 const ALLOWED_STYLES = new Set(["3d", "2d", "anime", "realistic", "cartoon"]);
 const ALLOWED_MOTIONS = new Set(["idle", "walk", "run", "talk", "dance", "custom"]);
@@ -17,6 +18,7 @@ export function createAnimationPlan(input = {}) {
   const style = String(input.style || "3d");
   const motion = String(input.motion || "idle");
   const quality = String(input.quality || "480p").toLowerCase();
+  const characterInput = input.character && typeof input.character === "object" ? input.character : {};
 
   if (!prompt) throw new TypeError("توضیح انیمیشن را وارد کن.");
   if (prompt.length > 2000) throw new RangeError("توضیح انیمیشن حداکثر ۲۰۰۰ نویسه باشد.");
@@ -46,6 +48,9 @@ export function createAnimationPlan(input = {}) {
     prompt
   }));
 
+  const characterSheet = buildCharacterSheetSpec(characterInput, style);
+  const continuousScenes = buildSceneContinuity(characterSheet.character, scenes);
+
   return {
     id: "arasha_" + crypto.randomUUID(),
     engine: "ARASH ANIMATION ENGINE",
@@ -54,11 +59,13 @@ export function createAnimationPlan(input = {}) {
     createdAt: new Date().toISOString(),
     input: { prompt, durationSeconds, aspectRatio, style, motion, quality },
     output: { width, height, fps, totalFrames, format: "mp4", codec: "h264" },
-    scenes,
+    character: characterSheet,
+    scenes: continuousScenes,
     render: {
       enabled: false,
       provider: null,
       status: "not-connected",
+      characterGeneration: "specification-only",
       profile: quality,
       tier: profile.tier,
       relativeLoad: profile.relativeLoad,
