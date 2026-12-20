@@ -2,7 +2,7 @@
 // Planning is local and deterministic. A manifest is not a rendered media file.
 import { buildSceneSpec } from "./scene-builder.js";
 const ALLOWED_RATIOS = new Set(["16:9", "9:16", "1:1", "4:3"]);
-const ALLOWED_STYLES = new Set(["3d", "2d", "anime", "realistic", "cartoon"]);
+const ALLOWED_STYLES = new Set(["3d", "2d", "anime", "realistic", "cartoon", "cartoon-2d-classic", "animation-2d", "cartoon-3d", "animation-3d"]);
 const ALLOWED_MOTIONS = new Set(["idle", "walk", "run", "jump", "climb", "talk", "dance", "swim", "fight", "custom"]);
 const QUALITY_PROFILES = {
   "480p": { width: 854, height: 480, tier: "اقتصادی", relativeLoad: 1 },
