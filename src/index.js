@@ -228,13 +228,32 @@ export default {
             output: body.output,
             motion: body.bodyMotion || (design.design.style === "photo" ? "still" : "idle")
           });
+          const blenderSpec = {
+            name: design.design.characterName,
+            expression: design.design.face.expression,
+            hairStyle: String(body.hairStyle || "short"),
+            skinColor: String(body.skinColor || "#B87952"),
+            hairColor: String(body.hairColor || "#202535"),
+            outfitColor: String(body.outfitColor || "#263B59"),
+            eyeColor: String(body.eyeColor || "#18202C"),
+            accentColor: String(body.accentColor || "#12A6D8"),
+            action: pipeline.input.motion,
+            durationSeconds: Number(body.durationSeconds || 5),
+            aspectRatio: String(body.aspectRatio || "16:9"),
+            quality: String(body.quality || "hd")
+          };
           return json({
             success: true,
             engine: "ARASH CHARACTER",
             status: "design-and-render-plan-ready",
             design,
             pipeline,
-            rendering: { submitted: false, note: "این پاسخ مشخصات طراحی و برنامه رندر است؛ فایل نهایی فقط پس از اجرای رندرر تولید می‌شود." }
+            blenderSpec,
+            rendering: {
+              submitted: false,
+              renderer: pipeline.profile.renderer,
+              note: "مشخصات Blender آماده است؛ اجرای رندر به worker پردازشی Blender نیاز دارد و هنوز از این API ارسال نشده است."
+            }
           });
         } catch (error) {
           return json({ success: false, error: String(error?.message || "طراحی شخصیت معتبر نیست.") }, 400);
