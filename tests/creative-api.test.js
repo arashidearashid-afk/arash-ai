@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker from "../src/index.js";
+
+async function post(body) {
+  return worker.fetch(new Request("https://arash-ai-api.example/api", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Origin": "https://arashidearashid-afk.github.io"
+    },
+    body: JSON.stringify(body)
+  }), {});
+}
+
+test("character-design API returns shared identity and 3D Blender render profile", async () => {
+  const response = await post({
+    action: "character-design",
+    style: "cartoon-3d",
+    name: "Arash Hero",
+    prompt: "A hero walks through a forest",
+    bodyMotion: "walk",
+    outfit: "red jacket and boots"
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.success, true);
+  assert.equal(data.design.design.style, "cartoon-3d");
+  assert.equal(data.pipeline.profile.renderer, "blender-cli");
+  assert.equal(data.rendering.submitted, false);
+});
+
+test("image-plan API validates image generation requests without claiming a render", async () => {
+  const response = await post({
+    action: "image-plan",
+    mode: "text-to-image",
+    prompt: "A bright fantasy castle at sunrise",
+    aspectRatio: "16:9",
+    quality: "high"
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.success, true);
+  assert.equal(data.job.execution.submitted, false);
+  assert.equal(data.job.execution.status, "not-connected");
+});
+
+test("creative API rejects image edits without a source image", async () => {
+  const response = await post({
+    action: "image-plan",
+    mode: "image-to-image",
+    prompt: "Change only the coat color"
+  });
+  assert.equal(response.status, 400);
+  const data = await response.json();
+  assert.equal(data.success, false);
+});
