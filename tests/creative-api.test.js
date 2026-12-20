@@ -121,5 +121,5 @@ test("character-render returns a real generated character image when Cloudflare 
   assert.equal(data.success, true);
   assert.equal(data.status, "rendered");
   assert.equal(data.style, "anime");
-  assert.match(data.image, /^data:image\\/jpeg;base64,/);
+  assert.ok(data.image.startsWith("data:image/jpeg;base64,"));
 });
