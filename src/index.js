@@ -264,7 +264,9 @@ export default {
       if (body.action === "character-render") {
         try {
           const design = createCharacterDesign(body);
-          const userScene = String(body.prompt || "").trim().slice(0, 1800);\n          const renderPrompt = userScene ? design.prompt + " User-specific scene and appearance request: " + userScene : design.prompt;\n          const route = resolveProvider("image", env);
+          const userScene = String(body.prompt || "").trim().slice(0, 1800);
+          const renderPrompt = userScene ? design.prompt + " User-specific scene and appearance request: " + userScene : design.prompt;
+          const route = resolveProvider("image", env);
           if (!route.configured || !env.AI) {
             return json({ success: false, error: "موتور تولید تصویر Cloudflare AI در Worker متصل نیست." }, 503);
           }
