@@ -20,13 +20,22 @@ test("character-design API returns shared identity and 3D Blender render profile
     name: "Arash Hero",
     prompt: "A hero walks through a forest",
     bodyMotion: "walk",
-    outfit: "red jacket and boots"
+    outfit: "red jacket and boots",
+    hairStyle: "long",
+    skinColor: "#B87952",
+    hairColor: "#221133",
+    outfitColor: "#AA2233",
+    expression: "happy"
   });
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.success, true);
   assert.equal(data.design.design.style, "cartoon-3d");
   assert.equal(data.pipeline.profile.renderer, "blender-cli");
+  assert.equal(data.blenderSpec.hairStyle, "long");
+  assert.equal(data.blenderSpec.skinColor, "#B87952");
+  assert.equal(data.blenderSpec.outfitColor, "#AA2233");
+  assert.equal(data.blenderSpec.expression, "happy");
   assert.equal(data.rendering.submitted, false);
 });
 
