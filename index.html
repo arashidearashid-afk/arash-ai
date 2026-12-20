@@ -2256,7 +2256,7 @@ function openWorkspace(key) {
       </model-viewer>
       <div class="arash3d-controls" dir="rtl">
         <label for="arashMotionSelect">حرکت</label>
-        <select id="arashMotionSelect" aria-label="انتخاب حرکت"><option value="ARASH_IDLE_LOOP">ایستادن</option><option value="ARASH_WALK_LOOP">راه‌رفتن</option><option value="ARASH_RUN_LOOP">دویدن</option><option value="ARASH_TALK_LOOP">صحبت‌کردن</option><option value="ARASH_DANCE_LOOP">رقص</option></select>
+        <select id="arashMotionSelect" aria-label="انتخاب حرکت"><option value="ARASH_IDLE_LOOP">ایستادن</option><option value="ARASH_WALK_LOOP">راه‌رفتن</option><option value="ARASH_RUN_LOOP">دویدن</option><option value="ARASH_TALK_LOOP">صحبت‌کردن</option><option value="ARASH_DANCE_LOOP">رقص</option></select>\n        <select id="arashCharacterStyle" aria-label="سبک ساخت شخصیت"><option value="cartoon-2d-classic">کارتون کلاسیک دوبعدی</option><option value="animation-2d">انیمیشن دوبعدی</option><option value="cartoon-3d">کارتون سه‌بعدی</option><option value="animation-3d">انیمیشن سه‌بعدی</option><option value="anime">انیمه دوبعدی</option><option value="anime-3d">انیمه سه‌بعدی</option><option value="photo">عکس واقعی</option></select>
         <select id="arashDurationSelect" aria-label="مدت انیمیشن"><option value="5">۵ ثانیه</option><option value="10" selected>۱۰ ثانیه</option><option value="20">۲۰ ثانیه</option><option value="30">۳۰ ثانیه</option><option value="60">۶۰ ثانیه</option></select>
         <select id="arashAspectRatioSelect" aria-label="نسبت تصویر"><option value="9:16" selected>عمودی 9:16</option><option value="16:9">افقی 16:9</option><option value="1:1">مربعی 1:1</option></select>
         <select id="arashQualitySelect" aria-label="کیفیت خروجی"><option value="480p" selected>480p</option><option value="hd">HD</option><option value="fhd">Full HD</option><option value="4k">4K</option></select>
@@ -2426,8 +2426,8 @@ function openWorkspace(key) {
       document.getElementById('studioPreviewVideo').dataset.character=picks[i];
     }));
     document.querySelector('.art-home').addEventListener('click',closeWorkspace);
-    document.getElementById('studioMagic').addEventListener('click',()=>runWorkspaceTool('art'));
-    document.getElementById('studioSend').addEventListener('click',async()=>{const prompt=document.getElementById('workspacePrompt')?.value.trim();const output=document.getElementById('workspaceResult');if(!prompt){if(output)output.textContent='ابتدا داستان انیمیشن را بنویس.';return;}if(output)output.textContent='در حال طراحی صحنه‌های انیمیشن...';const send=document.getElementById('studioSend');if(send)send.disabled=true;try{const motion=(document.getElementById('arashMotionSelect')?.value||'ARASH_IDLE_LOOP').replace('ARASH_','').replace('_LOOP','').toLowerCase();const response=await fetch('https://arash-ai-api.arashidearashid.workers.dev/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'animation-plan',prompt,durationSeconds:Number(document.getElementById('arashDurationSelect')?.value||10),quality:document.getElementById('arashQualitySelect')?.value||'480p',aspectRatio:document.getElementById('arashAspectRatioSelect')?.value||'9:16',style:'3d',motion})});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||'طراحی انیمیشن ناموفق بود.');const project=data.project;if(output)output.textContent='تنظیمات خروجی: '+project.input.aspectRatio+'، '+project.input.quality+'، '+project.output.width+'×'+project.output.height+' پیکسل، '+project.input.durationSeconds+' ثانیه، '+project.output.totalFrames+' فریم با ۲۴ فریم بر ثانیه.\\n'+'طرح انیمیشن آماده شد؛ '+project.scenes.length+' صحنه، سبک سه‌بعدی.\n'+project.scenes.map(scene=>'صحنه '+scene.index+' — '+scene.durationSeconds+' ثانیه').join('\n')+'\n\nنمونه MP4 رندرشده در پایین نمایش داده می‌شود، اگر ساخت و انتشار آن موفق شده باشد. این نمونه حرکت پایه شخصیت است و هنوز متن اختصاصی تو را به ویدئوی تازه تبدیل نمی‌کند.';window.arashLastAnimationPlan=project;
+    document.getElementById('studioMagic').addEventListener('click',runCharacterRender);
+    document.getElementById('studioSend').addEventListener('click',async()=>{const prompt=document.getElementById('workspacePrompt')?.value.trim();const output=document.getElementById('workspaceResult');if(!prompt){if(output)output.textContent='ابتدا داستان انیمیشن را بنویس.';return;}if(output)output.textContent='در حال طراحی صحنه‌های انیمیشن...';const send=document.getElementById('studioSend');if(send)send.disabled=true;try{const motion=(document.getElementById('arashMotionSelect')?.value||'ARASH_IDLE_LOOP').replace('ARASH_','').replace('_LOOP','').toLowerCase();const response=await fetch('https://arash-ai-api.arashidearashid.workers.dev/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'animation-plan',prompt,durationSeconds:Number(document.getElementById('arashDurationSelect')?.value||10),quality:document.getElementById('arashQualitySelect')?.value||'480p',aspectRatio:document.getElementById('arashAspectRatioSelect')?.value||'9:16',style:document.getElementById('arashCharacterStyle')?.value==='photo'?'3d':document.getElementById('arashCharacterStyle')?.value==='anime-3d'?'animation-3d':(document.getElementById('arashCharacterStyle')?.value||'animation-3d'),motion})});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||'طراحی انیمیشن ناموفق بود.');const project=data.project;if(output)output.textContent='تنظیمات خروجی: '+project.input.aspectRatio+'، '+project.input.quality+'، '+project.output.width+'×'+project.output.height+' پیکسل، '+project.input.durationSeconds+' ثانیه، '+project.output.totalFrames+' فریم با ۲۴ فریم بر ثانیه.\\n'+'طرح انیمیشن آماده شد؛ '+project.scenes.length+' صحنه، سبک سه‌بعدی.\n'+project.scenes.map(scene=>'صحنه '+scene.index+' — '+scene.durationSeconds+' ثانیه').join('\n')+'\n\nنمونه MP4 رندرشده در پایین نمایش داده می‌شود، اگر ساخت و انتشار آن موفق شده باشد. این نمونه حرکت پایه شخصیت است و هنوز متن اختصاصی تو را به ویدئوی تازه تبدیل نمی‌کند.';window.arashLastAnimationPlan=project;
       if(output){
         const previewTitle=document.createElement('p');
         previewTitle.textContent='نمونه خروجی واقعی موتور رندر (حرکت ایستادن):';
@@ -2687,6 +2687,44 @@ async function requestARASH(action, prompt, targetLanguage='', extra={}){
  try{data=await response.json()}catch(_){throw new Error('پاسخ سرور قابل خواندن نیست.')}
  if(!response.ok||data.success===false)throw new Error(data.error||'ارتباط با ARASH AI ناموفق بود.');
  return data;
+}
+async function runCharacterRender(){
+ const prompt=document.getElementById('workspacePrompt')?.value.trim();
+ const output=document.getElementById('workspaceResult');
+ const button=document.getElementById('studioMagic');
+ const style=document.getElementById('arashCharacterStyle')?.value||'cartoon-2d-classic';
+ if(!prompt){if(output)output.textContent='ابتدا توضیح شخصیت یا تصویر را بنویس.';return;}
+ if(button)button.disabled=true;
+ if(output)output.textContent='در حال ساخت تصویر واقعی شخصیت با موتور تصویر ARASH AI...';
+ try{
+  const data=await requestARASH('character-render',prompt,'',{
+   style:style==='anime-3d'?'animation-3d':style,
+   name:'ARASH Original Character',
+   expression:'determined',
+   pose:'standing',
+   bodyMotion:'idle',
+   keepFaceConsistent:true
+  });
+  if(!data.image)throw new Error('فایل تصویر از موتور دریافت نشد.');
+  if(output){
+   output.textContent='';
+   const heading=document.createElement('p');
+   heading.textContent='تصویر شخصیت ساخته شد · '+style+' · '+(data.provider||'Cloudflare AI');
+   const image=document.createElement('img');
+   image.alt='شخصیت ساخته‌شده با موتور ARASH AI';
+   image.src=data.image;
+   image.style.cssText='display:block;width:min(100%,560px);max-height:48vh;object-fit:contain;margin:10px auto;border-radius:14px;background:#08051b';
+   const download=document.createElement('a');
+   download.href=data.image;download.download='arash-ai-character-'+style+'.jpg';
+   download.textContent='دانلود تصویر شخصیت';
+   download.style.cssText='display:inline-block;color:#a8efff;margin:8px;text-decoration:underline';
+   output.append(heading,image,download);
+   if(data.quota){const quota=document.createElement('p');quota.textContent='سهمیه امروز: '+data.quota.used+' از '+data.quota.dailyLimit+' · باقی‌مانده: '+data.quota.remaining;output.append(quota);}
+  }
+  const preview=document.getElementById('studioPreviewImage');
+  if(preview){preview.src=data.image;preview.hidden=false;}
+ }catch(error){if(output)output.textContent='ساخت تصویر ناموفق بود: '+(error?.message||error);}
+ finally{if(button)button.disabled=false;}
 }
 function startStudioListening(){
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
