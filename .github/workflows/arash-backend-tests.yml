@@ -35,7 +35,9 @@ jobs:
         run: |
           sudo apt-get install -y blender
           blender --version
-      - name: Build and render complete ARASH character
+      - name: Build and render configurable ARASH character
+        env:
+          ARASH_CHARACTER_SPEC: '{"name":"ARASH Test Hero","skinColor":"#B87952","hairColor":"#18202C","outfitColor":"#285A8E","eyeColor":"#1B263B","accentColor":"#12A6D8","hairStyle":"spiky","expression":"happy"}'
         run: |
           blender --background --python tools/blender/create_character.py
           test -s ARASH_CHARACTER_RIG.blend
@@ -44,7 +46,7 @@ jobs:
           ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER_PREVIEW.png
       - name: Render real Blender animation
         env:
-          ARASH_ANIMATION_SPEC: '{"action":"swim","durationSeconds":5,"aspectRatio":"16:9","quality":"480p"}'
+          ARASH_ANIMATION_SPEC: '{"action":"swim","durationSeconds":5,"aspectRatio":"16:9","quality":"480p","characterName":"ARASH Swimmer","skinColor":"#A96D4B","hairColor":"#201B2C","outfitColor":"#176B70","accentColor":"#F0B84B","hairStyle":"long","expression":"determined"}'
         run: |
           blender --version
           blender --background --python tools/blender/render_prompt_animation.py
