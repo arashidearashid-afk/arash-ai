@@ -7,7 +7,32 @@
 import bpy
 import math
 import os
+import json
 from mathutils import Vector
+
+# Optional user-driven appearance specification. Colors accept #RRGGBB.
+try:
+    CHARACTER_SPEC = json.loads(os.environ.get("ARASH_CHARACTER_SPEC", "{}"))
+except (TypeError, ValueError):
+    CHARACTER_SPEC = {}
+
+def hex_color(value, fallback):
+    raw = str(value or "").strip().lstrip("#")
+    if len(raw) != 6:
+        return fallback
+    try:
+        return tuple(int(raw[i:i+2], 16) / 255.0 for i in (0, 2, 4))
+    except ValueError:
+        return fallback
+
+SKIN_COLOR = hex_color(CHARACTER_SPEC.get("skinColor"), (0.72, 0.48, 0.32))
+HAIR_COLOR = hex_color(CHARACTER_SPEC.get("hairColor"), (0.025, 0.035, 0.055))
+OUTFIT_COLOR = hex_color(CHARACTER_SPEC.get("outfitColor"), (0.055, 0.09, 0.15))
+EYE_COLOR = hex_color(CHARACTER_SPEC.get("eyeColor"), (0.015, 0.025, 0.04))
+ACCENT_COLOR = hex_color(CHARACTER_SPEC.get("accentColor"), (0.02, 0.65, 0.95))
+EXPRESSION = str(CHARACTER_SPEC.get("expression", "neutral")).lower()
+HAIR_STYLE = str(CHARACTER_SPEC.get("hairStyle", "short")).lower()
+CHARACTER_NAME = str(CHARACTER_SPEC.get("name", "ARASH_CHARACTER"))[:60]
 
 # Clean scene
 bpy.ops.object.select_all(action="SELECT")
@@ -25,12 +50,12 @@ def material(name, color, metallic=0.0, roughness=0.45):
     bsdf.inputs["Roughness"].default_value = roughness
     return mat
 
-MAT_BODY = material("ARASH | Ceramic Graphite", (0.055, 0.09, 0.15), 0.35)
-MAT_ACCENT = material("ARASH | Neon Cyan", (0.02, 0.65, 0.95), 0.55, 0.25)
-MAT_FACE = material("ARASH | Face", (0.72, 0.48, 0.32), 0.0)
-MAT_EYE = material("ARASH | Eyes", (0.015, 0.025, 0.04), 0.1)
+MAT_BODY = material("ARASH | Outfit", OUTFIT_COLOR, 0.12)
+MAT_ACCENT = material("ARASH | Outfit Accent", ACCENT_COLOR, 0.25, 0.3)
+MAT_FACE = material("ARASH | Face", SKIN_COLOR, 0.0)
+MAT_EYE = material("ARASH | Eyes", EYE_COLOR, 0.1)
 MAT_JOINT = material("ARASH | Joints", (0.18, 0.25, 0.32), 0.65)
-MAT_HAIR = material("ARASH | Hair", (0.025, 0.035, 0.055), 0.05, 0.32)
+MAT_HAIR = material("ARASH | Hair", HAIR_COLOR, 0.05, 0.32)
 MAT_MOUTH = material("ARASH | Mouth", (0.18, 0.025, 0.035), 0.0, 0.5)
 MAT_WHITE = material("ARASH | Eye White", (0.92, 0.95, 1.0), 0.0, 0.22)
 
@@ -66,6 +91,9 @@ for name, head, tail, parent in bones:
         bone.parent = arm_data.edit_bones[parent]
         bone.use_connect = False
 bpy.ops.object.mode_set(mode="OBJECT")
+rig["arash_character_name"] = CHARACTER_NAME
+rig["arash_expression"] = EXPRESSION
+rig["arash_hair_style"] = HAIR_STYLE
 rig.show_in_front = True
 rig.data.display_type = "OCTAHEDRAL"
 
@@ -112,11 +140,25 @@ for side, sign in (("L",1),("R",-1)):
     uv_part("Ear_"+side, (sign*0.245,0,2.015), (0.075,0.075,0.105), MAT_FACE, "head", 20)
     uv_part("EyeWhite_"+side, (sign*0.09,-0.211,2.075), (0.045,0.018,0.052), MAT_WHITE, "head", 20)
     uv_part("Pupil_"+side, (sign*0.09,-0.231,2.075), (0.018,0.012,0.026), MAT_EYE, "head", 16)
-    capsule("Eyebrow_"+side, (sign*0.045,-0.225,2.145), (sign*0.14,-0.225,2.145), 0.018, MAT_HAIR, "head")
+    brow_z = 2.145 + (0.025 if EXPRESSION in ("surprised", "happy") else -0.018 if EXPRESSION in ("angry", "sad") else 0)
+    brow_tilt = 0.035 if EXPRESSION == "angry" else -0.02 if EXPRESSION == "sad" else 0
+    capsule("Eyebrow_"+side, (sign*0.045,-0.225,brow_z+brow_tilt), (sign*0.14,-0.225,brow_z-brow_tilt), 0.018, MAT_HAIR, "head")
 uv_part("Hair_Cap", (0,0.015,2.245), (0.255,0.225,0.13), MAT_HAIR, "head", 24)
 uv_part("Hair_Fringe", (0,-0.165,2.235), (0.19,0.07,0.075), MAT_HAIR, "head", 20)
+if HAIR_STYLE in ("long", "ponytail"):
+    for side, sign in (("L", 1), ("R", -1)):
+        capsule("Long_Hair_" + side, (sign*0.19,0.015,2.20), (sign*0.22,0.04,1.72), 0.075, MAT_HAIR, "head")
+if HAIR_STYLE in ("spiky", "anime"):
+    for i in range(5):
+        x = (i - 2) * 0.085
+        capsule("Hair_Spike_%d" % i, (x,0.0,2.28), (x*1.12,-0.015,2.43 + (0.035 if i % 2 else 0)), 0.045, MAT_HAIR, "head")
 uv_part("Nose", (0,-0.235,2.015), (0.045,0.055,0.065), MAT_FACE, "head", 16)
-capsule("Mouth", (-0.065,-0.221,1.955), (0.065,-0.221,1.955), 0.012, MAT_MOUTH, "head")
+mouth_z = 1.955
+mouth_lift = 0.035 if EXPRESSION in ("happy", "laughing") else -0.025 if EXPRESSION in ("sad", "crying") else 0
+capsule("Mouth", (-0.065,-0.221,mouth_z-mouth_lift), (0.065,-0.221,mouth_z-mouth_lift), 0.012, MAT_MOUTH, "head")
+# Add a distinct jacket front panel so clothing reads as clothing rather than a plain mannequin torso.
+uv_part("Outfit_Jacket_Front", (0,-0.205,1.34), (0.285,0.045,0.34), MAT_BODY, "spine")
+uv_part("Outfit_Collar", (0,-0.235,1.66), (0.12,0.035,0.075), MAT_ACCENT, "spine")
 
 # Arms
 for side, sign in (("L",1),("R",-1)):
@@ -208,4 +250,5 @@ bpy.context.view_layer.objects.active = rig
 # not inferred merely from successful armature creation.
 bpy.ops.render.render(write_still=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
-print("ARASH stylized full-body character, rig, idle action and preview created.")
+print("ARASH_CHARACTER_SPEC=" + json.dumps({"name": CHARACTER_NAME, "expression": EXPRESSION, "hairStyle": HAIR_STYLE}, ensure_ascii=False))
+print("ARASH stylized full-body character, configurable appearance, rig, idle action and preview created.")
