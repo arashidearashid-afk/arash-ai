@@ -95,7 +95,8 @@ test("character-render returns a real generated character image when Cloudflare 
   };
   const ai = {
     run: async (model, input) => {
-      assert.equal(model, "@cf/black-forest-labs/flux-1-schnell");\n      assert.match(input.prompt, /snowy mountain/);
+      assert.equal(model, "@cf/black-forest-labs/flux-1-schnell");
+      assert.match(input.prompt, /snowy mountain/);
       assert.match(input.prompt, /Original Japanese anime visual language/);
       return { image: new Uint8Array([137, 80, 78, 71]) };
     }
@@ -108,7 +109,8 @@ test("character-render returns a real generated character image when Cloudflare 
       "CF-Connecting-IP": "192.0.2.10"
     },
     body: JSON.stringify({
-      action: "character-render",\n      prompt: "A young hero standing on a snowy mountain",
+      action: "character-render",
+      prompt: "A young hero standing on a snowy mountain",
       style: "anime",
       name: "Original Anime Hero",
       presentation: "male",
