@@ -206,7 +206,8 @@ export default {
             aspectRatio: body.aspectRatio,
             style: body.style,
             motion: body.motion,
-            quality: body.quality
+            quality: body.quality,
+            character: body.character
           });
           return json({ success: true, project });
         } catch (error) {
