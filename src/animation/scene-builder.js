@@ -9,7 +9,7 @@ export function buildSceneSpec(input = {}) {
   if (prompt.length > 2000) throw new RangeError("توضیح صحنه حداکثر ۲۰۰۰ نویسه باشد.");
 
   const text = prompt.toLowerCase();
-  const style = ["3d", "cartoon", "anime", "realistic"].includes(input.style) ? input.style : "3d";
+  const style = ["3d", "2d", "cartoon", "cartoon-2d-classic", "animation-2d", "cartoon-3d", "animation-3d", "anime", "realistic"].includes(input.style) ? input.style : "3d";
   const ratio = ["16:9", "9:16", "1:1", "4:3"].includes(input.aspectRatio) ? input.aspectRatio : "16:9";
   const quality = ["480p", "hd", "fhd"].includes(input.quality) ? input.quality : "hd";
 
