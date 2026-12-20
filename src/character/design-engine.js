@@ -1,6 +1,6 @@
 // ARASH CHARACTER DESIGN — validated character sheets and reusable identity specs.
 // Produces structured design prompts/specifications; it does not claim to render images.
-const STYLES = new Set(["cartoon", "cartoon-2d-classic", "animation-2d", "cartoon-3d", "animation-3d", "anime", "photo"]);
+const STYLES = new Set(["cartoon", "cartoon-2d-classic", "animation-2d", "cartoon-3d", "animation-3d", "anime", "anime-3d", "photo"]);
 const FACE_SHAPES = new Set(["oval", "round", "square", "heart", "long"]);
 const BODY_TYPES = new Set(["slim", "average", "athletic", "curvy", "child"]);
 const EXPRESSIONS = new Set(["neutral", "happy", "sad", "angry", "surprised", "fearful", "determined", "laughing", "crying"]);
@@ -54,7 +54,7 @@ export function createCharacterDesign(input = {}) {
     style === "animation-2d" ? "Modern original 2D animation design: clean vector-like shapes, layered parts suitable for 2D rigging, readable silhouette and consistent line weight." : "",
     style === "cartoon-3d" ? "Original stylized 3D cartoon character, complete modeled head, torso, arms, hands, legs, feet, hair and clothing; clean topology, expressive proportions, deformation-ready joints and materials." : "",
     style === "animation-3d" ? "Original 3D animated character, complete modeled anatomy and clothing, deformation-ready topology, articulated skeleton, skinning-friendly joints and consistent materials for full-body motion." : "",
-    style === "anime" ? "Original Japanese anime visual language: carefully shaped expressive eyes, stylized hair groups, cel shading and designed costume details; no existing franchise characters." : "",
+    style === "anime" ? "Original Japanese anime visual language: carefully shaped expressive eyes, stylized hair groups, cel shading and designed costume details; no existing franchise characters." : "",\n    style === "anime-3d" ? "Original 3D anime character with anime facial design, expressive large eyes, sculpted stylized hair, cel-shaded materials, complete articulated body, detailed clothing and cinematic 3D lighting; no existing franchise characters." : "",
     style === "photo" ? "Photographic portrait, natural skin texture, physically plausible lighting, realistic anatomy and camera optics; avoid cartoon or anime stylization." : "",
     "Character: " + characterName + "; age group: " + design.ageGroup + "; presentation: " + design.presentation + ".",
     "Face: " + faceShape + ", " + design.face.eyes + ", " + design.face.nose + ", " + design.face.mouth + "; expression: " + expression + ".",
