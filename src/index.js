@@ -260,6 +260,49 @@ export default {
         }
       }
 
+      // ARASH CHARACTER RENDER: use the configured Cloudflare image model for a real character-sheet image.
+      if (body.action === "character-render") {
+        try {
+          const design = createCharacterDesign(body);
+          const route = resolveProvider("image", env);
+          if (!route.configured || !env.AI) {
+            return json({ success: false, error: "موتور تولید تصویر Cloudflare AI در Worker متصل نیست." }, 503);
+          }
+          const quota = await consumeDailyLimit(env, request, "character-render", 5);
+          if (!quota.allowed) {
+            return json({ success: false, error: quota.reason === "limit"
+              ? "سهمیه روزانه ساخت تصویر شخصیت تمام شده است."
+              : "بررسی سهمیه تصویر ناموفق بود؛ درخواست متوقف شد." }, quota.reason === "limit" ? 429 : 503);
+          }
+          let imageData;
+          try {
+            const result = await env.AI.run(route.model, { prompt: design.prompt, steps: 4 });
+            imageData = result?.image;
+            if (imageData instanceof ArrayBuffer) imageData = arrayBufferToBase64(imageData);
+            else if (imageData instanceof Uint8Array) imageData = bytesToBase64(imageData);
+            if (typeof imageData !== "string" || !imageData.length) throw new Error("Image model returned no image bytes");
+            if (!imageData.startsWith("data:image/")) imageData = "data:image/jpeg;base64," + imageData;
+          } catch (error) {
+            await refundDailyLimit(env, quota.usageKey);
+            console.error("ARASH character render failed:", String(error?.message || error).slice(0, 400));
+            return json({ success: false, error: "مدل تصویر نتوانست برگه شخصیت را تولید کند؛ سهمیه تلاش برگشت داده شد." }, 502);
+          }
+          return json({
+            success: true,
+            engine: "ARASH CHARACTER",
+            status: "rendered",
+            style: design.design.style,
+            design: design.design,
+            image: imageData,
+            provider: route.provider,
+            model: route.model,
+            quota: { dailyLimit: 5, used: quota.used, remaining: Math.max(0, 5 - quota.used) }
+          });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "درخواست طراحی شخصیت معتبر نیست.") }, 400);
+        }
+      }
+
       // ARASH IMAGE: validate text-to-image or image-edit requests without claiming a generated file.
       if (body.action === "image-plan") {
         try {
