@@ -15,6 +15,13 @@ test("cartoon and anime character sheets retain face, outfit and motion details"
   assert.equal(anime.render.status, "provider-required");
 });
 
+test("dedicated 3D anime style builds a complete anime-specific prompt", () => {
+  const result = createCharacterDesign({ style: "anime-3d", name: "Original 3D Anime Hero", bodyMotion: "jump" });
+  assert.equal(result.design.style, "anime-3d");
+  assert.match(result.prompt, /3D anime character/);
+  assert.match(result.prompt, /complete articulated body/);
+});
+
 test("character designer validates controlled fields", () => {
   assert.equal(createCharacterDesign({ style: "photo" }).design.style, "photo");
   assert.throws(() => createCharacterDesign({ style: "unknown" }), /سبک شخصیت/);
