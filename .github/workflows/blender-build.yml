@@ -57,12 +57,18 @@ jobs:
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
 
+      - name: Render five-second 3D animation preview
+        working-directory: tools/blender
+        run: blender --background ARASH_CHARACTER_RIG.blend --python render_animation_preview.py
+
       - name: Verify generated assets
         working-directory: tools/blender
         run: |
           test -s ARASH_CHARACTER_RIG.blend
           test -s ARASH_CHARACTER.glb
-          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb
+          test -s ARASH_ANIMATION_PREVIEW.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
+          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ANIMATION_PREVIEW.mp4
 
       - name: Upload ARASH 3D assets
         uses: actions/upload-artifact@v4
@@ -71,5 +77,6 @@ jobs:
           path: |
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_CHARACTER.glb
+            tools/blender/ARASH_ANIMATION_PREVIEW.mp4
           if-no-files-found: error
           retention-days: 14
