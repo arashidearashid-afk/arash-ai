@@ -1,0 +1,82 @@
+name: ARASH backend tests
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: arash-backend-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run backend tests
+        run: npm test
+      - name: Check Blender Python syntax
+        run: python -m py_compile tools/blender/build_prompt_scene.py tools/blender/create_character.py tools/blender/verify_character.py tools/blender/render_prompt_animation.py tools/blender/render_movie_project.py
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libegl-mesa0 libglvnd0 libgl1 libxrender1 libxi6 libxkbcommon0 libsm6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libglib2.0-0 libdbus-1-3 libfontconfig1 libgbm1
+      - name: Verify Blender EGL runtime libraries
+        run: |
+          ldconfig -p | grep -E 'libEGL.so.1|libGL.so.1'
+      - name: Install FFmpeg encoder
+        run: |
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+      - name: Install Blender
+        run: |
+          sudo apt-get install -y blender
+          blender --version
+      - name: Build and render configurable ARASH character
+        env:
+          ARASH_CHARACTER_SPEC: '{"name":"ARASH Test Hero","skinColor":"#B87952","hairColor":"#18202C","outfitColor":"#285A8E","eyeColor":"#1B263B","accentColor":"#12A6D8","hairStyle":"spiky","expression":"happy"}'
+        run: |
+          blender --background --python tools/blender/create_character.py
+          test -s ARASH_CHARACTER_RIG.blend
+          test -s ARASH_CHARACTER_PREVIEW.png
+          file ARASH_CHARACTER_PREVIEW.png
+          blender --background ARASH_CHARACTER_RIG.blend --python tools/blender/verify_character.py
+          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER_PREVIEW.png
+      - name: Render real Blender animation
+        env:
+          ARASH_ANIMATION_SPEC: '{"action":"swim","durationSeconds":5,"aspectRatio":"16:9","quality":"480p","characterName":"ARASH Swimmer","skinColor":"#A96D4B","hairColor":"#201B2C","outfitColor":"#176B70","accentColor":"#F0B84B","hairStyle":"long","expression":"determined"}'
+        run: |
+          blender --version
+          blender --background --python tools/blender/render_prompt_animation.py
+          test -s ARASH_ANIMATION_swim.blend
+          test -s ARASH_ANIMATION_swim.mp4
+          blender --background ARASH_ANIMATION_swim.blend --python tools/blender/verify_character.py
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 ARASH_ANIMATION_swim.mp4
+          ls -lh ARASH_ANIMATION_swim.blend ARASH_ANIMATION_swim.mp4
+      - name: Render multi-scene ARASH MOVIE preview
+        env:
+          ARASH_MOVIE_SPEC: '{"story":"مردی در جنگل راه می‌رود. سپس به شهر می‌رسد.","durationSeconds":6,"aspectRatio":"16:9","quality":"480p","fps":24}'
+        run: |
+          blender --background --python tools/blender/render_movie_project.py
+          test -s ARASH_MOVIE_preview.blend
+          test -s ARASH_MOVIE_preview.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 ARASH_MOVIE_preview.mp4
+          ls -lh ARASH_MOVIE_preview.blend ARASH_MOVIE_preview.mp4
+      - name: Upload Blender render proofs
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-blender-animation-and-movie-proofs
+          path: |
+            ARASH_CHARACTER_RIG.blend
+            ARASH_CHARACTER_PREVIEW.png
+            ARASH_ANIMATION_swim.blend
+            ARASH_ANIMATION_swim.mp4
+            ARASH_MOVIE_preview.blend
+            ARASH_MOVIE_preview.mp4
+          if-no-files-found: error

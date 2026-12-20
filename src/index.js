@@ -5,6 +5,9 @@ import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
+import { createCharacterDesign } from "./character/design-engine.js";
+import { createCharacterPipelinePlan } from "./character/pipeline.js";
+import { createImageJob } from "./image/image-engine.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
 
@@ -212,6 +215,103 @@ export default {
         } catch (error) {
           const status = error instanceof RangeError ? 400 : 400;
           return json({ success: false, error: String(error?.message || "درخواست انیمیشن معتبر نیست.") }, status);
+        }
+      }
+
+      // ARASH CHARACTER: shared character identity and style-specific design specification.
+      if (body.action === "character-design") {
+        try {
+          const design = createCharacterDesign(body);
+          const pipeline = createCharacterPipelinePlan({
+            style: design.design.style,
+            prompt: body.prompt || design.prompt,
+            output: body.output,
+            motion: body.bodyMotion || (design.design.style === "photo" ? "still" : "idle")
+          });
+          const blenderSpec = {
+            name: design.design.characterName,
+            expression: design.design.face.expression,
+            hairStyle: String(body.hairStyle || "short"),
+            skinColor: String(body.skinColor || "#B87952"),
+            hairColor: String(body.hairColor || "#202535"),
+            outfitColor: String(body.outfitColor || "#263B59"),
+            eyeColor: String(body.eyeColor || "#18202C"),
+            accentColor: String(body.accentColor || "#12A6D8"),
+            action: pipeline.input.motion,
+            durationSeconds: Number(body.durationSeconds || 5),
+            aspectRatio: String(body.aspectRatio || "16:9"),
+            quality: String(body.quality || "hd")
+          };
+          return json({
+            success: true,
+            engine: "ARASH CHARACTER",
+            status: "design-and-render-plan-ready",
+            design,
+            pipeline,
+            blenderSpec,
+            rendering: {
+              submitted: false,
+              renderer: pipeline.profile.renderer,
+              note: "مشخصات Blender آماده است؛ اجرای رندر به worker پردازشی Blender نیاز دارد و هنوز از این API ارسال نشده است."
+            }
+          });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "طراحی شخصیت معتبر نیست.") }, 400);
+        }
+      }
+
+      // ARASH CHARACTER RENDER: use the configured Cloudflare image model for a real character-sheet image.
+      if (body.action === "character-render") {
+        try {
+          const design = createCharacterDesign(body);
+          const userScene = String(body.prompt || "").trim().slice(0, 1800);
+          const renderPrompt = userScene ? design.prompt + " User-specific scene and appearance request: " + userScene : design.prompt;
+          const route = resolveProvider("image", env);
+          if (!route.configured || !env.AI) {
+            return json({ success: false, error: "موتور تولید تصویر Cloudflare AI در Worker متصل نیست." }, 503);
+          }
+          const quota = await consumeDailyLimit(env, request, "character-render", 5);
+          if (!quota.allowed) {
+            return json({ success: false, error: quota.reason === "limit"
+              ? "سهمیه روزانه ساخت تصویر شخصیت تمام شده است."
+              : "بررسی سهمیه تصویر ناموفق بود؛ درخواست متوقف شد." }, quota.reason === "limit" ? 429 : 503);
+          }
+          let imageData;
+          try {
+            const result = await env.AI.run(route.model, { prompt: renderPrompt, steps: 4 });
+            imageData = result?.image;
+            if (imageData instanceof ArrayBuffer) imageData = arrayBufferToBase64(imageData);
+            else if (imageData instanceof Uint8Array) imageData = bytesToBase64(imageData);
+            if (typeof imageData !== "string" || !imageData.length) throw new Error("Image model returned no image bytes");
+            if (!imageData.startsWith("data:image/")) imageData = "data:image/jpeg;base64," + imageData;
+          } catch (error) {
+            await refundDailyLimit(env, quota.usageKey);
+            console.error("ARASH character render failed:", String(error?.message || error).slice(0, 400));
+            return json({ success: false, error: "مدل تصویر نتوانست برگه شخصیت را تولید کند؛ سهمیه تلاش برگشت داده شد." }, 502);
+          }
+          return json({
+            success: true,
+            engine: "ARASH CHARACTER",
+            status: "rendered",
+            style: design.design.style,
+            design: design.design,
+            image: imageData,
+            provider: route.provider,
+            model: route.model,
+            quota: { dailyLimit: 5, used: quota.used, remaining: Math.max(0, 5 - quota.used) }
+          });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "درخواست طراحی شخصیت معتبر نیست.") }, 400);
+        }
+      }
+
+      // ARASH IMAGE: validate text-to-image or image-edit requests without claiming a generated file.
+      if (body.action === "image-plan") {
+        try {
+          const job = createImageJob(body);
+          return json({ success: true, engine: "ARASH IMAGE", status: job.execution.status, job });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "درخواست تصویر معتبر نیست.") }, 400);
         }
       }
 
