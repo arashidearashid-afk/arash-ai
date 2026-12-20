@@ -80,3 +80,46 @@ test("character-design API supports anime style as a separate renderer profile",
   assert.equal(data.pipeline.profile.renderer, "anime-cel-2d");
   assert.equal(data.pipeline.input.motion, "jump");
 });
+
+
+test("character-render returns a real generated character image when Cloudflare AI is configured", async () => {
+  const db = {
+    prepare(sql) {
+      return {
+        run: async () => ({ success: true }),
+        bind() {
+          return { first: async () => ({ used: 1 }) };
+        }
+      };
+    }
+  };
+  const ai = {
+    run: async (model, input) => {
+      assert.equal(model, "@cf/black-forest-labs/flux-1-schnell");
+      assert.match(input.prompt, /Original Japanese anime visual language/);
+      return { image: new Uint8Array([137, 80, 78, 71]) };
+    }
+  };
+  const response = await worker.fetch(new Request("https://arash-ai-api.example/api", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Origin": "https://arashidearashid-afk.github.io",
+      "CF-Connecting-IP": "192.0.2.10"
+    },
+    body: JSON.stringify({
+      action: "character-render",
+      style: "anime",
+      name: "Original Anime Hero",
+      presentation: "male",
+      hairStyle: "spiky",
+      expression: "determined"
+    })
+  }), { AI: ai, DB: db });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.success, true);
+  assert.equal(data.status, "rendered");
+  assert.equal(data.style, "anime");
+  assert.match(data.image, /^data:image\\/jpeg;base64,/);
+});
