@@ -55,3 +55,19 @@ test("creative API rejects image edits without a source image", async () => {
   const data = await response.json();
   assert.equal(data.success, false);
 });
+
+test("character-design API supports anime style as a separate renderer profile", async () => {
+  const response = await post({
+    action: "character-design",
+    style: "anime",
+    name: "Original Anime Hero",
+    prompt: "An original anime hero jumps over a river",
+    bodyMotion: "jump"
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.success, true);
+  assert.equal(data.design.design.style, "anime");
+  assert.equal(data.pipeline.profile.renderer, "anime-cel-2d");
+  assert.equal(data.pipeline.input.motion, "jump");
+});
