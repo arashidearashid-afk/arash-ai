@@ -41,3 +41,37 @@ test("ARASH animation plan calculates landscape, portrait and square output size
   assert.equal(landscape.output.totalFrames, 720);
   assert.equal(landscape.input.durationSeconds, 30);
 });
+
+import { buildCharacterSheetSpec, buildSceneContinuity } from "../src/animation/character.js";
+
+test("character sheet preserves one identity across visual styles and views", () => {
+  const character = {
+    id: "spring-girl",
+    name: "Spring Girl",
+    hair: "short wavy brown hair",
+    eyes: "large brown eyes",
+    outfit: "yellow shirt, blue jeans, white sneakers",
+    palette: "yellow, denim blue, brown"
+  };
+  const threeD = buildCharacterSheetSpec(character, "3d");
+  const anime = buildCharacterSheetSpec(character, "anime");
+  assert.equal(threeD.character.id, anime.character.id);
+  assert.deepEqual(threeD.continuityLock, anime.continuityLock);
+  assert.equal(threeD.views.length, 4);
+  assert.ok(threeD.anatomyChecklist.some(item => item.includes("five separated fingers")));
+});
+
+test("animation scenes carry the same character identity lock", () => {
+  const plan = createAnimationPlan({
+    prompt: "The girl walks through a spring park",
+    durationSeconds: 20,
+    style: "anime",
+    motion: "walk",
+    character: { id: "spring-girl", hair: "short wavy brown hair" }
+  });
+  assert.equal(plan.character.character.id, "spring-girl");
+  assert.equal(plan.scenes.length, 2);
+  assert.ok(plan.scenes.every(scene => scene.characterId === "spring-girl"));
+  assert.ok(plan.scenes.every(scene => scene.characterContinuityPrompt.includes("short wavy brown hair")));
+  assert.equal(plan.render.enabled, false);
+});
