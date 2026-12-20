@@ -3,8 +3,11 @@ name: ARASH backend tests
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: ["arash-engine-foundation-20261219", "arash-movie-engine-20261219"]
+  workflow_dispatch:
+
+concurrency:
+  group: arash-backend-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   node-tests:
