@@ -13,6 +13,18 @@ export const CHARACTER_STYLE_PROFILES = Object.freeze({
     motion: ["idle", "walk", "run", "jump", "talk", "dance", "climb"],
     output: ["png", "mp4"]
   }),
+  "cartoon-3d": Object.freeze({
+    kind: "animated-3d", renderer: "blender-cli",
+    visual: "original stylized 3D cartoon character, complete body and clothing, expressive proportions, rigged for full-body animation",
+    motion: ["idle", "walk", "run", "jump", "talk", "dance", "climb", "swim", "fight"],
+    output: ["png", "mp4"]
+  }),
+  "animation-3d": Object.freeze({
+    kind: "animated-3d", renderer: "blender-cli",
+    visual: "original 3D animated character with complete modeled body, articulated rig, skinning and consistent materials",
+    motion: ["idle", "walk", "run", "jump", "talk", "dance", "climb", "swim", "fight"],
+    output: ["png", "mp4"]
+  }),
   anime: Object.freeze({
     kind: "animated-2d", renderer: "anime-cel-2d",
     visual: "original anime design, expressive eyes, stylized hair, cel shading",
@@ -43,7 +55,7 @@ export function createCharacterPipelinePlan(input = {}) {
   if (!profile.output.includes(output)) throw new TypeError("قالب خروجی با سبک انتخاب‌شده سازگار نیست.");
   const motion = String(input.motion ?? (profile.motion[0] ?? "still")).toLowerCase();
   if (profile.kind === "still-image" && motion !== "still") throw new TypeError("سبک عکس ثابت است و حرکت ندارد.");
-  if (profile.kind === "animated-2d" && !profile.motion.includes(motion)) throw new TypeError("این حرکت برای سبک انتخاب‌شده تعریف نشده است.");
+  if (profile.kind !== "still-image" && !profile.motion.includes(motion)) throw new TypeError("این حرکت برای سبک انتخاب‌شده تعریف نشده است.");
   return {
     engine: "ARASH SHARED CHARACTER PIPELINE",
     version: "0.1.0",
@@ -56,6 +68,6 @@ export function createCharacterPipelinePlan(input = {}) {
       status: "renderer-adapter-required",
       artifactUrl: null
     },
-    limitations: ["این برنامه‌ریز سبک و مشخصات رندر را انتخاب می‌کند؛ تا اتصال renderer واقعی فایل تصویر یا ویدئو تحویل نمی‌دهد.", "رندر ویدئوی مدل‌های مولد سنگین به GPU و منابع محاسباتی نیاز دارد."]
+    limitations: ["این برنامه‌ریز سبک و مشخصات رندر را انتخاب می‌کند؛ تا اجرای renderer واقعی فایل تصویر یا ویدئو تحویل نمی‌دهد.", "پروفایل‌های سه‌بعدی به Blender و منابع پردازشی نیاز دارند؛ این پروفایل به‌تنهایی مدل‌سازی خودکار جزئیات نامحدود از متن را تضمین نمی‌کند.", "رندر ویدئوی مدل‌های مولد سنگین به GPU و منابع محاسباتی نیاز دارد."]
   };
 }
