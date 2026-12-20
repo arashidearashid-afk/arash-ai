@@ -38,6 +38,17 @@ if quality not in profiles:
 
 # Reuse the repository's existing procedural character and editable rig.
 script_dir = os.path.dirname(os.path.abspath(__file__))
+# Forward the same character appearance to the shared Blender character builder.
+os.environ["ARASH_CHARACTER_SPEC"] = json.dumps({
+    "name": spec.get("characterName", spec.get("name", "ARASH_CHARACTER")),
+    "skinColor": spec.get("skinColor", "#B87952"),
+    "hairColor": spec.get("hairColor", "#202535"),
+    "outfitColor": spec.get("outfitColor", "#263B59"),
+    "eyeColor": spec.get("eyeColor", "#18202C"),
+    "accentColor": spec.get("accentColor", "#12A6D8"),
+    "hairStyle": spec.get("hairStyle", "short"),
+    "expression": spec.get("expression", "neutral")
+})
 runpy.run_path(os.path.join(script_dir, "create_character.py"))
 rig = bpy.data.objects.get("ARASH_CHARACTER_RIG")
 if rig is None or rig.type != "ARMATURE":
