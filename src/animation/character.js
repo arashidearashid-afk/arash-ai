@@ -1,0 +1,73 @@
+// ARASH CHARACTER BIBLE — reusable identity and continuity contract.
+// This creates structured character specifications; it does not synthesize artwork or 3D meshes.
+const STYLES = new Set(["3d", "2d", "anime", "realistic", "cartoon"]);
+const MOTIONS = new Set(["idle", "walk", "run", "talk", "dance", "custom"]);
+const EXPRESSIONS = new Set(["neutral", "happy", "sad", "angry", "surprised", "focused"]);
+
+function clean(value, fallback, max = 120) {
+  return String(value ?? fallback).trim().slice(0, max);
+}
+
+export function normalizeCharacter(input = {}) {
+  const character = {
+    id: clean(input.id, "character-main", 80).replace(/[^a-zA-Z0-9_-]/g, "-"),
+    name: clean(input.name, "شخصیت اصلی", 80),
+    ageGroup: clean(input.ageGroup, "adult", 20),
+    presentation: clean(input.presentation, "female", 20),
+    hair: clean(input.hair, "قهوه‌ای موج‌دار تا روی شانه", 160),
+    eyes: clean(input.eyes, "قهوه‌ای درشت", 100),
+    outfit: clean(input.outfit, "تی‌شرت زرد، شلوار جین آبی و کتانی سفید", 200),
+    palette: clean(input.palette, "زرد، آبی جین، قهوه‌ای", 100),
+    signatureFeatures: clean(input.signatureFeatures, "لبخند دوستانه و گوشواره کوچک", 200),
+    proportions: clean(input.proportions, "stylized natural proportions; full body, consistent anatomy", 160)
+  };
+  if (!["child", "teen", "adult", "fantasy"].includes(character.ageGroup)) {
+    throw new TypeError("گروه سنی شخصیت معتبر نیست.");
+  }
+  if (!["female", "male", "neutral", "creature"].includes(character.presentation)) {
+    throw new TypeError("نوع طراحی شخصیت معتبر نیست.");
+  }
+  return character;
+}
+
+export function buildCharacterSheetSpec(input = {}, style = "3d") {
+  if (!STYLES.has(style)) throw new TypeError("سبک طراحی شخصیت معتبر نیست.");
+  const character = normalizeCharacter(input);
+  return {
+    character,
+    style,
+    views: ["front", "three-quarter", "side", "back"],
+    poses: ["neutral-standing", "walk-contact", "run-contact", "sit", "arms-raised"],
+    expressions: [...EXPRESSIONS],
+    anatomyChecklist: [
+      "complete head and neck",
+      "torso and pelvis with natural proportions",
+      "two complete arms, wrists, palms and five separated fingers per hand",
+      "two complete legs, knees, ankles and feet",
+      "visible clothing seams and material definition",
+      "consistent face, hair silhouette and costume in every view"
+    ],
+    continuityLock: {
+      identityId: character.id,
+      preserve: ["face-shape", "eye-color", "hair-shape", "hair-color", "body-proportions", "outfit", "palette", "signature-features"],
+      allowChanges: ["pose", "expression", "camera-angle", "lighting", "background"],
+      forbidUnrequestedChanges: true
+    },
+    productionNote: "Specification only. A connected image/3D generation provider is required to produce the character-sheet images or a rigged mesh."
+  };
+}
+
+export function buildSceneContinuity(input = {}, scenes = []) {
+  const character = normalizeCharacter(input);
+  return scenes.map((scene, index) => ({
+    ...scene,
+    characterId: character.id,
+    characterContinuityPrompt: [
+      "Use the exact same recurring character in this scene.",
+      "Identity lock: " + JSON.stringify(character),
+      "Do not redesign the face, hair, body proportions, outfit or palette.",
+      "Only change the pose, expression and camera framing required by this scene."
+    ].join(" "),
+    sceneIndex: index + 1
+  }));
+}
