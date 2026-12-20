@@ -7,6 +7,7 @@
 # widgets are future upgrades.
 
 import bpy
+import os
 
 RIG_NAME = "ARASH_CHARACTER_RIG"
 rig = bpy.data.objects.get(RIG_NAME)
@@ -63,5 +64,5 @@ for name in control_bones:
     pb["arash_control"] = "IK target"
 
 bpy.ops.object.mode_set(mode="OBJECT")
-bpy.ops.wm.save_as_mainfile(filepath="//ARASH_CHARACTER_RIG.blend")
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
 print("ARASH basic IK targets created for both hands and both feet.")
