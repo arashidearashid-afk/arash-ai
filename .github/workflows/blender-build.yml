@@ -53,6 +53,10 @@ jobs:
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python create_motion_library.py
 
+      - name: Build detailed feminine cartoon character
+        working-directory: tools/blender
+        run: blender --background ARASH_CHARACTER_RIG.blend --python create_feminine_character.py
+
       - name: Export GLB
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
