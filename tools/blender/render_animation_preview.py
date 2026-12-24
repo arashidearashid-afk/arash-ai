@@ -1,9 +1,13 @@
-# ARASH ANIMATION — render a real 5-second 3D motion preview to MP4.
+# ARASH ANIMATION — render a real five-second 3D preview.
+# Render PNG frames with Blender, then encode a standards-compliant MP4 with system FFmpeg.
 # Run after create_character.py and create_motion_library.py.
-# Output is a procedural starter character animation, not a finished AI-generated cartoon.
+# This is a procedural starter-character animation, not a finished AI-generated cartoon.
 import bpy
-import math
+import glob
 import os
+import shutil
+import subprocess
+import tempfile
 from mathutils import Vector
 
 RIG_NAME = "ARASH_CHARACTER_RIG"
@@ -16,9 +20,8 @@ if walk is None:
     raise RuntimeError("ARASH_WALK_LOOP missing; create the motion library first.")
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT" if hasattr(bpy.types, "SceneEEVEE") else "BLENDER_EEVEE"
-# GitHub-hosted runners are CPU-limited. Keep the preview genuinely animated,
-# but use a preview render profile that finishes within the Actions time budget.
+# Blender 4.2 uses EEVEE_NEXT. Keep the CPU-friendly preview profile.
+scene.render.engine = "BLENDER_EEVEE_NEXT"
 scene.render.resolution_x = 720
 scene.render.resolution_y = 1280
 scene.render.resolution_percentage = 60
@@ -27,21 +30,14 @@ scene.frame_start = 1
 scene.frame_end = 60
 if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
     scene.eevee.taa_render_samples = 8
-scene.render.image_settings.color_mode = "RGB"
-scene.render.image_settings.file_format = "FFMPEG"
-scene.render.ffmpeg.format = "MPEG4"
-scene.render.ffmpeg.codec = "H264"
-scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-scene.render.ffmpeg.ffmpeg_preset = "GOOD"
-scene.render.filepath = os.path.abspath("ARASH_ANIMATION_PREVIEW.mp4")
 
-# Use the actual walk action and its cyclic F-curve modifiers for five seconds.
+# Assign the walk action directly so the preview always uses the intended motion.
 rig.animation_data_create()
 rig.animation_data.action = walk
 for track in rig.animation_data.nla_tracks:
     track.mute = True
 
-# Add a simple studio floor and backdrop to ground the character.
+# Studio floor and world.
 floor_mat = bpy.data.materials.get("ARASH_PREVIEW_FLOOR")
 if floor_mat is None:
     floor_mat = bpy.data.materials.new("ARASH_PREVIEW_FLOOR")
@@ -65,7 +61,6 @@ world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.008, 0.012, 0.035, 1)
 world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.35
 
-# Ensure a camera and useful portrait framing exist.
 camera = scene.camera
 if camera is None:
     bpy.ops.object.camera_add(location=(3.6, -6.5, 2.7))
@@ -75,17 +70,47 @@ if camera is None:
     camera.data.ortho_scale = 3.1
     scene.camera = camera
 
-# Keep render reproducible and CPU-friendly on GitHub Actions.
-# 60 frames at 12 fps still produce a real five-second MP4, with substantially
-# fewer pixels and temporal samples than the previous 120-frame render.
-scene.render.image_settings.file_format = "FFMPEG"
-scene.render.filepath = os.path.abspath("ARASH_ANIMATION_PREVIEW.mp4")
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.look = "Medium High Contrast"
-bpy.ops.render.render(animation=True)
+scene.render.image_settings.file_format = "PNG"
+scene.render.image_settings.color_mode = "RGB"
+scene.render.use_file_extension = True
 
-output = scene.render.filepath
-if not os.path.isfile(output) or os.path.getsize(output) < 5000:
-    raise RuntimeError("Blender did not produce a valid MP4 preview.")
-print("ARASH_ANIMATION_MP4=" + output)
-print("ARASH_ANIMATION_BYTES=" + str(os.path.getsize(output)))
+output = os.path.abspath("ARASH_ANIMATION_PREVIEW.mp4")
+frames_dir = tempfile.mkdtemp(prefix="arash_preview_frames_")
+try:
+    scene.render.filepath = os.path.join(frames_dir, "frame_")
+    bpy.ops.render.render(animation=True)
+
+    frames = sorted(glob.glob(os.path.join(frames_dir, "frame_*.png")))
+    if len(frames) != 60:
+        raise RuntimeError("Expected 60 rendered PNG frames, found " + str(len(frames)))
+
+    # Encode outside Blender to avoid Blender's bundled FFmpeg muxer issues on CI.
+    command = [
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-framerate", "12", "-start_number", "1",
+        "-i", os.path.join(frames_dir, "frame_%04d.png"),
+        "-frames:v", "60", "-c:v", "libx264", "-preset", "veryfast",
+        "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        output,
+    ]
+    subprocess.run(command, check=True)
+
+    if not os.path.isfile(output) or os.path.getsize(output) < 5000:
+        raise RuntimeError("FFmpeg did not produce a valid MP4 preview.")
+
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", output],
+        check=True, capture_output=True, text=True,
+    )
+    duration = float(probe.stdout.strip())
+    if duration < 4.9 or duration > 5.2:
+        raise RuntimeError("Unexpected MP4 duration: " + str(duration))
+
+    print("ARASH_ANIMATION_MP4=" + output)
+    print("ARASH_ANIMATION_BYTES=" + str(os.path.getsize(output)))
+    print("ARASH_ANIMATION_DURATION=" + str(duration))
+finally:
+    shutil.rmtree(frames_dir, ignore_errors=True)
