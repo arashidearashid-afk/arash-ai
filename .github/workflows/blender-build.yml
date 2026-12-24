@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: arash-blender-build
+  group: arash-blender-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
