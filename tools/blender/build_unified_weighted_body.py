@@ -11,7 +11,7 @@ if rig is None or rig.type!="ARMATURE":
 remove_prefixes=("ARASH_NECK","ARASH_HEAD","ARASH_EAR","ARASH_FOREARM_",
                  "ARASH_LOWER_LEG_","ARASH_PALM_")
 for ob in list(bpy.data.objects):
-    if ob.name=="ARASH_BODY_TORSO" or ob.name.startswith(remove_prefixes):
+    if ob.name.startswith(remove_prefixes):
         bpy.data.objects.remove(ob,do_unlink=True)
 
 skin=bpy.data.materials.get("ARASH V2 | warm peach skin")
