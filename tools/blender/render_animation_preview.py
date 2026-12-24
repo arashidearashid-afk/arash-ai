@@ -17,12 +17,16 @@ if walk is None:
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT" if hasattr(bpy.types, "SceneEEVEE") else "BLENDER_EEVEE"
+# GitHub-hosted runners are CPU-limited. Keep the preview genuinely animated,
+# but use a preview render profile that finishes within the Actions time budget.
 scene.render.resolution_x = 720
 scene.render.resolution_y = 1280
-scene.render.resolution_percentage = 75
-scene.render.fps = 24
+scene.render.resolution_percentage = 60
+scene.render.fps = 12
 scene.frame_start = 1
-scene.frame_end = 120
+scene.frame_end = 60
+if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+    scene.eevee.taa_render_samples = 8
 scene.render.image_settings.color_mode = "RGB"
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.ffmpeg.format = "MPEG4"
@@ -72,6 +76,8 @@ if camera is None:
     scene.camera = camera
 
 # Keep render reproducible and CPU-friendly on GitHub Actions.
+# 60 frames at 12 fps still produce a real five-second MP4, with substantially
+# fewer pixels and temporal samples than the previous 120-frame render.
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.filepath = os.path.abspath("ARASH_ANIMATION_PREVIEW.mp4")
 scene.view_settings.view_transform = "Standard"
