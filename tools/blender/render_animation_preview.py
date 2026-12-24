@@ -12,7 +12,7 @@ if walk is None:
 
 # Preserve the detailed character meshes and select the intended motion.
 rig.animation_data_create()
-rig.animation_data.action = walk
+rig.animation_data.action = None
 for track in rig.animation_data.nla_tracks:
     track.mute = (track.name != "ARASH_WALK_LOOP")
 
