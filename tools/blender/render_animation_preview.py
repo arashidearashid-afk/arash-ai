@@ -1,97 +1,158 @@
-# Render the actual ARASH reference character built by create_feminine_character.py.
-# Do not delete or replace its meshes: the previous preview script did exactly that.
-import bpy, glob, os, shutil, subprocess, tempfile
+# ARASH ANIMATION — cinematic Blender preview.
+# 5 seconds, 24 fps, 720x1280. Uses the real character scene and repeating walk action.
+import bpy, glob, math, os, shutil, subprocess, tempfile
 from mathutils import Vector
 
 rig = bpy.data.objects.get("ARASH_CHARACTER_RIG")
-if rig is None or rig.type != "ARMATURE":
-    raise RuntimeError("ARASH_CHARACTER_RIG missing")
 walk = bpy.data.actions.get("ARASH_WALK_LOOP")
-if walk is None:
-    raise RuntimeError("ARASH_WALK_LOOP missing")
-
-# Preserve the detailed character meshes and select the intended motion.
-rig.animation_data_create()
-rig.animation_data.action = None
-for track in rig.animation_data.nla_tracks:
-    track.mute = (track.name != "ARASH_WALK_LOOP")
+if rig is None or rig.type != "ARMATURE" or walk is None:
+    raise RuntimeError("Character rig and ARASH_WALK_LOOP are required")
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT"
-scene.render.resolution_x = 360
-scene.render.resolution_y = 640
-scene.render.resolution_percentage = 65
-scene.render.fps = 12
-scene.frame_start = 1
-scene.frame_end = 60
-if hasattr(scene, "eevee"):
-    scene.eevee.taa_render_samples = 8
+scene.render.resolution_x, scene.render.resolution_y = 720, 1280
+scene.render.resolution_percentage = 100
+scene.render.fps = 24
+scene.frame_start, scene.frame_end = 1, 120
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
-scene.view_settings.view_transform = "Standard"
-scene.view_settings.look = "Medium High Contrast"
+scene.view_settings.view_transform = "AgX"
 
-# A soft spring-park look; all character geometry remains untouched.
-ground = bpy.data.objects.get("ARASH_PREVIEW_GROUND")
-if ground is None:
-    bpy.ops.mesh.primitive_plane_add(size=200, location=(0,0,-0.045))
-    ground = bpy.context.object
-    ground.name = "ARASH_PREVIEW_GROUND"
-ground_mat = bpy.data.materials.get("ARASH_SPRING_GRASS") or bpy.data.materials.new("ARASH_SPRING_GRASS")
-ground_mat.diffuse_color = (0.12,0.34,0.13,1)
-ground_mat.use_nodes = True
-ground_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12,0.34,0.13,1)
-ground_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
-ground.data.materials.clear()
-ground.data.materials.append(ground_mat)
+# The old preview played a 25-frame NLA strip, then held the final pose.
+# Assign the looping action directly so its Cycles modifiers run throughout.
+rig.animation_data_create()
+for track in rig.animation_data.nla_tracks:
+    track.mute = True
+rig.animation_data.action = walk
 
-world = scene.world or bpy.data.worlds.new("ARASH_SPRING_WORLD")
+def mat(name, color, rough=0.8):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.diffuse_color = (*color, 1)
+    m.use_nodes = True
+    bs = m.node_tree.nodes.get("Principled BSDF")
+    bs.inputs["Base Color"].default_value = (*color, 1)
+    bs.inputs["Roughness"].default_value = rough
+    return m
+
+# Remove only environment objects from an earlier run.
+for obj in list(scene.objects):
+    if obj.name.startswith("ARASH_CINEMA_"):
+        bpy.data.objects.remove(obj, do_unlink=True)
+
+grass = mat("ARASH_CINEMA_GRASS", (0.055,0.22,0.075))
+earth = mat("ARASH_CINEMA_PATH", (0.32,0.23,0.14))
+wood = mat("ARASH_CINEMA_BARK", (0.16,0.075,0.035))
+leaf1 = mat("ARASH_CINEMA_LEAF_A", (0.07,0.27,0.10))
+leaf2 = mat("ARASH_CINEMA_LEAF_B", (0.15,0.38,0.14))
+flower1 = mat("ARASH_CINEMA_FLOWER_A", (0.95,0.52,0.12))
+flower2 = mat("ARASH_CINEMA_FLOWER_B", (0.88,0.20,0.34))
+
+bpy.ops.mesh.primitive_plane_add(size=200, location=(0,0,-0.06))
+ground = bpy.context.object
+ground.name = "ARASH_CINEMA_GROUND"
+ground.data.materials.append(grass)
+
+bpy.ops.mesh.primitive_plane_add(size=1, location=(0,-1.7,-0.045))
+path = bpy.context.object
+path.name = "ARASH_CINEMA_PATH"
+path.dimensions = (1.45,18,0.02)
+bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+path.data.materials.append(earth)
+
+def tree(x, y, h, foliage):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.09, depth=h,
+                                        location=(x,y,h/2-0.05))
+    trunk = bpy.context.object
+    trunk.name = "ARASH_CINEMA_TREE_TRUNK"
+    trunk.data.materials.append(wood)
+    for k, r in enumerate((0.42,0.34,0.27)):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1,
+            location=(x+(k-1)*0.12,y,h*0.68+k*0.24))
+        crown = bpy.context.object
+        crown.name = "ARASH_CINEMA_TREE_CROWN"
+        crown.scale = (r,r,r*1.12)
+        crown.data.materials.append(foliage if k%2==0 else leaf2)
+
+for item in [(-2.3,1.2,2.8,leaf1),(2.35,1.8,3.0,leaf2),
+             (-2.8,-1.4,2.5,leaf2),(2.8,-1.0,2.6,leaf1),
+             (-1.9,3.7,3.2,leaf2),(2.0,4.0,3.0,leaf1)]:
+    tree(*item)
+
+for i in range(18):
+    x = -1.55 + (i%9)*0.39
+    y = -2.6 - (i//9)*0.48
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8,
+        radius=0.075, location=(x,y,0.045))
+    flower = bpy.context.object
+    flower.name = "ARASH_CINEMA_FLOWER"
+    flower.scale = (1,1,0.45)
+    flower.data.materials.append(flower1 if i%2==0 else flower2)
+
+world = scene.world or bpy.data.worlds.new("ARASH_CINEMA_WORLD")
 scene.world = world
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.22,0.48,0.82,1)
-world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.65
+world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.20,0.34,0.52,1)
+world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
+
+target = bpy.data.objects.new("ARASH_CINEMA_TARGET", None)
+scene.collection.objects.link(target)
+target.location = (0,0,1.18)
 
 camera = scene.camera
 if camera is None:
-    bpy.ops.object.camera_add(location=(3.6,-6.5,2.7))
-    camera = bpy.context.object
-    camera.rotation_euler = (Vector((0,0,1.15))-camera.location).to_track_quat("-Z","Y").to_euler()
-    scene.camera = camera
+    data = bpy.data.cameras.new("ARASH_CINEMA_CAMERA_DATA")
+    camera = bpy.data.objects.new("ARASH_CINEMA_CAMERA", data)
+    scene.collection.objects.link(camera)
+camera.name = "ARASH_CINEMA_CAMERA"
 camera.data.type = "ORTHO"
 camera.data.ortho_scale = 3.15
+track = camera.constraints.get("ARASH_CINEMA_TRACK") or camera.constraints.new("TRACK_TO")
+track.name = "ARASH_CINEMA_TRACK"
+track.target = target
+track.track_axis, track.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
+scene.camera = camera
+for frame, x, y in ((1,2.65,-6.8),(60,1.65,-7.0),(120,2.65,-6.8)):
+    camera.location = (x,y,2.35)
+    camera.keyframe_insert(data_path="location", frame=frame, group="cinematic_camera")
 
-# Add soft key/fill lights if the base scene has none.
-if not any(o.type == "LIGHT" for o in scene.objects):
-    bpy.ops.object.light_add(type="AREA", location=(2,-4,4))
-    scene.objects.active = bpy.context.object
-    bpy.context.object.data.energy = 900
-    bpy.context.object.data.shape = "DISK"
-    bpy.context.object.data.size = 4
-    bpy.ops.object.light_add(type="AREA", location=(-3,1,2.5))
-    bpy.context.object.data.energy = 700
+def area(name, loc, energy, color, size):
+    data = bpy.data.lights.new(name, "AREA")
+    data.energy, data.color, data.shape, data.size = energy, color, "DISK", size
+    obj = bpy.data.objects.new(name, data)
+    scene.collection.objects.link(obj)
+    obj.location = loc
+    obj.rotation_euler = (Vector((0,0,1.2))-obj.location).to_track_quat("-Z","Y").to_euler()
+
+area("ARASH_CINEMA_KEY",(-3.5,-4.5,5),950,(1.0,0.82,0.66),4)
+area("ARASH_CINEMA_RIM",(2.8,2.2,4),1250,(0.62,0.78,1.0),3)
+area("ARASH_CINEMA_FILL",(3.5,-3,2.6),500,(1.0,0.92,0.78),3.5)
+
+camera.data.dof.use_dof = True
+camera.data.dof.focus_object = target
+camera.data.dof.aperture_fstop = 8.0
 
 output = os.path.abspath("ARASH_ANIMATION_PREVIEW.mp4")
-frames_dir = tempfile.mkdtemp(prefix="arash_preview_frames_")
+frames_dir = tempfile.mkdtemp(prefix="arash_cinema_frames_")
 try:
-    scene.render.filepath = os.path.join(frames_dir, "frame_")
+    scene.render.filepath = os.path.join(frames_dir,"frame_")
     bpy.ops.render.render(animation=True)
-    frames = sorted(glob.glob(os.path.join(frames_dir, "frame_*.png")))
-    if len(frames) != 60:
-        raise RuntimeError("Expected 60 rendered frames, got " + str(len(frames)))
-    subprocess.run([
-        "ffmpeg","-y","-hide_banner","-loglevel","error",
-        "-framerate","12","-start_number","1",
-        "-i",os.path.join(frames_dir,"frame_%04d.png"),
-        "-frames:v","60","-c:v","libx264","-preset","veryfast",
-        "-crf","20","-pix_fmt","yuv420p","-movflags","+faststart",output
-    ], check=True)
-    probe=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
-        "-of","default=noprint_wrappers=1:nokey=1",output],check=True,capture_output=True,text=True)
-    duration=float(probe.stdout.strip())
-    if not 4.9 <= duration <= 5.1:
-        raise RuntimeError("Unexpected video duration: "+str(duration))
+    frames = sorted(glob.glob(os.path.join(frames_dir,"frame_*.png")))
+    if len(frames) != 120:
+        raise RuntimeError("Expected 120 frames, got " + str(len(frames)))
+    subprocess.run(["ffmpeg","-y","-hide_banner","-loglevel","error",
+        "-framerate","24","-start_number","1","-i",
+        os.path.join(frames_dir,"frame_%04d.png"),"-frames:v","120",
+        "-c:v","libx264","-preset","medium","-crf","18",
+        "-pix_fmt","yuv420p","-movflags","+faststart",output],check=True)
+    probe = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
+        "-of","default=noprint_wrappers=1:nokey=1",output],
+        check=True,capture_output=True,text=True)
+    duration = float(probe.stdout.strip())
+    if not 4.95 <= duration <= 5.05:
+        raise RuntimeError("Unexpected duration: " + str(duration))
     print("ARASH_ANIMATION_MP4="+output)
     print("ARASH_ANIMATION_DURATION="+str(duration))
     print("ARASH_RENDERED_FRAMES="+str(len(frames)))
+    print("ARASH_RENDER_RESOLUTION=720x1280")
 finally:
     shutil.rmtree(frames_dir,ignore_errors=True)
