@@ -1,5 +1,5 @@
 # ARASH ANIMATION — cinematic Blender preview.
-# 5 seconds, 24 fps, 720x1280. Uses the real character scene and repeating walk action.
+# 5 seconds, 12 fps, 480x854. Lightweight render preview.
 import bpy, glob, math, os, shutil, subprocess, tempfile
 from mathutils import Vector
 
@@ -10,10 +10,10 @@ if rig is None or rig.type != "ARMATURE" or walk is None:
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT"
-scene.render.resolution_x, scene.render.resolution_y = 720, 1280
+scene.render.resolution_x, scene.render.resolution_y = 480, 854
 scene.render.resolution_percentage = 100
-scene.render.fps = 24
-scene.frame_start, scene.frame_end = 1, 120
+scene.render.fps = 12
+scene.frame_start, scene.frame_end = 1, 60
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 scene.view_settings.view_transform = "AgX"
@@ -132,17 +132,19 @@ camera.data.dof.focus_object = target
 camera.data.dof.aperture_fstop = 8.0
 
 output = os.path.abspath("ARASH_ANIMATION_PREVIEW.mp4")
-frames_dir = tempfile.mkdtemp(prefix="arash_cinema_frames_")
+frames_dir = os.path.abspath("ARASH_RENDER_FRAMES")
+os.makedirs(frames_dir, exist_ok=True)
+scene.eevee.taa_render_samples = 16
 try:
     scene.render.filepath = os.path.join(frames_dir,"frame_")
     bpy.ops.render.render(animation=True)
     frames = sorted(glob.glob(os.path.join(frames_dir,"frame_*.png")))
-    if len(frames) != 120:
-        raise RuntimeError("Expected 120 frames, got " + str(len(frames)))
+    if len(frames) != 60:
+        raise RuntimeError("Expected 60 frames, got " + str(len(frames)))
     subprocess.run(["ffmpeg","-y","-hide_banner","-loglevel","error",
-        "-framerate","24","-start_number","1","-i",
-        os.path.join(frames_dir,"frame_%04d.png"),"-frames:v","120",
-        "-c:v","libx264","-preset","medium","-crf","18",
+        "-framerate","12","-start_number","1","-i",
+        os.path.join(frames_dir,"frame_%04d.png"),"-frames:v","60",
+        "-c:v","libx264","-preset","ultrafast","-crf","20",
         "-pix_fmt","yuv420p","-movflags","+faststart",output],check=True)
     probe = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
         "-of","default=noprint_wrappers=1:nokey=1",output],
@@ -153,6 +155,6 @@ try:
     print("ARASH_ANIMATION_MP4="+output)
     print("ARASH_ANIMATION_DURATION="+str(duration))
     print("ARASH_RENDERED_FRAMES="+str(len(frames)))
-    print("ARASH_RENDER_RESOLUTION=720x1280")
+    print("ARASH_RENDER_RESOLUTION=480x854")
 finally:
-    shutil.rmtree(frames_dir,ignore_errors=True)
+    print("ARASH_RENDER_FRAMES_DIR="+frames_dir)
