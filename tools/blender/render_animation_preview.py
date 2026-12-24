@@ -54,10 +54,15 @@ def girl_sphere(name, loc, scale, mat, bone, segments=32):
     ob.scale = scale
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     ob.data.materials.append(mat)
+    # Preserve the part's world transform relative to the actual pose-bone matrix.
+    # Using only rig.matrix_world here drops the bone rest offset and scatters body parts.
+    world_matrix = ob.matrix_world.copy()
     ob.parent = rig
     ob.parent_type = "BONE"
     ob.parent_bone = bone
-    ob.matrix_parent_inverse = rig.matrix_world.inverted() @ ob.matrix_world
+    bone_matrix = rig.matrix_world @ rig.pose.bones[bone].matrix
+    ob.matrix_parent_inverse = bone_matrix.inverted()
+    ob.matrix_world = world_matrix
     for p in ob.data.polygons:
         p.use_smooth = True
     return ob
@@ -96,10 +101,12 @@ bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.39, radius2=0.22, depth=0
 skirt = bpy.context.object
 skirt.name = "Girl_Flared_Skirt"
 skirt.data.materials.append(DRESS)
+skirt_world = skirt.matrix_world.copy()
 skirt.parent = rig
 skirt.parent_type = "BONE"
 skirt.parent_bone = "root"
-skirt.matrix_parent_inverse = rig.matrix_world.inverted() @ skirt.matrix_world
+skirt.matrix_parent_inverse = (rig.matrix_world @ rig.pose.bones["root"].matrix).inverted()
+skirt.matrix_world = skirt_world
 bevel = skirt.modifiers.new("Soft skirt edges", "BEVEL")
 bevel.width = 0.035
 bevel.segments = 3
