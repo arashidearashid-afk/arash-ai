@@ -57,6 +57,10 @@ jobs:
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python create_feminine_character.py
 
+      - name: Build unified weighted organic body
+        working-directory: tools/blender
+        run: blender --background ARASH_CHARACTER_RIG.blend --python build_unified_weighted_body.py
+
       - name: Build facial and finger control rig
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python build_face_hand_rig.py
