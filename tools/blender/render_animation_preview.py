@@ -18,12 +18,14 @@ for track in rig.animation_data.nla_tracks:
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT"
-scene.render.resolution_x = 540
-scene.render.resolution_y = 960
-scene.render.resolution_percentage = 80
-scene.render.fps = 24
+scene.render.resolution_x = 360
+scene.render.resolution_y = 640
+scene.render.resolution_percentage = 65
+scene.render.fps = 12
 scene.frame_start = 1
-scene.frame_end = 120
+scene.frame_end = 60
+if hasattr(scene, "eevee"):
+    scene.eevee.taa_render_samples = 8
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 scene.view_settings.view_transform = "Standard"
@@ -74,13 +76,13 @@ try:
     scene.render.filepath = os.path.join(frames_dir, "frame_")
     bpy.ops.render.render(animation=True)
     frames = sorted(glob.glob(os.path.join(frames_dir, "frame_*.png")))
-    if len(frames) != 120:
-        raise RuntimeError("Expected 120 rendered frames, got " + str(len(frames)))
+    if len(frames) != 60:
+        raise RuntimeError("Expected 60 rendered frames, got " + str(len(frames)))
     subprocess.run([
         "ffmpeg","-y","-hide_banner","-loglevel","error",
-        "-framerate","24","-start_number","1",
+        "-framerate","12","-start_number","1",
         "-i",os.path.join(frames_dir,"frame_%04d.png"),
-        "-frames:v","120","-c:v","libx264","-preset","veryfast",
+        "-frames:v","60","-c:v","libx264","-preset","veryfast",
         "-crf","20","-pix_fmt","yuv420p","-movflags","+faststart",output
     ], check=True)
     probe=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
