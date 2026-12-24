@@ -25,8 +25,8 @@ def mat(name, color, rough=0.48, metallic=0.0):
 
 skin = mat("ARASH_GIRL_WARM_SKIN", (0.72,0.43,0.29))
 hair = mat("ARASH_GIRL_DARK_CHESTNUT_HAIR", (0.095,0.027,0.018), 0.3)
-shirt = mat("ARASH_GIRL_CORAL_TOP", (0.85,0.12,0.16))
-skirt = mat("ARASH_GIRL_TEAL_SKIRT", (0.025,0.32,0.34))
+shirt = mat("ARASH_GIRL_YELLOW_TSHIRT", (0.98,0.66,0.08))
+skirt = mat("ARASH_GIRL_BLUE_DENIM", (0.035,0.12,0.34))
 white = mat("ARASH_GIRL_SNEAKERS", (0.88,0.9,0.92))
 iris = mat("ARASH_GIRL_HAZEL_EYES", (0.22,0.095,0.025), 0.24)
 black = mat("ARASH_GIRL_PUPILS", (0.012,0.008,0.006), 0.2)
@@ -56,7 +56,7 @@ def capsule(name,a,b,r,material,bone="spine",r2=None):
 # Body silhouette and clothing.
 uv("Girl torso",(0,0,1.34),(0.31,0.205,0.39),shirt,"spine")
 uv("Girl waist",(0,0,1.02),(0.245,0.18,0.19),shirt,"root")
-uv("Girl skirt",(0,0,0.88),(0.36,0.235,0.25),skirt,"root")
+uv("Denim waist",(0,0,0.94),(0.285,0.205,0.17),skirt,"root")
 uv("Girl neck",(0,0,1.75),(0.105,0.105,0.14),skin,"neck")
 uv("Girl face",(0,-0.005,2.04),(0.255,0.22,0.30),skin,"head")
 # Hair cap, long side locks and rear volume.
@@ -70,9 +70,9 @@ for s in (-1,1):
         uv("Hair curl %s %s"%(s,j),(x,0.005,z),(0.105,0.12,0.095),hair,"head",24,16)
     uv("Ear "+str(s),(s*0.245,-0.01,2.01),(0.055,0.045,0.075),skin,"head",20,12)
     uv("Gold earring "+str(s),(s*0.255,-0.055,1.94),(0.025,0.018,0.035),gold,"head",16,10)
-    uv("Eye white "+str(s),(s*0.092,-0.207,2.075),(0.060,0.027,0.078),white,"head")
-    uv("Iris "+str(s),(s*0.092,-0.232,2.072),(0.031,0.015,0.045),iris,"head",20,12)
-    uv("Pupil "+str(s),(s*0.092,-0.245,2.072),(0.015,0.009,0.026),black,"head",16,10)
+    uv("Eye white "+str(s),(s*0.092,-0.207,2.075),(0.073,0.030,0.092),white,"head")
+    uv("Iris "+str(s),(s*0.092,-0.238,2.072),(0.039,0.018,0.052),iris,"head",24,16)
+    uv("Pupil "+str(s),(s*0.092,-0.254,2.072),(0.020,0.011,0.034),black,"head",20,12)
     uv("Cheek "+str(s),(s*0.155,-0.192,1.985),(0.045,0.012,0.022),pink,"head",20,12)
 # Fringe over forehead.
 for i,x in enumerate((-0.16,-0.08,0,0.08,0.16)):
@@ -80,6 +80,22 @@ for i,x in enumerate((-0.16,-0.08,0,0.08,0.16)):
 # Nose and friendly curved smile represented by a small warm detail.
 uv("Nose",(0,-0.226,2.015),(0.028,0.035,0.035),skin,"head",20,12)
 capsule("Smile",( -0.065,-0.219,1.955),(0.065,-0.219,1.955),0.012,pink,"head")
+# Anime facial finish: layered brows, catchlights, eyelids, nose and shaped smile.
+for s in (-1,1):
+    uv("Eye catchlight "+str(s),(s*0.078,-0.269,2.105),(0.014,0.008,0.018),white,"head",16,10)
+    capsule("Upper eyelid "+str(s),(s*0.025,-0.245,2.145),(s*0.16,-0.235,2.135),0.012,hair,"head")
+    capsule("Anime eyebrow "+str(s),(s*0.035,-0.205,2.205),(s*0.155,-0.195,2.195),0.018,hair,"head")
+    uv("Soft cheek "+str(s),(s*0.16,-0.207,1.985),(0.052,0.012,0.025),pink,"head",24,16)
+uv("Nose bridge",(0,-0.226,2.035),(0.022,0.027,0.055),skin,"head",24,16)
+uv("Nose tip",(0,-0.25,2.005),(0.030,0.022,0.022),skin,"head",24,16)
+capsule("Lower lip",(-0.035,-0.232,1.945),(0.035,-0.232,1.945),0.012,pink,"head")
+# Blue denim trouser legs replace the skirt silhouette with articulated forms.
+for s in (-1,1):
+    capsule("Denim upper leg "+str(s),(s*0.15,0,0.93),(s*0.18,0,0.53),0.145,skirt,"thigh.L" if s>0 else "thigh.R")
+    capsule("Denim lower leg "+str(s),(s*0.18,0,0.53),(s*0.18,0,0.19),0.105,skirt,"shin.L" if s>0 else "shin.R")
+# T-shirt hem and sleeve seams add readable garment structure.
+for s in (-1,1):
+    capsule("Tshirt sleeve seam "+str(s),(s*0.24,-0.01,1.56),(s*0.36,-0.01,1.55),0.012,gold,"spine")
 # Arms, hands and five visible fingers per hand.
 for s in (-1,1):
     capsule("Upper sleeve "+str(s),(s*0.25,0,1.57),(s*0.48,0,1.52),0.12,shirt,"upper_arm.L" if s>0 else "upper_arm.R")
@@ -96,7 +112,7 @@ for s in (-1,1):
     uv("Pink sneaker star "+str(s),(s*0.18,-0.235,0.09),(0.035,0.012,0.035),pink,"foot.L" if s>0 else "foot.R",16,10)
 # Soft studio materials and camera framing remain compatible with existing render setup.
 scene=bpy.context.scene
-scene.render.resolution_x=720; scene.render.resolution_y=1280; scene.render.resolution_percentage=65
+scene.render.resolution_x=720; scene.render.resolution_y=1280; scene.render.resolution_percentage=100
 scene.view_settings.view_transform="Standard"
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
 print("ARASH_FEMININE_CARTOON_CHARACTER_CREATED=1")
