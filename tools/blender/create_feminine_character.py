@@ -63,7 +63,11 @@ uv("Girl face",(0,-0.005,2.04),(0.255,0.22,0.30),skin,"head")
 uv("Hair crown",(0,0.035,2.235),(0.265,0.235,0.17),hair,"head")
 uv("Hair back",(0,0.15,2.02),(0.265,0.14,0.34),hair,"head")
 for s in (-1,1):
-    capsule("Long hair lock "+str(s),(s*0.205,0.025,2.18),(s*0.23,0.07,1.52),0.075,hair,"head")
+    capsule("Long hair lock "+str(s),(s*0.205,0.025,2.18),(s*0.23,0.07,1.72),0.075,hair,"head")
+    for j in range(5):
+        z=2.22-j*0.105
+        x=s*(0.20+0.025*math.sin(j*1.3))
+        uv("Hair curl %s %s"%(s,j),(x,0.005,z),(0.105,0.12,0.095),hair,"head",24,16)
     uv("Ear "+str(s),(s*0.245,-0.01,2.01),(0.055,0.045,0.075),skin,"head",20,12)
     uv("Gold earring "+str(s),(s*0.255,-0.055,1.94),(0.025,0.018,0.035),gold,"head",16,10)
     uv("Eye white "+str(s),(s*0.092,-0.207,2.075),(0.060,0.027,0.078),white,"head")
@@ -86,9 +90,10 @@ for s in (-1,1):
         capsule("Finger %s %s"%(s,j),(x,-0.035,1.26),(x+s*0.012,-0.04,1.19-(j%2)*0.025),0.014,skin,"hand.L" if s>0 else "hand.R")
 # Legs, socks and shoes.
 for s in (-1,1):
-    capsule("Leg "+str(s),(s*0.17,0,0.78),(s*0.18,0,0.20),0.105,skin,"thigh.L" if s>0 else "thigh.R")
+    # Skin is visible only at the ankle; denim forms the full trouser silhouette.
     uv("Sock "+str(s),(s*0.18,-0.005,0.16),(0.105,0.11,0.12),white,"shin.L" if s>0 else "shin.R")
     uv("Sneaker "+str(s),(s*0.18,-0.105,0.075),(0.14,0.25,0.085),white,"foot.L" if s>0 else "foot.R")
+    uv("Pink sneaker star "+str(s),(s*0.18,-0.235,0.09),(0.035,0.012,0.035),pink,"foot.L" if s>0 else "foot.R",16,10)
 # Soft studio materials and camera framing remain compatible with existing render setup.
 scene=bpy.context.scene
 scene.render.resolution_x=720; scene.render.resolution_y=1280; scene.render.resolution_percentage=65
