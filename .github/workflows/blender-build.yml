@@ -31,8 +31,8 @@ jobs:
 
       - name: Download Blender 4.2 LTS
         run: |
-          curl -L --fail --retry 3 \\
-            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \\
+          curl -L --fail --retry 3 \
+            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
             -o /tmp/blender.tar.xz
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
