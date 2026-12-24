@@ -41,6 +41,10 @@ jobs:
       - name: Verify Blender
         run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
 
+      - name: Build unified realistic-stylized character blockout and turnaround
+        working-directory: tools/blender
+        run: blender --background --factory-startup --python build_realistic_character_blockout.py
+
       - name: Create base character and rig
         working-directory: tools/blender
         run: blender --background --factory-startup --python create_character.py
@@ -82,5 +86,7 @@ jobs:
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
+            tools/blender/ARASH_CHARACTER_BLOCKOUT.blend
+            tools/blender/ARASH_CHARACTER_BLOCKOUT/*.png
           if-no-files-found: error
           retention-days: 14
