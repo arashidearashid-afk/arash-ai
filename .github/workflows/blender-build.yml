@@ -19,7 +19,7 @@ jobs:
   build-character:
     name: Build ARASH character with Blender
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -83,5 +83,6 @@ jobs:
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
+            tools/blender/ARASH_RENDER_FRAMES/*.png
           if-no-files-found: error
           retention-days: 14
