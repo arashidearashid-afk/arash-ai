@@ -1,6 +1,7 @@
-# ARASH feminine stylized character pass.
-# Replaces the placeholder mannequin meshes with a detailed, fully clothed cartoon girl.
-# Keeps the existing ARASH_CHARACTER_RIG and its animation actions.
+# ARASH ANIMATION ENGINE — unified stylized character v2
+# Blender 4.2 | procedural loft meshes, layered hair, facial details, bone attachment.
+# This replaces the old sphere/capsule mannequin pass. It is a stylized base mesh,
+# not a claim of photorealism; inspect the rendered turntable before adding motion.
 import bpy, math, os
 from mathutils import Vector
 
@@ -8,111 +9,149 @@ rig = bpy.data.objects.get("ARASH_CHARACTER_RIG")
 if rig is None or rig.type != "ARMATURE":
     raise RuntimeError("ARASH_CHARACTER_RIG is required")
 
-# Remove only the previous visible body meshes; preserve armature, actions, camera and lights.
 for obj in list(bpy.data.objects):
-    if obj.type == "MESH" and obj.name not in {"ARASH_PREVIEW_GROUND"}:
+    if obj.type == "MESH" and obj.name != "ARASH_PREVIEW_GROUND":
+        bpy.data.objects.remove(obj, do_unlink=True)
+    elif obj.type == "CURVE" and obj.name.startswith("ARASH_HAIR_"):
         bpy.data.objects.remove(obj, do_unlink=True)
 
-def mat(name, color, rough=0.48, metallic=0.0):
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    m.diffuse_color = (*color, 1)
-    m.use_nodes = True
-    bs = m.node_tree.nodes.get("Principled BSDF")
-    bs.inputs["Base Color"].default_value = (*color, 1)
-    bs.inputs["Roughness"].default_value = rough
-    bs.inputs["Metallic"].default_value = metallic
+def material(name, color, rough=0.42, metallic=0.0, subsurface=0.0):
+    m=bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.diffuse_color=(*color,1)
+    m.use_nodes=True
+    bs=m.node_tree.nodes.get("Principled BSDF")
+    bs.inputs["Base Color"].default_value=(*color,1)
+    bs.inputs["Roughness"].default_value=rough
+    bs.inputs["Metallic"].default_value=metallic
+    if "Subsurface Weight" in bs.inputs: bs.inputs["Subsurface Weight"].default_value=subsurface
     return m
 
-skin = mat("ARASH_GIRL_WARM_SKIN", (0.72,0.43,0.29))
-hair = mat("ARASH_GIRL_DARK_CHESTNUT_HAIR", (0.095,0.027,0.018), 0.3)
-shirt = mat("ARASH_GIRL_YELLOW_TSHIRT", (0.98,0.66,0.08))
-skirt = mat("ARASH_GIRL_BLUE_DENIM", (0.035,0.12,0.34))
-white = mat("ARASH_GIRL_SNEAKERS", (0.88,0.9,0.92))
-iris = mat("ARASH_GIRL_HAZEL_EYES", (0.22,0.095,0.025), 0.24)
-black = mat("ARASH_GIRL_PUPILS", (0.012,0.008,0.006), 0.2)
-pink = mat("ARASH_GIRL_CHEEKS", (0.85,0.22,0.2))
-gold = mat("ARASH_GIRL_EARRINGS", (0.95,0.58,0.08), 0.25, 0.65)
+skin=material("ARASH V2 | warm peach skin",(0.72,0.39,0.27),0.48,0,0.08)
+hair=material("ARASH V2 | chestnut hair",(0.075,0.022,0.012),0.27)
+hair_hi=material("ARASH V2 | hair highlights",(0.22,0.075,0.028),0.3)
+shirt=material("ARASH V2 | golden yellow cotton",(0.98,0.57,0.055),0.72)
+denim=material("ARASH V2 | indigo denim",(0.025,0.085,0.24),0.78)
+white=material("ARASH V2 | sneaker ivory",(0.88,0.9,0.92),0.35)
+pink=material("ARASH V2 | soft rose",(0.82,0.22,0.25),0.45)
+eye_white=material("ARASH V2 | eye ivory",(0.96,0.94,0.88),0.22)
+iris=material("ARASH V2 | warm brown iris",(0.24,0.09,0.025),0.22)
+pupil=material("ARASH V2 | pupil",(0.008,0.006,0.008),0.12)
+gold=material("ARASH V2 | warm gold",(0.82,0.43,0.055),0.25,0.65)
 
-def uv(name, loc, scale, material, bone="spine", seg=32, rings=20):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=rings, location=loc)
-    o=bpy.context.object; o.name=name; o.scale=scale
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    o.data.materials.append(material)
-    # Keep the part in its authored world position when attaching to a pose bone.
-    world_matrix=o.matrix_world.copy()
-    o.parent=rig; o.parent_type="BONE"; o.parent_bone=bone
-    bone_matrix=rig.matrix_world @ rig.pose.bones[bone].matrix
-    o.matrix_parent_inverse=bone_matrix.inverted()
-    o.matrix_world=world_matrix
-    for p in o.data.polygons: p.use_smooth=True
-    return o
+def attach(obj,bone):
+    world=obj.matrix_world.copy()
+    obj.parent=rig; obj.parent_type="BONE"; obj.parent_bone=bone
+    obj.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[bone].matrix).inverted()
+    obj.matrix_world=world
+    return obj
 
-def capsule(name,a,b,r,material,bone="spine",r2=None):
-    a,b=Vector(a),Vector(b); d=b-a
-    o=uv(name,(a+b)/2,(r,r if r2 is None else r2,d.length/2+r*0.25),material,bone)
-    o.rotation_mode="QUATERNION"; o.rotation_quaternion=d.to_track_quat("Z","Y")
-    return o
+def loft(name, rings, mat, bone, sides=24):
+    # Each ring: (center_x, center_y, center_z, radius_x, radius_y)
+    verts=[]; faces=[]
+    for cx,cy,cz,rx,ry in rings:
+        for j in range(sides):
+            a=2*math.pi*j/sides
+            verts.append((cx+rx*math.cos(a),cy+ry*math.sin(a),cz))
+    for k in range(len(rings)-1):
+        for j in range(sides):
+            a=k*sides+j; b=k*sides+(j+1)%sides
+            faces.append((a,b,b+sides,a+sides))
+    faces.append(tuple(range(sides-1,-1,-1)))
+    start=(len(rings)-1)*sides
+    faces.append(tuple(start+j for j in range(sides)))
+    me=bpy.data.meshes.new(name+"_mesh"); me.from_pydata(verts,[],faces); me.materials.append(mat); me.update()
+    ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob)
+    for p in me.polygons: p.use_smooth=True
+    attach(ob,bone)
+    bevel=ob.modifiers.new("Soft silhouette","SUBSURF"); bevel.levels=2; bevel.render_levels=2
+    return ob
 
-# Body silhouette and clothing.
-uv("Girl torso",(0,0,1.34),(0.31,0.205,0.39),shirt,"spine")
-uv("Girl waist",(0,0,1.02),(0.245,0.18,0.19),shirt,"root")
-uv("Denim waist",(0,0,0.94),(0.285,0.205,0.17),skirt,"root")
-uv("Girl neck",(0,0,1.75),(0.105,0.105,0.14),skin,"neck")
-uv("Girl face",(0,-0.005,2.04),(0.255,0.22,0.30),skin,"head")
-# Hair cap, long side locks and rear volume.
-uv("Hair crown",(0,0.035,2.235),(0.265,0.235,0.17),hair,"head")
-uv("Hair back",(0,0.15,2.02),(0.265,0.14,0.34),hair,"head")
+def ellipsoid(name,loc,scale,mat,bone,seg=40,rings=24):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg,ring_count=rings,location=loc)
+    ob=bpy.context.object; ob.name=name; ob.scale=scale
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    ob.data.materials.append(mat)
+    for p in ob.data.polygons:p.use_smooth=True
+    return attach(ob,bone)
+
+def strand(name, points, bevel, mat, bone="head"):
+    cu=bpy.data.curves.new(name,"CURVE"); cu.dimensions="3D"; cu.resolution_u=16
+    cu.bevel_depth=bevel; cu.bevel_resolution=4
+    sp=cu.splines.new("BEZIER"); sp.bezier_points.add(len(points)-1)
+    for bp,co in zip(sp.bezier_points,points):
+        bp.co=co; bp.handle_left_type="AUTO"; bp.handle_right_type="AUTO"
+    ob=bpy.data.objects.new(name,cu); bpy.context.collection.objects.link(ob); cu.materials.append(mat)
+    attach(ob,bone); return ob
+
+# Smooth torso and clothing silhouettes made from ring-based meshes.
+loft("ARASH_BODY_TORSO",[
+ (0,0,0.99,.22,.15),(0,0,1.08,.27,.17),(0,0,1.23,.31,.19),
+ (0,0,1.40,.34,.20),(0,0,1.53,.29,.17),(0,0,1.62,.19,.14)],shirt,"spine",32)
+loft("ARASH_NECK",[(0,0,1.62,.09,.085),(0,0,1.72,.085,.08),(0,0,1.82,.095,.09)],skin,"neck",24)
+# Head: shaped oval, slightly tapered jaw.
+ellipsoid("ARASH_HEAD",(0,-.015,2.035),(.255,.215,.305),skin,"head",48,32)
+# Ears
 for s in (-1,1):
-    capsule("Long hair lock "+str(s),(s*0.205,0.025,2.18),(s*0.23,0.07,1.72),0.075,hair,"head")
+    ellipsoid("ARASH_EAR",(s*.245,-.005,2.02),(.052,.045,.078),skin,"head")
+# Eyes with layered iris, pupil and catchlights, placed on front (-Y).
+for s in (-1,1):
+    x=s*.092
+    ellipsoid("ARASH_EYE_WHITE",(x,-.207,2.075),(.071,.027,.087),eye_white,"head")
+    ellipsoid("ARASH_IRIS",(x,-.232,2.072),(.039,.016,.052),iris,"head",32,20)
+    ellipsoid("ARASH_PUPIL",(x,-.246,2.072),(.019,.009,.032),pupil,"head",24,16)
+    ellipsoid("ARASH_EYE_GLINT",(x-.012,-.255,2.095),(.009,.005,.012),eye_white,"head",16,12)
+    strand("ARASH_BROW",[(x-.052,-.207,2.18),(x,-.222,2.195),(x+.052,-.207,2.18)],.009,hair)
+    ellipsoid("ARASH_CHEEK",(s*.15,-.194,1.985),(.046,.012,.021),pink,"head",24,16)
+# Nose bridge and tip; subtle lips.
+ellipsoid("ARASH_NOSE_BRIDGE",(0,-.213,2.025),(.021,.026,.057),skin,"head")
+ellipsoid("ARASH_NOSE_TIP",(0,-.239,1.997),(.027,.024,.021),skin,"head")
+strand("ARASH_UPPER_LIP",[(-.045,-.218,1.94),(0,-.23,1.946),(.045,-.218,1.94)],.008,pink)
+strand("ARASH_LOWER_LIP",[(-.03,-.219,1.932),(0,-.226,1.928),(.03,-.219,1.932)],.006,pink)
+
+# Layered hair cap plus long, tapered flowing locks (curves rather than bead clusters).
+ellipsoid("ARASH_HAIR_CROWN",(0,.035,2.235),(.272,.235,.19),hair,"head",48,32)
+ellipsoid("ARASH_HAIR_BACK",(0,.135,2.02),(.268,.13,.34),hair,"head",40,28)
+for s in (-1,1):
+    strand("ARASH_HAIR_SIDE_"+str(s),[(s*.205,-.015,2.20),(s*.255,.005,2.02),(s*.245,.035,1.82),(s*.205,.04,1.66)],.067,hair)
+    strand("ARASH_HAIR_GLOSS_"+str(s),[(s*.225,-.065,2.16),(s*.265,-.025,1.99),(s*.25,.005,1.82)],.012,hair_hi)
+# Swept fringe locks across forehead.
+for i,x in enumerate([-.19,-.12,-.045,.045,.12,.19]):
+    strand("ARASH_HAIR_BANG_"+str(i),[(x*.72,-.16,2.34),(x,-.22,2.27),(x*1.08,-.225,2.16+abs(x)*.08)],.045,hair)
+
+# Denim shorts/trouser base and shaped articulated legs.
+loft("ARASH_DENIM_HIPS",[(0,0,.84,.255,.17),(0,0,.94,.27,.18),(0,0,1.02,.245,.16)],denim,"root",32)
+for s in (-1,1):
+    bone="thigh.L" if s>0 else "thigh.R"
+    shin="shin.L" if s>0 else "shin.R"
+    foot="foot.L" if s>0 else "foot.R"
+    loft("ARASH_DENIM_THIGH_"+str(s),[(s*.145,0,.88,.13,.145),(s*.16,0,.73,.125,.13),(s*.17,0,.56,.105,.11)],denim,bone,24)
+    loft("ARASH_LOWER_LEG_"+str(s),[(s*.17,0,.56,.105,.11),(s*.18,0,.39,.09,.095),(s*.18,0,.19,.075,.08)],skin,shin,24)
+    ellipsoid("ARASH_SNEAKER_"+str(s),(s*.18,-.10,.085),(.125,.22,.075),white,foot)
+    strand("ARASH_SHOE_LACE_"+str(s),[(s*.18-.05,-.27,.12),(s*.18,-.285,.13),(s*.18+.05,-.27,.12)],.009,gold,foot)
+
+# Arms are shaped lofts, attached to the existing shoulder/forearm/hand bones.
+for s in (-1,1):
+    side="L" if s>0 else "R"
+    arm="upper_arm."+side; fore="forearm."+side; hand="hand."+side
+    loft("ARASH_SLEEVE_"+side,[(s*.25,0,1.55,.105,.12),(s*.38,0,1.54,.105,.115),(s*.49,0,1.51,.085,.09)],shirt,arm,24)
+    loft("ARASH_FOREARM_"+side,[(s*.49,0,1.51,.072,.075),(s*.65,-.005,1.42,.065,.067),(s*.82,-.012,1.33,.052,.055)],skin,fore,24)
+    ellipsoid("ARASH_PALM_"+side,(s*.87,-.015,1.30),(.065,.045,.075),skin,hand)
     for j in range(5):
-        z=2.22-j*0.105
-        x=s*(0.20+0.025*math.sin(j*1.3))
-        uv("Hair curl %s %s"%(s,j),(x,0.005,z),(0.105,0.12,0.095),hair,"head",24,16)
-    uv("Ear "+str(s),(s*0.245,-0.01,2.01),(0.055,0.045,0.075),skin,"head",20,12)
-    uv("Gold earring "+str(s),(s*0.255,-0.055,1.94),(0.025,0.018,0.035),gold,"head",16,10)
-    uv("Eye white "+str(s),(s*0.092,-0.207,2.075),(0.073,0.030,0.092),white,"head")
-    uv("Iris "+str(s),(s*0.092,-0.238,2.072),(0.039,0.018,0.052),iris,"head",24,16)
-    uv("Pupil "+str(s),(s*0.092,-0.254,2.072),(0.020,0.011,0.034),black,"head",20,12)
-    uv("Cheek "+str(s),(s*0.155,-0.192,1.985),(0.045,0.012,0.022),pink,"head",20,12)
-# Fringe over forehead.
-for i,x in enumerate((-0.16,-0.08,0,0.08,0.16)):
-    uv("Bangs "+str(i),(x,-0.185,2.245-abs(x)*0.22),(0.075,0.065,0.105),hair,"head",24,16)
-# Nose and friendly curved smile represented by a small warm detail.
-uv("Nose",(0,-0.226,2.015),(0.028,0.035,0.035),skin,"head",20,12)
-capsule("Smile",( -0.065,-0.219,1.955),(0.065,-0.219,1.955),0.012,pink,"head")
-# Anime facial finish: layered brows, catchlights, eyelids, nose and shaped smile.
+        dx=(j-2)*.022
+        strand("ARASH_FINGER_"+side+"_"+str(j),
+          [(s*.87+dx,-.02,1.28),(s*.88+dx*1.2,-.035,1.225-(.012 if j in (0,4) else 0))],
+          .012,skin,hand)
+
+# T-shirt collar and subtle denim seams.
+ellipsoid("ARASH_COLLAR",(0,-.155,1.59),(.12,.018,.045),gold,"spine",32,16)
 for s in (-1,1):
-    uv("Eye catchlight "+str(s),(s*0.078,-0.269,2.105),(0.014,0.008,0.018),white,"head",16,10)
-    capsule("Upper eyelid "+str(s),(s*0.025,-0.245,2.145),(s*0.16,-0.235,2.135),0.012,hair,"head")
-    capsule("Anime eyebrow "+str(s),(s*0.035,-0.205,2.205),(s*0.155,-0.195,2.195),0.018,hair,"head")
-    uv("Soft cheek "+str(s),(s*0.16,-0.207,1.985),(0.052,0.012,0.025),pink,"head",24,16)
-uv("Nose bridge",(0,-0.226,2.035),(0.022,0.027,0.055),skin,"head",24,16)
-uv("Nose tip",(0,-0.25,2.005),(0.030,0.022,0.022),skin,"head",24,16)
-capsule("Lower lip",(-0.035,-0.232,1.945),(0.035,-0.232,1.945),0.012,pink,"head")
-# Blue denim trouser legs replace the skirt silhouette with articulated forms.
-for s in (-1,1):
-    capsule("Denim upper leg "+str(s),(s*0.15,0,0.93),(s*0.18,0,0.53),0.145,skirt,"thigh.L" if s>0 else "thigh.R")
-    capsule("Denim lower leg "+str(s),(s*0.18,0,0.53),(s*0.18,0,0.19),0.105,skirt,"shin.L" if s>0 else "shin.R")
-# T-shirt hem and sleeve seams add readable garment structure.
-for s in (-1,1):
-    capsule("Tshirt sleeve seam "+str(s),(s*0.24,-0.01,1.56),(s*0.36,-0.01,1.55),0.012,gold,"spine")
-# Arms, hands and five visible fingers per hand.
-for s in (-1,1):
-    capsule("Upper sleeve "+str(s),(s*0.25,0,1.57),(s*0.48,0,1.52),0.12,shirt,"upper_arm.L" if s>0 else "upper_arm.R")
-    capsule("Forearm "+str(s),(s*0.48,0,1.52),(s*0.83,-0.015,1.32),0.075,skin,"forearm.L" if s>0 else "forearm.R")
-    uv("Palm "+str(s),(s*0.87,-0.02,1.28),(0.085,0.055,0.075),skin,"hand.L" if s>0 else "hand.R")
-    for j in range(5):
-        x=s*(0.82+j*0.027)
-        capsule("Finger %s %s"%(s,j),(x,-0.035,1.26),(x+s*0.012,-0.04,1.19-(j%2)*0.025),0.014,skin,"hand.L" if s>0 else "hand.R")
-# Legs, socks and shoes.
-for s in (-1,1):
-    # Skin is visible only at the ankle; denim forms the full trouser silhouette.
-    uv("Sock "+str(s),(s*0.18,-0.005,0.16),(0.105,0.11,0.12),white,"shin.L" if s>0 else "shin.R")
-    uv("Sneaker "+str(s),(s*0.18,-0.105,0.075),(0.14,0.25,0.085),white,"foot.L" if s>0 else "foot.R")
-    uv("Pink sneaker star "+str(s),(s*0.18,-0.235,0.09),(0.035,0.012,0.035),pink,"foot.L" if s>0 else "foot.R",16,10)
-# Soft studio materials and camera framing remain compatible with existing render setup.
+    strand("ARASH_DENIM_SEAM_"+str(s),[(s*.13,-.145,.94),(s*.14,-.145,.82),(s*.15,-.14,.72)],.006,gold,"root")
+
 scene=bpy.context.scene
 scene.render.resolution_x=720; scene.render.resolution_y=1280; scene.render.resolution_percentage=100
-scene.view_settings.view_transform="Standard"
+scene.render.image_settings.file_format="PNG"
+# Save the rebuilt character asset for downstream IK/export/render steps.
+bpy.ops.object.select_all(action="DESELECT")
+rig.select_set(True); bpy.context.view_layer.objects.active=rig
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
-print("ARASH_FEMININE_CARTOON_CHARACTER_CREATED=1")
+print("ARASH_CHARACTER_V2_CREATED=1")
