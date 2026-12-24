@@ -27,7 +27,7 @@ jobs:
       - name: Install Blender runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl xz-utils ffmpeg libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1
+          sudo apt-get install -y curl xz-utils ffmpeg libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
 
       - name: Download Blender 4.2 LTS
         run: |
@@ -41,10 +41,6 @@ jobs:
       - name: Verify Blender
         run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
 
-      - name: Build unified realistic-stylized character blockout and turnaround
-        working-directory: tools/blender
-        run: blender --background --factory-startup --python build_realistic_character_blockout.py
-
       - name: Create base character and rig
         working-directory: tools/blender
         run: blender --background --factory-startup --python create_character.py
@@ -57,7 +53,7 @@ jobs:
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python create_motion_library.py
 
-      - name: Build detailed feminine cartoon character
+      - name: Build detailed feminine character
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python create_feminine_character.py
 
@@ -65,7 +61,7 @@ jobs:
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
 
-      - name: Render five-second 3D animation preview
+      - name: Render five-second cinematic animation preview
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python render_animation_preview.py
 
@@ -76,6 +72,7 @@ jobs:
           test -s ARASH_CHARACTER.glb
           test -s ARASH_ANIMATION_PREVIEW.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
           ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ANIMATION_PREVIEW.mp4
 
       - name: Upload ARASH 3D assets
@@ -86,7 +83,5 @@ jobs:
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
-            tools/blender/ARASH_CHARACTER_BLOCKOUT.blend
-            tools/blender/ARASH_CHARACTER_BLOCKOUT/*.png
           if-no-files-found: error
           retention-days: 14
