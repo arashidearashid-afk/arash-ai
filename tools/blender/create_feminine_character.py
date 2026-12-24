@@ -38,8 +38,12 @@ def uv(name, loc, scale, material, bone="spine", seg=32, rings=20):
     o=bpy.context.object; o.name=name; o.scale=scale
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.data.materials.append(material)
+    # Keep the part in its authored world position when attaching to a pose bone.
+    world_matrix=o.matrix_world.copy()
     o.parent=rig; o.parent_type="BONE"; o.parent_bone=bone
-    o.matrix_parent_inverse=rig.matrix_world.inverted() @ o.matrix_world
+    bone_matrix=rig.matrix_world @ rig.pose.bones[bone].matrix
+    o.matrix_parent_inverse=bone_matrix.inverted()
+    o.matrix_world=world_matrix
     for p in o.data.polygons: p.use_smooth=True
     return o
 
