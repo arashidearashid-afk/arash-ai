@@ -31,8 +31,8 @@ jobs:
 
       - name: Download Blender 4.2 LTS
         run: |
-          curl -L --fail --retry 3 \
-            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
+          curl -L --fail --retry 3 \\
+            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \\
             -o /tmp/blender.tar.xz
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
@@ -57,6 +57,10 @@ jobs:
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python create_feminine_character.py
 
+      - name: Audit character engine quality
+        working-directory: tools/blender
+        run: blender --background ARASH_CHARACTER_RIG.blend --python engine_v2.py
+
       - name: Export GLB
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
@@ -71,9 +75,10 @@ jobs:
           test -s ARASH_CHARACTER_RIG.blend
           test -s ARASH_CHARACTER.glb
           test -s ARASH_ANIMATION_PREVIEW.mp4
+          test -s ARASH_ENGINE_REPORT.json
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
-          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ANIMATION_PREVIEW.mp4
+          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ANIMATION_PREVIEW.mp4 ARASH_ENGINE_REPORT.json
 
       - name: Upload ARASH 3D assets
         uses: actions/upload-artifact@v4
@@ -83,6 +88,7 @@ jobs:
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
+            tools/blender/ARASH_ENGINE_REPORT.json
             tools/blender/ARASH_RENDER_FRAMES/*.png
           if-no-files-found: error
           retention-days: 14
