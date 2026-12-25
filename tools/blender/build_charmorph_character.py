@@ -105,6 +105,66 @@ make_action("ARASH_IDLE_LOOP",[(1,0),(24,.025),(48,0)],spine,0)
 make_action("ARASH_TALK_LOOP",[(1,0),(12,.04),(24,0),(36,-.04),(48,0)],head,1)
 make_action("ARASH_WALK_LOOP",[(1,0),(12,.10),(24,0),(36,-.10),(48,0)],spine,0)
 
+# Add full-body prototype cycles so the exported GLB has the five declared clips.
+# These are functional starter motions, not artist-approved production animation.
+def make_motion_action(name, channels):
+    resolved=[]
+    for candidates, axis, amplitude, phase in channels:
+        bone_name=find(*candidates)
+        if bone_name:
+            resolved.append((bone_name,axis,amplitude,phase))
+    if len(resolved)<2:
+        raise RuntimeError(name + " could not find enough Rigify body controls: " +
+                           ", ".join(",".join(c[0]) for c in channels))
+    ad=rig.animation_data_create()
+    act=bpy.data.actions.new(name)
+    ad.action=act
+    frames=[(1,0.0),(13,1.0),(25,0.0),(37,-1.0),(49,0.0)]
+    for bone_name,axis,amplitude,phase in resolved:
+        bone=pb[bone_name]
+        base=list(bone.rotation_euler)
+        for frame,value in frames:
+            rot=list(base)
+            rot[axis]=base[axis]+amplitude*math.sin(value*math.pi/2+phase)
+            bone.rotation_euler=rot
+            bone.keyframe_insert("rotation_euler",frame=frame,group=bone_name)
+    for fc in act.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation="BEZIER"
+            kp.handle_left_type="AUTO"
+            kp.handle_right_type="AUTO"
+        fc.modifiers.new("CYCLES")
+    ad.action=None
+    track=ad.nla_tracks.new()
+    track.name=name
+    track.strips.new(name,1,act)
+
+left_arm=find("upper_arm_fk.L","upper_arm.L","DEF-upper_arm.L")
+right_arm=find("upper_arm_fk.R","upper_arm.R","DEF-upper_arm.R")
+left_thigh=find("thigh_fk.L","thigh.L","DEF-thigh.L")
+right_thigh=find("thigh_fk.R","thigh.R","DEF-thigh.R")
+left_shin=find("shin_fk.L","shin.L","DEF-shin.L")
+right_shin=find("shin_fk.R","shin.R","DEF-shin.R")
+
+make_motion_action("ARASH_RUN_LOOP",[
+    (("spine","spine.001","DEF-spine"),1,.10,0),
+    (("head","DEF-head","ORG-head"),1,.035,0),
+    (("upper_arm_fk.L","upper_arm.L","DEF-upper_arm.L"),1,.62,0),
+    (("upper_arm_fk.R","upper_arm.R","DEF-upper_arm.R"),1,.62,math.pi),
+    (("thigh_fk.L","thigh.L","DEF-thigh.L"),0,.72,0),
+    (("thigh_fk.R","thigh.R","DEF-thigh.R"),0,.72,math.pi),
+    (("shin_fk.L","shin.L","DEF-shin.L"),0,.38,math.pi/2),
+    (("shin_fk.R","shin.R","DEF-shin.R"),0,.38,-math.pi/2),
+])
+make_motion_action("ARASH_DANCE_LOOP",[
+    (("spine","spine.001","DEF-spine"),1,.20,0),
+    (("head","DEF-head","ORG-head"),2,.10,0),
+    (("upper_arm_fk.L","upper_arm.L","DEF-upper_arm.L"),2,.75,0),
+    (("upper_arm_fk.R","upper_arm.R","DEF-upper_arm.R"),2,.75,math.pi),
+    (("thigh_fk.L","thigh.L","DEF-thigh.L"),1,.18,0),
+    (("thigh_fk.R","thigh.R","DEF-thigh.R"),1,.18,math.pi),
+])
+
 # Studio render setup and full-body camera.
 scene=bpy.context.scene
 scene.render.engine="BLENDER_EEVEE_NEXT"
