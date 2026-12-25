@@ -192,6 +192,62 @@ for nm,count in [("ARASH_WALK_LOOP",25),("ARASH_RUN_LOOP",19),("ARASH_TALK_LOOP"
 action("ARASH_IDLE_LOOP",[(1,0),(24,math.pi),(48,2*math.pi)],
        lambda f,p:(key(spine,f,(.018*math.sin(p),0,0)),key(head,f,(.01*math.sin(p),0,0))))
 
+
+# Add real animator-facing IK controls for elbows, wrists, knees and ankles.
+# Targets are placed at the current rest-pose endpoints, so the rig does not jump
+# when the constraints are enabled. The controls remain editable in Blender.
+def make_control(name, location, display_type="SPHERE", size=0.09):
+    obj=bpy.data.objects.new(name,None)
+    scene_collection=bpy.context.scene.collection
+    scene_collection.objects.link(obj)
+    obj.empty_display_type=display_type
+    obj.empty_display_size=size
+    obj.location=location
+    obj.show_in_front=True
+    return obj
+
+def add_ik(chain_name, end_names, side, label):
+    end_name=findbone(*end_names)
+    if not chain_name or not end_name:
+        print("ARASH_IK_SKIPPED", label, chain_name, end_name)
+        return
+    end_data=rig.data.bones.get(end_name)
+    chain_data=rig.data.bones.get(chain_name)
+    if not end_data or not chain_data:
+        return
+    target_pos=rig.matrix_world @ end_data.tail
+    pole_pos=rig.matrix_world @ chain_data.head
+    pole_pos += Vector((0.0, -0.55 if side=="L" else 0.55, 0.0))
+    target=make_control("ARASH_IK_"+label+"_TARGET",target_pos,"CUBE",0.07)
+    pole=make_control("ARASH_IK_"+label+"_POLE",pole_pos,"CIRCLE",0.11)
+    con=rig.pose.bones[chain_name].constraints.new("IK")
+    con.name="ARASH_IK_"+label
+    con.target=target
+    con.pole_target=pole
+    con.chain_count=2
+    con.use_stretch=False
+    con.pole_angle=0.0
+    print("ARASH_IK_READY",label,chain_name,end_name)
+
+add_ik(foreL,("hand_l","wrist_l","hand.L"),"L","ARM_L")
+add_ik(foreR,("hand_r","wrist_r","hand.R"),"R","ARM_R")
+add_ik(calL,("foot_l","ankle_l","foot.L"),"L","LEG_L")
+add_ik(calR,("foot_r","ankle_r","foot.R"),"R","LEG_R")
+
+# Finger curl keys make the existing articulated finger bones usable in motion.
+finger_bones=[b.name for b in pb if any(t in b.name.lower()
+    for t in ("thumb","index","middle","ring","pinky","finger","digit"))]
+print("ARASH_FINGER_CONTROLS",finger_bones)
+if finger_bones:
+    def hand_gesture(frame,phase):
+        curl=0.20+0.12*math.sin(phase)
+        for index,bn in enumerate(finger_bones):
+            # Thumb bends less than the four fingers.
+            amount=curl*0.55 if "thumb" in bn.lower() else curl
+            key(bn,frame,(amount,0.0,0.0))
+    action("ARASH_HAND_GESTURE_LOOP",
+           [(1,0),(13,math.pi),(25,2*math.pi)],hand_gesture)
+
 # Set portrait render and camera. Preview is a true skinned character render.
 scene=bpy.context.scene
 scene.render.engine="BLENDER_EEVEE_NEXT"
