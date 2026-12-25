@@ -1,5 +1,5 @@
 import bpy, math, os
-# ARASH appearance pass: fitted clothing + layered chestnut hair.
+# ARASH appearance pass v2: pink fitted top, denim skirt, sneakers, high ponytail and brows.
 rig=bpy.data.objects.get("ARASH_CHARACTER_RIG")
 body=bpy.data.objects.get("ARASH_CONTINUOUS_HUMAN_BODY")
 if not rig or not body: raise RuntimeError("ARASH rig/body missing")
@@ -12,14 +12,15 @@ def mat(n,c,r=.6):
     m.use_nodes=True; m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value=(*c,1)
     m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value=r
     return m
-yellow=mat("ARASH Sunflower Cotton",(.98,.63,.055),.72)
+pink=mat("ARASH Rose Pink Fabric",(.92,.20,.43),.58)
 denim=mat("ARASH Indigo Denim",(.035,.12,.34),.82)
-stitch=mat("ARASH Denim Stitch",(.32,.50,.74),.7)
-white=mat("ARASH Porcelain Sneakers",(.94,.96,.98),.38)
-sole=mat("ARASH Sneaker Sole",(.68,.73,.79),.6)
-pink=mat("ARASH Pink Details",(.96,.18,.42),.4)
-hair=mat("ARASH Chestnut Hair",(.10,.032,.014),.32)
-hi=mat("ARASH Hair Highlights",(.25,.075,.026),.35)
+stitch=mat("ARASH Denim Stitch",(.48,.62,.82),.7)
+white=mat("ARASH Porcelain Sneakers",(.96,.97,1.0),.34)
+sole=mat("ARASH Sneaker Sole",(.72,.76,.82),.58)
+pink_detail=mat("ARASH Pink Details",(.98,.38,.60),.38)
+hair=mat("ARASH Chestnut Hair",(.075,.022,.009),.28)
+hi=mat("ARASH Hair Highlights",(.22,.065,.022),.30)
+brow=mat("ARASH Chestnut Eyebrows",(.055,.018,.008),.42)
 
 def mesh_obj(name,vs,fs,ma,terms):
     me=bpy.data.meshes.new(name+"Mesh"); me.from_pydata(vs,[],fs); me.materials.append(ma); me.update()
@@ -58,15 +59,14 @@ def sleeve(name,x0,x1,ma,terms):
     ob=mesh_obj(name,vs,fs,ma,terms);s=ob.modifiers.new("Sleeve thickness","SOLIDIFY");s.thickness=.008
     return ob
 
-# Shirt and sleeves
-loft("ARASH_YELLOW_TSHIRT",[(1.04,0,0,.225,.125),(1.13,0,0,.24,.13),(1.28,0,0,.25,.14),(1.39,0,0,.28,.15),(1.45,0,0,.13,.10)],yellow,("spine","chest","torso"))
-sleeve("ARASH_TSHIRT_SLEEVE_L",.22,.52,yellow,("upper_arm","shoulder"))
-sleeve("ARASH_TSHIRT_SLEEVE_R",-.52,-.22,yellow,("upper_arm","shoulder"))
-# Jeans waist and two tapered legs
-loft("ARASH_JEANS_WAIST",[(.78,0,0,.245,.135),(.85,0,0,.255,.14),(.93,0,0,.24,.13),(.99,0,0,.22,.12)],denim,("hips","pelvis","spine"))
-for side,x in (("L",.135),("R",-.135)):
-    loft("ARASH_JEANS_LEG_"+side,[(.10,x,0,.078,.09),(.18,x,0,.082,.095),(.38,x,0,.092,.105),(.58,x,0,.105,.115),(.77,x,0,.12,.125),(.85,x,0,.125,.13)],denim,("thigh","shin"))
-    loft("ARASH_JEANS_CUFF_"+side,[(.105,x,0,.081,.094),(.145,x,0,.082,.096)],stitch,("shin","foot"))
+# Fitted rose-pink top with short sleeves and a clean neckline.
+loft("ARASH_PINK_FITTED_TOP",[(1.045,0,0,.222,.127),(1.12,0,0,.235,.132),(1.25,0,0,.245,.137),(1.36,0,0,.265,.145),(1.405,0,0,.205,.12)],pink,("spine","chest","torso"))
+sleeve("ARASH_PINK_SLEEVE_L",.22,.43,pink,("upper_arm","shoulder"))
+sleeve("ARASH_PINK_SLEEVE_R",-.43,-.22,pink,("upper_arm","shoulder"))
+# Denim mini-skirt: fitted waistband and gently flared hem.
+loft("ARASH_DENIM_SKIRT_WAIST",[(.865,0,0,.245,.137),(.925,0,0,.25,.14),(.965,0,0,.245,.137)],denim,("hips","pelvis","spine"))
+loft("ARASH_DENIM_SKIRT_BODY",[(.70,0,0,.285,.155),(.735,0,0,.29,.16),(.82,0,0,.265,.15),(.91,0,0,.25,.14)],denim,("hips","pelvis","spine"))
+loft("ARASH_SKIRT_HEM_TRIM",[(.695,0,0,.287,.157),(.712,0,0,.288,.158)],stitch,("hips","pelvis"))
 # Low-top sneakers, soles and pink accents
 def ellipsoid(name,loc,scale,ma,terms):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,location=loc)
@@ -82,41 +82,51 @@ def ellipsoid(name,loc,scale,ma,terms):
 for side,x in (("L",.135),("R",-.135)):
     ellipsoid("ARASH_SNEAKER_"+side,(x,-.06,.085),(.095,.18,.07),white,("foot","toe"))
     ellipsoid("ARASH_SNEAKER_SOLE_"+side,(x,-.055,.035),(.098,.185,.025),sole,("foot","toe"))
-    ellipsoid("ARASH_SNEAKER_PINK_"+side,(x+(.07 if side=="L" else -.07),-.12,.105),(.018,.035,.018),pink,("foot","toe"))
-# Layered bob hair cap and 22 flowing lock meshes.
-vs=[];fs=[];seg=40;rows=12
+    ellipsoid("ARASH_SNEAKER_PINK_"+side,(x+(.07 if side=="L" else -.07),-.12,.105),(.018,.035,.018),pink_detail,("foot","toe"))
+# Smooth scalp cap, high ponytail, flowing locks and shaped eyebrows.
+vs=[];fs=[];seg=48;rows=14
 for j in range(rows):
-    ph=(j/(rows-1))*math.pi*.82
+    ph=(j/(rows-1))*math.pi*.88
     for i in range(seg):
-        th=2*math.pi*i/seg;vs.append((.17*math.sin(ph)*math.cos(th),.155*math.sin(ph)*math.sin(th),1.665+.19*math.cos(ph)))
+        th=2*math.pi*i/seg
+        vs.append((.17*math.sin(ph)*math.cos(th),.155*math.sin(ph)*math.sin(th),1.665+.19*math.cos(ph)))
 for j in range(rows-1):
     for i in range(seg):
-        a=j*seg+i;b=j*seg+(i+1)%seg;fs.append((a,b,b+seg,a+seg))
+        aa=j*seg+i;bb=j*seg+(i+1)%seg;fs.append((aa,bb,bb+seg,aa+seg))
 mesh_obj("ARASH_CHESTNUT_HAIR_BASE",vs,fs,hair,("head",))
 def lock(name,pts,ma,r=.016):
-    cu=bpy.data.curves.new(name+"Curve","CURVE");cu.dimensions="3D";cu.resolution_u=16;cu.bevel_depth=r;cu.bevel_resolution=4
+    cu=bpy.data.curves.new(name+"Curve","CURVE");cu.dimensions="3D";cu.resolution_u=20;cu.bevel_depth=r;cu.bevel_resolution=5
     sp=cu.splines.new("BEZIER");sp.bezier_points.add(len(pts)-1)
-    for bp,co in zip(sp.bezier_points,pts):bp.co=co;bp.handle_left_type="AUTO";bp.handle_right_type="AUTO"
+    for bp,co in zip(sp.bezier_points,pts):
+        bp.co=co;bp.handle_left_type="AUTO";bp.handle_right_type="AUTO"
     ob=bpy.data.objects.new(name,cu);bpy.context.scene.collection.objects.link(ob);ob.data.materials.append(ma)
     ob.parent=rig;ob.matrix_parent_inverse=rig.matrix_world.inverted();ob["arash_export"]=True
     bpy.ops.object.select_all(action="DESELECT");bpy.context.view_layer.objects.active=ob;ob.select_set(True);bpy.ops.object.convert(target="MESH")
     ob=bpy.context.object;ob.name=name
-    # Attach hair to head bone so it follows head motion.
-    hb=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
+    hb=next((bn for bn in rig.data.bones if bn.use_deform and "head" in bn.name.lower()),None)
     if hb:
         vg=ob.vertex_groups.new(name=hb.name);vg.add(list(range(len(ob.data.vertices))),1,"REPLACE")
-        md=ob.modifiers.new("Hair follows head","ARMATURE");md.object=rig
+        md=ob.modifiers.new("Hair or brow follows head","ARMATURE");md.object=rig
     return ob
-for i in range(18):
-    a=2*math.pi*i/18;x=.16*math.cos(a);y=.145*math.sin(a)
-    lock("ARASH_HAIR_LOCK_%02d"%i,[(x*.3,y*.3,1.84),(x*.95,y*.95,1.76),(x*1.08,y*1.08,1.62),(x*.98,y*1.05,1.48)],hi if i%4==0 else hair,.015)
-for i in range(7):
-    x=-.12+i*.04
-    lock("ARASH_FRINGE_%02d"%i,[(x*.3,-.10,1.84),(x*.7,-.16,1.79),(x,-.18,1.72),(x*1.04,-.17,1.68)],hi if i%3==0 else hair,.018)
-
+# Face-framing strands.
+for i in range(16):
+    ang=math.pi*(.12+i*.76/15)
+    x=.16*math.cos(ang);y=-.145*math.sin(ang)
+    lock("ARASH_FACE_FRAME_LOCK_%02d"%i,[(x*.8,y*.7,1.79),(x*1.04,y,1.72),(x*1.08,y*.95,1.60),(x*.95,y*.9,1.51)],hi if i%4==0 else hair,.012)
+# High ponytail rooted at the back crown.
+lock("ARASH_PONYTAIL_CORE",[(0,.105,1.80),(0,.22,1.79),(0,.34,1.69),(0,.39,1.52),(0,.34,1.36)],hair,.052)
+for i in range(11):
+    x=(i-5)*.014; sway=((i%3)-1)*.025
+    lock("ARASH_PONYTAIL_LOCK_%02d"%i,[(x*.35,.12,1.80),(x,.23,1.78),(x*1.45+sway,.36,1.66),(x*1.8+sway,.40,1.49),(x*1.5+sway,.34,1.34)],hi if i%3==0 else hair,.014)
+# Pink hair tie.
+bpy.ops.mesh.primitive_torus_add(major_radius=.055,minor_radius=.012,major_segments=32,minor_segments=10,location=(0,.19,1.78),rotation=(math.pi/2,0,0))
+tie=bpy.context.object;tie.name="ARASH_PINK_PONYTAIL_TIE";tie.data.materials.append(pink_detail);tie.parent=rig;tie.matrix_parent_inverse=rig.matrix_world.inverted();tie["arash_export"]=True
+# Tapered arched eyebrows above the eyes; face points toward negative Y.
+for side,x in (("L",-.058),("R",.058)):
+    lock("ARASH_EYEBROW_"+side,[(x-.035,-.151,1.724),(x,-.166,1.739),(x+.035,-.151,1.724)],brow,.009)
 rig["arash_required_face_hair_assets_present"]=True
-rig["arash_loaded_asset_types"]="Antonia face and eye materials; layered chestnut bob; yellow cotton shirt; indigo jeans; white sneakers with pink accents"
+rig["arash_loaded_asset_types"]="Antonia base; chestnut high ponytail with layered locks and pink tie; shaped eyebrows; rose-pink fitted top; indigo denim mini-skirt; white sneakers with pink accents"
 # Do not mark topology, deformations, expressions, hands or cinematic review as passed without tests.
 for k in ("arash_topology_validated","arash_deformation_tests_passed","arash_facial_expression_tests_passed","arash_hand_articulation_tests_passed","arash_cinematic_review_passed"):rig[k]=False
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
-print("ARASH_APPEARANCE_PASS=SUCCESS")
+print("ARASH_APPEARANCE_PASS_V2=SUCCESS")
