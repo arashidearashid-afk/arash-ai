@@ -39,3 +39,31 @@ Do not label the character production-ready or advertise a studio-quality result
 
 ## Current implementation status
 The existing procedural V2 character remains a prototype. It uses lofts and ellipsoids, with rigid bone attachment for many parts; it does not yet satisfy the continuous organic topology and weighted-skin requirements above. The facial/finger control script adds control bones but does not solve those missing modelling and skinning requirements.
+
+
+## Uploaded visual reference requirements (2026-12-25)
+
+Treat the uploaded two-image reference set as the visual acceptance target, not merely loose inspiration.
+
+### Reference A — same girl across 3D cartoon and anime
+- Left panel: polished feature-animation 3D girl; softly rounded but believable face, large glossy brown eyes, distinct upper/lower eyelids, expressive eyebrows, visible nose and open smiling mouth with teeth; voluminous wavy chestnut bob with separated locks and flyaways.
+- Right panel: anime interpretation of the same core identity; clean confident linework, large layered eyes with highlights, deliberate hair strands/fringe, readable nose and mouth, expressive pose.
+- Shared signature outfit: bright yellow T-shirt, blue cuffed jeans, white sneakers with pink star/accent details, simple earrings. Preserve this as the default identity outfit.
+
+### Reference B — three deliberate style treatments
+- CARTOON: playful, rounded, high-expression character design with rich materials and readable silhouette.
+- FEATURE ANIMATION: polished dimensional 3D character with soft skin shading, detailed hair, fitted fabric, expressive pose and cinematic environment.
+- ANIME: intentional 2D anime design with clean line art, cel shading, designed hair shapes and expressive eyes.
+- The three panels must read as designed style adaptations, not as random unrelated generator outputs. Maintain recognizable identity cues (hair color, eye color, face shape and overall silhouette), while allowing style-appropriate proportions and clothing variants.
+
+### Hard visual rejection criteria
+Reject a render automatically or mark it failed for human review if:
+- eyes, eyebrows, nose, mouth, ears, hair, hands, feet or shoes are missing or visually detached;
+- hair exposes a bald scalp when the head turns, tilts or bends;
+- feet point backward, legs twist, knees bend in the wrong direction, or shoes face the wrong way;
+- the face is blank, eyes are painted-on dots, or mouth is a flat mark;
+- the character is tiny in frame, frozen in a T-pose/idle mannequin stance, or obscured by scenery;
+- the result resembles a generic MakeHuman mannequin, primitive tree/shape assembly or untextured game placeholder.
+
+### Required review renders before a long animation
+Produce a contact sheet with front, side, three-quarter, back, close-up face, head tilted down, head turned left/right, both feet planted, walk contact pose, and walk passing pose. Include a second sheet for neutral, smile, blink, surprised, sad and talking expressions. A human visual review must approve these before any long cinematic render starts.
