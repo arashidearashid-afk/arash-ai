@@ -67,8 +67,10 @@ def audit_character():
     hand_articulation_tests_passed = bool(rig and rig.get("arash_hand_articulation_tests_passed", False))
     cinematic_review_passed = bool(rig and rig.get("arash_cinematic_review_passed", False))
 
+    required_face_hair_assets_present = bool(rig and rig.get("arash_required_face_hair_assets_present", False))
     checks = {
         "armature_present": bool(rig),
+        "required_eyes_brows_lashes_hair_assets_present": required_face_hair_assets_present,
         "weighted_deforming_mesh_exists": bool(deform_meshes and weighted_meshes),
         "facial_controls_exist": len(face_bones) >= 8,
         "finger_controls_exist": len(finger_bones) >= 10,
@@ -108,6 +110,8 @@ def audit_character():
             "actions": actions,
             "nla_tracks": nla_tracks,
             "material_count": len(bpy.data.materials),
+            "loaded_asset_types": rig.get("arash_loaded_asset_types", "") if rig else "",
+            "required_face_hair_assets_present": required_face_hair_assets_present,
         },
         "render_profiles": RENDER_PROFILES,
         "required_next_stages": [
