@@ -41,28 +41,21 @@ jobs:
       - name: Verify Blender
         run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
 
-      - name: Download MPFB2 and CC0 MakeHuman assets
+      - name: Download CharMorph and Antonia character database
         run: |
-          mkdir -p "$RUNNER_TEMP/mpfb2" "$RUNNER_TEMP/mh-assets"
-          curl -L --fail --retry 3 https://files.makehumancommunity.org/plugins/mpfb2-latest.zip -o "$RUNNER_TEMP/mpfb2.zip"
-          unzip -q "$RUNNER_TEMP/mpfb2.zip" -d "$RUNNER_TEMP/mpfb2"
-          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o "$RUNNER_TEMP/mh-system.zip"
-          unzip -q "$RUNNER_TEMP/mh-system.zip" -d "$RUNNER_TEMP/mh-assets"
-          # Add real CC0 female clothing and skin libraries.
-          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip -o "$RUNNER_TEMP/shirts01.zip"
-          unzip -q "$RUNNER_TEMP/shirts01.zip" -d "$RUNNER_TEMP/mh-assets"
-          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/pants01/pants01_cc0.zip -o "$RUNNER_TEMP/pants01.zip"
-          unzip -q "$RUNNER_TEMP/pants01.zip" -d "$RUNNER_TEMP/mh-assets"
-          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip -o "$RUNNER_TEMP/skins01.zip"
-          unzip -q "$RUNNER_TEMP/skins01.zip" -d "$RUNNER_TEMP/mh-assets"
-          echo "ASSET_FILE_COUNTS:"
-          find "$RUNNER_TEMP/mh-assets" -type f -name "*.mhclo" | wc -l
-          find "$RUNNER_TEMP/mh-assets" -type f -name "*.mhclo" | sed -n "1,80p"
-          addon_init="$(find "$RUNNER_TEMP/mpfb2" -type f -path '*/mpfb/__init__.py' | head -n 1)"
-          test -n "$addon_init"
-          echo "MPFB_ROOT=$(dirname "$(dirname "$addon_init")")" >> "$GITHUB_ENV"
-          echo "MH_ASSETS_ROOT=$RUNNER_TEMP/mh-assets" >> "$GITHUB_ENV"
-          echo "MPFB_ADDON_FOUND=$addon_init"
+          git clone --recursive --depth 1 https://github.com/Upliner/CharMorph.git "$RUNNER_TEMP/CharMorph"
+          test -s "$RUNNER_TEMP/CharMorph/__init__.py"
+          test -s "$RUNNER_TEMP/CharMorph/data/characters/antonia/char.blend"
+          echo "CHARMORPH_ROOT=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "ANTONIA_BASE=$RUNNER_TEMP/CharMorph/data/characters/antonia" >> "$GITHUB_ENV"
+          echo "Antonia database files:"
+          find "$RUNNER_TEMP/CharMorph/data/characters/antonia" -maxdepth 2 -type f | head -40
+
+      - name: Build Antonia-based ARASH character with CharMorph
+        working-directory: tools/blender
+        run: |
+          blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
+          test -s ARASH_CHARACTER_RIG.blend
 
       - name: Build continuous MPFB human, real rig and motion library
         working-directory: tools/blender
