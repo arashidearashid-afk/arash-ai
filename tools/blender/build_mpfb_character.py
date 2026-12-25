@@ -278,5 +278,97 @@ print("ARASH_MESHS",[(o.name,len(o.data.vertices)) for o in meshes])
 print("ARASH_SKINNED_MESHES",skinned)
 print("ARASH_BONE_COUNT",len(rig.data.bones))
 bpy.ops.object.select_all(action="DESELECT"); rig.select_set(True); bpy.context.view_layer.objects.active=rig
+
+# ARASH facial morph layer: create real deforming shape keys on the continuous
+# MPFB face mesh. Coordinates are derived from the actual head bone, not a
+# detached primitive face. These are first-pass procedural controls and remain
+# subject to visual validation before production approval.
+def add_face_morphs(body, armature):
+    head_bone = next((b for b in armature.data.bones
+                      if b.name.lower() in ("head", "head_joint", "head_end")), None)
+    if head_bone is None or len(body.data.vertices) < 5000:
+        print("ARASH_FACE_MORPHS_SKIPPED: head bone or detailed body mesh missing")
+        return []
+    body.shape_key_add(name="Basis", from_mix=False) if not body.data.shape_keys else None
+    basis = body.data.shape_keys.key_blocks[0]
+    world_matrix = body.matrix_world
+    inv3 = world_matrix.to_3x3().inverted()
+    head_a = armature.matrix_world @ head_bone.head_local
+    head_b = armature.matrix_world @ head_bone.tail_local
+    head_len = max((head_b-head_a).length, 0.12)
+    head_center = head_a.lerp(head_b, 0.56)
+    # MakeHuman faces the camera side of the character (-Y in its standard rig).
+    front = Vector((0.0, -1.0, 0.0))
+    eye_z = head_a.z + head_len * 0.70
+    eye_y = head_center.y - head_len * 0.34
+    mouth_z = head_a.z + head_len * 0.34
+    mouth_y = head_center.y - head_len * 0.40
+    vertices_world = [world_matrix @ v.co for v in body.data.vertices]
+    def gaussian(dx, dz, rx, rz):
+        return math.exp(-((dx/rx)**2 + (dz/rz)**2)*1.8)
+    def create_key(name, displacement):
+        key_block = body.shape_key_add(name=name, from_mix=False)
+        changed = 0
+        for i, co in enumerate(vertices_world):
+            delta_world = displacement(co)
+            if delta_world.length > 1e-6:
+                key_block.data[i].co = basis.data[i].co + (inv3 @ delta_world)
+                changed += 1
+        print("ARASH_FACE_SHAPE_KEY", name, "affected_vertices", changed)
+        return key_block
+    # Eye-region blink compression; separate left/right keys enable asymmetry.
+    keys = []
+    for side, cx in (("L", -0.075), ("R", 0.075)):
+        def blink_delta(co, cx=cx):
+            dx = co.x - (head_center.x + cx)
+            dz = co.z - eye_z
+            g = gaussian(dx, dz, 0.060, 0.030)
+            depth = max(0.0, min(1.0, (eye_y - co.y + 0.08) / 0.16))
+            return Vector((0.0, 0.0, -0.022*g*depth))
+        keys.append(create_key("ARASH_BLINK_"+side, blink_delta))
+    def smile_delta(co):
+        dx = co.x-head_center.x; dz=co.z-mouth_z
+        g=gaussian(dx,dz,0.12,0.045)
+        corner=abs(dx)/0.12
+        return Vector((0.0, 0.0, 0.018*g*corner))
+    def frown_delta(co):
+        dx=co.x-head_center.x; dz=co.z-mouth_z
+        g=gaussian(dx,dz,0.12,0.045)
+        return Vector((0.0, 0.0, -0.016*g*abs(dx)/0.12))
+    def jaw_delta(co):
+        dx=co.x-head_center.x; dz=co.z-mouth_z
+        g=gaussian(dx,dz,0.095,0.075)
+        return Vector((0.0, 0.0, -0.035*g))
+    keys += [create_key("ARASH_SMILE",smile_delta),
+             create_key("ARASH_FROWN",frown_delta),
+             create_key("ARASH_JAW_OPEN",jaw_delta)]
+    body["arash_facial_morphs"]="procedural_first_pass"
+    body["arash_facial_morph_count"]=len(keys)
+    # Keyed expression demo action; these controls are reusable by later lip-sync.
+    shape_data=body.data.shape_keys
+    shape_data.animation_data_create()
+    expr=bpy.data.actions.new("ARASH_FACIAL_EXPRESSION_DEMO")
+    shape_data.animation_data.action=expr
+    for frame, blink, smile, frown, jaw in [
+        (1,0.0,0.0,0.0,0.0),(8,1.0,0.0,0.0,0.0),(12,0.0,0.0,0.0,0.0),
+        (24,0.0,1.0,0.0,0.0),(36,0.0,0.0,1.0,0.0),(48,0.0,0.0,0.0,0.65),
+        (60,0.0,0.0,0.0,0.0)]:
+        for name,value in [("ARASH_BLINK_L",blink),("ARASH_BLINK_R",blink),
+                           ("ARASH_SMILE",smile),("ARASH_FROWN",frown),
+                           ("ARASH_JAW_OPEN",jaw)]:
+            kb=shape_data.key_blocks.get(name)
+            if kb:
+                kb.value=value
+                kb.keyframe_insert(data_path="value",frame=frame,group="ARASH facial expressions")
+    for fc in expr.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation="BEZIER"
+            kp.handle_left_type="AUTO"; kp.handle_right_type="AUTO"
+    shape_data.animation_data.action=None
+    print("ARASH_FACE_MORPHS_READY", [k.name for k in keys])
+    return keys
+
+arash_face_keys = add_face_morphs(human, rig)
+
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
 print("ARASH_MPHUMAN_BUILD=SUCCESS")
