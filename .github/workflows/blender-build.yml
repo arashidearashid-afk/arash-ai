@@ -41,29 +41,24 @@ jobs:
       - name: Verify Blender
         run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
 
-      - name: Create base character and rig
-        working-directory: tools/blender
-        run: blender --background --factory-startup --python create_character.py
+      - name: Download MPFB2 and CC0 MakeHuman assets
+        run: |
+          mkdir -p "$RUNNER_TEMP/mpfb2" "$RUNNER_TEMP/mh-assets"
+          curl -L --fail --retry 3 https://files.makehumancommunity.org/plugins/mpfb2-latest.zip -o "$RUNNER_TEMP/mpfb2.zip"
+          unzip -q "$RUNNER_TEMP/mpfb2.zip" -d "$RUNNER_TEMP/mpfb2"
+          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o "$RUNNER_TEMP/mh-assets.zip"
+          unzip -q "$RUNNER_TEMP/mh-assets.zip" -d "$RUNNER_TEMP/mh-assets"
+          addon_init="$(find "$RUNNER_TEMP/mpfb2" -type f -path '*/mpfb/__init__.py' | head -n 1)"
+          test -n "$addon_init"
+          echo "MPFB_ROOT=$(dirname "$(dirname "$addon_init")")" >> "$GITHUB_ENV"
+          echo "MH_ASSETS_ROOT=$RUNNER_TEMP/mh-assets" >> "$GITHUB_ENV"
+          echo "MPFB_ADDON_FOUND=$addon_init"
 
-      - name: Add hand and foot IK
+      - name: Build continuous MPFB human, real rig and motion library
         working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python setup_ik_controls.py
-
-      - name: Create motion library
-        working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python create_motion_library.py
-
-      - name: Build detailed feminine character
-        working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python create_feminine_character.py
-
-      - name: Build unified weighted organic body
-        working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python build_unified_weighted_body.py
-
-      - name: Build facial and finger control rig
-        working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python build_face_hand_rig.py
+        run: |
+          blender --background --factory-startup --python build_mpfb_character.py -- "$MPFB_ROOT" "$MH_ASSETS_ROOT"
+          test -s ARASH_CHARACTER_RIG.blend
 
       - name: Audit character engine quality
         working-directory: tools/blender
