@@ -23,24 +23,18 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Install Blender runtime libraries
         run: |
           sudo apt-get update
           sudo apt-get install -y curl xz-utils ffmpeg libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
-
       - name: Download Blender 4.2 LTS
         run: |
-          curl -L --fail --retry 3 \
-            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
-            -o /tmp/blender.tar.xz
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
-
       - name: Verify Blender
         run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
-
       - name: Download CharMorph and Antonia character database
         run: |
           git clone --recursive --depth 1 https://github.com/Upliner/CharMorph.git "$RUNNER_TEMP/CharMorph"
@@ -48,15 +42,16 @@ jobs:
           test -s "$RUNNER_TEMP/CharMorph/data/characters/antonia/char.blend"
           echo "CHARMORPH_ROOT=$RUNNER_TEMP" >> "$GITHUB_ENV"
           echo "ANTONIA_BASE=$RUNNER_TEMP/CharMorph/data/characters/antonia" >> "$GITHUB_ENV"
-          echo "Antonia database files:"
-          find "$RUNNER_TEMP/CharMorph/data/characters/antonia" -maxdepth 2 -type f | head -40
-
-      - name: Build Antonia-based ARASH character with CharMorph
+      - name: Build Antonia base and Rigify controls
         working-directory: tools/blender
         run: |
           blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
           test -s ARASH_CHARACTER_RIG.blend
-
+      - name: Create dressed ARASH appearance
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
+          test -s ARASH_CHARACTER_RIG.blend
       - name: Audit character engine quality
         id: audit
         working-directory: tools/blender
@@ -64,24 +59,19 @@ jobs:
           blender --background ARASH_CHARACTER_RIG.blend --python engine_v2.py
           ready=$(python -c "import json; print(str(json.load(open('ARASH_ENGINE_REPORT.json'))['production_ready']).lower())")
           echo "production_ready=$ready" >> "$GITHUB_OUTPUT"
-
       - name: Export GLB
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
-
       - name: Render fast character review views
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python render_character_review.py
-
       - name: Render cinematic animation preview only after production approval
         if: steps.audit.outputs.production_ready == 'true'
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python render_animation_preview.py
-
       - name: Block cinematic render while character is still a prototype
         if: steps.audit.outputs.production_ready != 'true'
         run: echo "Production gate is closed. Review images are uploaded; no misleading cinematic preview will be rendered."
-
       - name: Verify generated assets
         working-directory: tools/blender
         run: |
@@ -97,7 +87,6 @@ jobs:
             ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
           fi
-
       - name: Upload ARASH 3D assets
         uses: actions/upload-artifact@v4
         with:
