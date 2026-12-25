@@ -10,10 +10,10 @@ if rig is None or rig.type != "ARMATURE" or walk is None:
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT"
-scene.render.resolution_x, scene.render.resolution_y = 720, 1280
+scene.render.resolution_x, scene.render.resolution_y = 480, 854
 scene.render.resolution_percentage = 100
-scene.render.fps = 24
-scene.frame_start, scene.frame_end = 1, 120
+scene.render.fps = 12
+scene.frame_start, scene.frame_end = 1, 48
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 scene.view_settings.view_transform = "AgX"
@@ -105,7 +105,7 @@ if camera is None:
     scene.collection.objects.link(camera)
 camera.name = "ARASH_CINEMA_CAMERA"
 camera.data.type = "ORTHO"
-camera.data.ortho_scale = 3.15
+camera.data.ortho_scale = 2.15
 track = camera.constraints.get("ARASH_CINEMA_TRACK") or camera.constraints.new("TRACK_TO")
 track.name = "ARASH_CINEMA_TRACK"
 track.target = target
@@ -134,27 +134,27 @@ camera.data.dof.aperture_fstop = 8.0
 output = os.path.abspath("ARASH_ANIMATION_PREVIEW.mp4")
 frames_dir = os.path.abspath("ARASH_RENDER_FRAMES")
 os.makedirs(frames_dir, exist_ok=True)
-scene.eevee.taa_render_samples = 16
+scene.eevee.taa_render_samples = 8
 try:
-    scene.render.filepath = os.path.join(frames_dir,"frame_")
+    # Fixed world-space IK targets fight the in-place walk cycle and can twist legs.\n    # Mute them for this diagnostic preview; production animation must animate IK targets.\n    for pose_bone in rig.pose.bones:\n        for constraint in pose_bone.constraints:\n            if constraint.type == "IK" and constraint.name.startswith("ARASH_IK_"):\n                constraint.mute = True\n    scene.render.filepath = os.path.join(frames_dir,"frame_")
     bpy.ops.render.render(animation=True)
     frames = sorted(glob.glob(os.path.join(frames_dir,"frame_*.png")))
-    if len(frames) != 120:
-        raise RuntimeError("Expected 120 frames, got " + str(len(frames)))
+    if len(frames) != 48:
+        raise RuntimeError("Expected 48 frames, got " + str(len(frames)))
     subprocess.run(["ffmpeg","-y","-hide_banner","-loglevel","error",
-        "-framerate","24","-start_number","1","-i",
-        os.path.join(frames_dir,"frame_%04d.png"),"-frames:v","120",
+        "-framerate","12","-start_number","1","-i",
+        os.path.join(frames_dir,"frame_%04d.png"),"-frames:v","48",
         "-c:v","libx264","-preset","ultrafast","-crf","20",
         "-pix_fmt","yuv420p","-movflags","+faststart",output],check=True)
     probe = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
         "-of","default=noprint_wrappers=1:nokey=1",output],
         check=True,capture_output=True,text=True)
     duration = float(probe.stdout.strip())
-    if not 4.95 <= duration <= 5.05:
+    if not 3.95 <= duration <= 4.05:
         raise RuntimeError("Unexpected duration: " + str(duration))
     print("ARASH_ANIMATION_MP4="+output)
     print("ARASH_ANIMATION_DURATION="+str(duration))
     print("ARASH_RENDERED_FRAMES="+str(len(frames)))
-    print("ARASH_RENDER_RESOLUTION=720x1280")
+    print("ARASH_RENDER_RESOLUTION=480x854")
 finally:
     print("ARASH_RENDER_FRAMES_DIR="+frames_dir)
