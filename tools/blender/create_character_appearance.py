@@ -99,7 +99,7 @@ def lock(name,pts,ma,r=.016):
     for bp,co in zip(sp.bezier_points,pts):bp.co=co;bp.handle_left_type="AUTO";bp.handle_right_type="AUTO"
     ob=bpy.data.objects.new(name,cu);bpy.context.scene.collection.objects.link(ob);ob.data.materials.append(ma)
     ob.parent=rig;ob.matrix_parent_inverse=rig.matrix_world.inverted();ob["arash_export"]=True
-    bpy.context.view_layer.objects.active=ob;ob.select_set(True);bpy.ops.object.convert(target="MESH")
+    bpy.ops.object.select_all(action="DESELECT");bpy.context.view_layer.objects.active=ob;ob.select_set(True);bpy.ops.object.convert(target="MESH")
     ob=bpy.context.object;ob.name=name
     # Attach hair to head bone so it follows head motion.
     hb=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
