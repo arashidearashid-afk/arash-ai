@@ -1,0 +1,119 @@
+{
+  "engine": "ARASH AI ANIMATION PRODUCTION PLANNER",
+  "planner_version": "0.2.0",
+  "status": "production_plan_ready_render_not_started",
+  "prompt": "A glowing futuristic city at night",
+  "style": "cinematic",
+  "character_look": "ANIMATION_3D",
+  "visual_language": "cinematic stylized 3D, motivated camera, detailed environments, expressive acting and atmospheric depth",
+  "acting_direction": "natural performance, clear eyelines, grounded movement and emotional pauses",
+  "setting": "city",
+  "environment_design": "layered streetscape with sidewalks, shopfronts, street furniture, windows, signs and distant pedestrian silhouettes",
+  "lighting_direction": "motivated urban daylight or night lighting with practical shop and street sources",
+  "characters": [
+    {
+      "id": "protagonist",
+      "role": "protagonist",
+      "design": "original character with a locked silhouette, face, costume and color palette",
+      "performance": "readable expressions, clear gestures and grounded movement"
+    }
+  ],
+  "duration_seconds": 10,
+  "aspect_ratio": "16:9",
+  "continuity_locks": [
+    "character identity and proportions",
+    "face, hair/fur and costume design",
+    "prop state and screen direction",
+    "environment geography and lighting direction"
+  ],
+  "production_requirements": [
+    "approved character model and style-specific materials",
+    "deformation-tested body rig and articulated hands or paws",
+    "facial rig with eye aim, eyelids, brows, jaw and phoneme shapes",
+    "authored performance animation with contact, weight and foot/paw planting",
+    "designed hair or fur and clothing with secondary motion",
+    "modeled environment, props, lighting, shadows and atmospheric effects",
+    "shot-specific cameras, continuity and editorial transitions",
+    "dialogue, voice, sound effects and music where appropriate",
+    "render review and automated technical quality checks"
+  ],
+  "shots": [
+    {
+      "shot": 1,
+      "beat": "establishing",
+      "start_seconds": 0.0,
+      "duration_seconds": 1.2,
+      "camera": "wide_establishing",
+      "camera_move": "slow_push_or_pan",
+      "action": "Introduce the location and the story's central character.",
+      "staging": "Establish geography, time of day and atmosphere.",
+      "continuity": "Lock character model, face, costume, prop state, screen direction, lighting direction and set geography across cuts.",
+      "audio_cue": "city traffic bed"
+    },
+    {
+      "shot": 2,
+      "beat": "character_intro",
+      "start_seconds": 1.2,
+      "duration_seconds": 1.4,
+      "camera": "medium_character",
+      "camera_move": "gentle_dolly_in",
+      "action": "Reveal the character's goal through a clear visual action.",
+      "staging": "Show a readable silhouette, eye-line and expression.",
+      "continuity": "Lock character model, face, costume, prop state, screen direction, lighting direction and set geography across cuts.",
+      "audio_cue": "distant pedestrians"
+    },
+    {
+      "shot": 3,
+      "beat": "inciting_event",
+      "start_seconds": 2.6,
+      "duration_seconds": 1.6,
+      "camera": "close_reaction",
+      "camera_move": "subtle_reframe",
+      "action": "An event interrupts the ordinary moment.",
+      "staging": "Use a motivated close-up and a distinct reaction.",
+      "continuity": "Lock character model, face, costume, prop state, screen direction, lighting direction and set geography across cuts.",
+      "audio_cue": "street ambience"
+    },
+    {
+      "shot": 4,
+      "beat": "action",
+      "start_seconds": 4.2,
+      "duration_seconds": 2.8,
+      "camera": "tracking_action",
+      "camera_move": "motivated_tracking",
+      "action": "The character takes action and the situation develops.",
+      "staging": "Show full-body movement, contact and spatial continuity.",
+      "continuity": "Lock character model, face, costume, prop state, screen direction, lighting direction and set geography across cuts.",
+      "audio_cue": "city traffic bed"
+    },
+    {
+      "shot": 5,
+      "beat": "payoff",
+      "start_seconds": 7.0,
+      "duration_seconds": 1.8,
+      "camera": "dramatic_wide",
+      "camera_move": "controlled_dolly_or_crane",
+      "action": "The central challenge reaches its emotional or comic payoff.",
+      "staging": "Use a strong composition and a clear action result.",
+      "continuity": "Lock character model, face, costume, prop state, screen direction, lighting direction and set geography across cuts.",
+      "audio_cue": "distant pedestrians"
+    },
+    {
+      "shot": 6,
+      "beat": "ending",
+      "start_seconds": 8.8,
+      "duration_seconds": 1.2,
+      "camera": "final_close_or_wide",
+      "camera_move": "slow_pullback_or_hold",
+      "action": "Resolve the moment with a memorable final image.",
+      "staging": "End with a deliberate hold and emotional closure.",
+      "continuity": "Lock character model, face, costume, prop state, screen direction, lighting direction and set geography across cuts.",
+      "audio_cue": "street ambience"
+    }
+  ],
+  "limitations": [
+    "This is a production plan, not rendered animation footage.",
+    "The current Blender character builder only supplies a prototype humanoid asset; animal character models and a complete cinematic shot renderer are not yet implemented.",
+    "A shot is not production-ready until its required character, environment, animation and audio assets exist and pass visual review."
+  ]
+}
