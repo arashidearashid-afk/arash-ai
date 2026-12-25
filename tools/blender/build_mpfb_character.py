@@ -38,40 +38,71 @@ human=HumanService.create_human(macro_detail_dict=macro)
 if human is None or human.type!="MESH" or len(human.data.vertices)<5000:
     raise RuntimeError("MPFB did not create a sufficiently detailed continuous human mesh.")
 
-# Locate bundled CC0 MakeHuman assets by semantic filename. No fabricated garment meshes.
-def find_asset(ext, terms):
-    if not assets_root or not os.path.isdir(assets_root): return None
-    files=glob.glob(os.path.join(assets_root,"**","*"+ext),recursive=True)
-    for term in terms:
-        found=next((p for p in files if term in os.path.basename(p).lower()),None)
-        if found: return found
-    return None
+# Register the downloaded CC0 asset pack as an MPFB data root. MPFB does not
+# recursively scan arbitrary download folders unless they are registered here.
+from mpfb.services.assetservice import AssetService
+original_roots = AssetService.get_available_data_roots
+extra_roots = []
+if assets_root and os.path.isdir(assets_root):
+    for walk_root, dirs, files in os.walk(assets_root):
+        if any(os.path.isdir(os.path.join(walk_root, section)) for section in
+               ("clothes","skins","hair","eyes","eyebrows","eyelashes","teeth","tongue")):
+            extra_roots.append(walk_root)
+            dirs[:] = [d for d in dirs if d not in ("clothes","skins","hair","eyes","eyebrows","eyelashes","teeth","tongue")]
+AssetService.get_available_data_roots = staticmethod(
+    lambda: list(dict.fromkeys(original_roots() + extra_roots))
+)
+AssetService.update_all_asset_lists()
+print("ARASH_ASSET_ROOTS", AssetService.get_available_data_roots())
 
-skin_file=find_asset(".mhmat",["young_female","young_caucasian_female","female"])
-if skin_file:
-    try: HumanService.set_character_skin(skin_file,human,skin_type="GAMEENGINE")
-    except Exception as e: print("SKIN_ASSET_WARNING",repr(e))
+def asset_path(filename, section):
+    path = AssetService.find_asset_absolute_path(filename, asset_subdir=section)
+    if path:
+        print("ARASH_ASSET_FOUND", section, filename, path)
+    else:
+        print("ARASH_ASSET_MISSING", section, filename)
+    return path
 
-# Use genuine fitted MakeHuman garment assets when present.
-garment_files=[]
-for terms in (["tshirt","t-shirt","shirt"],["jeans","trousers","pants"],["sneaker","shoe"]):
-    garment=find_asset(".mhclo",terms)
-    if garment and garment not in garment_files: garment_files.append(garment)
-for garment in garment_files:
-    try:
-        HumanService.add_mhclo_asset(garment,human,material_type="GAMEENGINE",
-            subdiv_levels=1,set_up_rigging=True,interpolate_weights=True,
-            import_subrig=False,import_weights=False)
-        print("GARMENT_ASSET",os.path.basename(garment))
-    except Exception as e: print("GARMENT_WARNING",os.path.basename(garment),repr(e))
-
-# A genuine built-in humanoid skeleton, not rigidly bone-parented body pieces.
+# The rig must exist BEFORE loading clothes/hair so MPFB can bind them to it.
 HumanService.add_builtin_rig(human,"game_engine")
 rig=next((o for o in bpy.data.objects if o.type=="ARMATURE"),None)
 if rig is None: raise RuntimeError("MPFB human rig was not created.")
 rig.name="ARASH_CHARACTER_RIG"
 rig.data.name="ARASH_MPFB_HUMANOID_SKELETON"
 human.name="ARASH_CONTINUOUS_HUMAN_BODY"
+
+skin_file = asset_path("young_caucasian_female.mhmat", "skins")
+if skin_file:
+    HumanService.set_character_skin(skin_file,human,skin_type="GAMEENGINE")
+
+# Load actual MPFB-fitted accessories and garments, using its documented service API.
+# Pick complete fitted assets from the registered library; never replace missing
+# assets with disconnected primitive geometry.
+asset_specs = [
+    ("eyes", "brown.mhclo", "Eyes"),
+    ("eyebrows", "eyebrow001.mhclo", "Eyebrows"),
+    ("eyelashes", "eyelashes01.mhclo", "Eyelashes"),
+    ("teeth", "teeth_base.mhclo", "Teeth"),
+    ("clothes", "female_casualsuit01.mhclo", "Clothes"),
+    ("hair/braid01", "braid01.mhclo", "Hair"),
+]
+loaded_assets = []
+for section, filename, asset_type in asset_specs:
+    path = asset_path(filename, section)
+    if not path:
+        continue
+    try:
+        obj = HumanService.add_mhclo_asset(
+            path, human, asset_type=asset_type, material_type="GAMEENGINE",
+            subdiv_levels=1, set_up_rigging=True, interpolate_weights=True,
+            import_subrig=False, import_weights=True
+        )
+        if obj:
+            loaded_assets.append(obj.name)
+            print("ARASH_ASSET_LOADED", asset_type, obj.name, len(obj.data.vertices))
+    except Exception as exc:
+        print("ARASH_ASSET_LOAD_FAILED", asset_type, filename, repr(exc))
+print("ARASH_LOADED_ASSETS", loaded_assets)
 if len(human.data.vertices)<5000: raise RuntimeError("Human mesh vertex count below quality floor.")
 human["arash_source"]="MPFB2 / MakeHuman Community"
 human["arash_mesh_type"]="continuous_human_base_mesh"
