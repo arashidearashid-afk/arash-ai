@@ -71,7 +71,7 @@ rig.name="ARASH_CHARACTER_RIG"
 rig.data.name="ARASH_MPFB_HUMANOID_SKELETON"
 human.name="ARASH_CONTINUOUS_HUMAN_BODY"
 
-skin_file = asset_path("young_caucasian_female.mhmat", "skins")
+skin_file = asset_path("toigo_light_skin_female_freckles.mhmat", "skins")
 if skin_file:
     HumanService.set_character_skin(skin_file,human,skin_type="GAMEENGINE")
 
@@ -83,8 +83,10 @@ asset_specs = [
     ("eyebrows", "eyebrow001.mhclo", "Eyebrows"),
     ("eyelashes", "eyelashes01.mhclo", "Eyelashes"),
     ("teeth", "teeth_base.mhclo", "Teeth"),
-    ("clothes", "female_casualsuit01.mhclo", "Clothes"),
-    ("hair/braid01", "braid01.mhclo", "Hair"),
+    ("clothes", "joepal_crude_t-shirt_female.mhclo", "Clothes"),
+    ("clothes", "toigo_wool_pants.mhclo", "Clothes"),
+    ("clothes", "shoes02.mhclo", "Clothes"),
+    ("hair/long01", "long01.mhclo", "Hair"),
 ]
 loaded_assets = []
 for section, filename, asset_type in asset_specs:
