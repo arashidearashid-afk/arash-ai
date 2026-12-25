@@ -1,6 +1,6 @@
-# ARASH ANIMATION ENGINE v2 — modular quality audit and render profiles.
-# This is an honest preflight layer: it reports missing production features instead
-# of labelling a successful file export as a professional animation engine.
+# ARASH ANIMATION ENGINE — honest production-readiness audit.
+# Presence of bones/objects/actions is NOT proof of professional character quality.
+# This audit deliberately keeps procedural prototype characters out of production_ready.
 import bpy
 import json
 import os
@@ -14,7 +14,6 @@ RENDER_PROFILES = {
 }
 
 def configure_render_profile(scene, profile_name="preview"):
-    """Apply a named render profile. Production profiles are opt-in, not default."""
     if profile_name not in RENDER_PROFILES:
         raise ValueError("Unknown ARASH render profile: " + str(profile_name))
     profile = RENDER_PROFILES[profile_name]
@@ -30,85 +29,109 @@ def configure_render_profile(scene, profile_name="preview"):
 def audit_character():
     rig = bpy.data.objects.get("ARASH_CHARACTER_RIG")
     bones = list(rig.data.bones) if rig and rig.type == "ARMATURE" else []
-    bone_names = [bone.name.lower() for bone in bones]
-    meshes = [obj for obj in bpy.data.objects if obj.type == "MESH"]
-    armature_meshes = []
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    deform_meshes = []
     weighted_meshes = []
     for obj in meshes:
-        if any(mod.type == "ARMATURE" and mod.object == rig for mod in obj.modifiers):
-            armature_meshes.append(obj.name)
-        if len(obj.vertex_groups) > 0:
+        if rig and any(m.type == "ARMATURE" and m.object == rig for m in obj.modifiers):
+            deform_meshes.append(obj.name)
+        if len(obj.vertex_groups):
             weighted_meshes.append(obj.name)
 
+    bone_names = [b.name.lower() for b in bones]
     face_tokens = ("face", "jaw", "eye", "brow", "mouth", "lip", "cheek")
     finger_tokens = ("thumb", "index", "middle", "ring", "pinky", "finger", "digit")
-    face_bones = [name for name in bone_names if any(token in name for token in face_tokens)]
-    finger_bones = [name for name in bone_names if any(token in name for token in finger_tokens)]
+    face_bones = [n for n in bone_names if any(t in n for t in face_tokens)]
+    finger_bones = [n for n in bone_names if any(t in n for t in finger_tokens)]
 
     ik_constraints = []
     if rig:
-        for pose_bone in rig.pose.bones:
-            for constraint in pose_bone.constraints:
-                if constraint.type == "IK":
-                    ik_constraints.append(pose_bone.name + ":" + constraint.name)
+        for pb in rig.pose.bones:
+            for c in pb.constraints:
+                if c.type == "IK":
+                    ik_constraints.append(pb.name + ":" + c.name)
 
-    action_names = sorted({action.name for action in bpy.data.actions})
-    nla_tracks = []
-    if rig and rig.animation_data:
-        nla_tracks = [track.name for track in rig.animation_data.nla_tracks]
+    actions = sorted({a.name for a in bpy.data.actions})
+    nla_tracks = [t.name for t in rig.animation_data.nla_tracks] if rig and rig.animation_data else []
+    unified = bpy.data.objects.get("ARASH_BODY_UNIFIED_SKIN")
+    shape_key_objects = []
+    for obj in meshes:
+        if obj.data.shape_keys and len(obj.data.shape_keys.key_blocks) > 1:
+            shape_key_objects.append({"object": obj.name, "keys": [k.name for k in obj.data.shape_keys.key_blocks[1:]]})
+
+    # These are explicit evidence flags. They must be set only by real validation
+    # scripts/artists after successful topology and pose-deformation tests.
+    topology_validated = bool(rig and rig.get("arash_topology_validated", False))
+    deformation_tests_passed = bool(rig and rig.get("arash_deformation_tests_passed", False))
+    facial_expression_tests_passed = bool(rig and rig.get("arash_facial_expression_tests_passed", False))
+    hand_articulation_tests_passed = bool(rig and rig.get("arash_hand_articulation_tests_passed", False))
+    cinematic_review_passed = bool(rig and rig.get("arash_cinematic_review_passed", False))
 
     checks = {
         "armature_present": bool(rig),
-        "deforming_skinned_mesh": len(armature_meshes) > 0 and len(weighted_meshes) > 0,
-        "facial_rig": len(face_bones) >= 8,
-        "finger_rig": len(finger_bones) >= 10,
-        "ik_controls": len(ik_constraints) >= 4,
-        "motion_library": len(action_names) >= 3,
-        "character_meshes_present": len(meshes) >= 8,
+        "weighted_deforming_mesh_exists": bool(deform_meshes and weighted_meshes),
+        "facial_controls_exist": len(face_bones) >= 8,
+        "finger_controls_exist": len(finger_bones) >= 10,
+        "ik_constraints_exist": len(ik_constraints) >= 4,
+        "motion_actions_exist": len(actions) >= 3,
+        "unified_body_mesh_exists": bool(unified and unified.type == "MESH"),
+        "production_topology_artist_validated": topology_validated,
+        "pose_deformation_tests_passed": deformation_tests_passed,
+        "facial_expression_tests_passed": facial_expression_tests_passed,
+        "hand_articulation_tests_passed": hand_articulation_tests_passed,
+        "cinematic_visual_review_passed": cinematic_review_passed,
     }
-    missing = [name for name, passed in checks.items() if not passed]
-    production_ready = len(missing) == 0
+    blockers = [name for name, passed in checks.items() if not passed]
+    # No automatic production approval from object counts. An artist-reviewed
+    # evidence gate is mandatory even when all structural checks exist.
+    production_ready = all(checks.values())
 
     return {
         "engine": "ARASH ANIMATION ENGINE",
-        "engine_version": "0.2.0-audit-foundation",
+        "engine_version": "0.3.0-honest-quality-gate",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "production_ready" if production_ready else "prototype",
+        "production_ready": production_ready,
         "checks": checks,
-        "missing_requirements": missing,
+        "production_blockers": blockers,
         "character": {
             "rig": rig.name if rig else None,
             "bone_count": len(bones),
-            "face_bones": face_bones,
-            "finger_bones": finger_bones,
+            "face_control_bones": face_bones,
+            "finger_control_bones": finger_bones,
             "mesh_count": len(meshes),
-            "armature_deformed_meshes": armature_meshes,
-            "vertex_weighted_meshes": weighted_meshes,
+            "weighted_deforming_meshes": deform_meshes,
+            "vertex_group_meshes": weighted_meshes,
+            "unified_body_vertices": len(unified.data.vertices) if unified and unified.type == "MESH" else 0,
+            "facial_shape_key_objects": shape_key_objects,
             "ik_constraints": ik_constraints,
-            "actions": action_names,
+            "actions": actions,
             "nla_tracks": nla_tracks,
             "material_count": len(bpy.data.materials),
         },
         "render_profiles": RENDER_PROFILES,
-        "next_modules": [
-            "character_topology_and_skinning",
-            "facial_expression_rig",
-            "finger_and_hand_rig",
-            "motion_capture_retargeting",
-            "scene_and_camera_director",
-            "dialogue_and_lip_sync",
-            "cinematic_render_manager",
+        "required_next_stages": [
+            "replace procedural blob/ellipsoid construction with artist-quality sculpted or licensed base mesh",
+            "retopology and clean edge flow for shoulders, elbows, hips, knees, face and hands",
+            "continuous weighted skin with corrective deformation tests",
+            "facial blendshapes for blink, smile, frown, phonemes and jaw opening",
+            "separate articulated finger segments and hand pose library",
+            "groomed layered hair and tailored clothing with folds and thickness",
+            "motion capture or animator-authored body mechanics and foot contact",
+            "lighting, camera, environment and cinematic visual review",
         ],
+        "note": "A successful Blender render or the presence of rig controls does not mean the character is professional. Production status requires explicit test evidence and visual approval.",
     }
 
 def main():
     report = audit_character()
-    output_path = os.path.abspath("ARASH_ENGINE_REPORT.json")
-    with open(output_path, "w", encoding="utf-8") as handle:
+    path = os.path.abspath("ARASH_ENGINE_REPORT.json")
+    with open(path, "w", encoding="utf-8") as handle:
         json.dump(report, handle, ensure_ascii=False, indent=2)
     print("ARASH_ENGINE_STATUS=" + report["status"])
-    print("ARASH_ENGINE_MISSING=" + ",".join(report["missing_requirements"]))
-    print("ARASH_ENGINE_REPORT=" + output_path)
+    print("ARASH_ENGINE_PRODUCTION_READY=" + str(report["production_ready"]))
+    print("ARASH_ENGINE_BLOCKERS=" + ",".join(report["production_blockers"]))
+    print("ARASH_ENGINE_REPORT=" + path)
 
 if __name__ == "__main__":
     main()
