@@ -1,0 +1,103 @@
+{
+  "engine": "ARASH STORY ENGINE",
+  "planner_version": "0.1.0",
+  "status": "storyboard_ready_not_rendered",
+  "prompt": "A glowing futuristic city at night",
+  "style": "cinematic",
+  "character_look": "ANIMATION_3D",
+  "visual_language": "cinematic stylized 3D, motivated camera, detailed environments, expressive acting",
+  "setting": "city",
+  "characters": [
+    "protagonist"
+  ],
+  "duration_seconds": 10,
+  "aspect_ratio": "16:9",
+  "production_requirements": [
+    "consistent character model and identity across all shots",
+    "facial rig with eye aim, eyelids, brows, jaw and phoneme shapes",
+    "deformation-tested body rig and articulated hands",
+    "authored body acting and foot contact, not only idle loops",
+    "designed hair/fur and clothing with secondary motion",
+    "environment assets, lighting, shadows and atmospheric effects",
+    "shot-specific cameras, continuity and editorial transitions",
+    "dialogue, voice, sound effects and music where appropriate"
+  ],
+  "shots": [
+    {
+      "shot": 1,
+      "beat": "establishing",
+      "label_fa": "نمای معرفی محیط",
+      "start_seconds": 0.0,
+      "duration_seconds": 1.2,
+      "camera": "wide",
+      "camera_direction": "آرام و سینمایی",
+      "action": "Introduce the world, time of day and atmosphere.",
+      "action_fa": "Introduce the world, time of day and atmosphere.",
+      "continuity": "Keep character identity, costume, screen direction and environment consistent across cuts."
+    },
+    {
+      "shot": 2,
+      "beat": "character_intro",
+      "label_fa": "معرفی شخصیت",
+      "start_seconds": 1.2,
+      "duration_seconds": 1.4,
+      "camera": "medium",
+      "camera_direction": "حرکت نرم دوربین",
+      "action": "Reveal the protagonist with a readable silhouette and expression.",
+      "action_fa": "Reveal the protagonist with a readable silhouette and expression.",
+      "continuity": "Keep character identity, costume, screen direction and environment consistent across cuts."
+    },
+    {
+      "shot": 3,
+      "beat": "inciting_event",
+      "label_fa": "شروع اتفاق",
+      "start_seconds": 2.6,
+      "duration_seconds": 1.6,
+      "camera": "close_up",
+      "camera_direction": "تغییر ریتم و واکنش چهره",
+      "action": "A clear event interrupts the ordinary moment.",
+      "action_fa": "A clear event interrupts the ordinary moment.",
+      "continuity": "Keep character identity, costume, screen direction and environment consistent across cuts."
+    },
+    {
+      "shot": 4,
+      "beat": "action",
+      "label_fa": "کنش اصلی",
+      "start_seconds": 4.2,
+      "duration_seconds": 2.8,
+      "camera": "tracking",
+      "camera_direction": "حرکت پویا و قابل‌خواندن",
+      "action": "Show a motivated action with full-body movement and spatial continuity.",
+      "action_fa": "Show a motivated action with full-body movement and spatial continuity.",
+      "continuity": "Keep character identity, costume, screen direction and environment consistent across cuts."
+    },
+    {
+      "shot": 5,
+      "beat": "payoff",
+      "label_fa": "اوج و نتیجه",
+      "start_seconds": 7.0,
+      "duration_seconds": 1.8,
+      "camera": "dramatic_wide",
+      "camera_direction": "نورپردازی و قاب‌بندی تأکیدی",
+      "action": "Resolve the central conflict or deliver the emotional/comedic payoff.",
+      "action_fa": "Resolve the central conflict or deliver the emotional/comedic payoff.",
+      "continuity": "Keep character identity, costume, screen direction and environment consistent across cuts."
+    },
+    {
+      "shot": 6,
+      "beat": "ending",
+      "label_fa": "پایان",
+      "start_seconds": 8.8,
+      "duration_seconds": 1.2,
+      "camera": "close_or_wide",
+      "camera_direction": "حرکت آرام و مکث نهایی",
+      "action": "End on a memorable image that closes the story.",
+      "action_fa": "End on a memorable image that closes the story.",
+      "continuity": "Keep character identity, costume, screen direction and environment consistent across cuts."
+    }
+  ],
+  "limitations": [
+    "This file is a structured storyboard plan, not a rendered animation.",
+    "Character assets, animation performance, audio and cinematic review must pass their own production tests."
+  ]
+}
