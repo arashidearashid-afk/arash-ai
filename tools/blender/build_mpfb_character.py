@@ -120,6 +120,8 @@ for section, filename, asset_type in asset_specs:
     except Exception as exc:
         print("ARASH_ASSET_LOAD_FAILED", asset_type, filename, repr(exc))
 print("ARASH_LOADED_ASSETS", loaded_assets)
+rig["arash_loaded_asset_types"] = ",".join(sorted(loaded_asset_types))
+rig["arash_required_face_hair_assets_present"] = {"Eyes", "Eyebrows", "Eyelashes", "Hair"}.issubset(loaded_asset_types)
 missing_required_types = sorted({"Eyes", "Eyebrows", "Eyelashes", "Hair"} - loaded_asset_types)
 if missing_required_types:
     raise RuntimeError("Required face/hair assets missing; refusing bald or blank-face render: " + ", ".join(missing_required_types))
