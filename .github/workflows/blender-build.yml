@@ -57,12 +57,6 @@ jobs:
           blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
           test -s ARASH_CHARACTER_RIG.blend
 
-      - name: Build continuous MPFB human, real rig and motion library
-        working-directory: tools/blender
-        run: |
-          blender --background --factory-startup --python build_mpfb_character.py -- "$MPFB_ROOT" "$MH_ASSETS_ROOT"
-          test -s ARASH_CHARACTER_RIG.blend
-
       - name: Audit character engine quality
         id: audit
         working-directory: tools/blender
