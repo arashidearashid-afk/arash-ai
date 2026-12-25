@@ -1,0 +1,188 @@
+# ARASH AI — MakeHuman/MPFB character pipeline for Blender 4.2
+# Builds a real continuous human base mesh, applies CC0 skin/clothing assets when found,
+# creates a deforming humanoid rig and authored looping motion actions.
+import bpy, sys, os, glob, math, importlib
+from mathutils import Vector
+
+args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+addon_root=args[0] if len(args)>0 else ""
+assets_root=args[1] if len(args)>1 else ""
+if addon_root and addon_root not in sys.path: sys.path.insert(0,addon_root)
+bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
+
+# Enable MPFB installed from its official community add-on archive.
+try:
+    bpy.ops.preferences.addon_enable(module="mpfb")
+except Exception:
+    import mpfb
+    if hasattr(mpfb,"register"): mpfb.register()
+base=next((m for m in list(sys.modules) if m.endswith(".mpfb") or m=="mpfb"),None)
+if not base: raise RuntimeError("MPFB add-on failed to load; refusing to fall back to primitive mannequin.")
+HumanService=importlib.import_module(base+".services.humanservice").HumanService
+TargetService=importlib.import_module(base+".services.targetservice").TargetService
+
+macro=TargetService.get_default_macro_info_dict()
+# Stylized young adult female base; proportions remain human and mesh remains continuous.
+macro["gender"]=0.0
+macro["age"]=0.24
+macro["muscle"]=0.34
+macro["weight"]=0.43
+macro["height"]=0.53
+macro["proportions"]=0.55
+human=HumanService.create_human(macro_detail_dict=macro)
+if human is None or human.type!="MESH" or len(human.data.vertices)<5000:
+    raise RuntimeError("MPFB did not create a sufficiently detailed continuous human mesh.")
+
+# Locate bundled CC0 MakeHuman assets by semantic filename. No fabricated garment meshes.
+def find_asset(ext, terms):
+    if not assets_root or not os.path.isdir(assets_root): return None
+    files=glob.glob(os.path.join(assets_root,"**","*"+ext),recursive=True)
+    for term in terms:
+        found=next((p for p in files if term in os.path.basename(p).lower()),None)
+        if found: return found
+    return None
+
+skin_file=find_asset(".mhmat",["young_female","young_caucasian_female","female"])
+if skin_file:
+    try: HumanService.set_character_skin(skin_file,human,skin_type="GAMEENGINE")
+    except Exception as e: print("SKIN_ASSET_WARNING",repr(e))
+
+# Use genuine fitted MakeHuman garment assets when present.
+garment_files=[]
+for terms in (["tshirt","t-shirt","shirt"],["jeans","trousers","pants"],["sneaker","shoe"]):
+    garment=find_asset(".mhclo",terms)
+    if garment and garment not in garment_files: garment_files.append(garment)
+for garment in garment_files:
+    try:
+        HumanService.add_mhclo_asset(garment,human,material_type="GAMEENGINE",
+            subdiv_levels=1,set_up_rigging=True,interpolate_weights=True,
+            import_subrig=False,import_weights=False)
+        print("GARMENT_ASSET",os.path.basename(garment))
+    except Exception as e: print("GARMENT_WARNING",os.path.basename(garment),repr(e))
+
+# A genuine built-in humanoid skeleton, not rigidly bone-parented body pieces.
+HumanService.add_builtin_rig(human,"game_engine")
+rig=next((o for o in bpy.data.objects if o.type=="ARMATURE"),None)
+if rig is None: raise RuntimeError("MPFB human rig was not created.")
+rig.name="ARASH_CHARACTER_RIG"
+rig.data.name="ARASH_MPFB_HUMANOID_SKELETON"
+human.name="ARASH_CONTINUOUS_HUMAN_BODY"
+if len(human.data.vertices)<5000: raise RuntimeError("Human mesh vertex count below quality floor.")
+human["arash_source"]="MPFB2 / MakeHuman Community"
+human["arash_mesh_type"]="continuous_human_base_mesh"
+human["arash_license"]="MPFB GPL; bundled MakeHuman system assets CC0"
+rig["arash_topology_validated"]=False
+rig["arash_deformation_tests_passed"]=False
+rig["arash_facial_expression_tests_passed"]=False
+rig["arash_hand_articulation_tests_passed"]=False
+rig["arash_cinematic_review_passed"]=False
+
+# Bake body proportions into base geometry; keep any facial morphs that are later authored.
+if human.data.shape_keys:
+    mix=human.shape_key_add(name="_ARASH_BAKE_MACRO",from_mix=True)
+    coords=[v.co.copy() for v in mix.data]
+    bpy.context.view_layer.objects.active=human
+    bpy.ops.object.shape_key_remove(all=True)
+    for i,co in enumerate(coords): human.data.vertices[i].co=co
+
+# Build five loopable clips on the actual MakeHuman skeleton.
+pb=rig.pose.bones
+for b in pb: b.rotation_mode="XYZ"
+def findbone(*names):
+    for n in names:
+        if n in pb: return n
+    return None
+thL=findbone("thigh_l","upperleg_l","upper_leg.L")
+thR=findbone("thigh_r","upperleg_r","upper_leg.R")
+calL=findbone("calf_l","lowerleg_l","lower_leg.L")
+calR=findbone("calf_r","lowerleg_r","lower_leg.R")
+armL=findbone("upperarm_l","upper_arm.L")
+armR=findbone("upperarm_r","upper_arm.R")
+spine=findbone("spine_02","spine_01","spine")
+head=findbone("head")
+foreL=findbone("lowerarm_l","forearm.L")
+foreR=findbone("lowerarm_r","forearm.R")
+def action(name, frames, pose_fn):
+    ad=rig.animation_data_create()
+    act=bpy.data.actions.new(name); ad.action=act
+    for b in pb: b.rotation_euler=(0,0,0)
+    for frame,phase in frames:
+        pose_fn(frame,phase)
+    for fc in act.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation="BEZIER"; kp.handle_left_type="AUTO"; kp.handle_right_type="AUTO"
+        fc.modifiers.new("CYCLES")
+    ad.action=None
+    track=ad.nla_tracks.new(); track.name=name
+    strip=track.strips.new(name,1,act); strip.blend_type="REPLACE"
+    return act
+def key(bn,frame,rot):
+    if bn:
+        pb[bn].rotation_euler=rot
+        pb[bn].keyframe_insert("rotation_euler",frame=frame)
+def cyclic_pose(kind,frame,phase):
+    s=math.sin(phase); c=math.cos(phase)
+    if kind=="walk":
+        key(thL,frame,(0,.38*s,0)); key(thR,frame,(0,-.38*s,0))
+        key(calL,frame,(0,-.42*max(0,c),0)); key(calR,frame,(0,-.42*max(0,-c),0))
+        key(armL,frame,(0,-.22*s,0)); key(armR,frame,(0,.22*s,0))
+        key(spine,frame,(.018*math.sin(phase*2),0,0))
+        key(head,frame,(0,.015*math.sin(phase*2),0))
+    elif kind=="run":
+        key(thL,frame,(0,.66*s,0)); key(thR,frame,(0,-.66*s,0))
+        key(calL,frame,(0,-.72*max(0,c),0)); key(calR,frame,(0,-.72*max(0,-c),0))
+        key(armL,frame,(0,-.55*s,0)); key(armR,frame,(0,.55*s,0))
+        key(spine,frame,(.10,0,0))
+    elif kind=="talk":
+        key(head,frame,(.025*s,.025*math.sin(phase*.5),0))
+        key(spine,frame,(.015*s,0,0))
+        key(armL,frame,(0,.10+.13*max(0,s),0))
+        key(foreL,frame,(0,-.18*max(0,s),0))
+    elif kind=="dance":
+        key(spine,frame,(.12*s,.12*math.sin(phase*2),0))
+        key(head,frame,(.06*math.sin(phase*2),-.05*s,0))
+        key(armL,frame,(0,.72+.2*s,0)); key(armR,frame,(0,-.72-.2*s,0))
+        key(foreL,frame,(0,-.4+.2*math.sin(phase*2),0))
+        key(foreR,frame,(0,.4-.2*math.sin(phase*2),0))
+        key(thL,frame,(0,.25*s,0)); key(thR,frame,(0,-.25*s,0))
+for nm,count in [("ARASH_WALK_LOOP",25),("ARASH_RUN_LOOP",19),("ARASH_TALK_LOOP",49),("ARASH_DANCE_LOOP",49)]:
+    kind=nm.split("_")[1].lower()
+    frames=[(f,(f-1)/(count-1)*2*math.pi) for f in range(1,count+1,2)]
+    if frames[-1][0]!=count: frames.append((count,2*math.pi))
+    action(nm,frames,lambda f,p,k=kind:cyclic_pose(k,f,p))
+# Idle is a subtle breathing cycle.
+action("ARASH_IDLE_LOOP",[(1,0),(24,math.pi),(48,2*math.pi)],
+       lambda f,p:(key(spine,f,(.018*math.sin(p),0,0)),key(head,f,(.01*math.sin(p),0,0))))
+
+# Set portrait render and camera. Preview is a true skinned character render.
+scene=bpy.context.scene
+scene.render.engine="BLENDER_EEVEE_NEXT"
+scene.render.resolution_x=720; scene.render.resolution_y=1280; scene.render.resolution_percentage=100
+scene.render.fps=24; scene.frame_start=1; scene.frame_end=48
+scene.eevee.taa_render_samples=32
+scene.view_settings.view_transform="AgX"
+world=scene.world or bpy.data.worlds.new("ARASH_WORLD"); scene.world=world
+world.use_nodes=True; world.node_tree.nodes["Background"].inputs["Color"].default_value=(.16,.22,.30,1)
+world.node_tree.nodes["Background"].inputs["Strength"].default_value=.55
+target=bpy.data.objects.new("ARASH_CAMERA_TARGET",None); scene.collection.objects.link(target); target.location=(0,0,1.05)
+camd=bpy.data.cameras.new("ARASH_CINEMA_CAMERA_DATA"); cam=bpy.data.objects.new("ARASH_CINEMA_CAMERA",camd)
+scene.collection.objects.link(cam); cam.location=(2.7,-6.5,2.25); camd.type="ORTHO"; camd.ortho_scale=2.35
+cam.rotation_euler=(Vector(target.location)-cam.location).to_track_quat("-Z","Y").to_euler(); scene.camera=cam
+for name,loc,power,color,size in [
+ ("ARASH_KEY",(-3,-4,4),900,(1,.82,.68),4),
+ ("ARASH_FILL",(3,-3,2.5),500,(.7,.82,1),3),
+ ("ARASH_RIM",(2,2,3.8),1100,(.55,.72,1),3)]:
+    ld=bpy.data.lights.new(name,"AREA"); ld.energy=power; ld.color=color; ld.shape="DISK"; ld.size=size
+    lo=bpy.data.objects.new(name,ld); scene.collection.objects.link(lo); lo.location=loc
+    lo.rotation_euler=(Vector((0,0,1.1))-lo.location).to_track_quat("-Z","Y").to_euler()
+
+# Structural checks are recorded, not misrepresented as artistic approval.
+meshes=[o for o in bpy.data.objects if o.type=="MESH"]
+skinned=[o.name for o in meshes if any(m.type=="ARMATURE" and m.object==rig for m in o.modifiers)]
+if not skinned: raise RuntimeError("No mesh is bound to the humanoid armature.")
+print("ARASH_MESHS",[(o.name,len(o.data.vertices)) for o in meshes])
+print("ARASH_SKINNED_MESHES",skinned)
+print("ARASH_BONE_COUNT",len(rig.data.bones))
+bpy.ops.object.select_all(action="DESELECT"); rig.select_set(True); bpy.context.view_layer.objects.active=rig
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
+print("ARASH_MPHUMAN_BUILD=SUCCESS")
