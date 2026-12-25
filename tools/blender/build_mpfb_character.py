@@ -10,6 +10,11 @@ assets_root=args[1] if len(args)>1 else ""
 if addon_root and addon_root not in sys.path: sys.path.insert(0,addon_root)
 bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
 
+# MPFB2 currently calls extension_path_user() even when loaded as a legacy add-on.
+# Blender 4.2 rejects the plain package name in that API, so provide its user config path.
+_original_extension_path_user = bpy.utils.extension_path_user
+bpy.utils.extension_path_user = lambda package: os.path.join(bpy.utils.user_resource("CONFIG"), "mpfb")
+
 # Enable MPFB installed from its official community add-on archive.
 try:
     bpy.ops.preferences.addon_enable(module="mpfb")
