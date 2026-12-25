@@ -72,6 +72,6 @@ jobs:
           cp arash-prompt-video.mp4 "generated-videos/${GITHUB_RUN_ID}.mp4"\n          cp arash-storyboard.json "generated-videos/${GITHUB_RUN_ID}-storyboard.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "generated-videos/${GITHUB_RUN_ID}.mp4"
+          git add "generated-videos/${GITHUB_RUN_ID}.mp4" "generated-videos/${GITHUB_RUN_ID}-storyboard.json"
           git commit -m "Publish generated ARASH video ${GITHUB_RUN_ID}"
           git push origin HEAD:main
