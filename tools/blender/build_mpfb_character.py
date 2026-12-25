@@ -342,6 +342,27 @@ def add_face_morphs(body, armature):
     keys += [create_key("ARASH_SMILE",smile_delta),
              create_key("ARASH_FROWN",frown_delta),
              create_key("ARASH_JAW_OPEN",jaw_delta)]
+
+    def brow_raise(co):
+        dx=co.x-head_center.x; dz=co.z-(eye_z+head_len*0.075)
+        g=gaussian(dx,dz,0.17,0.045)
+        return Vector((0.0,0.0,0.020*g))
+    def surprise(co):
+        dx=co.x-head_center.x; dz=co.z-mouth_z
+        g=gaussian(dx,dz,0.095,0.075)
+        return Vector((0.0,0.0,-0.030*g))
+    def viseme_shape(co, width, height, amount):
+        dx=co.x-head_center.x; dz=co.z-mouth_z
+        g=gaussian(dx,dz,width,height)
+        return Vector((0.0,0.0,-amount*g))
+    keys += [create_key("ARASH_BROW_RAISE",brow_raise),
+             create_key("ARASH_SURPRISE",surprise),
+             create_key("ARASH_VISEME_A",lambda co:viseme_shape(co,0.080,0.060,0.040)),
+             create_key("ARASH_VISEME_O",lambda co:viseme_shape(co,0.045,0.080,0.030)),
+             create_key("ARASH_VISEME_E",lambda co:viseme_shape(co,0.105,0.035,0.018)),
+             create_key("ARASH_VISEME_F",lambda co:viseme_shape(co,0.090,0.025,0.012)),
+             create_key("ARASH_VISEME_M",lambda co:viseme_shape(co,0.095,0.020,-0.010))]
+
     body["arash_facial_morphs"]="procedural_first_pass"
     body["arash_facial_morph_count"]=len(keys)
     # Keyed expression demo action; these controls are reusable by later lip-sync.
@@ -355,7 +376,12 @@ def add_face_morphs(body, armature):
         (60,0.0,0.0,0.0,0.0)]:
         for name,value in [("ARASH_BLINK_L",blink),("ARASH_BLINK_R",blink),
                            ("ARASH_SMILE",smile),("ARASH_FROWN",frown),
-                           ("ARASH_JAW_OPEN",jaw)]:
+                           ("ARASH_JAW_OPEN",jaw),
+                           ("ARASH_BROW_RAISE",1.0 if frame==36 else 0.0),
+                           ("ARASH_SURPRISE",1.0 if frame==36 else 0.0),
+                           ("ARASH_VISEME_A",0.7 if frame==48 else 0.0),
+                           ("ARASH_VISEME_O",0.0),("ARASH_VISEME_E",0.0),
+                           ("ARASH_VISEME_F",0.0),("ARASH_VISEME_M",0.0)]:
             kb=shape_data.key_blocks.get(name)
             if kb:
                 kb.value=value
