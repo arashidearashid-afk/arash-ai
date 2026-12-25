@@ -394,7 +394,49 @@ def add_face_morphs(body, armature):
     print("ARASH_FACE_MORPHS_READY", [k.name for k in keys])
     return keys
 
+
 arash_face_keys = add_face_morphs(human, rig)
+
+# Lightweight art-directed secondary motion for separate hair and clothing meshes.
+# This is a controllable wind deformation pass, not a full strand/cloth solver.
+def add_secondary_motion():
+    tex=bpy.data.textures.get("ARASH_WIND_TEXTURE") or bpy.data.textures.new("ARASH_WIND_TEXTURE",type="CLOUDS")
+    tex.noise_scale=0.28
+    changed=[]
+    for obj in bpy.data.objects:
+        if obj.type!="MESH" or obj==human:
+            continue
+        low=obj.name.lower()
+        is_hair=any(k in low for k in ("hair","long01"))
+        is_cloth=any(k in low for k in ("shirt","t-shirt","pants","trouser"))
+        if not (is_hair or is_cloth):
+            continue
+        group=obj.vertex_groups.get("ARASH_WIND_FALLOFF") or obj.vertex_groups.new(name="ARASH_WIND_FALLOFF")
+        zs=[v.co.z for v in obj.data.vertices]
+        zmin=min(zs) if zs else 0.0
+        zmax=max(zs) if zs else 1.0
+        span=max(zmax-zmin,0.001)
+        for v in obj.data.vertices:
+            t=(v.co.z-zmin)/span
+            weight=(t*t) if is_hair else (0.25+0.25*math.sin(math.pi*t))
+            if weight>0.015:
+                group.add([v.index],float(weight),"REPLACE")
+        disp=obj.modifiers.new("ARASH_HAIR_WIND" if is_hair else "ARASH_CLOTH_BREEZE","DISPLACE")
+        disp.texture=tex
+        disp.texture_coords="LOCAL"
+        disp.vertex_group=group.name
+        disp.mid_level=0.5
+        disp.strength=0.006 if is_hair else 0.002
+        disp.keyframe_insert(data_path="strength",frame=1)
+        disp.strength=0.014 if is_hair else 0.004
+        disp.keyframe_insert(data_path="strength",frame=24)
+        disp.strength=0.006 if is_hair else 0.002
+        disp.keyframe_insert(data_path="strength",frame=48)
+        changed.append((obj.name,"hair" if is_hair else "cloth"))
+    print("ARASH_SECONDARY_MOTION",changed)
+    return changed
+
+arash_secondary_motion = add_secondary_motion()
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
 print("ARASH_MPHUMAN_BUILD=SUCCESS")
