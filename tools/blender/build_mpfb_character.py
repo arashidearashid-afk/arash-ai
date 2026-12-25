@@ -92,14 +92,14 @@ if skin_file:
 # Pick complete fitted assets from the registered library; never replace missing
 # assets with disconnected primitive geometry.
 asset_specs = [
-    ("eyes", "brown.mhclo", "Eyes"),
+    ("eyes", "high-poly.mhclo", "Eyes"),
     ("eyebrows", "eyebrow001.mhclo", "Eyebrows"),
     ("eyelashes", "eyelashes01.mhclo", "Eyelashes"),
     ("teeth", "teeth_base.mhclo", "Teeth"),
     ("clothes", "joepal_crude_t-shirt_female.mhclo", "Clothes"),
     ("clothes", "toigo_wool_pants.mhclo", "Clothes"),
     ("clothes", "shoes02.mhclo", "Clothes"),
-    ("hair/long01", "long01.mhclo", "Hair"),
+    ("hair/bob01", "bob01.mhclo", "Hair"),
 ]
 loaded_assets = []
 loaded_asset_types = set()
