@@ -65,6 +65,11 @@ jobs:
         run: |
           blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
           test -s ARASH_CHARACTER_RIG.blend
+      - name: Generate reusable wardrobe library from the current character body
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
+          test -s ARASH_WARDROBE_LIBRARY.blend
       - name: Audit character engine quality
         id: audit
         working-directory: tools/blender
@@ -106,6 +111,7 @@ jobs:
           name: arash-animation-3d-assets
           path: |
             tools/blender/ARASH_CHARACTER_RIG.blend
+            tools/blender/ARASH_WARDROBE_LIBRARY.blend
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
