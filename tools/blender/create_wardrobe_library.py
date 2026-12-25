@@ -1,0 +1,145 @@
+import bpy, os, math
+from mathutils import Vector
+
+# ARASH AI reusable wardrobe library v1.
+# Builds separate Blender objects using the existing character's actual body proportions.
+OUT=os.path.abspath("ARASH_WARDROBE_LIBRARY.blend")
+body=bpy.data.objects.get("ARASH_CONTINUOUS_HUMAN_BODY")
+rig=bpy.data.objects.get("ARASH_CHARACTER_RIG")
+if not body or body.type!="MESH" or not rig:
+    raise RuntimeError("ARASH base body/rig not found; refusing to build mismatched assets")
+
+# Work in a dedicated collection; source character remains unchanged.
+old=bpy.data.collections.get("ARASH_WARDROBE_LIBRARY")
+if old:
+    for ob in list(old.objects): bpy.data.objects.remove(ob,do_unlink=True)
+    bpy.data.collections.remove(old)
+lib=bpy.data.collections.new("ARASH_WARDROBE_LIBRARY")
+bpy.context.scene.collection.children.link(lib)
+
+def material(name,color,rough=.7,metal=0):
+    m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+    p=m.node_tree.nodes.get("Principled BSDF")
+    p.inputs["Base Color"].default_value=(*color,1);p.inputs["Roughness"].default_value=rough;p.inputs["Metallic"].default_value=metal
+    return m
+M={
+ "denim":material("ARASH Fabric Denim",(.035,.12,.32)),
+ "pink":material("ARASH Fabric Pink",(.95,.25,.43)),
+ "white":material("ARASH Fabric White",(.88,.9,.94)),
+ "black":material("ARASH Fabric Black",(.025,.03,.045)),
+ "lilac":material("ARASH Fabric Lilac",(.38,.2,.62)),
+ "red":material("ARASH Fabric Coral",(.75,.06,.09)),
+ "brown":material("ARASH Hair Chestnut",(.12,.04,.018)),
+ "blonde":material("ARASH Hair Honey Blonde",(.72,.48,.16)),
+ "shoe_white":material("ARASH Sneaker White",(.9,.92,.96),.38),
+ "shoe_black":material("ARASH Sneaker Black",(.025,.03,.04),.38),
+ "shoe_pink":material("ARASH Sneaker Pink",(.92,.24,.46),.38),
+ "shoe_lilac":material("ARASH Sneaker Lilac",(.4,.25,.72),.38),
+ "shoe_red":material("ARASH Sneaker Red",(.72,.05,.08),.38),
+}
+mw=body.matrix_world
+verts=[mw @ v.co for v in body.data.vertices]
+xs=[p.x for p in verts];ys=[p.y for p in verts];zs=[p.z for p in verts]
+xmin,xmax=min(xs),max(xs);ymin,ymax=min(ys),max(ys);zmin,zmax=min(zs),max(zs)
+height=zmax-zmin
+if height<1: raise RuntimeError("Unexpected base-body scale")
+# Use normalized body height to avoid hard-coded assumptions about model scale.
+def Z(frac): return zmin+height*frac
+
+def make_surface(name,zlo,zhi,material_obj,expand=1.025,flare=1.0):
+    faces=[]
+    for poly in body.data.polygons:
+        pts=[verts[i] for i in poly.vertices]
+        cz=sum(p.z for p in pts)/len(pts)
+        cx=sum(p.x for p in pts)/len(pts)
+        if zlo<=cz<=zhi and abs(cx)<(xmax-xmin)*.48:
+            faces.append(poly)
+    if not faces: raise RuntimeError("No body faces found for "+name)
+    ids=sorted({i for f in faces for i in f.vertices}); remap={v:i for i,v in enumerate(ids)}
+    center=Vector(((xmin+xmax)/2,(ymin+ymax)/2,(zlo+zhi)/2))
+    out=[]
+    for i in ids:
+        p=verts[i];q=Vector((center.x+(p.x-center.x)*expand*flare,center.y+(p.y-center.y)*expand*flare,p.z))
+        out.append(q)
+    polys=[[remap[i] for i in f.vertices] for f in faces]
+    mesh=bpy.data.meshes.new(name+"_Mesh");mesh.from_pydata(out,[],polys);mesh.update()
+    ob=bpy.data.objects.new(name,mesh);lib.objects.link(ob);ob.data.materials.append(material_obj)
+    solid=ob.modifiers.new("Fabric thickness","SOLIDIFY");solid.thickness=height*.004;solid.offset=0
+    sub=ob.modifiers.new("Fabric smoothing","SUBSURF");sub.levels=1;sub.render_levels=1
+    # Copy approximate body weights from each source vertex.
+    groups={g.name:ob.vertex_groups.new(name=g.name) for g in body.vertex_groups}
+    for new_i,old_i in enumerate(ids):
+        for g in body.data.vertices[old_i].groups:
+            gn=body.vertex_groups[g.group].name
+            if gn in groups and g.weight>.001: groups[gn].add([new_i],g.weight,"REPLACE")
+    arm=ob.modifiers.new("ARASH Rig Deformation","ARMATURE");arm.object=rig
+    ob["arash_library_asset"]=True;ob["asset_kind"]="wearable_surface";ob["fit_source"]="ARASH_CONTINUOUS_HUMAN_BODY"
+    ob["review_status"]="prototype_requires_visual_and_motion_validation"
+    return ob
+
+# 5 skirt variations and 5 shirt colour/style variants, each a separate asset object.
+skirt_specs=[
+ ("SKIRT_01_Denim_Aline","denim",.40,.56,1.10),
+ ("SKIRT_02_Pleated_Pink","pink",.40,.56,1.16),
+ ("SKIRT_03_Straight_Black","black",.40,.56,1.035),
+ ("SKIRT_04_Flared_Lilac","lilac",.40,.56,1.22),
+ ("SKIRT_05_Long_Denim","denim",.32,.56,1.12)]
+for n,c,a,b,f in skirt_specs: make_surface(n,Z(a),Z(b),M[c],1.035,f)
+top_specs=[
+ ("TEE_01_Pink","pink"),("TEE_02_White","white"),("TEE_03_Black_Sport","black"),
+ ("TEE_04_Coral","red"),("TEE_05_Lilac","lilac")]
+for n,c in top_specs: make_surface(n,Z(.59),Z(.82),M[c],1.035,1.0)
+
+# Six hairstyle assets built as layered 3D curve strands, fitted from head bounds.
+headpts=[p for p in verts if p.z>Z(.82)]
+hx=(min(p.x for p in headpts)+max(p.x for p in headpts))/2
+hy=(min(p.y for p in headpts)+max(p.y for p in headpts))/2
+hz0=min(p.z for p in headpts);hz1=max(p.z for p in headpts)
+hr=max((max(p.x for p in headpts)-min(p.x for p in headpts))/2,height*.035)
+headbone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
+if not headbone: raise RuntimeError("No deform head bone found")
+def strand(name,coords,mat,bevel):
+    cu=bpy.data.curves.new(name+"_Curve","CURVE");cu.dimensions="3D";cu.bevel_depth=bevel;cu.bevel_resolution=3
+    sp=cu.splines.new("BEZIER");sp.bezier_points.add(len(coords)-1)
+    for bp,co in zip(sp.bezier_points,coords):
+        bp.co=co;bp.handle_left_type="AUTO";bp.handle_right_type="AUTO"
+    ob=bpy.data.objects.new(name,cu);lib.objects.link(ob);ob.data.materials.append(mat)
+    ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=headbone.name
+    ob["arash_library_asset"]=True;ob["asset_kind"]="hairstyle_strand";ob["review_status"]="prototype_requires_visual_validation"
+for style,color,length,wave in [
+ ("HAIR_01_Long_Straight","brown",height*.25,0.0),
+ ("HAIR_02_Long_Wavy","brown",height*.25,.012*height),
+ ("HAIR_03_Curly","brown",height*.18,.022*height),
+ ("HAIR_04_High_Ponytail","brown",height*.23,.012*height),
+ ("HAIR_05_Bangs","blonde",height*.07,.004*height),
+ ("HAIR_06_Short_Bob","blonde",height*.12,.008*height)]:
+    for k in range(17):
+        t=(k-8)/8
+        x=hx+t*hr*.78
+        ztop=hz1-height*.012
+        y=hy-hr*.25
+        if style.endswith("Bangs"):
+            pts=[(x,y,ztop),(x,y-hr*.45,ztop-height*.05),(x,y-hr*.72,ztop-height*.085)]
+        elif style.endswith("Ponytail"):
+            pts=[(x*.12+hx*.88,hy+hr*.05,ztop),(x,hy+hr*.8,ztop-height*.04),(x+wave,hy+hr*1.35,ztop-length*.65),(x+wave*1.5,hy+hr*1.5,ztop-length)]
+        else:
+            pts=[(x,hy,ztop),(x+wave,hy-hr*.5,ztop-height*.05),(x+wave*1.3,hy+hr*.15,ztop-length*.45),(x+wave,hy+hr*.45,ztop-length)]
+        strand(style+"_strand_"+str(k+1),pts,M[color],height*.0045)
+
+# Five pairs of sneaker shells sized from the actual foot region.
+for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black"),
+ ("SNEAKER_03_Pink","shoe_pink"),("SNEAKER_04_Lilac","shoe_lilac"),("SNEAKER_05_Red","shoe_red")]:
+    for side in (-1,1):
+        cx=(xmin+xmax)/2+side*(xmax-xmin)*.105
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=(cx,hy-(ymax-ymin)*.12,Z(.025)))
+        ob=bpy.context.object;ob.name=nm+("_L" if side<0 else "_R")
+        for col in list(ob.users_collection): col.objects.unlink(ob)
+        lib.objects.link(ob);ob.scale=((xmax-xmin)*.075,(ymax-ymin)*.12,height*.035)
+        ob.data.materials.append(M[key]);ob["arash_library_asset"]=True;ob["asset_kind"]="sneaker_pair_part"
+        ob["review_status"]="prototype_requires_foot_fit_validation"
+
+# Keep library separate from hero character render; objects are available in this .blend.
+for ob in lib.objects: ob.hide_render=True
+bpy.ops.wm.save_as_mainfile(filepath=OUT)
+print("ARASH_WARDROBE_LIBRARY_OBJECTS="+str(len(lib.objects)))
+print("ARASH_WARDROBE_LIBRARY_FILE="+OUT)
