@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "tools/blender/render_prompt_video.py"
+      - "tools/blender/render_prompt_video.py"\n      - "tools/blender/story_engine.py"
       - ".github/workflows/arash-prompt-video.yml"
   workflow_dispatch:
     inputs:
@@ -60,7 +60,7 @@ jobs:
           ARASH_RATIO: ${{ inputs.aspect_ratio || '16:9' }}
           ARASH_STYLE: ${{ inputs.style || 'cinematic' }}
         run: |
-          python3 tools/blender/render_prompt_video.py
+          python3 tools/blender/story_engine.py --output arash-storyboard.json\n          python3 tools/blender/render_prompt_video.py
           test -s arash-prompt-video.mp4
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 arash-prompt-video.mp4
 
@@ -69,7 +69,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p generated-videos
-          cp arash-prompt-video.mp4 "generated-videos/${GITHUB_RUN_ID}.mp4"
+          cp arash-prompt-video.mp4 "generated-videos/${GITHUB_RUN_ID}.mp4"\n          cp arash-storyboard.json "generated-videos/${GITHUB_RUN_ID}-storyboard.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "generated-videos/${GITHUB_RUN_ID}.mp4"
