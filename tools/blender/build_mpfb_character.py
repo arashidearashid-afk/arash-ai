@@ -56,7 +56,20 @@ AssetService.update_all_asset_lists()
 print("ARASH_ASSET_ROOTS", AssetService.get_available_data_roots())
 
 def asset_path(filename, section):
+    # First ask MPFB's index. Its asset_subdir lookup can miss nested hair folders,
+    # so fall back to an exact filename search inside the downloaded CC0 library.
     path = AssetService.find_asset_absolute_path(filename, asset_subdir=section)
+    if not path and assets_root and os.path.isdir(assets_root):
+        candidates = []
+        wanted_section = section.split("/")[0].lower()
+        for walk_root, dirs, files in os.walk(assets_root):
+            if filename in files:
+                rel = os.path.relpath(walk_root, assets_root).lower()
+                if wanted_section in rel or wanted_section == "clothes":
+                    candidates.append(os.path.join(walk_root, filename))
+        if candidates:
+            path = sorted(candidates, key=lambda p: (len(p), p))[0]
+            print("ARASH_ASSET_FOUND_BY_RECURSIVE_FALLBACK", section, filename, path)
     if path:
         print("ARASH_ASSET_FOUND", section, filename, path)
     else:
@@ -89,6 +102,7 @@ asset_specs = [
     ("hair/long01", "long01.mhclo", "Hair"),
 ]
 loaded_assets = []
+loaded_asset_types = set()
 for section, filename, asset_type in asset_specs:
     path = asset_path(filename, section)
     if not path:
@@ -101,10 +115,14 @@ for section, filename, asset_type in asset_specs:
         )
         if obj:
             loaded_assets.append(obj.name)
+            loaded_asset_types.add(asset_type)
             print("ARASH_ASSET_LOADED", asset_type, obj.name, len(obj.data.vertices))
     except Exception as exc:
         print("ARASH_ASSET_LOAD_FAILED", asset_type, filename, repr(exc))
 print("ARASH_LOADED_ASSETS", loaded_assets)
+missing_required_types = sorted({"Eyes", "Eyebrows", "Eyelashes", "Hair"} - loaded_asset_types)
+if missing_required_types:
+    raise RuntimeError("Required face/hair assets missing; refusing bald or blank-face render: " + ", ".join(missing_required_types))
 if len(human.data.vertices)<5000: raise RuntimeError("Human mesh vertex count below quality floor.")
 human["arash_source"]="MPFB2 / MakeHuman Community"
 human["arash_mesh_type"]="continuous_human_base_mesh"
