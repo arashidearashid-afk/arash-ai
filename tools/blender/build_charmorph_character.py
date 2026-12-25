@@ -42,6 +42,19 @@ human["arash_license"]="CC-BY 3.0; Olaf Delgado-Friedrichs and contributors"
 human["arash_mesh_type"]="CharMorph polygon character; not MakeHuman/MPFB"
 
 # Generate CharMorph's own Rigify rig with full face rig.
+# Blender 4.2 background factory-startup does not enable add-ons automatically.
+# Enable the bundled Rigify core add-on explicitly before CharMorph rig generation.
+try:
+    bpy.ops.preferences.addon_enable(module="rigify")
+except Exception as exc:
+    raise RuntimeError("Could not enable Blender Rigify add-on: " + str(exc))
+if "rigify" not in bpy.context.preferences.addons:
+    raise RuntimeError("Rigify did not register in Blender preferences; refusing a metarig-only character.")
+try:
+    import rigify
+except Exception as exc:
+    raise RuntimeError("Rigify module is unavailable after enabling: " + str(exc))
+
 ui.rig="rigify"
 bpy.context.view_layer.objects.active=human
 human.select_set(True)
