@@ -71,27 +71,45 @@ jobs:
           test -s ARASH_CHARACTER_RIG.blend
 
       - name: Audit character engine quality
+        id: audit
         working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python engine_v2.py
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python engine_v2.py
+          ready=$(python -c "import json; print(str(json.load(open('ARASH_ENGINE_REPORT.json'))['production_ready']).lower())")
+          echo "production_ready=$ready" >> "$GITHUB_OUTPUT"
 
       - name: Export GLB
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
 
-      - name: Render five-second cinematic animation preview
+      - name: Render fast character review views
+        working-directory: tools/blender
+        run: blender --background ARASH_CHARACTER_RIG.blend --python render_character_review.py
+
+      - name: Render cinematic animation preview only after production approval
+        if: steps.audit.outputs.production_ready == 'true'
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python render_animation_preview.py
+
+      - name: Block cinematic render while character is still a prototype
+        if: steps.audit.outputs.production_ready != 'true'
+        run: echo "Production gate is closed. Review images are uploaded; no misleading cinematic preview will be rendered."
 
       - name: Verify generated assets
         working-directory: tools/blender
         run: |
           test -s ARASH_CHARACTER_RIG.blend
           test -s ARASH_CHARACTER.glb
-          test -s ARASH_ANIMATION_PREVIEW.mp4
           test -s ARASH_ENGINE_REPORT.json
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
-          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ANIMATION_PREVIEW.mp4 ARASH_ENGINE_REPORT.json
+          test -s ARASH_CHARACTER_REVIEW/front.png
+          test -s ARASH_CHARACTER_REVIEW/three_quarter.png
+          test -s ARASH_CHARACTER_REVIEW/profile.png
+          test -s ARASH_CHARACTER_REVIEW/back.png
+          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ENGINE_REPORT.json ARASH_CHARACTER_REVIEW/*.png
+          if [ -s ARASH_ANIMATION_PREVIEW.mp4 ]; then
+            ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
+          fi
 
       - name: Upload ARASH 3D assets
         uses: actions/upload-artifact@v4
@@ -102,6 +120,7 @@ jobs:
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
+            tools/blender/ARASH_CHARACTER_REVIEW/*.png
             tools/blender/ARASH_RENDER_FRAMES/*.png
           if-no-files-found: error
           retention-days: 14
