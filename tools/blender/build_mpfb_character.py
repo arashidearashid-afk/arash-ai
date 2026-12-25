@@ -316,16 +316,30 @@ def add_face_morphs(body, armature):
                 changed += 1
         print("ARASH_FACE_SHAPE_KEY", name, "affected_vertices", changed)
         return key_block
-    # Eye-region blink compression; separate left/right keys enable asymmetry.
+    # Bilateral eyelid closure: upper lid travels down and lower lid travels up.
+    # The falloff is restricted to the front facial surface so the back of the head
+    # and cheek volume are not pulled into the blink.
     keys = []
     for side, cx in (("L", -0.075), ("R", 0.075)):
         def blink_delta(co, cx=cx):
             dx = co.x - (head_center.x + cx)
             dz = co.z - eye_z
-            g = gaussian(dx, dz, 0.060, 0.030)
-            depth = max(0.0, min(1.0, (eye_y - co.y + 0.08) / 0.16))
-            return Vector((0.0, 0.0, -0.022*g*depth))
+            g = gaussian(dx, dz, 0.067, 0.040)
+            front_depth = max(0.0, min(1.0, (eye_y - co.y + 0.025) / 0.10))
+            if dz >= 0.0:
+                lid_travel = -0.040 * min(1.0, dz / 0.030)
+            else:
+                lid_travel = 0.020 * min(1.0, -dz / 0.022)
+            return Vector((0.0, 0.0, lid_travel*g*front_depth))
         keys.append(create_key("ARASH_BLINK_"+side, blink_delta))
+
+        def squint_delta(co, cx=cx):
+            dx=co.x-(head_center.x+cx); dz=co.z-eye_z
+            g=gaussian(dx,dz,0.068,0.042)
+            front_depth=max(0.0,min(1.0,(eye_y-co.y+0.025)/0.10))
+            travel=(-0.010 if dz>=0 else 0.006)
+            return Vector((0.0,0.0,travel*g*front_depth))
+        keys.append(create_key("ARASH_EYE_SQUINT_"+side,squint_delta))
     def smile_delta(co):
         dx = co.x-head_center.x; dz=co.z-mouth_z
         g=gaussian(dx,dz,0.12,0.045)
@@ -390,8 +404,15 @@ def add_face_morphs(body, armature):
         for kp in fc.keyframe_points:
             kp.interpolation="BEZIER"
             kp.handle_left_type="AUTO"; kp.handle_right_type="AUTO"
+    # Keep the facial demo in NLA; clearing the active action without pushing it
+    # to NLA silently discarded the animation from rendered previews.
     shape_data.animation_data.action=None
+    face_track=shape_data.animation_data.nla_tracks.new()
+    face_track.name="ARASH_FACIAL_DEMO_TRACK"
+    face_strip=face_track.strips.new("ARASH_FACIAL_EXPRESSION_DEMO",1,expr)
+    face_strip.blend_type="REPLACE"
     print("ARASH_FACE_MORPHS_READY", [k.name for k in keys])
+    print("ARASH_EYELID_CONTROLS_READY", ["ARASH_BLINK_L","ARASH_BLINK_R","ARASH_EYE_SQUINT_L","ARASH_EYE_SQUINT_R"])
     return keys
 
 
