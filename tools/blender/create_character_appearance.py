@@ -83,24 +83,32 @@ def nearest_weights(obj):
                 dst_groups[name].add([i],g.weight,"REPLACE")
     arm=obj.modifiers.new("ARASH imported garment skin","ARMATURE");arm.object=rig
 
-def fit_mesh(obj,target_pts,name,uniform=False):
-    # Fit imported mesh to a measured body region. GLB importer converts Y-up into Blender Z-up.
+def fit_mesh(obj,target_pts,name,uniform=True):
+    # Preserve garment proportions: never stretch X/Y/Z independently.
     src_pts=world_vertices(obj);smin,smax=bounds(src_pts);tmin,tmax=bounds(target_pts)
     sd=smax-smin;td=tmax-tmin
     if min(sd.x,sd.y,sd.z)<=1e-6: raise RuntimeError("Invalid source dimensions for "+name)
-    if uniform:
-        factor=min(td.x/sd.x,td.y/sd.y,td.z/sd.z)
-        scale=Vector((factor,factor,factor))
-    else:
-        scale=Vector((td.x/sd.x,td.y/sd.y,td.z/sd.z))
+    # Fit the horizontal footprint first; let the garment retain its authored vertical shape.
+    ratios=[td.x/sd.x,td.y/sd.y]
+    factor=min(r for r in ratios if r>1e-6)
     sc=(smin+smax)*.5;tc=(tmin+tmax)*.5
     for v in obj.data.vertices:
         wp=obj.matrix_world @ v.co
-        fitted=Vector(((wp.x-sc.x)*scale.x+tc.x,(wp.y-sc.y)*scale.y+tc.y,(wp.z-sc.z)*scale.z+tc.z))
+        fitted=Vector(((wp.x-sc.x)*factor+tc.x,(wp.y-sc.y)*factor+tc.y,(wp.z-sc.z)*factor+tc.z))
         v.co=obj.matrix_world.inverted() @ fitted
     obj.data.update()
     mark(obj,name)
     return obj
+
+def conform_garment(obj,offset,name):
+    # A gentle surface conform keeps the original garment topology and proportions.
+    sw=obj.modifiers.new(name+" surface fit","SHRINKWRAP")
+    sw.target=body
+    sw.wrap_method="NEAREST_SURFACEPOINT"
+    sw.offset=offset
+    sw.show_viewport=True
+    sw.show_render=True
+    return sw
 
 def import_one(path,keyword=None):
     objs=import_meshes(path)
@@ -117,12 +125,14 @@ def import_one(path,keyword=None):
 # Shirt: use a complete fitted garment asset, then transfer body skin weights.
 shirt=import_one(FILES["shirt"])
 fit_mesh(shirt,body_region(1.02,1.445,.31),"ARASH_CC0_WOMENS_FITTED_TOP")
+conform_garment(shirt,.018,"ARASH_TOP")
 set_material_tint(shirt,(1.0,.48,.66))
 nearest_weights(shirt)
 
 # Pleated skirt: genuine modeled garment mesh, fitted to pelvis and upper-thigh envelope.
 skirt=import_one(FILES["skirt"])
 fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT")
+conform_garment(skirt,.025,"ARASH_SKIRT")
 set_material_tint(skirt,(.12,.25,.52))
 nearest_weights(skirt)
 
@@ -158,7 +168,7 @@ set_material_tint(hair,(.16,.045,.018))
 
 # Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
-rig["arash_loaded_asset_types"]="CC0 GLB assets: high ponytail hair, fitted women's shirt, pleated skirt, white leather sneakers"
+rig["arash_loaded_asset_types"]="CC0 GLB assets: high ponytail hair, fitted women's shirt, pleated skirt, white leather sneakers; uniform-proportion fitting and garment surface conform"
 rig["arash_asset_library"]="Mint CC0 1.0: high-ponytail-hairstyle; womens-fitted-t-shirt; pleated-skirt; white-leather-sneaker"
 for key in ("arash_topology_validated","arash_deformation_tests_passed","arash_facial_expression_tests_passed","arash_hand_articulation_tests_passed","arash_cinematic_review_passed"):
     rig[key]=False
