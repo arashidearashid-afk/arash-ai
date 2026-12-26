@@ -38,7 +38,7 @@ export const WARDROBE_CATALOG = Object.freeze({
     item("cargo-pants", "شلوار کارگو", "cargo trousers with side pockets, reinforced seams, waistband and natural folds", ["pelvis", "waist", "upper-legs", "lower-legs"])
   ],
   shoes: [
-    item("sneakers-white-pink", "کتانی سفید صورتی", "pair of anatomically fitted white and pink low-top sneakers with separate rubber soles, uppers, tongues, eyelets and laces", ["left-foot", "right-foot"]),
+    item("sneakers-white-pink", "کتانی سفید صورتی", "pair of anatomically fitted white and soft-pink low-top sneakers with separate rubber soles, uppers, tongues, eyelets and laces", ["left-foot", "right-foot"]),
     item("sneakers-white", "کتانی سفید", "pair of white low-top sneakers with separate rubber soles, uppers, tongues and laces", ["left-foot", "right-foot"]),
     item("ankle-boots", "نیم‌بوت", "pair of ankle boots with structured shafts, stitched panels, heel and detailed soles", ["left-foot", "right-foot"]),
     item("knee-boots", "بوت بلند", "pair of knee-high boots with fitted shafts, seams, heel and detailed soles", ["left-foot", "right-foot"], ["female", "androgynous"]),
@@ -91,14 +91,16 @@ export function resolveWardrobe(selection = {}, options = {}) {
 }
 
 export function buildWardrobeLibrary() {
+  const slots = Object.fromEntries(Object.entries(WARDROBE_CATALOG).map(([group, entries]) => [
+    group,
+    entries.map(({ id, name, prompt, anchors, supportedProfiles }) => ({
+      id, name, prompt, anchors: [...anchors], supportedProfiles: [...supportedProfiles]
+    }))
+  ]));
   return {
+    ...slots,
     bodyProfiles: Object.values(BODY_PROFILES).map(profile => ({ ...profile })),
-    slots: Object.fromEntries(Object.entries(WARDROBE_CATALOG).map(([group, entries]) => [
-      group,
-      entries.map(({ id, name, prompt, anchors, supportedProfiles }) => ({
-        id, name, prompt, anchors: [...anchors], supportedProfiles: [...supportedProfiles]
-      }))
-    ])),
+    slots,
     assetContract: {
       required: ["real-3d-mesh", "clean-topology", "uvs", "materials", "body-profile-fit", "armature-weights", "pose-deformation-tests"],
       status: "specification-only-until-mesh-assets-are-built-and-validated"
