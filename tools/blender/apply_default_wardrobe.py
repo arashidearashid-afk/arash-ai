@@ -95,7 +95,7 @@ if missing_visible:
     raise RuntimeError("Selected modular outfit items missing or hidden: "+", ".join(missing_visible))
 
 rig["arash_wardrobe_attached"]=True
-rig["arash_wardrobe_selection"]="white short-sleeve tee; short denim skirt; white/pink sneakers; hairstyle withheld pending head-local fitting"
+rig["arash_wardrobe_selection"]="white short-sleeve tee; short denim skirt; white/pink sneakers; head-fitted scalp and ponytail prototype pending visual QA"
 rig["arash_wardrobe_asset_count"]=len(attached)
 bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True)
