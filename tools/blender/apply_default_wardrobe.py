@@ -89,10 +89,10 @@ required=("HAIR_04_High_Ponytail_Bundle","SNEAKER_06_White_Pink_PINK_LACE_")
 missing=[prefix for prefix in required if not any(name.startswith(prefix) for name in attached)]
 if missing:
     raise RuntimeError("Default hair/shoe accents incomplete; missing: "+", ".join(missing))
-imported_required=("ARASH_CC0_WOMENS_FITTED_TOP","ARASH_CC0_PLEATED_SKIRT","ARASH_CC0_WHITE_SNEAKER_L","ARASH_CC0_WHITE_SNEAKER_R","ARASH_CC0_HIGH_PONYTAIL")
-imported_missing=[name for name in imported_required if bpy.data.objects.get(name) is None or bpy.data.objects[name].hide_render]
-if imported_missing:
-    raise RuntimeError("Imported fitted wardrobe assets missing or hidden: "+", ".join(imported_missing))
+required_visible=("TEE_02_White","SKIRT_01_Denim_Aline","SNEAKER_06_White_Pink_L","SNEAKER_06_White_Pink_R")
+missing_visible=[name for name in required_visible if bpy.data.objects.get(name) is None or bpy.data.objects[name].hide_render]
+if missing_visible:
+    raise RuntimeError("Selected modular outfit items missing or hidden: "+", ".join(missing_visible))
 
 rig["arash_wardrobe_attached"]=True
 rig["arash_wardrobe_selection"]="blonde high ponytail; white short-sleeve tee; short denim skirt; white/pink sneakers"
