@@ -146,7 +146,16 @@ for n,c in top_specs: make_surface(n,Z(.59),Z(.82),M[c],1.035,1.0)
 headbone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
 if not headbone: raise RuntimeError("No deform head bone found")
 print("ARASH_HAIR_STATUS=disabled_until_head_local_mesh_fit")
- 
+
+# Measure the head in world space for face-local eyebrow placement.
+headpts=[p for p in verts if p.z>Z(.82)]
+if len(headpts)<8:
+    raise RuntimeError("Insufficient head vertices for facial feature fitting")
+hx=(min(p.x for p in headpts)+max(p.x for p in headpts))/2
+hy=(min(p.y for p in headpts)+max(p.y for p in headpts))/2
+hz1=max(p.z for p in headpts)
+hr=max((max(p.x for p in headpts)-min(p.x for p in headpts))/2,height*.035)
+
 # Build paired, tapered eyebrows from the actual eye-object positions.
 # The face camera looks toward the character from negative Y.
 eye_objs=[o for o in bpy.data.objects if o.type=="MESH" and "eye" in o.name.lower() and "eyelash" not in o.name.lower()]
@@ -275,10 +284,7 @@ for nm,key in shoe_specs:
 selected_prefixes=(
     "TEE_02_White",
     "SKIRT_01_Denim_Aline",
-    "HAIR_04_High_Ponytail_Bundle",
-    "HAIR_04_High_Ponytail_Scalp",
     "ARASH_EYEBROW_",
-    "HAIR_04_High_Ponytail_strand_",
     "SNEAKER_06_White_Pink",
     
 )
