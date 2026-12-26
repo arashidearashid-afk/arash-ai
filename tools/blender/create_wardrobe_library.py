@@ -81,14 +81,59 @@ def make_surface(name,zlo,zhi,material_obj,expand=1.025,flare=1.0):
     ob["review_status"]="prototype_requires_visual_and_motion_validation"
     return ob
 
-# 5 skirt variations and 5 shirt colour/style variants, each a separate asset object.
+# Build true A-line skirt geometry from measured waist/hip cross-sections.
+# Unlike the old body-face extraction, this is a closed garment mesh with no crotch.
+def cross_section(frac):
+    z=Z(frac); band=[p for p in verts if abs(p.z-z)<height*.012]
+    if len(band)<8:
+        band=sorted(verts,key=lambda p:abs(p.z-z))[:max(12,int(len(verts)*.008))]
+    cx=sum(p.x for p in band)/len(band); cy=sum(p.y for p in band)/len(band)
+    rx=max(abs(p.x-cx) for p in band); ry=max(abs(p.y-cy) for p in band)
+    return cx,cy,max(rx,height*.035),max(ry,height*.025)
+def make_skirt(name,mat_obj,flare=1.28,length=.16):
+    upper=cross_section(.565); lower=cross_section(.565-length)
+    cx=(upper[0]+lower[0])*.5; cy=(upper[1]+lower[1])*.5
+    rings=[(0.0,1.015),(0.10,1.035),(0.35,1.10),(0.68,flare*.96),(0.94,flare),(1.0,flare)]
+    vv=[]; ff=[]; n=48
+    for t,scale in rings:
+        z=Z(.565-length*t)
+        # Interpolate measured pelvis-to-thigh width, then flare only the hem.
+        rx=(upper[2]*(1-t)+lower[2]*t)*scale
+        ry=(upper[3]*(1-t)+lower[3]*t)*scale
+        for j in range(n):
+            ang=2*math.pi*j/n
+            vv.append((cx+math.cos(ang)*rx,cy+math.sin(ang)*ry,z))
+    for i in range(len(rings)-1):
+        for j in range(n):
+            q=i*n+j; qn=i*n+(j+1)%n
+            ff.append((q,qn,qn+n,q+n))
+    ff.append(tuple(range(n-1,-1,-1)))
+    ff.append(tuple((len(rings)-1)*n+j for j in range(n)))
+    me=bpy.data.meshes.new(name+"_Mesh");me.from_pydata(vv,[],ff);me.update()
+    ob=bpy.data.objects.new(name,me);lib.objects.link(ob);ob.data.materials.append(mat_obj)
+    for p in me.polygons:p.use_smooth=True
+    solid=ob.modifiers.new("Denim fabric thickness","SOLIDIFY");solid.thickness=height*.004;solid.offset=0
+    bevel=ob.modifiers.new("Finished skirt hem","BEVEL");bevel.width=height*.0015;bevel.segments=2
+    sub=ob.modifiers.new("Skirt smoothing","SUBSURF");sub.levels=1;sub.render_levels=1
+    # Fit to pelvis and thigh deform groups from nearby body vertices.
+    groups={g.name:ob.vertex_groups.new(name=g.name) for g in body.vertex_groups}
+    for vi,v in enumerate(me.vertices):
+        worldp=ob.matrix_world @ v.co
+        nearest=min(range(len(verts)),key=lambda k:(verts[k]-worldp).length_squared)
+        for g in body.data.vertices[nearest].groups:
+            gn=body.vertex_groups[g.group].name
+            if gn in groups and g.weight>.001:groups[gn].add([vi],g.weight,"REPLACE")
+    arm=ob.modifiers.new("ARASH Rig Deformation","ARMATURE");arm.object=rig
+    ob["arash_library_asset"]=True;ob["asset_kind"]="tailored_skirt_mesh"
+    ob["review_status"]="new_A_line_mesh_requires_visual_and_pose_validation"
+    return ob
 skirt_specs=[
- ("SKIRT_01_Denim_Aline","denim",.40,.56,1.10),
- ("SKIRT_02_Pleated_Pink","pink",.40,.56,1.16),
- ("SKIRT_03_Straight_Black","black",.40,.56,1.035),
- ("SKIRT_04_Flared_Lilac","lilac",.40,.56,1.22),
- ("SKIRT_05_Long_Denim","denim",.32,.56,1.12)]
-for n,c,a,b,f in skirt_specs: make_surface(n,Z(a),Z(b),M[c],1.035,f)
+ ("SKIRT_01_Denim_Aline","denim",1.28,.16),
+ ("SKIRT_02_Pleated_Pink","pink",1.34,.16),
+ ("SKIRT_03_Straight_Black","black",1.06,.16),
+ ("SKIRT_04_Flared_Lilac","lilac",1.42,.16),
+ ("SKIRT_05_Long_Denim","denim",1.22,.24)]
+for n,c,f,l in skirt_specs:make_skirt(n,M[c],f,l)
 top_specs=[
  ("TEE_01_Pink","pink"),("TEE_02_White","white"),("TEE_03_Black_Sport","black"),
  ("TEE_04_Coral","red"),("TEE_05_Lilac","lilac")]
@@ -140,43 +185,82 @@ for style,color,length,wave in [
         strand(style+"_strand_"+str(k+1),pts,M[color],height*.0045)
 
 def ponytail_bundle():
+    # Compact tapered ponytail; the previous bundle used a half-head radius,
+    # which created the enormous flat-looking mass in the review render.
     path=[
-        Vector((hx,hy+hr*.12,hz1-height*.02)),
-        Vector((hx,hy+hr*.55,hz1-height*.08)),
-        Vector((hx,hy+hr*1.00,hz1-height*.12-length*.35)),
-        Vector((hx,hy+hr*1.45,hz1-height*.18-length*.72)),
-        Vector((hx,hy+hr*1.82,hz1-height*.22-length*.92)),
-    ]
-    radii=[hr*.52,hr*.50,hr*.40,hr*.27,hr*.06]
-    ring_count=16
-    verts=[];faces=[]
+      Vector((hx,hy+hr*.48,hz1-height*.045)),
+      Vector((hx,hy+hr*.78,hz1-height*.09)),
+      Vector((hx+hr*.04,hy+hr*1.02,hz1-height*.16)),
+      Vector((hx+hr*.07,hy+hr*1.18,hz1-height*.25)),
+      Vector((hx+hr*.08,hy+hr*1.24,hz1-height*.31))]
+    radii=[hr*.15,hr*.145,hr*.12,hr*.085,hr*.035]
+    ring_count=20; vv=[]; faces=[]
     for i,center in enumerate(path):
         tangent=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized()
-        axis_x=Vector((1,0,0))
-        axis_y=tangent.cross(axis_x).normalized()
+        axis_x=Vector((1,0,0)); axis_y=tangent.cross(axis_x).normalized()
         for j in range(ring_count):
-            angle=2*math.pi*j/ring_count
-            point=center+axis_x*(math.cos(angle)*radii[i])+axis_y*(math.sin(angle)*radii[i]*.78)
-            verts.append(tuple(point))
+            ang=2*math.pi*j/ring_count
+            point=center+axis_x*(math.cos(ang)*radii[i])+axis_y*(math.sin(ang)*radii[i]*.82)
+            vv.append(tuple(point))
     for i in range(len(path)-1):
         for j in range(ring_count):
-            a0=i*ring_count+j;a1=i*ring_count+(j+1)%ring_count
-            b0=(i+1)*ring_count+j;b1=(i+1)*ring_count+(j+1)%ring_count
-            faces.append((a0,a1,b1,b0))
+            q=i*ring_count+j; qn=i*ring_count+(j+1)%ring_count
+            faces.append((q,qn,qn+ring_count,q+ring_count))
     faces.append(tuple(range(ring_count-1,-1,-1)))
     faces.append(tuple((len(path)-1)*ring_count+j for j in range(ring_count)))
-    mesh=bpy.data.meshes.new("HAIR_04_High_Ponytail_Bundle_Mesh")
-    mesh.from_pydata(verts,[],faces);mesh.update()
-    ob=bpy.data.objects.new("HAIR_04_High_Ponytail_Bundle",mesh);lib.objects.link(ob)
+    me=bpy.data.meshes.new("HAIR_04_High_Ponytail_Bundle_Mesh")
+    me.from_pydata(vv,[],faces);me.update()
+    ob=bpy.data.objects.new("HAIR_04_High_Ponytail_Bundle",me);lib.objects.link(ob)
     ob.data.materials.append(M["blonde"])
-    for poly in mesh.polygons: poly.use_smooth=True
+    for poly in me.polygons:poly.use_smooth=True
+    sub=ob.modifiers.new("Ponytail soft groom","SUBSURF");sub.levels=2;sub.render_levels=2
     ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=headbone.name
     ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
     ob["arash_library_asset"]=True;ob["asset_kind"]="hairstyle_bundle"
-    ob["review_status"]="prototype_requires_visual_and_motion_validation"
+    ob["review_status"]="reduced_volume_requires_visual_validation"
     return ob
-
+# Small scalp cap gives the strands a clean hairline rather than a bald crown.
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=(hx,hy,hz1-height*.045))
+cap=bpy.context.object;cap.name="HAIR_04_High_Ponytail_Scalp"
+cap.scale=(hr*.98,hr*.78,height*.075);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+for poly in cap.data.polygons:poly.use_smooth=True
+cap.data.materials.append(M["blonde"])
+cap.parent=rig;cap.parent_type="BONE";cap.parent_bone=headbone.name
+cap.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
+for collection in list(cap.users_collection):collection.objects.unlink(cap)
+lib.objects.link(cap)
+cap["arash_library_asset"]=True;cap["asset_kind"]="hairstyle_cap";cap["review_status"]="prototype_requires_visual_validation"
 ponytail_bundle()
+
+# Build paired, tapered eyebrows from the actual eye-object positions.
+# The face camera looks toward the character from negative Y.
+eye_objs=[o for o in bpy.data.objects if o.type=="MESH" and "eye" in o.name.lower() and "eyelash" not in o.name.lower()]
+eye_centers=[]
+for eye in eye_objs:
+    pts=[eye.matrix_world @ Vector(corner) for corner in eye.bound_box]
+    if pts:
+        eye_centers.append(sum(pts,Vector())/len(pts))
+if len(eye_centers)>=2:
+    eye_centers=sorted(eye_centers,key=lambda p:p.x)[:2]
+    brow_mat=material("ARASH Eyebrow Honey Blonde",(.34,.19,.075),.82)
+    for idx,ec in enumerate(eye_centers):
+        width=max(height*.045,hr*.24)
+        sign=-1 if idx==0 else 1
+        coords=[
+          (ec.x-width*.62,ec.y-height*.009,ec.z+height*.022),
+          (ec.x,ec.y-height*.016,ec.z+height*.038),
+          (ec.x+width*.62,ec.y-height*.009,ec.z+height*.022)]
+        cu=bpy.data.curves.new("ARASH_EYEBROW_"+str(idx+1)+"_Curve","CURVE")
+        cu.dimensions="3D";cu.bevel_depth=height*.004;cu.bevel_resolution=4
+        sp=cu.splines.new("BEZIER");sp.bezier_points.add(2)
+        for bp,co in zip(sp.bezier_points,coords):
+            bp.co=co;bp.handle_left_type="AUTO";bp.handle_right_type="AUTO"
+        brow=bpy.data.objects.new("ARASH_EYEBROW_"+str(idx+1),cu);lib.objects.link(brow);brow.data.materials.append(brow_mat)
+        brow.parent=rig;brow.parent_type="BONE";brow.parent_bone=headbone.name
+        brow.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
+        brow["arash_library_asset"]=True;brow["asset_kind"]="eyebrow_curve";brow["review_status"]="prototype_requires_face_review"
+else:
+    print("ARASH_EYEBROW_WARNING=eye objects not found; eyebrow curves not generated")
 # Resolve Rigify generated DEF bones first; source metarig controls may not exist.
 def foot_bone_name(side):
     candidates=("DEF-foot."+side,"foot."+side,"ORG-foot."+side,"foot_fk."+side,"foot_ik."+side)
@@ -277,6 +361,8 @@ selected_prefixes=(
     "TEE_02_White",
     "SKIRT_01_Denim_Aline",
     "HAIR_04_High_Ponytail_Bundle",
+    "HAIR_04_High_Ponytail_Scalp",
+    "ARASH_EYEBROW_",
     "HAIR_04_High_Ponytail_strand_",
     "SNEAKER_06_White_Pink",
     
