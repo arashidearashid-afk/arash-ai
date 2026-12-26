@@ -218,6 +218,11 @@ for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black
 
 # Keep alternatives in the library but expose only the requested first outfit by default.
 selected_prefixes=(
+    "ARASH_CC0_WOMENS_FITTED_TOP",
+    "ARASH_CC0_PLEATED_SKIRT",
+    "ARASH_CC0_WHITE_SNEAKER_L",
+    "ARASH_CC0_WHITE_SNEAKER_R",
+    "ARASH_CC0_HIGH_PONYTAIL",
     "HAIR_04_High_Ponytail_Bundle",
     "SNEAKER_06_White_Pink_PINK_LACE_",
 )
