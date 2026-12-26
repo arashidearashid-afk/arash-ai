@@ -56,8 +56,8 @@ for obj in list(wardrobe.objects):
                 modifier.object=rig
         # Hair strands and shoes follow their dedicated bones; garments follow the rig object
         # and retain the weighted armature modifier copied from the body surface.
-        if obj.get("asset_kind")=="sneaker_pair_part":
-            bone_side="L" if obj.name.endswith("_L") else "R"
+        if obj.get("asset_kind") in ("sneaker_pair_part","wearable_shoe_mesh"):
+            bone_side="L" if obj.name.endswith("_L") or "_LACE_" in obj.name and obj.name.split("_LACE_",1)[1].startswith("L_") else "R"
             bone=find_bone(rig,["DEF-foot."+bone_side,"foot."+bone_side,"ORG-foot."+bone_side,"foot_fk."+bone_side,"foot_ik."+bone_side])
             preserve_parent(obj,rig,"BONE",bone)
         elif obj.get("asset_kind")=="hairstyle_bundle":
@@ -85,11 +85,11 @@ for obj in list(wardrobe.objects):
     obj["arash_default_outfit_item"]=True
     attached.append(obj.name)
 
-required=("HAIR_04_High_Ponytail_Bundle","SNEAKER_06_White_Pink_PINK_LACE_")
+required=("HAIR_04_High_Ponytail_Bundle","SNEAKER_06_White_Pink_UPPER_","SNEAKER_06_White_Pink_LACE_")
 missing=[prefix for prefix in required if not any(name.startswith(prefix) for name in attached)]
 if missing:
     raise RuntimeError("Default hair/shoe accents incomplete; missing: "+", ".join(missing))
-required_visible=("TEE_02_White","SKIRT_01_Denim_Aline","SNEAKER_06_White_Pink_L","SNEAKER_06_White_Pink_R")
+required_visible=("TEE_02_White","SKIRT_01_Denim_Aline","SNEAKER_06_White_Pink_UPPER_L","SNEAKER_06_White_Pink_UPPER_R")
 missing_visible=[name for name in required_visible if bpy.data.objects.get(name) is None or bpy.data.objects[name].hide_render]
 if missing_visible:
     raise RuntimeError("Selected modular outfit items missing or hidden: "+", ".join(missing_visible))
