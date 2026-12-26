@@ -46,7 +46,7 @@ report={
  "eyebrow_count":len(brows),
  "selected_default_count":len(selected),
  "limitations":["T-shirt shell still requires tailored sleeves, seams and fit review",
-                "hair and clothing deformation require pose review",
+                "hairstyle generation is intentionally withheld until head-local fitting is implemented",\n                "clothing deformation requires pose review",
                 "male body-profile fitting is not yet validated"]
 }
 with open("ARASH_WARDROBE_VALIDATION.json","w",encoding="utf-8") as f:
