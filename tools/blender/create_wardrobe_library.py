@@ -156,6 +156,57 @@ hy=(min(p.y for p in headpts)+max(p.y for p in headpts))/2
 hz1=max(p.z for p in headpts)
 hr=max((max(p.x for p in headpts)-min(p.x for p in headpts))/2,height*.035)
 
+# Head-local ponytail: duplicate only upward-facing scalp polygons from the
+# actual character head surface. This avoids guessed ellipsoid caps covering eyes.
+head_faces=[]
+head_zmin=min(p.z for p in headpts); head_zmax=max(p.z for p in headpts)
+head_span=max(head_zmax-head_zmin,height*.04)
+for poly in body.data.polygons:
+    world_center=sum((mw @ body.data.vertices[k].co for k in poly.vertices),Vector())/len(poly.vertices)
+    world_normal=(mw.to_3x3() @ poly.normal).normalized()
+    if world_center.z > head_zmin+head_span*.57 and world_normal.z > .18:
+        if all((mw @ body.data.vertices[k].co).z > head_zmin+head_span*.48 for k in poly.vertices):
+            head_faces.append((poly,world_normal))
+if not head_faces:
+    raise RuntimeError("Cannot identify upward-facing scalp polygons on the actual head mesh")
+scalp_ids=sorted({idx for poly,norm in head_faces for idx in poly.vertices})
+scalp_map={old:new for new,old in enumerate(scalp_ids)}
+scalp_verts=[]
+for old in scalp_ids:
+    p=mw @ body.data.vertices[old].co
+    # Slightly offset from skin to prevent z-fighting; preserve the real skull contour.
+    scalp_verts.append(tuple(p+Vector((0,0,height*.0025))))
+scalp_faces=[[scalp_map[k] for k in poly.vertices] for poly,norm in head_faces]
+scalp_mesh=bpy.data.meshes.new("HAIR_04_Ponytail_ScalpFit_Mesh")
+scalp_mesh.from_pydata(scalp_verts,[],scalp_faces);scalp_mesh.update()
+scalp=bpy.data.objects.new("HAIR_04_Ponytail_ScalpFit",scalp_mesh);lib.objects.link(scalp)
+scalp.data.materials.append(M["blonde"])
+for p in scalp_mesh.polygons:p.use_smooth=True
+scalp.parent=rig;scalp.parent_type="BONE";scalp.parent_bone=headbone.name
+scalp.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
+scalp["arash_library_asset"]=True;scalp["asset_kind"]="head_fitted_scalp_mesh"
+scalp["review_status"]="head_surface_fit_requires_render_review"
+# A single tapered, groomed ponytail curve starts behind the crown; it is not
+# a bundle of oversized rods and does not cross the face.
+ponytail_points=[
+    (hx,hy+hr*.34,hz1-head_span*.12),
+    (hx+hr*.08,hy+hr*.62,hz1-head_span*.20),
+    (hx+hr*.12,hy+hr*.88,hz1-head_span*.42),
+    (hx+hr*.10,hy+hr*1.02,hz1-head_span*.68),
+]
+hair_curve=bpy.data.curves.new("HAIR_04_Ponytail_Groom_Curve","CURVE")
+hair_curve.dimensions="3D";hair_curve.resolution_u=16
+hair_curve.bevel_depth=max(hr*.075,height*.004);hair_curve.bevel_resolution=5
+sp=hair_curve.splines.new("BEZIER");sp.bezier_points.add(len(ponytail_points)-1)
+for bp,co in zip(sp.bezier_points,ponytail_points):
+    bp.co=co;bp.handle_left_type="AUTO";bp.handle_right_type="AUTO"
+hair=bpy.data.objects.new("HAIR_04_Ponytail_Groom",hair_curve);lib.objects.link(hair)
+hair.data.materials.append(M["blonde"])
+hair.parent=rig;hair.parent_type="BONE";hair.parent_bone=headbone.name
+hair.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
+hair["arash_library_asset"]=True;hair["asset_kind"]="hairstyle_curve"
+hair["review_status"]="simple_groom_requires_render_and_motion_review"
+
 # Build paired, tapered eyebrows from the actual eye-object positions.
 # The face camera looks toward the character from negative Y.
 eye_objs=[o for o in bpy.data.objects if o.type=="MESH" and "eye" in o.name.lower() and "eyelash" not in o.name.lower()]
