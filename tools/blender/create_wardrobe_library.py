@@ -152,6 +152,12 @@ for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black
         ob=bpy.context.object;ob.name=nm+("_L" if side<0 else "_R")
         for col in list(ob.users_collection): col.objects.unlink(ob)
         lib.objects.link(ob);ob.scale=((xmax-xmin)*.075,(ymax-ymin)*.12,height*.035)
+        # Bake the small sneaker dimensions into mesh vertices before bone parenting.
+        # Otherwise glTF can lose the object scale and export a full-size unit sphere.
+        bpy.ops.object.select_all(action="DESELECT")
+        ob.select_set(True);bpy.context.view_layer.objects.active=ob
+        bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        ob.select_set(False)
         ob.data.materials.append(M[key])
         side_name="L" if side<0 else "R"
         world=ob.matrix_world.copy()
