@@ -129,6 +129,14 @@ for style,color,length,wave in [
             pts=[(x,hy,ztop),(x+wave,hy-hr*.5,ztop-height*.05),(x+wave*1.3,hy+hr*.15,ztop-length*.45),(x+wave,hy+hr*.45,ztop-length)]
         strand(style+"_strand_"+str(k+1),pts,M[color],height*.0045)
 
+# Resolve Rigify generated DEF bones first; source metarig controls may not exist.
+def foot_bone_name(side):
+    candidates=("DEF-foot."+side,"foot."+side,"ORG-foot."+side,"foot_fk."+side,"foot_ik."+side)
+    for name in candidates:
+        if name in rig.data.bones and name in rig.pose.bones:
+            return name
+    raise RuntimeError("No usable foot bone for "+side+". Available: "+", ".join(b.name for b in rig.data.bones if "foot" in b.name.lower()))
+
 # Five pairs of sneaker shells sized from the actual foot region.
 for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black"),
  ("SNEAKER_03_Pink","shoe_pink"),("SNEAKER_04_Lilac","shoe_lilac"),("SNEAKER_05_Red","shoe_red"),("SNEAKER_06_White_Pink","shoe_white")]:
@@ -141,8 +149,9 @@ for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black
         ob.data.materials.append(M[key])
         side_name="L" if side<0 else "R"
         world=ob.matrix_world.copy()
-        ob.parent=rig;ob.parent_type="BONE";ob.parent_bone="foot."+side_name
-        ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones["foot."+side_name].matrix).inverted()
+        foot_bone=foot_bone_name(side_name)
+        ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=foot_bone
+        ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[foot_bone].matrix).inverted()
         ob.matrix_world=world
         ob["arash_library_asset"]=True;ob["asset_kind"]="sneaker_pair_part"
         ob["review_status"]="prototype_requires_foot_fit_validation"
@@ -153,8 +162,8 @@ for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black
                (cx+(xmax-xmin)*.025,hy-(ymax-ymin)*.23,Z(.06))],
               M["shoe_pink"],height*.003)
             lace_world=lace.matrix_world.copy()
-            lace.parent=rig;lace.parent_type="BONE";lace.parent_bone="foot."+side_name
-            lace.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones["foot."+side_name].matrix).inverted()
+            lace.parent=rig;lace.parent_type="BONE";lace.parent_bone=foot_bone
+            lace.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[foot_bone].matrix).inverted()
             lace.matrix_world=lace_world
 
 # Keep alternatives in the library but expose only the requested first outfit by default.
