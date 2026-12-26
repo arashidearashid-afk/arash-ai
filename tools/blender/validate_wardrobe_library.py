@@ -26,9 +26,9 @@ if len(skirts)<5:
 brows=[o for o in assets if o.get("asset_kind")=="eyebrow_curve"]
 if len(brows)<2:
     raise RuntimeError("Both independent eyebrow meshes must be generated")
-scalp=bpy.data.objects.get("HAIR_04_High_Ponytail_Scalp")
-if scalp is None:
-    raise RuntimeError("Ponytail scalp cap is missing")
+# Hair assets are deliberately not accepted until a head-local fitted mesh exists.
+if any(o.get("asset_kind") in ("hairstyle_cap","hairstyle_bundle","hairstyle_strand") for o in assets):
+    raise RuntimeError("Unsafe provisional hair geometry detected")
 selected=[o for o in assets if o.get("arash_default_outfit_item")]
 required=("TEE_02_White","SKIRT_01_Denim_Aline","SNEAKER_06_White_Pink_UPPER_L","SNEAKER_06_White_Pink_UPPER_R")
 for name in required:
@@ -44,6 +44,7 @@ report={
  "garment_shell_count":len(garments),
  "tailored_skirt_count":len(skirts),
  "eyebrow_count":len(brows),
+ "hair_asset_count":0,
  "selected_default_count":len(selected),
  "limitations":["T-shirt shell still requires tailored sleeves, seams and fit review",
                 "hairstyle generation is intentionally withheld until head-local fitting is implemented",\n                "clothing deformation requires pose review",
