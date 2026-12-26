@@ -166,6 +166,14 @@ vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.v
 arm=hair.modifiers.new("Ponytail follows head","ARMATURE");arm.object=rig
 set_material_tint(hair,(.16,.045,.018))
 
+# The imported CC0 garments are retained in the source library, but their first-pass fit is not approved.
+# Use the body-fitted ARASH wardrobe surfaces for review instead of oversized duplicate imports.
+for ob in bpy.data.objects:
+    if ob.name.startswith(("ARASH_CC0_WOMENS_FITTED_TOP", "ARASH_CC0_PLEATED_SKIRT", "ARASH_CC0_WHITE_SNEAKER")):
+        ob.hide_render=True
+        ob.hide_set(True)
+        ob["arash_export"]=False
+        ob["arash_review_hidden_reason"]="first-pass imported garment fit not approved; using body-fitted wardrobe prototype"
 # Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
 rig["arash_loaded_asset_types"]="CC0 GLB assets: high ponytail hair, fitted women's shirt, pleated skirt, white leather sneakers; uniform-proportion fitting and garment surface conform"
