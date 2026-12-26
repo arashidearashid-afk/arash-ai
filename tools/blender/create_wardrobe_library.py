@@ -139,99 +139,14 @@ top_specs=[
  ("TEE_04_Coral","red"),("TEE_05_Lilac","lilac")]
 for n,c in top_specs: make_surface(n,Z(.59),Z(.82),M[c],1.035,1.0)
 
-# Six hairstyle assets built as layered 3D curve strands, fitted from head bounds.
-headpts=[p for p in verts if p.z>Z(.82)]
-hx=(min(p.x for p in headpts)+max(p.x for p in headpts))/2
-hy=(min(p.y for p in headpts)+max(p.y for p in headpts))/2
-hz0=min(p.z for p in headpts);hz1=max(p.z for p in headpts)
-hr=max((max(p.x for p in headpts)-min(p.x for p in headpts))/2,height*.035)
+# Hair safety gate: do not generate guessed scalp caps or world-space strands.
+# Previous procedural hair used whole-body height bounds and produced a cap that
+# obscured the face. Keep the hair catalog empty until a head-local fitted asset
+# is available; never export the broken geometry as a default hairstyle.
 headbone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
 if not headbone: raise RuntimeError("No deform head bone found")
-def strand(name,coords,mat,bevel):
-    cu=bpy.data.curves.new(name+"_Curve","CURVE");cu.dimensions="3D";cu.bevel_depth=bevel;cu.bevel_resolution=3
-    sp=cu.splines.new("BEZIER");sp.bezier_points.add(len(coords)-1)
-    for bp,co in zip(sp.bezier_points,coords):
-        bp.co=co;bp.handle_left_type="AUTO";bp.handle_right_type="AUTO"
-    ob=bpy.data.objects.new(name,cu);lib.objects.link(ob);ob.data.materials.append(mat)
-    world=ob.matrix_world.copy()
-    ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=headbone.name
-    ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
-    ob.matrix_world=world
-    ob["arash_library_asset"]=True;ob["asset_kind"]="hairstyle_strand";ob["review_status"]="prototype_requires_visual_validation"
-    return ob
-for style,color,length,wave in [
- ("HAIR_01_Long_Straight","brown",height*.25,0.0),
- ("HAIR_02_Long_Wavy","brown",height*.25,.012*height),
- ("HAIR_03_Curly","brown",height*.18,.022*height),
- ("HAIR_04_High_Ponytail","blonde",height*.23,.012*height),
- ("HAIR_05_Bangs","blonde",height*.07,.004*height),
- ("HAIR_06_Short_Bob","blonde",height*.12,.008*height)]:
-    strand_count=11 if style.endswith("Ponytail") else 17
-    for k in range(strand_count):
-        t=(k-(strand_count-1)/2)/max(1,(strand_count-1)/2)
-        x=hx+t*hr*(.16 if style.endswith("Ponytail") else .78)
-        ztop=hz1-height*.012
-        y=hy-hr*.25
-        if style.endswith("Bangs"):
-            pts=[(x,y,ztop),(x,y-hr*.45,ztop-height*.05),(x,y-hr*.72,ztop-height*.085)]
-        elif style.endswith("Ponytail"):
-            pts=[(x,hy+hr*.18,ztop-height*.015),
-                 (x+t*hr*.08,hy+hr*.62,ztop-height*.06),
-                 (x+t*hr*.13,hy+hr*1.05,ztop-length*.42),
-                 (x+t*hr*.18,hy+hr*1.48,ztop-length*.88),
-                 (x+t*hr*.20,hy+hr*1.62,ztop-length)]
-        else:
-            pts=[(x,hy,ztop),(x+wave,hy-hr*.5,ztop-height*.05),(x+wave*1.3,hy+hr*.15,ztop-length*.45),(x+wave,hy+hr*.45,ztop-length)]
-        strand(style+"_strand_"+str(k+1),pts,M[color],height*.0045)
-
-def ponytail_bundle():
-    # Compact tapered ponytail; the previous bundle used a half-head radius,
-    # which created the enormous flat-looking mass in the review render.
-    path=[
-      Vector((hx,hy+hr*.48,hz1-height*.045)),
-      Vector((hx,hy+hr*.78,hz1-height*.09)),
-      Vector((hx+hr*.04,hy+hr*1.02,hz1-height*.16)),
-      Vector((hx+hr*.07,hy+hr*1.18,hz1-height*.25)),
-      Vector((hx+hr*.08,hy+hr*1.24,hz1-height*.31))]
-    radii=[hr*.15,hr*.145,hr*.12,hr*.085,hr*.035]
-    ring_count=20; vv=[]; faces=[]
-    for i,center in enumerate(path):
-        tangent=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized()
-        axis_x=Vector((1,0,0)); axis_y=tangent.cross(axis_x).normalized()
-        for j in range(ring_count):
-            ang=2*math.pi*j/ring_count
-            point=center+axis_x*(math.cos(ang)*radii[i])+axis_y*(math.sin(ang)*radii[i]*.82)
-            vv.append(tuple(point))
-    for i in range(len(path)-1):
-        for j in range(ring_count):
-            q=i*ring_count+j; qn=i*ring_count+(j+1)%ring_count
-            faces.append((q,qn,qn+ring_count,q+ring_count))
-    faces.append(tuple(range(ring_count-1,-1,-1)))
-    faces.append(tuple((len(path)-1)*ring_count+j for j in range(ring_count)))
-    me=bpy.data.meshes.new("HAIR_04_High_Ponytail_Bundle_Mesh")
-    me.from_pydata(vv,[],faces);me.update()
-    ob=bpy.data.objects.new("HAIR_04_High_Ponytail_Bundle",me);lib.objects.link(ob)
-    ob.data.materials.append(M["blonde"])
-    for poly in me.polygons:poly.use_smooth=True
-    sub=ob.modifiers.new("Ponytail soft groom","SUBSURF");sub.levels=2;sub.render_levels=2
-    ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=headbone.name
-    ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
-    ob["arash_library_asset"]=True;ob["asset_kind"]="hairstyle_bundle"
-    ob["review_status"]="reduced_volume_requires_visual_validation"
-    return ob
-# Small scalp cap gives the strands a clean hairline rather than a bald crown.
-bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=(hx,hy,hz1-height*.045))
-cap=bpy.context.object;cap.name="HAIR_04_High_Ponytail_Scalp"
-cap.scale=(hr*.98,hr*.78,height*.075);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-for poly in cap.data.polygons:poly.use_smooth=True
-cap.data.materials.append(M["blonde"])
-cap.parent=rig;cap.parent_type="BONE";cap.parent_bone=headbone.name
-cap.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
-for collection in list(cap.users_collection):collection.objects.unlink(cap)
-lib.objects.link(cap)
-cap["arash_library_asset"]=True;cap["asset_kind"]="hairstyle_cap";cap["review_status"]="prototype_requires_visual_validation"
-ponytail_bundle()
-
+print("ARASH_HAIR_STATUS=disabled_until_head_local_mesh_fit")
+ 
 # Build paired, tapered eyebrows from the actual eye-object positions.
 # The face camera looks toward the character from negative Y.
 eye_objs=[o for o in bpy.data.objects if o.type=="MESH" and "eye" in o.name.lower() and "eyelash" not in o.name.lower()]
