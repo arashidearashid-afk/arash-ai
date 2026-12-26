@@ -3,7 +3,7 @@ name: ARASH Blender asset build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/character-wardrobe-studio]
     paths:
       - "tools/blender/**"
       - ".github/workflows/blender-build.yml"
