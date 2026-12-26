@@ -126,7 +126,7 @@ def import_one(path,keyword=None):
 shirt=import_one(FILES["shirt"])
 fit_mesh(shirt,body_region(1.02,1.445,.31),"ARASH_CC0_WOMENS_FITTED_TOP")
 conform_garment(shirt,.018,"ARASH_TOP")
-set_material_tint(shirt,(1.0,.48,.66))
+set_material_tint(shirt,(.92,.94,.98))
 nearest_weights(shirt)
 
 # Pleated skirt: genuine modeled garment mesh, fitted to pelvis and upper-thigh envelope.
@@ -149,8 +149,12 @@ for side in ("L","R"):
     # Keep shoe's local geometry and armature weights; mirrored placement is handled by fitting to each foot.
 
 # Hair asset includes a temporary reference head mesh. Keep only the hair mesh.
-hair_objs=import_meshes(FILES["hair"])
-hair_objs=[o for o in hair_objs if "head" not in o.name.lower()]
+hair_imported=import_meshes(FILES["hair"])
+# Remove the GLB's temporary reference head; leaving it in-scene creates a second floating head.
+for ob in list(hair_imported):
+    if "head" in ob.name.lower():
+        bpy.data.objects.remove(ob,do_unlink=True)
+hair_objs=[o for o in hair_imported if o.name in bpy.data.objects]
 if not hair_objs: raise RuntimeError("Hair GLB did not contain a separate hair mesh")
 bpy.ops.object.select_all(action="DESELECT")
 for o in hair_objs:o.select_set(True)
@@ -164,16 +168,8 @@ head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.l
 if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
 arm=hair.modifiers.new("Ponytail follows head","ARMATURE");arm.object=rig
-set_material_tint(hair,(.16,.045,.018))
+set_material_tint(hair,(.72,.48,.16))
 
-# The imported CC0 garments are retained in the source library, but their first-pass fit is not approved.
-# Use the body-fitted ARASH wardrobe surfaces for review instead of oversized duplicate imports.
-for ob in bpy.data.objects:
-    if ob.name.startswith(("ARASH_CC0_WOMENS_FITTED_TOP", "ARASH_CC0_PLEATED_SKIRT", "ARASH_CC0_WHITE_SNEAKER")):
-        ob.hide_render=True
-        ob.hide_set(True)
-        ob["arash_export"]=False
-        ob["arash_review_hidden_reason"]="first-pass imported garment fit not approved; using body-fitted wardrobe prototype"
 # Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
 rig["arash_loaded_asset_types"]="CC0 GLB assets: high ponytail hair, fitted women's shirt, pleated skirt, white leather sneakers; uniform-proportion fitting and garment surface conform"
