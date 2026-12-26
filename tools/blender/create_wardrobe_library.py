@@ -110,7 +110,7 @@ for style,color,length,wave in [
  ("HAIR_01_Long_Straight","brown",height*.25,0.0),
  ("HAIR_02_Long_Wavy","brown",height*.25,.012*height),
  ("HAIR_03_Curly","brown",height*.18,.022*height),
- ("HAIR_04_High_Ponytail","brown",height*.23,.012*height),
+ ("HAIR_04_High_Ponytail","blonde",height*.23,.012*height),
  ("HAIR_05_Bangs","blonde",height*.07,.004*height),
  ("HAIR_06_Short_Bob","blonde",height*.12,.008*height)]:
     for k in range(17):
@@ -128,18 +128,40 @@ for style,color,length,wave in [
 
 # Five pairs of sneaker shells sized from the actual foot region.
 for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black"),
- ("SNEAKER_03_Pink","shoe_pink"),("SNEAKER_04_Lilac","shoe_lilac"),("SNEAKER_05_Red","shoe_red")]:
+ ("SNEAKER_03_Pink","shoe_pink"),("SNEAKER_04_Lilac","shoe_lilac"),("SNEAKER_05_Red","shoe_red"),("SNEAKER_06_White_Pink","shoe_white")]:
     for side in (-1,1):
         cx=(xmin+xmax)/2+side*(xmax-xmin)*.105
         bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=(cx,hy-(ymax-ymin)*.12,Z(.025)))
         ob=bpy.context.object;ob.name=nm+("_L" if side<0 else "_R")
         for col in list(ob.users_collection): col.objects.unlink(ob)
         lib.objects.link(ob);ob.scale=((xmax-xmin)*.075,(ymax-ymin)*.12,height*.035)
-        ob.data.materials.append(M[key]);ob["arash_library_asset"]=True;ob["asset_kind"]="sneaker_pair_part"
+        ob.data.materials.append(M[key])
+        side_name="L" if side<0 else "R"
+        ob.parent=rig;ob.parent_type="BONE";ob.parent_bone="foot."+side_name
+        ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones["foot."+side_name].matrix).inverted()
+        ob["arash_library_asset"]=True;ob["asset_kind"]="sneaker_pair_part"
         ob["review_status"]="prototype_requires_foot_fit_validation"
+        if nm=="SNEAKER_06_White_Pink":
+            lace=strand(nm+"_PINK_LACE_"+side_name,
+              [(cx-(xmax-xmin)*.025,hy-(ymax-ymin)*.23,Z(.06)),
+               (cx,hy-(ymax-ymin)*.25,Z(.075)),
+               (cx+(xmax-xmin)*.025,hy-(ymax-ymin)*.23,Z(.06))],
+              M["shoe_pink"],height*.003)
+            lace.parent=rig;lace.parent_type="BONE";lace.parent_bone="foot."+side_name"
 
-# Keep library separate from hero character render; objects are available in this .blend.
-for ob in lib.objects: ob.hide_render=True
+# Keep alternatives in the library but expose only the requested first outfit by default.
+selected_prefixes=(
+    "SKIRT_01_Denim_Aline",
+    "TEE_02_White",
+    "HAIR_04_High_Ponytail",
+    "SNEAKER_06_White_Pink",
+)
+for ob in lib.objects:
+    active=ob.name.startswith(selected_prefixes)
+    ob.hide_render=not active
+    ob.hide_set(not active)
+    ob["arash_default_outfit_item"]=active
+# Preserve the full selectable catalog in this source file.
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("ARASH_WARDROBE_LIBRARY_OBJECTS="+str(len(lib.objects)))
 print("ARASH_WARDROBE_LIBRARY_FILE="+OUT)
