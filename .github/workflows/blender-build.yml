@@ -47,19 +47,6 @@ jobs:
         run: |
           blender --background --python-exit-code 1 --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
           test -s ARASH_CHARACTER_RIG.blend
-      - name: Download reusable CC0 wardrobe library
-        working-directory: tools/blender
-        run: |
-          mkdir -p assets/cc0
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/high-ponytail-hairstyle.glb -o assets/cc0/high-ponytail-hairstyle.glb
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/womens-fitted-t-shirt.glb -o assets/cc0/womens-fitted-t-shirt.glb
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/pleated-skirt.glb -o assets/cc0/pleated-skirt.glb
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/white-leather-sneaker.glb -o assets/cc0/white-leather-sneaker.glb
-          printf '%s\\n' 'CC0 1.0 assets from Mint: high ponytail, fitted T-shirt, pleated skirt, white sneaker.' > assets/cc0/ASSET_LICENSES.txt
-          test -s assets/cc0/high-ponytail-hairstyle.glb
-          test -s assets/cc0/womens-fitted-t-shirt.glb
-          test -s assets/cc0/pleated-skirt.glb
-          test -s assets/cc0/white-leather-sneaker.glb
       - name: Create dressed ARASH appearance
         working-directory: tools/blender
         run: |
