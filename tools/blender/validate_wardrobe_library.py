@@ -44,10 +44,10 @@ report={
  "garment_shell_count":len(garments),
  "tailored_skirt_count":len(skirts),
  "eyebrow_count":len(brows),
- "hair_asset_count":0,
+ "hair_asset_count":len(hair_mesh)+len(hair_curve),
  "selected_default_count":len(selected),
  "limitations":["T-shirt shell still requires tailored sleeves, seams and fit review",
-                "hairstyle generation is intentionally withheld until head-local fitting is implemented",
+                "ponytail scalp and groom require visual and head-motion approval",
                 "clothing deformation requires pose review",
                 "male body-profile fitting is not yet validated"]
 }
