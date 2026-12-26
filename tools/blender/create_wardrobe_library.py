@@ -104,7 +104,10 @@ def strand(name,coords,mat,bevel):
     for bp,co in zip(sp.bezier_points,coords):
         bp.co=co;bp.handle_left_type="AUTO";bp.handle_right_type="AUTO"
     ob=bpy.data.objects.new(name,cu);lib.objects.link(ob);ob.data.materials.append(mat)
+    world=ob.matrix_world.copy()
     ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=headbone.name
+    ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
+    ob.matrix_world=world
     ob["arash_library_asset"]=True;ob["asset_kind"]="hairstyle_strand";ob["review_status"]="prototype_requires_visual_validation"
 for style,color,length,wave in [
  ("HAIR_01_Long_Straight","brown",height*.25,0.0),
@@ -137,8 +140,10 @@ for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black
         lib.objects.link(ob);ob.scale=((xmax-xmin)*.075,(ymax-ymin)*.12,height*.035)
         ob.data.materials.append(M[key])
         side_name="L" if side<0 else "R"
+        world=ob.matrix_world.copy()
         ob.parent=rig;ob.parent_type="BONE";ob.parent_bone="foot."+side_name
         ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones["foot."+side_name].matrix).inverted()
+        ob.matrix_world=world
         ob["arash_library_asset"]=True;ob["asset_kind"]="sneaker_pair_part"
         ob["review_status"]="prototype_requires_foot_fit_validation"
         if nm=="SNEAKER_06_White_Pink":
@@ -147,7 +152,10 @@ for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black
                (cx,hy-(ymax-ymin)*.25,Z(.075)),
                (cx+(xmax-xmin)*.025,hy-(ymax-ymin)*.23,Z(.06))],
               M["shoe_pink"],height*.003)
+            lace_world=lace.matrix_world.copy()
             lace.parent=rig;lace.parent_type="BONE";lace.parent_bone="foot."+side_name
+            lace.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones["foot."+side_name].matrix).inverted()
+            lace.matrix_world=lace_world
 
 # Keep alternatives in the library but expose only the requested first outfit by default.
 selected_prefixes=(
