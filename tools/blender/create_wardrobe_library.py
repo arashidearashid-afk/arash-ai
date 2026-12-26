@@ -109,6 +109,7 @@ def strand(name,coords,mat,bevel):
     ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
     ob.matrix_world=world
     ob["arash_library_asset"]=True;ob["asset_kind"]="hairstyle_strand";ob["review_status"]="prototype_requires_visual_validation"
+    return ob
 for style,color,length,wave in [
  ("HAIR_01_Long_Straight","brown",height*.25,0.0),
  ("HAIR_02_Long_Wavy","brown",height*.25,.012*height),
