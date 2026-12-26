@@ -85,10 +85,14 @@ for obj in list(wardrobe.objects):
     obj["arash_default_outfit_item"]=True
     attached.append(obj.name)
 
-required=("SKIRT_01_Denim_Aline","TEE_02_White","HAIR_04_High_Ponytail","SNEAKER_06_White_Pink")
+required=("HAIR_04_High_Ponytail_Bundle","SNEAKER_06_White_Pink_PINK_LACE_")
 missing=[prefix for prefix in required if not any(name.startswith(prefix) for name in attached)]
 if missing:
-    raise RuntimeError("Default outfit incomplete; missing: "+", ".join(missing))
+    raise RuntimeError("Default hair/shoe accents incomplete; missing: "+", ".join(missing))
+imported_required=("ARASH_CC0_WOMENS_FITTED_TOP","ARASH_CC0_PLEATED_SKIRT","ARASH_CC0_WHITE_SNEAKER_L","ARASH_CC0_WHITE_SNEAKER_R","ARASH_CC0_HIGH_PONYTAIL")
+imported_missing=[name for name in imported_required if bpy.data.objects.get(name) is None or bpy.data.objects[name].hide_render]
+if imported_missing:
+    raise RuntimeError("Imported fitted wardrobe assets missing or hidden: "+", ".join(imported_missing))
 
 rig["arash_wardrobe_attached"]=True
 rig["arash_wardrobe_selection"]="blonde high ponytail; white short-sleeve tee; short denim skirt; white/pink sneakers"
