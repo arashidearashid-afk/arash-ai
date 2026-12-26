@@ -34,7 +34,7 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
-        run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+        run: blender --background --python-exit-code 1 --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
       - name: Download CharMorph and Antonia character database
         run: |
           git clone --recursive --depth 1 https://github.com/Upliner/CharMorph.git "$RUNNER_TEMP/CharMorph"
@@ -45,7 +45,7 @@ jobs:
       - name: Build Antonia base and Rigify controls
         working-directory: tools/blender
         run: |
-          blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
+          blender --background --python-exit-code 1 --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
           test -s ARASH_CHARACTER_RIG.blend
       - name: Download reusable CC0 wardrobe library
         working-directory: tools/blender
@@ -63,36 +63,36 @@ jobs:
       - name: Create dressed ARASH appearance
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
+          blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
           test -s ARASH_CHARACTER_RIG.blend
       - name: Generate reusable wardrobe library from the current character body
         working-directory: tools/blender
         run: |
           python -m py_compile create_wardrobe_library.py apply_default_wardrobe.py
-          blender --background ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
+          blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
           test -s ARASH_WARDROBE_LIBRARY.blend
       - name: Attach the selected hair, shirt, denim skirt and sneakers to the existing girl rig
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python apply_default_wardrobe.py
+          blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python apply_default_wardrobe.py
           test -s ARASH_CHARACTER_RIG.blend
       - name: Audit character engine quality
         id: audit
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python engine_v2.py
+          blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python engine_v2.py
           ready=$(python -c "import json; print(str(json.load(open('ARASH_ENGINE_REPORT.json'))['production_ready']).lower())")
           echo "production_ready=$ready" >> "$GITHUB_OUTPUT"
       - name: Export GLB
         working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
+        run: blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python export_glb.py
       - name: Render fast character review views
         working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python render_character_review.py
+        run: blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python render_character_review.py
       - name: Render cinematic animation preview only after production approval
         if: steps.audit.outputs.production_ready == 'true'
         working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python render_animation_preview.py
+        run: blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python render_animation_preview.py
       - name: Block cinematic render while character is still a prototype
         if: steps.audit.outputs.production_ready != 'true'
         run: echo "Production gate is closed. Review images are uploaded; no misleading cinematic preview will be rendered."
