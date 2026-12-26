@@ -60,6 +60,9 @@ for obj in list(wardrobe.objects):
             bone_side="L" if obj.name.endswith("_L") else "R"
             bone=find_bone(rig,["DEF-foot."+bone_side,"foot."+bone_side,"ORG-foot."+bone_side,"foot_fk."+bone_side,"foot_ik."+bone_side])
             preserve_parent(obj,rig,"BONE",bone)
+        elif obj.get("asset_kind")=="hairstyle_bundle":
+            bone=find_bone(rig,["head","DEF-head","ORG-head","DEF-spine.006","spine.006"])
+            preserve_parent(obj,rig,"BONE",bone)
         else:
             preserve_parent(obj,rig)
     elif obj.type=="CURVE":
