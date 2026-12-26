@@ -117,15 +117,20 @@ for style,color,length,wave in [
  ("HAIR_04_High_Ponytail","blonde",height*.23,.012*height),
  ("HAIR_05_Bangs","blonde",height*.07,.004*height),
  ("HAIR_06_Short_Bob","blonde",height*.12,.008*height)]:
-    for k in range(17):
-        t=(k-8)/8
-        x=hx+t*hr*.78
+    strand_count=11 if style.endswith("Ponytail") else 17
+    for k in range(strand_count):
+        t=(k-(strand_count-1)/2)/max(1,(strand_count-1)/2)
+        x=hx+t*hr*(.16 if style.endswith("Ponytail") else .78)
         ztop=hz1-height*.012
         y=hy-hr*.25
         if style.endswith("Bangs"):
             pts=[(x,y,ztop),(x,y-hr*.45,ztop-height*.05),(x,y-hr*.72,ztop-height*.085)]
         elif style.endswith("Ponytail"):
-            pts=[(x*.12+hx*.88,hy+hr*.05,ztop),(x,hy+hr*.8,ztop-height*.04),(x+wave,hy+hr*1.35,ztop-length*.65),(x+wave*1.5,hy+hr*1.5,ztop-length)]
+            pts=[(x,hy+hr*.18,ztop-height*.015),
+                 (x+t*hr*.08,hy+hr*.62,ztop-height*.06),
+                 (x+t*hr*.13,hy+hr*1.05,ztop-length*.42),
+                 (x+t*hr*.18,hy+hr*1.48,ztop-length*.88),
+                 (x+t*hr*.20,hy+hr*1.62,ztop-length)]
         else:
             pts=[(x,hy,ztop),(x+wave,hy-hr*.5,ztop-height*.05),(x+wave*1.3,hy+hr*.15,ztop-length*.45),(x+wave,hy+hr*.45,ztop-length)]
         strand(style+"_strand_"+str(k+1),pts,M[color],height*.0045)
