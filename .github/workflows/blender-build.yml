@@ -68,6 +68,7 @@ jobs:
       - name: Generate reusable wardrobe library from the current character body
         working-directory: tools/blender
         run: |
+          python -m py_compile create_wardrobe_library.py apply_default_wardrobe.py
           blender --background ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
           test -s ARASH_WARDROBE_LIBRARY.blend
       - name: Attach the selected hair, shirt, denim skirt and sneakers to the existing girl rig
