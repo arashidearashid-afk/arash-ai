@@ -21,6 +21,12 @@ if wardrobe is None:
 if not any(child == wardrobe for child in bpy.context.scene.collection.children):
     bpy.context.scene.collection.children.link(wardrobe)
 
+def find_bone(parent, candidates):
+    for name in candidates:
+        if name in parent.data.bones and name in parent.pose.bones:
+            return name
+    raise RuntimeError("None of the expected rig bones exist: "+", ".join(candidates)+". Available: "+", ".join(b.name for b in parent.data.bones))
+
 def preserve_parent(obj, parent, parent_type="OBJECT", bone_name=None):
     world=obj.matrix_world.copy()
     obj.parent=parent
@@ -51,12 +57,17 @@ for obj in list(wardrobe.objects):
         # Hair strands and shoes follow their dedicated bones; garments follow the rig object
         # and retain the weighted armature modifier copied from the body surface.
         if obj.get("asset_kind")=="sneaker_pair_part":
-            bone="foot.L" if obj.name.endswith("_L") else "foot.R"
+            bone_side="L" if obj.name.endswith("_L") else "R"
+            bone=find_bone(rig,["DEF-foot."+bone_side,"foot."+bone_side,"ORG-foot."+bone_side,"foot_fk."+bone_side,"foot_ik."+bone_side])
             preserve_parent(obj,rig,"BONE",bone)
         else:
             preserve_parent(obj,rig)
     elif obj.type=="CURVE":
-        bone="head" if "HAIR_" in obj.name else ("foot.L" if obj.name.endswith("_L") else "foot.R")
+        if "HAIR_" in obj.name:
+            bone=find_bone(rig,["head","DEF-head","ORG-head","DEF-spine.006","spine.006"])
+        else:
+            bone_side="L" if obj.name.endswith("_L") else "R"
+            bone=find_bone(rig,["DEF-foot."+bone_side,"foot."+bone_side,"ORG-foot."+bone_side,"foot_fk."+bone_side,"foot_ik."+bone_side])
         preserve_parent(obj,rig,"BONE",bone)
         bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
