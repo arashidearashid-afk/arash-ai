@@ -1,0 +1,43 @@
+import bpy, json
+
+collection=bpy.data.collections.get("ARASH_WARDROBE_LIBRARY")
+if collection is None:
+    raise RuntimeError("ARASH wardrobe collection is missing")
+assets=[o for o in collection.objects if o.get("arash_library_asset")]
+shoes=[o for o in assets if o.get("asset_kind")=="wearable_shoe_mesh"]
+uppers=[o for o in shoes if o.get("shoe_component")=="upper_shell"]
+soles=[o for o in shoes if o.get("shoe_component")=="rubber_outsole"]
+if len(uppers)<12 or len(soles)<12:
+    raise RuntimeError("Expected paired upper and outsole meshes for six sneaker designs")
+for obj in uppers+soles:
+    if obj.type!="MESH" or len(obj.data.polygons)<90:
+        raise RuntimeError("Shoe component is not a sufficiently resolved mesh: "+obj.name)
+if any(o.type=="MESH" and o.get("asset_kind")=="sneaker_pair_part" for o in assets):
+    raise RuntimeError("Legacy primitive sneaker assets detected")
+garments=[o for o in assets if o.name.startswith(("TEE_","SKIRT_"))]
+if len(garments)<10:
+    raise RuntimeError("Expected separate garment shell objects for shirts and skirts")
+for obj in garments:
+    if obj.type!="MESH" or len(obj.data.polygons)<20:
+        raise RuntimeError("Garment mesh is missing or empty: "+obj.name)
+selected=[o for o in assets if o.get("arash_default_outfit_item")]
+required=("TEE_02_White","SKIRT_01_Denim_Aline","SNEAKER_06_White_Pink_UPPER_L","SNEAKER_06_White_Pink_UPPER_R")
+for name in required:
+    obj=bpy.data.objects.get(name)
+    if obj is None or obj.hide_render:
+        raise RuntimeError("Default outfit component missing/hidden: "+name)
+report={
+ "status":"mesh_structure_checks_passed",
+ "asset_count":len(assets),
+ "shoe_mesh_count":len(shoes),
+ "shoe_upper_count":len(uppers),
+ "shoe_outsole_count":len(soles),
+ "garment_shell_count":len(garments),
+ "selected_default_count":len(selected),
+ "limitations":["garment shells still require tailored sleeves, seams and fit review",
+                "hair and clothing deformation require pose review",
+                "male body-profile fitting is not yet validated"]
+}
+with open("ARASH_WARDROBE_VALIDATION.json","w",encoding="utf-8") as f:
+    json.dump(report,f,ensure_ascii=False,indent=2)
+print("ARASH_WARDROBE_VALIDATION="+json.dumps(report,ensure_ascii=False))
