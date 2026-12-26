@@ -85,10 +85,10 @@ for obj in list(wardrobe.objects):
     obj["arash_default_outfit_item"]=True
     attached.append(obj.name)
 
-required=("SNEAKER_06_White_Pink_UPPER_","SNEAKER_06_White_Pink_LACE_")
+required=("SNEAKER_06_White_Pink_UPPER_","SNEAKER_06_White_Pink_LACE_","HAIR_04_Ponytail_ScalpFit","HAIR_04_Ponytail_Groom")
 missing=[prefix for prefix in required if not any(name.startswith(prefix) for name in attached)]
 if missing:
-    raise RuntimeError("Default hair/shoe accents incomplete; missing: "+", ".join(missing))
+    raise RuntimeError("Default hair/shoe assets incomplete; missing: "+", ".join(missing))
 required_visible=("TEE_02_White","SKIRT_01_Denim_Aline","SNEAKER_06_White_Pink_UPPER_L","SNEAKER_06_White_Pink_UPPER_R")
 missing_visible=[name for name in required_visible if bpy.data.objects.get(name) is None or bpy.data.objects[name].hide_render]
 if missing_visible:
