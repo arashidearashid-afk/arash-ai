@@ -135,6 +135,44 @@ for style,color,length,wave in [
             pts=[(x,hy,ztop),(x+wave,hy-hr*.5,ztop-height*.05),(x+wave*1.3,hy+hr*.15,ztop-length*.45),(x+wave,hy+hr*.45,ztop-length)]
         strand(style+"_strand_"+str(k+1),pts,M[color],height*.0045)
 
+def ponytail_bundle():
+    path=[
+        Vector((hx,hy+hr*.12,hz1-height*.02)),
+        Vector((hx,hy+hr*.55,hz1-height*.08)),
+        Vector((hx,hy+hr*1.00,hz1-height*.12-length*.35)),
+        Vector((hx,hy+hr*1.45,hz1-height*.18-length*.72)),
+        Vector((hx,hy+hr*1.82,hz1-height*.22-length*.92)),
+    ]
+    radii=[hr*.52,hr*.50,hr*.40,hr*.27,hr*.06]
+    ring_count=16
+    verts=[];faces=[]
+    for i,center in enumerate(path):
+        tangent=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized()
+        axis_x=Vector((1,0,0))
+        axis_y=tangent.cross(axis_x).normalized()
+        for j in range(ring_count):
+            angle=2*math.pi*j/ring_count
+            point=center+axis_x*(math.cos(angle)*radii[i])+axis_y*(math.sin(angle)*radii[i]*.78)
+            verts.append(tuple(point))
+    for i in range(len(path)-1):
+        for j in range(ring_count):
+            a0=i*ring_count+j;a1=i*ring_count+(j+1)%ring_count
+            b0=(i+1)*ring_count+j;b1=(i+1)*ring_count+(j+1)%ring_count
+            faces.append((a0,a1,b1,b0))
+    faces.append(tuple(range(ring_count-1,-1,-1)))
+    faces.append(tuple((len(path)-1)*ring_count+j for j in range(ring_count)))
+    mesh=bpy.data.meshes.new("HAIR_04_High_Ponytail_Bundle_Mesh")
+    mesh.from_pydata(verts,[],faces);mesh.update()
+    ob=bpy.data.objects.new("HAIR_04_High_Ponytail_Bundle",mesh);lib.objects.link(ob)
+    ob.data.materials.append(M["blonde"])
+    for poly in mesh.polygons: poly.use_smooth=True
+    ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=headbone.name
+    ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[headbone.name].matrix).inverted()
+    ob["arash_library_asset"]=True;ob["asset_kind"]="hairstyle_bundle"
+    ob["review_status"]="prototype_requires_visual_and_motion_validation"
+    return ob
+
+ponytail_bundle()
 # Resolve Rigify generated DEF bones first; source metarig controls may not exist.
 def foot_bone_name(side):
     candidates=("DEF-foot."+side,"foot."+side,"ORG-foot."+side,"foot_fk."+side,"foot_ik."+side)
@@ -180,10 +218,8 @@ for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black
 
 # Keep alternatives in the library but expose only the requested first outfit by default.
 selected_prefixes=(
-    "SKIRT_01_Denim_Aline",
-    "TEE_02_White",
-    "HAIR_04_High_Ponytail",
-    "SNEAKER_06_White_Pink",
+    "HAIR_04_High_Ponytail_Bundle",
+    "SNEAKER_06_White_Pink_PINK_LACE_",
 )
 for ob in lib.objects:
     active=ob.name.startswith(selected_prefixes)
