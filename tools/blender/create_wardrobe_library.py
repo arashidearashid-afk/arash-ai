@@ -240,7 +240,7 @@ def make_loft_mesh(name, side, material_obj, profile, zbase, width_scale=1.0, he
         zz=zsole+sole_h+height*.025
         dx=width_x*.19
         coords=[(fx-dx,yy,zz),(fx,yy+length_y*.025,zz+height*.003),(fx+dx,yy,zz)]
-        cu=bpy.data.curves.new(name+"_LACE_"+side_name+"_"+str(k+1),"CURVE")
+        cu=bpy.data.curves.new(name+"_LACE_"+str(k+1)+"_"+side_name,"CURVE")
         cu.dimensions="3D";cu.bevel_depth=height*.0018;cu.bevel_resolution=2
         sp=cu.splines.new("POLY");sp.points.add(len(coords)-1)
         for point,co in zip(sp.points,coords): point.co=(*co,1)
