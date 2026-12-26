@@ -42,6 +42,9 @@ M={
  "eye_hazel":material("ARASH Eye Hazel",(.38,.22,.07),.25),
  "eye_gray":material("ARASH Eye Gray",(.28,.34,.40),.25),
 }
+# Preserve palette swatches even before they are assigned to a specific iris mesh.
+for _material in M.values():
+    _material.use_fake_user=True
 mw=body.matrix_world
 verts=[mw @ v.co for v in body.data.vertices]
 xs=[p.x for p in verts];ys=[p.y for p in verts];zs=[p.z for p in verts]
