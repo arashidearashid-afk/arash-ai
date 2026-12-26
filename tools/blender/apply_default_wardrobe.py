@@ -85,7 +85,7 @@ for obj in list(wardrobe.objects):
     obj["arash_default_outfit_item"]=True
     attached.append(obj.name)
 
-required=("HAIR_04_High_Ponytail_Bundle","SNEAKER_06_White_Pink_UPPER_","SNEAKER_06_White_Pink_LACE_")
+required=("SNEAKER_06_White_Pink_UPPER_","SNEAKER_06_White_Pink_LACE_")
 missing=[prefix for prefix in required if not any(name.startswith(prefix) for name in attached)]
 if missing:
     raise RuntimeError("Default hair/shoe accents incomplete; missing: "+", ".join(missing))
@@ -95,7 +95,7 @@ if missing_visible:
     raise RuntimeError("Selected modular outfit items missing or hidden: "+", ".join(missing_visible))
 
 rig["arash_wardrobe_attached"]=True
-rig["arash_wardrobe_selection"]="blonde high ponytail; white short-sleeve tee; short denim skirt; white/pink sneakers"
+rig["arash_wardrobe_selection"]="white short-sleeve tee; short denim skirt; white/pink sneakers; hairstyle withheld pending head-local fitting"
 rig["arash_wardrobe_asset_count"]=len(attached)
 bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True)
