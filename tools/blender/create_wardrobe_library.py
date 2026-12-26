@@ -36,6 +36,11 @@ M={
  "shoe_pink":material("ARASH Sneaker Pink",(.92,.24,.46),.38),
  "shoe_lilac":material("ARASH Sneaker Lilac",(.4,.25,.72),.38),
  "shoe_red":material("ARASH Sneaker Red",(.72,.05,.08),.38),
+ "eye_brown":material("ARASH Eye Brown",(.20,.075,.025),.28),
+ "eye_blue":material("ARASH Eye Blue",(.035,.24,.62),.25),
+ "eye_green":material("ARASH Eye Green",(.045,.34,.16),.25),
+ "eye_hazel":material("ARASH Eye Hazel",(.38,.22,.07),.25),
+ "eye_gray":material("ARASH Eye Gray",(.28,.34,.40),.25),
 }
 mw=body.matrix_world
 verts=[mw @ v.co for v in body.data.vertices]
@@ -138,6 +143,26 @@ top_specs=[
  ("TEE_01_Pink","pink"),("TEE_02_White","white"),("TEE_03_Black_Sport","black"),
  ("TEE_04_Coral","red"),("TEE_05_Lilac","lilac")]
 for n,c in top_specs: make_surface(n,Z(.59),Z(.82),M[c],1.035,1.0)
+
+# Lower-body wardrobe prototypes: fitted trouser/short shells extracted from the
+# measured body surface. They remain separate rig-weighted garments in the library.
+pants_specs=[
+ ("PANTS_01_Black_Slim","black",.075,.565),
+ ("PANTS_02_Blue_Jeans","denim",.075,.565),
+ ("PANTS_03_White_Trousers","white",.075,.565),
+ ("PANTS_04_Lilac","lilac",.075,.565),
+ ("SHORTS_01_Denim","denim",.31,.565),
+ ("SHORTS_02_Black","black",.31,.565),
+ ("SHORTS_03_Pink","pink",.31,.565)]
+for n,c,lo,hi in pants_specs:
+    make_surface(n,Z(lo),Z(hi),M[c],1.045,1.0)
+
+# Eye-color material palette for the character editor. These are material assets;
+# actual iris-only assignment needs the final eye mesh to expose a separate iris slot.
+for eye_key in ("eye_brown","eye_blue","eye_green","eye_hazel","eye_gray"):
+    M[eye_key]["arash_library_asset"]=True
+    M[eye_key]["asset_kind"]="eye_iris_material"
+    M[eye_key]["review_status"]="palette_ready_requires_iris_material_slot"
 
 # Hair prototype: scalp surface is extracted from the actual head mesh; ponytail groom is a head-bone curve.
 # This is a first fitted asset, not yet artist-approved; render and head-motion QA remain mandatory.
