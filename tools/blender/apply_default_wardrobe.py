@@ -18,7 +18,7 @@ with bpy.data.libraries.load(library_path, link=False) as (source, target):
 wardrobe=target.collections[0]
 if wardrobe is None:
     raise RuntimeError("Wardrobe collection could not be appended")
-if wardrobe.name not in bpy.context.scene.collection.children:
+if not any(child == wardrobe for child in bpy.context.scene.collection.children):
     bpy.context.scene.collection.children.link(wardrobe)
 
 def preserve_parent(obj, parent, parent_type="OBJECT", bone_name=None):
