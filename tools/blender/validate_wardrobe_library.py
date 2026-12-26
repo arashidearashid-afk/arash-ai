@@ -47,7 +47,8 @@ report={
  "hair_asset_count":0,
  "selected_default_count":len(selected),
  "limitations":["T-shirt shell still requires tailored sleeves, seams and fit review",
-                "hairstyle generation is intentionally withheld until head-local fitting is implemented",\n                "clothing deformation requires pose review",
+                "hairstyle generation is intentionally withheld until head-local fitting is implemented",
+                "clothing deformation requires pose review",
                 "male body-profile fitting is not yet validated"]
 }
 with open("ARASH_WARDROBE_VALIDATION.json","w",encoding="utf-8") as f:
