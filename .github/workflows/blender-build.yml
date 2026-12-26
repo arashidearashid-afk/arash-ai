@@ -58,6 +58,9 @@ jobs:
           python -m py_compile create_wardrobe_library.py apply_default_wardrobe.py
           blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
           test -s ARASH_WARDROBE_LIBRARY.blend
+      - name: Validate reusable wardrobe mesh structure
+        working-directory: tools/blender
+        run: blender --background --python-exit-code 1 ARASH_WARDROBE_LIBRARY.blend --python validate_wardrobe_library.py
       - name: Attach the selected hair, shirt, denim skirt and sneakers to the existing girl rig
         working-directory: tools/blender
         run: |
@@ -105,6 +108,7 @@ jobs:
           path: |
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_WARDROBE_LIBRARY.blend
+            tools/blender/ARASH_WARDROBE_VALIDATION.json
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
