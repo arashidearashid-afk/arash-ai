@@ -165,6 +165,39 @@ make_motion_action("ARASH_DANCE_LOOP",[
     (("thigh_fk.R","thigh.R","DEF-thigh.R"),1,.18,math.pi),
 ])
 
+# Additional selectable starter clips inspired by the Meshy motion-library categories.
+# These are procedural blocking passes; contact, balance and foot sliding still need QA.
+make_motion_action("ARASH_ALERT_LOOP",[
+    (("spine","spine.001","DEF-spine"),0,.045,0),
+    (("head","DEF-head","ORG-head"),1,.10,0),
+    (("upper_arm_fk.L","upper_arm.L","DEF-upper_arm.L"),2,.22,0),
+    (("upper_arm_fk.R","upper_arm.R","DEF-upper_arm.R"),2,.22,math.pi),
+])
+make_motion_action("ARASH_APPROVAL_LOOP",[
+    (("spine","spine.001","DEF-spine"),0,.035,0),
+    (("head","DEF-head","ORG-head"),1,.045,0),
+    (("upper_arm_fk.R","upper_arm.R","DEF-upper_arm.R"),2,.48,0),
+    (("forearm_fk.R","forearm.R","DEF-forearm.R"),0,.35,0),
+])
+make_motion_action("ARASH_ATTACK_LOOP",[
+    (("spine","spine.001","DEF-spine"),1,.24,0),
+    (("head","DEF-head","ORG-head"),1,.08,0),
+    (("upper_arm_fk.L","upper_arm.L","DEF-upper_arm.L"),2,.72,0),
+    (("upper_arm_fk.R","upper_arm.R","DEF-upper_arm.R"),2,.72,math.pi),
+    (("thigh_fk.L","thigh.L","DEF-thigh.L"),0,.34,0),
+    (("thigh_fk.R","thigh.R","DEF-thigh.R"),0,.34,math.pi),
+])
+make_motion_action("ARASH_BREAKDANCE_LOOP",[
+    (("spine","spine.001","DEF-spine"),0,.32,0),
+    (("head","DEF-head","ORG-head"),1,.18,0),
+    (("upper_arm_fk.L","upper_arm.L","DEF-upper_arm.L"),2,1.05,0),
+    (("upper_arm_fk.R","upper_arm.R","DEF-upper_arm.R"),2,1.05,math.pi),
+    (("thigh_fk.L","thigh.L","DEF-thigh.L"),1,.62,0),
+    (("thigh_fk.R","thigh.R","DEF-thigh.R"),1,.62,math.pi),
+    (("shin_fk.L","shin.L","DEF-shin.L"),0,.42,0),
+    (("shin_fk.R","shin.R","DEF-shin.R"),0,.42,math.pi),
+])
+
 # Studio render setup and full-body camera.
 scene=bpy.context.scene
 scene.render.engine="BLENDER_EEVEE_NEXT"
