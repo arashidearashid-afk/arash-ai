@@ -14,9 +14,18 @@ for obj in uppers+soles:
         raise RuntimeError("Shoe component is not a sufficiently resolved mesh: "+obj.name)
 if any(o.type=="MESH" and o.get("asset_kind")=="sneaker_pair_part" for o in assets):
     raise RuntimeError("Legacy primitive sneaker assets detected")
-garments=[o for o in assets if o.name.startswith("TEE_") or o.get("asset_kind")=="tailored_skirt_mesh"]
-if len(garments)<10:
-    raise RuntimeError("Expected separate garment shell objects for shirts and skirts")
+garments=[o for o in assets if o.name.startswith(("TEE_","PANTS_","SHORTS_")) or o.get("asset_kind")=="tailored_skirt_mesh"]
+if len(garments)<17:
+    raise RuntimeError("Expected separate garment shell objects for shirts, skirts, trousers and shorts")
+pants=[o for o in assets if o.name.startswith(("PANTS_","SHORTS_"))]
+if len(pants)<7:
+    raise RuntimeError("Expected four trouser and three shorts prototype meshes")
+for obj in pants:
+    if obj.type!="MESH" or len(obj.data.polygons)<20:
+        raise RuntimeError("Trouser/short mesh is missing or empty: "+obj.name)
+eye_palette=[m for m in bpy.data.materials if m.get("asset_kind")=="eye_iris_material"]
+if len(eye_palette)<5:
+    raise RuntimeError("Expected five eye-color material swatches")
 for obj in garments:
     if obj.type!="MESH" or len(obj.data.polygons)<20:
         raise RuntimeError("Garment mesh is missing or empty: "+obj.name)
@@ -50,6 +59,8 @@ report={
  "shoe_upper_count":len(uppers),
  "shoe_outsole_count":len(soles),
  "garment_shell_count":len(garments),
+ "trouser_and_shorts_count":len(pants),
+ "eye_color_material_count":len(eye_palette),
  "tailored_skirt_count":len(skirts),
  "eyebrow_count":len(brows),
  "hair_asset_count":len(hair_mesh)+len(hair_curve),
@@ -57,6 +68,7 @@ report={
  "limitations":["T-shirt shell still requires tailored sleeves, seams and fit review",
                 "ponytail scalp and groom require visual and head-motion approval",
                 "clothing deformation requires pose review",
+                "eye color swatches are ready but require a dedicated iris material slot in the final eye mesh",
                 "male body-profile fitting is not yet validated"]
 }
 with open("ARASH_WARDROBE_VALIDATION.json","w",encoding="utf-8") as f:
