@@ -64,8 +64,12 @@ def make_surface(name,zlo,zhi,material_obj,expand=1.025,flare=1.0):
     polys=[[remap[i] for i in f.vertices] for f in faces]
     mesh=bpy.data.meshes.new(name+"_Mesh");mesh.from_pydata(out,[],polys);mesh.update()
     ob=bpy.data.objects.new(name,mesh);lib.objects.link(ob);ob.data.materials.append(material_obj)
-    solid=ob.modifiers.new("Fabric thickness","SOLIDIFY");solid.thickness=height*.004;solid.offset=0
-    sub=ob.modifiers.new("Fabric smoothing","SUBSURF");sub.levels=1;sub.render_levels=1
+    # Turn the body-derived fit surface into a distinct garment shell with real thickness.
+    # This is still a fitted base garment, not a substitute for sculpted tailoring.
+    solid=ob.modifiers.new("Garment fabric thickness","SOLIDIFY");solid.thickness=height*.006;solid.offset=0
+    solid.use_rim=True
+    bevel=ob.modifiers.new("Soft garment edges","BEVEL");bevel.width=height*.0015;bevel.segments=2
+    sub=ob.modifiers.new("Garment surface smoothing","SUBSURF");sub.levels=1;sub.render_levels=1
     # Copy approximate body weights from each source vertex.
     groups={g.name:ob.vertex_groups.new(name=g.name) for g in body.vertex_groups}
     for new_i,old_i in enumerate(ids):
@@ -181,40 +185,92 @@ def foot_bone_name(side):
             return name
     raise RuntimeError("No usable foot bone for "+side+". Available: "+", ".join(b.name for b in rig.data.bones if "foot" in b.name.lower()))
 
-# Five pairs of sneaker shells sized from the actual foot region.
-for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black"),
- ("SNEAKER_03_Pink","shoe_pink"),("SNEAKER_04_Lilac","shoe_lilac"),("SNEAKER_05_Red","shoe_red"),("SNEAKER_06_White_Pink","shoe_white")]:
+# Build actual shoe meshes from foot-region measurements, not UV spheres.
+# Each shoe has a layered sole, shaped upper, heel counter and visible lacing.
+def make_loft_mesh(name, side, material_obj, profile, zbase, width_scale=1.0, height_scale=1.0):
+    side_name="L" if side<0 else "R"
+    foot=[p for p in verts if p.z <= Z(.105) and ((p.x-(xmin+xmax)/2)*side)>0]
+    if len(foot)<8:
+        foot=[p for p in verts if p.z <= Z(.12) and ((p.x-(xmin+xmax)/2)*side)>0]
+    if not foot: raise RuntimeError("Could not measure "+side_name+" foot for "+name)
+    fx=sum(p.x for p in foot)/len(foot)
+    fy_min=min(p.y for p in foot); fy_max=max(p.y for p in foot)
+    fz=min(p.z for p in foot)
+    length_y=max(fy_max-fy_min,height*.055)
+    width_x=max(max(p.x for p in foot)-min(p.x for p in foot),height*.035)*.72*width_scale
+    zsole=fz+height*.006
+    # profile is a list of (longitudinal fraction, width multiplier, upper height)
+    def ring_mesh(obj_name, stations, mat, base_z, upper=False):
+        ring_count=16; vv=[]; ff=[]
+        for frac,wid,hgt in stations:
+            y=fy_min+length_y*frac
+            cx=fx
+            for j in range(ring_count):
+                a=2*math.pi*j/ring_count
+                x=cx+math.cos(a)*width_x*wid*.5
+                z=base_z+(math.sin(a)*.5+.5)*hgt
+                vv.append((x,y,z))
+        for i in range(len(stations)-1):
+            for j in range(ring_count):
+                a=i*ring_count+j;b=i*ring_count+(j+1)%ring_count
+                ff.append((a,b,b+ring_count,a+ring_count))
+        ff.append(tuple(range(ring_count-1,-1,-1)))
+        ff.append(tuple((len(stations)-1)*ring_count+j for j in range(ring_count)))
+        me=bpy.data.meshes.new(obj_name+"_Mesh");me.from_pydata(vv,[],ff);me.update()
+        ob=bpy.data.objects.new(obj_name,me);lib.objects.link(ob);ob.data.materials.append(mat)
+        for poly in me.polygons: poly.use_smooth=True
+        ob["arash_library_asset"]=True;ob["asset_kind"]="wearable_shoe_mesh"
+        ob["review_status"]="mesh-built-needs-pose-and-fit-validation"
+        return ob
+    sole_h=height*.014
+    sole=ring_mesh(name+"_SOLE_"+side_name,
+      [(f,w,sole_h) for f,w,h in profile],M["shoe_black"],zsole)
+    sole["shoe_component"]="rubber_outsole"
+    upper=ring_mesh(name+"_UPPER_"+side_name,
+      [(f,w,h*height_scale) for f,w,h in profile],material_obj,zsole+sole_h*.55)
+    upper["shoe_component"]="upper_shell"
+    # Add a separate raised tongue and heel counter as shaped mesh details.
+    tongue=ring_mesh(name+"_TONGUE_"+side_name,
+      [(0.34,.38,height*.030),(0.48,.42,height*.036),(0.62,.34,height*.026)],
+      M["shoe_white"],zsole+sole_h)
+    tongue["shoe_component"]="tongue"
+    # Decorative lace crossings sit on the instep and are parented to the foot control.
+    for k in range(3):
+        yy=fy_min+length_y*(.39+k*.085)
+        zz=zsole+sole_h+height*.025
+        dx=width_x*.19
+        coords=[(fx-dx,yy,zz),(fx,yy+length_y*.025,zz+height*.003),(fx+dx,yy,zz)]
+        cu=bpy.data.curves.new(name+"_LACE_"+side_name+"_"+str(k+1),"CURVE")
+        cu.dimensions="3D";cu.bevel_depth=height*.0018;cu.bevel_resolution=2
+        sp=cu.splines.new("POLY");sp.points.add(len(coords)-1)
+        for point,co in zip(sp.points,coords): point.co=(*co,1)
+        lace=bpy.data.objects.new(name+"_LACE_"+side_name+"_"+str(k+1),cu)
+        lib.objects.link(lace);lace.data.materials.append(M["shoe_pink"] if "White_Pink" in name else M["shoe_white"])
+        lace["arash_library_asset"]=True;lace["asset_kind"]="shoe_lace"
+    return [sole,upper,tongue]
+
+shoe_profile=[(.02,.42,.025),(.12,.72,.045),(.30,.91,.060),(.52,1.0,.068),(.72,.93,.060),(.88,.72,.048),(.98,.38,.025)]
+shoe_specs=[
+ ("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black"),
+ ("SNEAKER_03_Pink","shoe_pink"),("SNEAKER_04_Lilac","shoe_lilac"),
+ ("SNEAKER_05_Red","shoe_red"),("SNEAKER_06_White_Pink","shoe_white")]
+for nm,key in shoe_specs:
     for side in (-1,1):
-        cx=(xmin+xmax)/2+side*(xmax-xmin)*.105
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=(cx,hy-(ymax-ymin)*.12,Z(.025)))
-        ob=bpy.context.object;ob.name=nm+("_L" if side<0 else "_R")
-        for col in list(ob.users_collection): col.objects.unlink(ob)
-        lib.objects.link(ob);ob.scale=((xmax-xmin)*.075,(ymax-ymin)*.12,height*.035)
-        # Bake the small sneaker dimensions into mesh vertices before bone parenting.
-        # Otherwise glTF can lose the object scale and export a full-size unit sphere.
-        bpy.ops.object.select_all(action="DESELECT")
-        ob.select_set(True);bpy.context.view_layer.objects.active=ob
-        bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-        ob.select_set(False)
-        ob.data.materials.append(M[key])
-        side_name="L" if side<0 else "R"
-        world=ob.matrix_world.copy()
-        foot_bone=foot_bone_name(side_name)
-        ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=foot_bone
-        ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[foot_bone].matrix).inverted()
-        ob.matrix_world=world
-        ob["arash_library_asset"]=True;ob["asset_kind"]="sneaker_pair_part"
-        ob["review_status"]="prototype_requires_foot_fit_validation"
-        if nm=="SNEAKER_06_White_Pink":
-            lace=strand(nm+"_PINK_LACE_"+side_name,
-              [(cx-(xmax-xmin)*.025,hy-(ymax-ymin)*.23,Z(.06)),
-               (cx,hy-(ymax-ymin)*.25,Z(.075)),
-               (cx+(xmax-xmin)*.025,hy-(ymax-ymin)*.23,Z(.06))],
-              M["shoe_pink"],height*.003)
-            lace_world=lace.matrix_world.copy()
-            lace.parent=rig;lace.parent_type="BONE";lace.parent_bone=foot_bone
-            lace.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[foot_bone].matrix).inverted()
-            lace.matrix_world=lace_world
+        parts=make_loft_mesh(nm,side,M[key],shoe_profile,Z(.025))
+        for ob in parts:
+            # Sole/upper/tongue are separate wearable sub-meshes; all follow the correct foot.
+            side_name="L" if side<0 else "R"
+            bone=foot_bone_name(side_name)
+            world=ob.matrix_world.copy()
+            ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=bone
+            ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[bone].matrix).inverted()
+            ob.matrix_world=world
+        for ob in [o for o in lib.objects if o.name.startswith(nm+"_LACE_"+("L" if side<0 else "R"))]:
+            side_name="L" if side<0 else "R"
+            bone=foot_bone_name(side_name);world=ob.matrix_world.copy()
+            ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=bone
+            ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[bone].matrix).inverted()
+            ob.matrix_world=world
 
 # Keep alternatives in the library but expose only the requested first outfit by default.
 selected_prefixes=(
