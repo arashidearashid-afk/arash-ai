@@ -139,13 +139,11 @@ top_specs=[
  ("TEE_04_Coral","red"),("TEE_05_Lilac","lilac")]
 for n,c in top_specs: make_surface(n,Z(.59),Z(.82),M[c],1.035,1.0)
 
-# Hair safety gate: do not generate guessed scalp caps or world-space strands.
-# Previous procedural hair used whole-body height bounds and produced a cap that
-# obscured the face. Keep the hair catalog empty until a head-local fitted asset
-# is available; never export the broken geometry as a default hairstyle.
+# Hair prototype: scalp surface is extracted from the actual head mesh; ponytail groom is a head-bone curve.
+# This is a first fitted asset, not yet artist-approved; render and head-motion QA remain mandatory.
 headbone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
 if not headbone: raise RuntimeError("No deform head bone found")
-print("ARASH_HAIR_STATUS=disabled_until_head_local_mesh_fit")
+print("ARASH_HAIR_STATUS=head_fitted_scalp_and_ponytail_prototype")
 
 # Measure the head in world space for face-local eyebrow placement.
 headpts=[p for p in verts if p.z>Z(.82)]
@@ -336,6 +334,7 @@ selected_prefixes=(
     "TEE_02_White",
     "SKIRT_01_Denim_Aline",
     "ARASH_EYEBROW_",
+    "HAIR_04_Ponytail_",
     "SNEAKER_06_White_Pink",
     
 )
