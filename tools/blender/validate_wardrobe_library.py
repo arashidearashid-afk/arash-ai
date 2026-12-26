@@ -14,12 +14,21 @@ for obj in uppers+soles:
         raise RuntimeError("Shoe component is not a sufficiently resolved mesh: "+obj.name)
 if any(o.type=="MESH" and o.get("asset_kind")=="sneaker_pair_part" for o in assets):
     raise RuntimeError("Legacy primitive sneaker assets detected")
-garments=[o for o in assets if o.name.startswith(("TEE_","SKIRT_"))]
+garments=[o for o in assets if o.name.startswith("TEE_") or o.get("asset_kind")=="tailored_skirt_mesh"]
 if len(garments)<10:
     raise RuntimeError("Expected separate garment shell objects for shirts and skirts")
 for obj in garments:
     if obj.type!="MESH" or len(obj.data.polygons)<20:
         raise RuntimeError("Garment mesh is missing or empty: "+obj.name)
+skirts=[o for o in assets if o.get("asset_kind")=="tailored_skirt_mesh"]
+if len(skirts)<5:
+    raise RuntimeError("Expected five independent A-line skirt meshes")
+brows=[o for o in assets if o.get("asset_kind")=="eyebrow_curve"]
+if len(brows)<2:
+    raise RuntimeError("Both independent eyebrow meshes must be generated")
+scalp=bpy.data.objects.get("HAIR_04_High_Ponytail_Scalp")
+if scalp is None:
+    raise RuntimeError("Ponytail scalp cap is missing")
 selected=[o for o in assets if o.get("arash_default_outfit_item")]
 required=("TEE_02_White","SKIRT_01_Denim_Aline","SNEAKER_06_White_Pink_UPPER_L","SNEAKER_06_White_Pink_UPPER_R")
 for name in required:
@@ -33,8 +42,10 @@ report={
  "shoe_upper_count":len(uppers),
  "shoe_outsole_count":len(soles),
  "garment_shell_count":len(garments),
+ "tailored_skirt_count":len(skirts),
+ "eyebrow_count":len(brows),
  "selected_default_count":len(selected),
- "limitations":["garment shells still require tailored sleeves, seams and fit review",
+ "limitations":["T-shirt shell still requires tailored sleeves, seams and fit review",
                 "hair and clothing deformation require pose review",
                 "male body-profile fitting is not yet validated"]
 }
