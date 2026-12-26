@@ -60,7 +60,7 @@ for obj in list(wardrobe.objects):
             bone_side="L" if obj.name.endswith("_L") or "_LACE_" in obj.name and obj.name.split("_LACE_",1)[1].startswith("L_") else "R"
             bone=find_bone(rig,["DEF-foot."+bone_side,"foot."+bone_side,"ORG-foot."+bone_side,"foot_fk."+bone_side,"foot_ik."+bone_side])
             preserve_parent(obj,rig,"BONE",bone)
-        elif obj.get("asset_kind") in ("hairstyle_bundle","hairstyle_cap"):
+        elif obj.get("asset_kind") in ("hairstyle_bundle","hairstyle_cap","head_fitted_scalp_mesh"):
             bone=find_bone(rig,["head","DEF-head","ORG-head","DEF-spine.006","spine.006"])
             preserve_parent(obj,rig,"BONE",bone)
         else:
