@@ -147,7 +147,7 @@ for nm,key in [("SNEAKER_01_White","shoe_white"),("SNEAKER_02_Black","shoe_black
                (cx,hy-(ymax-ymin)*.25,Z(.075)),
                (cx+(xmax-xmin)*.025,hy-(ymax-ymin)*.23,Z(.06))],
               M["shoe_pink"],height*.003)
-            lace.parent=rig;lace.parent_type="BONE";lace.parent_bone="foot."+side_name"
+            lace.parent=rig;lace.parent_type="BONE";lace.parent_bone="foot."+side_name
 
 # Keep alternatives in the library but expose only the requested first outfit by default.
 selected_prefixes=(
