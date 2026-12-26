@@ -26,7 +26,15 @@ if len(skirts)<5:
 brows=[o for o in assets if o.get("asset_kind")=="eyebrow_curve"]
 if len(brows)<2:
     raise RuntimeError("Both independent eyebrow meshes must be generated")
-# Hair assets are deliberately not accepted until a head-local fitted mesh exists.
+# Require the new head-fitted scalp surface and a single groom curve; both still need visual QA.
+hair_mesh=[o for o in assets if o.get("asset_kind")=="head_fitted_scalp_mesh"]
+hair_curve=[o for o in assets if o.get("asset_kind")=="hairstyle_curve"]
+if len(hair_mesh)!=1 or len(hair_curve)!=1:
+    raise RuntimeError("Expected exactly one head-fitted scalp mesh and one ponytail groom curve")
+if hair_mesh[0].type!="MESH" or len(hair_mesh[0].data.polygons)<20:
+    raise RuntimeError("Head-fitted scalp mesh is missing or too sparse")
+if hair_curve[0].type!="CURVE" or len(hair_curve[0].data.splines)<1:
+    raise RuntimeError("Ponytail groom curve is missing or empty")
 if any(o.get("asset_kind") in ("hairstyle_cap","hairstyle_bundle","hairstyle_strand") for o in assets):
     raise RuntimeError("Unsafe provisional hair geometry detected")
 selected=[o for o in assets if o.get("arash_default_outfit_item")]
