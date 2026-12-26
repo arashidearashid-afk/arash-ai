@@ -151,10 +151,12 @@ for side in ("L","R"):
 # Hair asset includes a temporary reference head mesh. Keep only the hair mesh.
 hair_imported=import_meshes(FILES["hair"])
 # Remove the GLB's temporary reference head; leaving it in-scene creates a second floating head.
+hair_objs=[]
 for ob in list(hair_imported):
     if "head" in ob.name.lower():
         bpy.data.objects.remove(ob,do_unlink=True)
-hair_objs=[o for o in hair_imported if o.name in bpy.data.objects]
+    else:
+        hair_objs.append(ob)
 if not hair_objs: raise RuntimeError("Hair GLB did not contain a separate hair mesh")
 bpy.ops.object.select_all(action="DESELECT")
 for o in hair_objs:o.select_set(True)
