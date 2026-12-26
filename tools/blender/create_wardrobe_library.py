@@ -244,7 +244,7 @@ def make_loft_mesh(name, side, material_obj, profile, zbase, width_scale=1.0, he
         cu.dimensions="3D";cu.bevel_depth=height*.0018;cu.bevel_resolution=2
         sp=cu.splines.new("POLY");sp.points.add(len(coords)-1)
         for point,co in zip(sp.points,coords): point.co=(*co,1)
-        lace=bpy.data.objects.new(name+"_LACE_"+side_name+"_"+str(k+1),cu)
+        lace=bpy.data.objects.new(name+"_LACE_"+str(k+1)+"_"+side_name,cu)
         lib.objects.link(lace);lace.data.materials.append(M["shoe_pink"] if "White_Pink" in name else M["shoe_white"])
         lace["arash_library_asset"]=True;lace["asset_kind"]="shoe_lace"
     return [sole,upper,tongue]
@@ -265,7 +265,7 @@ for nm,key in shoe_specs:
             ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=bone
             ob.matrix_parent_inverse=(rig.matrix_world @ rig.pose.bones[bone].matrix).inverted()
             ob.matrix_world=world
-        for ob in [o for o in lib.objects if o.name.startswith(nm+"_LACE_"+("L" if side<0 else "R"))]:
+        for ob in [o for o in lib.objects if o.name.startswith(nm+"_LACE_") and o.name.endswith("_"+("L" if side<0 else "R"))]:
             side_name="L" if side<0 else "R"
             bone=foot_bone_name(side_name);world=ob.matrix_world.copy()
             ob.parent=rig;ob.parent_type="BONE";ob.parent_bone=bone
@@ -279,7 +279,7 @@ selected_prefixes=(
     "HAIR_04_High_Ponytail_Bundle",
     "HAIR_04_High_Ponytail_strand_",
     "SNEAKER_06_White_Pink",
-    "SNEAKER_06_White_Pink_PINK_LACE_",
+    
 )
 for ob in lib.objects:
     active=ob.name.startswith(selected_prefixes)
