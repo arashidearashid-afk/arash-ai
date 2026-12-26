@@ -70,6 +70,11 @@ jobs:
         run: |
           blender --background ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
           test -s ARASH_WARDROBE_LIBRARY.blend
+      - name: Attach the selected hair, shirt, denim skirt and sneakers to the existing girl rig
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python apply_default_wardrobe.py
+          test -s ARASH_CHARACTER_RIG.blend
       - name: Audit character engine quality
         id: audit
         working-directory: tools/blender
