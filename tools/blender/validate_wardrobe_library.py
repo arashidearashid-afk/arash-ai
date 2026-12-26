@@ -23,9 +23,10 @@ if len(pants)<7:
 for obj in pants:
     if obj.type!="MESH" or len(obj.data.polygons)<20:
         raise RuntimeError("Trouser/short mesh is missing or empty: "+obj.name)
-eye_palette=[m for m in bpy.data.materials if m.get("asset_kind")=="eye_iris_material"]
+eye_palette=[bpy.data.materials.get("ARASH Eye "+n) for n in ("Brown","Blue","Green","Hazel","Gray")]
+eye_palette=[m for m in eye_palette if m is not None]
 if len(eye_palette)<5:
-    raise RuntimeError("Expected five eye-color material swatches")
+    raise RuntimeError("Expected five named eye-color material swatches; found "+str(len(eye_palette)))
 for obj in garments:
     if obj.type!="MESH" or len(obj.data.polygons)<20:
         raise RuntimeError("Garment mesh is missing or empty: "+obj.name)
