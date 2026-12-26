@@ -3,7 +3,7 @@ name: ARASH Blender asset build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/character-wardrobe-studio]
     paths:
       - "tools/blender/**"
       - ".github/workflows/blender-build.yml"
@@ -29,12 +29,12 @@ jobs:
           sudo apt-get install -y curl xz-utils ffmpeg libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
       - name: Download Blender 4.2 LTS
         run: |
-          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          curl -L --fail --retry 3 --retry-all-errors https://mirror.blender.org/release/Blender4.2/blender-4.2.21-linux-x64.tar.xz -o /tmp/blender.tar.xz
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
-        run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+        run: blender --background --python-exit-code 1 --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
       - name: Download CharMorph and Antonia character database
         run: |
           git clone --recursive --depth 1 https://github.com/Upliner/CharMorph.git "$RUNNER_TEMP/CharMorph"
@@ -45,48 +45,44 @@ jobs:
       - name: Build Antonia base and Rigify controls
         working-directory: tools/blender
         run: |
-          blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
+          blender --background --python-exit-code 1 --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
           test -s ARASH_CHARACTER_RIG.blend
-      - name: Download reusable CC0 wardrobe library
-        working-directory: tools/blender
-        run: |
-          mkdir -p assets/cc0
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/high-ponytail-hairstyle.glb -o assets/cc0/high-ponytail-hairstyle.glb
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/womens-fitted-t-shirt.glb -o assets/cc0/womens-fitted-t-shirt.glb
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/pleated-skirt.glb -o assets/cc0/pleated-skirt.glb
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/white-leather-sneaker.glb -o assets/cc0/white-leather-sneaker.glb
-          printf '%s\\n' 'CC0 1.0 assets from Mint: high ponytail, fitted T-shirt, pleated skirt, white sneaker.' > assets/cc0/ASSET_LICENSES.txt
-          test -s assets/cc0/high-ponytail-hairstyle.glb
-          test -s assets/cc0/womens-fitted-t-shirt.glb
-          test -s assets/cc0/pleated-skirt.glb
-          test -s assets/cc0/white-leather-sneaker.glb
       - name: Create dressed ARASH appearance
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
+          blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
           test -s ARASH_CHARACTER_RIG.blend
       - name: Generate reusable wardrobe library from the current character body
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
+          python -m py_compile create_wardrobe_library.py apply_default_wardrobe.py
+          blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
           test -s ARASH_WARDROBE_LIBRARY.blend
+      - name: Validate reusable wardrobe mesh structure
+        working-directory: tools/blender
+        run: blender --background --python-exit-code 1 ARASH_WARDROBE_LIBRARY.blend --python validate_wardrobe_library.py
+      - name: Attach the selected hair, shirt, denim skirt and sneakers to the existing girl rig
+        working-directory: tools/blender
+        run: |
+          blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python apply_default_wardrobe.py
+          test -s ARASH_CHARACTER_RIG.blend
       - name: Audit character engine quality
         id: audit
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python engine_v2.py
+          blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python engine_v2.py
           ready=$(python -c "import json; print(str(json.load(open('ARASH_ENGINE_REPORT.json'))['production_ready']).lower())")
           echo "production_ready=$ready" >> "$GITHUB_OUTPUT"
       - name: Export GLB
         working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
+        run: blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python export_glb.py
       - name: Render fast character review views
         working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python render_character_review.py
+        run: blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python render_character_review.py
       - name: Render cinematic animation preview only after production approval
         if: steps.audit.outputs.production_ready == 'true'
         working-directory: tools/blender
-        run: blender --background ARASH_CHARACTER_RIG.blend --python render_animation_preview.py
+        run: blender --background --python-exit-code 1 ARASH_CHARACTER_RIG.blend --python render_animation_preview.py
       - name: Block cinematic render while character is still a prototype
         if: steps.audit.outputs.production_ready != 'true'
         run: echo "Production gate is closed. Review images are uploaded; no misleading cinematic preview will be rendered."
@@ -112,6 +108,7 @@ jobs:
           path: |
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_WARDROBE_LIBRARY.blend
+            tools/blender/ARASH_WARDROBE_VALIDATION.json
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
