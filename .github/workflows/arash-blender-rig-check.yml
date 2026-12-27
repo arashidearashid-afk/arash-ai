@@ -4,8 +4,8 @@ on:
     paths:
       - 'tools/blender/rig_imported_humanoid.py'
       - 'tools/blender/validate_rigged_scene.py'
-      - 'tools/blender/create_rig_ci_fixture.py'
       - 'tools/blender/fit_character_assets.py'
+      - 'tools/blender/generate_character_geometry.py'
       - 'tools/blender/run_character_engine.py'
       - '.github/workflows/arash-blender-rig-check.yml'
   workflow_dispatch:
@@ -14,24 +14,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender and NumPy for GLB exporter
+      - name: Install Blender and NumPy
         run: |
           sudo apt-get update
           sudo apt-get install -y blender python3-numpy
       - name: Verify Blender GLB exporter dependencies
         run: blender --background --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
-      - name: Create synthetic CI body and modular assets
-        run: blender --background --python tools/blender/create_rig_ci_fixture.py
-      - name: Run unified ARASH character pipeline
+      - name: Run unified procedural character pipeline
         run: |
           python3 tools/blender/run_character_engine.py \
-            --blender blender \
-            --body /tmp/arash-character-engine-fixture/body.glb \
-            --assets-dir /tmp/arash-character-engine-fixture/assets \
-            --output-dir /tmp/arash-character-engine-output
-          test -s /tmp/arash-character-engine-output/ARASH_CHARACTER_RIGGED.glb
-          test -s /tmp/arash-character-engine-output/ARASH_CHARACTER_RIGGED.blend
+            --blender blender --generate --name ARASH_CI_GIRL \
+            --hair-style ponytail --output-dir /tmp/arash-character-engine-output
+          test -s /tmp/arash-character-engine-output/rigged/ARASH_CI_GIRL_RIGGED.glb
+          test -s /tmp/arash-character-engine-output/rigged/ARASH_CI_GIRL_RIGGED.blend
           test -s /tmp/arash-character-engine-output/character-engine-report.json
+          test -s /tmp/arash-character-engine-output/generated/generation-manifest.json
       - name: Upload integration artifacts
         uses: actions/upload-artifact@v4
         with:
