@@ -21,6 +21,35 @@ body=bpy.data.objects.get("ARASH_CONTINUOUS_HUMAN_BODY")
 if not rig or not body or body.type!="MESH":
     raise RuntimeError("ARASH rig/body mesh missing")
 
+# Hide old wardrobe and hairstyle objects before adding the new fitted set.
+for ob in list(bpy.data.objects):
+    if ob == body or ob == rig or ob.type != "MESH":
+        continue
+    low = ob.name.lower()
+    if any(token in low for token in ("tee_02", "skirt_01", "ponytail", "hair", "hairstyle")):
+        ob.hide_render = True
+        ob.hide_set(True)
+        ob["arash_export"] = False
+    if "head" in low and ob != body:
+        ob.hide_render = True
+        ob.hide_set(True)
+        ob["arash_export"] = False
+
+# Normalize the actual body skin material to a natural warm skin tone.
+for mat in body.data.materials:
+    if not mat:
+        continue
+    mat.diffuse_color = (0.72, 0.43, 0.31, 1.0)
+    if mat.use_nodes:
+        bs = mat.node_tree.nodes.get("Principled BSDF")
+        if bs:
+            socket = bs.inputs.get("Base Color")
+            if socket:
+                for link in list(mat.node_tree.links):
+                    if link.to_node == bs and link.to_socket == socket:
+                        mat.node_tree.links.remove(link)
+                socket.default_value = (0.72, 0.43, 0.31, 1.0)
+
 # Remove previous appearance pass objects and hide original underwear.
 for ob in list(bpy.data.objects):
     if ob.get("arash_generated_appearance"):
@@ -158,7 +187,10 @@ def import_one(path,keyword=None):
 # Shirt: use a complete fitted garment asset, then transfer body skin weights.
 shirt=import_one(FILES["shirt"])
 fit_mesh(shirt,body_region(1.02,1.445,.31),"ARASH_CC0_WOMENS_FITTED_TOP")
-conform_garment(shirt,.018,"ARASH_SHIRT",add_thickness=True)
+solid = shirt.modifiers.new("ARASH shirt fabric thickness", "SOLIDIFY")
+solid.thickness = 0.006
+solid.offset = 0.0
+solid.use_rim = True
 
 set_material_tint(shirt,(.92,.92,.92))  # preserve the approved white shirt
 nearest_weights(shirt)
@@ -166,7 +198,10 @@ nearest_weights(shirt)
 # Preserve the approved blue skirt silhouette from the earlier character render.
 skirt=import_one(FILES["skirt"])
 fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT")
-conform_garment(skirt,.022,"ARASH_SKIRT",add_thickness=True)
+solid = skirt.modifiers.new("ARASH skirt fabric thickness", "SOLIDIFY")
+solid.thickness = 0.008
+solid.offset = 0.0
+solid.use_rim = True
 set_material_tint(skirt,(.035,.12,.34))
 nearest_weights(skirt)
 
@@ -198,7 +233,7 @@ head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.l
 if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
 arm=hair.modifiers.new("Ponytail hair follows head","ARMATURE");arm.object=rig
-set_material_tint(hair,(.72,.56,.22))  # preserve the approved warm blonde hair
+set_material_tint(hair,(.12,.055,.025))  # natural chestnut brown hair
 
 # Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
@@ -236,7 +271,7 @@ for label, objects in required.items():
         "automatic_body_fit": True,
         "surface_fit": surface_distance_report(obj) if label in ("shirt","skirt") else "not_applicable",
     }
-fit_report["note"] = "Uniform shape-preserving fit plus body-surface conform and fabric thickness are applied. This report is not visual approval; intersections, silhouette and motion deformation still require rendered review."
+fit_report["note"] = "Old duplicate wardrobe/hair and preview heads are hidden; skin material normalized; authored garment silhouettes retained without destructive full-surface shrinkwrap. This report is not visual approval; intersections, silhouette and motion deformation still require rendered review."
 with open(os.path.join(ROOT, "ARASH_WARDROBE_FIT_REPORT.json"), "w", encoding="utf-8") as handle:
     json.dump(fit_report, handle, ensure_ascii=False, indent=2)
 rig["arash_automatic_wardrobe_fit_passed"] = False
