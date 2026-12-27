@@ -58,10 +58,16 @@ jobs:
       - name: Run unified procedural character pipeline
         run: |
           python3 tools/blender/run_character_engine.py \
-            --blender blender --generate --name ARASH_CI_GIRL \
-            --hair-style ponytail --output-dir /tmp/arash-character-engine-output
-          test -s /tmp/arash-character-engine-output/rigged/ARASH_CI_GIRL_RIGGED.glb
-          test -s /tmp/arash-character-engine-output/rigged/ARASH_CI_GIRL_RIGGED.blend
+            --blender blender --generate \
+            --name "${{ inputs.character_name || 'ARASH_GIRL' }}" \
+            --hair-style "${{ inputs.hair_style || 'ponytail' }}" \
+            --hair-color "${{ inputs.hair_color || '#E8B94F' }}" \
+            --shirt-color "${{ inputs.shirt_color || '#F5F2EA' }}" \
+            --skirt-color "${{ inputs.skirt_color || '#3977B8' }}" \
+            --shoe-color "${{ inputs.shoe_color || '#E88CA7' }}" \
+            --output-dir /tmp/arash-character-engine-output
+          test -s /tmp/arash-character-engine-output/rigged/ARASH_GIRL_RIGGED.glb
+          test -s /tmp/arash-character-engine-output/rigged/ARASH_GIRL_RIGGED.blend
           test -s /tmp/arash-character-engine-output/character-engine-report.json
           test -s /tmp/arash-character-engine-output/generated/generation-manifest.json
       - name: Upload integration artifacts
