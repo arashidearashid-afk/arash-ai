@@ -1,6 +1,7 @@
 import bpy, math, os, json
 from mathutils import Vector
 from mathutils.kdtree import KDTree
+from mathutils.bvhtree import BVHTree
 
 # ARASH appearance v4: import real CC0 GLB wardrobe assets and fit them to Antonia.
 ROOT=os.path.dirname(os.path.abspath(__file__))
@@ -83,37 +84,64 @@ def nearest_weights(obj):
                 dst_groups[name].add([i],g.weight,"REPLACE")
     arm=obj.modifiers.new("ARASH imported garment skin","ARMATURE");arm.object=rig
 
-def fit_mesh(obj,target_pts,name,uniform=False):
-    # Fit each imported asset to the measured body-region envelope before skin-weight transfer.
-    # This avoids the oversized vertical offset seen when only the horizontal footprint is scaled.
+def fit_mesh(obj,target_pts,name,uniform=True):
+    # Preserve the garment/hairstyle's authored shape. Never stretch X/Y/Z independently:
+    # anisotropic bounding-box scaling was the source of the torn shirt and collapsed skirt.
     src_pts=world_vertices(obj);smin,smax=bounds(src_pts);tmin,tmax=bounds(target_pts)
     sd=smax-smin;td=tmax-tmin
     if min(sd.x,sd.y,sd.z,td.x,td.y,td.z)<=1e-6:
         raise RuntimeError("Invalid source or target dimensions for "+name)
-    scale=Vector((td.x/sd.x,td.y/sd.y,td.z/sd.z))
-    if any(not math.isfinite(v) or v<=0 for v in scale):
+    ratios=[td.x/sd.x,td.y/sd.y,td.z/sd.z]
+    scale_factor=sorted(ratios)[1] if uniform else 1.0
+    if not math.isfinite(scale_factor) or scale_factor<=0:
         raise RuntimeError("Invalid automatic fit scale for "+name)
     sc=(smin+smax)*.5;tc=(tmin+tmax)*.5
     inverse=obj.matrix_world.inverted()
     for v in obj.data.vertices:
         wp=obj.matrix_world @ v.co
-        fitted=Vector(((wp.x-sc.x)*scale.x+tc.x,
-                       (wp.y-sc.y)*scale.y+tc.y,
-                       (wp.z-sc.z)*scale.z+tc.z))
+        fitted=(wp-sc)*scale_factor+tc
         v.co=inverse @ fitted
     obj.data.update()
     mark(obj,name)
     return obj
 
-def conform_garment(obj,offset,name):
-    # A gentle surface conform keeps the original garment topology and proportions.
-    sw=obj.modifiers.new(name+" surface fit","SHRINKWRAP")
+def conform_garment(obj,offset,name,add_thickness=True):
+    # Project the garment onto the real body surface; retain authored topology and folds.
+    sw=obj.modifiers.new(name+" surface conform","SHRINKWRAP")
     sw.target=body
     sw.wrap_method="NEAREST_SURFACEPOINT"
     sw.offset=offset
     sw.show_viewport=True
     sw.show_render=True
+    if add_thickness:
+        solid=obj.modifiers.new(name+" fabric thickness","SOLIDIFY")
+        solid.thickness=.008
+        solid.offset=0.0
+        solid.use_rim=True
     return sw
+
+def surface_distance_report(obj):
+    # Measure evaluated garment vertices against the body surface, not just bounding boxes.
+    depsgraph=bpy.context.evaluated_depsgraph_get()
+    body_eval=body.evaluated_get(depsgraph)
+    tree=BVHTree.FromObject(body_eval,depsgraph)
+    obj_eval=obj.evaluated_get(depsgraph)
+    mesh=obj_eval.to_mesh()
+    distances=[]
+    try:
+        for vertex in mesh.vertices:
+            point=obj_eval.matrix_world @ vertex.co
+            hit=tree.find_nearest(point)
+            if hit and hit[3] is not None:
+                distances.append(float(hit[3]))
+    finally:
+        obj_eval.to_mesh_clear()
+    if not distances:
+        raise RuntimeError("Surface fit could not be measured for "+obj.name)
+    distances.sort()
+    return {"median_surface_distance":distances[len(distances)//2],
+            "p95_surface_distance":distances[min(len(distances)-1,int(len(distances)*.95))],
+            "sample_count":len(distances)}
 
 def import_one(path,keyword=None):
     objs=import_meshes(path)
@@ -130,6 +158,7 @@ def import_one(path,keyword=None):
 # Shirt: use a complete fitted garment asset, then transfer body skin weights.
 shirt=import_one(FILES["shirt"])
 fit_mesh(shirt,body_region(1.02,1.445,.31),"ARASH_CC0_WOMENS_FITTED_TOP")
+conform_garment(shirt,.018,"ARASH_SHIRT",add_thickness=True)
 
 set_material_tint(shirt,(.92,.92,.92))  # preserve the approved white shirt
 nearest_weights(shirt)
@@ -137,7 +166,7 @@ nearest_weights(shirt)
 # Preserve the approved blue skirt silhouette from the earlier character render.
 skirt=import_one(FILES["skirt"])
 fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT")
-conform_garment(skirt,.012,"ARASH_SKIRT")
+conform_garment(skirt,.022,"ARASH_SKIRT",add_thickness=True)
 set_material_tint(skirt,(.035,.12,.34))
 nearest_weights(skirt)
 
@@ -168,7 +197,7 @@ fit_mesh(hair,head_pts,"ARASH_CC0_HIGH_PONYTAIL")
 head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
 if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
-arm=hair.modifiers.new("Bob hair follows head","ARMATURE");arm.object=rig
+arm=hair.modifiers.new("Ponytail hair follows head","ARMATURE");arm.object=rig
 set_material_tint(hair,(.72,.56,.22))  # preserve the approved warm blonde hair
 
 # Record exact reusable asset sources and honest QA gates.
@@ -188,7 +217,7 @@ required = {
     "left_shoe": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "SNEAKER_L" in o.name],
     "right_shoe": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "SNEAKER_R" in o.name],
 }
-fit_report = {"engine": "ARASH automatic wardrobe fitting", "status": "passed", "components": {}}
+fit_report = {"engine": "ARASH surface-aware wardrobe fitting", "status": "awaiting_visual_review", "components": {}}
 for label, objects in required.items():
     if len(objects) != 1:
         raise RuntimeError("Automatic wardrobe fit failed: expected exactly one " + label)
@@ -205,10 +234,12 @@ for label, objects in required.items():
         "bounds_min": list(lo),
         "bounds_max": list(hi),
         "automatic_body_fit": True,
+        "surface_fit": surface_distance_report(obj) if label in ("shirt","skirt") else "not_applicable",
     }
-fit_report["note"] = "Geometry and placement checks passed; visual fit, intersections and motion deformation still require rendered review."
+fit_report["note"] = "Uniform shape-preserving fit plus body-surface conform and fabric thickness are applied. This report is not visual approval; intersections, silhouette and motion deformation still require rendered review."
 with open(os.path.join(ROOT, "ARASH_WARDROBE_FIT_REPORT.json"), "w", encoding="utf-8") as handle:
     json.dump(fit_report, handle, ensure_ascii=False, indent=2)
-rig["arash_automatic_wardrobe_fit_passed"] = True
+rig["arash_automatic_wardrobe_fit_passed"] = False
+rig["arash_wardrobe_surface_fit_measured"] = True
 
 print("ARASH_CC0_WARDROBE_IMPORT=SUCCESS")
