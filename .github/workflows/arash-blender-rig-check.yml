@@ -9,6 +9,41 @@ on:
       - 'tools/blender/run_character_engine.py'
       - '.github/workflows/arash-blender-rig-check.yml'
   workflow_dispatch:
+    inputs:
+      character_name:
+        description: "Character name"
+        required: true
+        default: "ARASH_GIRL"
+        type: string
+      hair_style:
+        description: "Hair style"
+        required: true
+        default: "ponytail"
+        type: choice
+        options:
+          - ponytail
+          - long
+          - bob
+      hair_color:
+        description: "Hair color hex"
+        required: true
+        default: "#E8B94F"
+        type: string
+      shirt_color:
+        description: "Shirt color hex"
+        required: true
+        default: "#F5F2EA"
+        type: string
+      skirt_color:
+        description: "Skirt color hex"
+        required: true
+        default: "#3977B8"
+        type: string
+      shoe_color:
+        description: "Shoe color hex"
+        required: true
+        default: "#E88CA7"
+        type: string
 jobs:
   character-engine-integration:
     runs-on: ubuntu-latest
