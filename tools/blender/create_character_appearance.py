@@ -28,11 +28,11 @@ for ob in list(bpy.data.objects):
     low = ob.name.lower()
     if any(token in low for token in ("tee_02", "skirt_01", "ponytail", "hair", "hairstyle")):
         ob.hide_render = True
-        ob.hide_set(True)
+        ob.hide_viewport = True
         ob["arash_export"] = False
-    if "head" in low and ob != body:
+    if "head" in low and ob != body and ob.type == "MESH":
         ob.hide_render = True
-        ob.hide_set(True)
+        ob.hide_viewport = True
         ob["arash_export"] = False
 
 # Normalize the actual body skin material to a natural warm skin tone.
