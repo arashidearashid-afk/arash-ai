@@ -67,8 +67,14 @@ jobs:
       - name: Create dressed ARASH appearance
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
+          set -o pipefail
+          blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py 2>&1 | tee appearance-build.log
+          if grep -q "Traceback (most recent call last)" appearance-build.log; then
+            echo "::error::Blender appearance script raised a Python exception."
+            exit 1
+          fi
           test -s ARASH_CHARACTER_RIG.blend
+          test -s ARASH_WARDROBE_FIT_REPORT.json
       - name: Generate reusable wardrobe library from the current character body
         working-directory: tools/blender
         run: |
