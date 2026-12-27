@@ -2,6 +2,11 @@ name: ARASH Blender asset build
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/blender-build.yml"
   push:
     branches: [main]
     paths:
@@ -10,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: arash-blender-${{ github.sha }}
@@ -35,18 +41,16 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
         run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
-      - name: Download CharMorph and Antonia character database
+      - name: Restore the earlier ARASH Blender character project
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --recursive --depth 1 https://github.com/Upliner/CharMorph.git "$RUNNER_TEMP/CharMorph"
-          test -s "$RUNNER_TEMP/CharMorph/__init__.py"
-          test -s "$RUNNER_TEMP/CharMorph/data/characters/antonia/char.blend"
-          echo "CHARMORPH_ROOT=$RUNNER_TEMP" >> "$GITHUB_ENV"
-          echo "ANTONIA_BASE=$RUNNER_TEMP/CharMorph/data/characters/antonia" >> "$GITHUB_ENV"
-      - name: Build Antonia base and Rigify controls
-        working-directory: tools/blender
-        run: |
-          blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
-          test -s ARASH_CHARACTER_RIG.blend
+          mkdir -p "$RUNNER_TEMP/previous-arash"
+          gh run download 51937403177 --repo "$GITHUB_REPOSITORY" --name arash-animation-3d-assets --dir "$RUNNER_TEMP/previous-arash"
+          test -s "$RUNNER_TEMP/previous-arash/ARASH_CHARACTER_RIG.blend"
+          cp "$RUNNER_TEMP/previous-arash/ARASH_CHARACTER_RIG.blend" tools/blender/ARASH_CHARACTER_RIG.blend
+          echo "ARASH_BASE_REUSED=previous-blender-project" >> "$GITHUB_ENV"
+          blender --background tools/blender/ARASH_CHARACTER_RIG.blend --python-expr "import bpy; assert bpy.data.objects.get('ARASH_CHARACTER_RIG'); assert bpy.data.objects.get('ARASH_CONTINUOUS_HUMAN_BODY'); print('ARASH_PREVIOUS_CHARACTER_RESTORED=OK')"
       - name: Download reusable CC0 wardrobe library
         working-directory: tools/blender
         run: |
@@ -55,7 +59,7 @@ jobs:
           curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/womens-fitted-t-shirt.glb -o assets/cc0/womens-fitted-t-shirt.glb
           curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/pleated-skirt.glb -o assets/cc0/pleated-skirt.glb
           curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/white-leather-sneaker.glb -o assets/cc0/white-leather-sneaker.glb
-          printf '%s\\n' 'CC0 1.0 assets from Mint: high ponytail, fitted T-shirt, pleated skirt, white sneaker.' > assets/cc0/ASSET_LICENSES.txt
+          printf '%s\\n' 'CC0 1.0 assets from Mint: high ponytail, white fitted T-shirt, blue skirt, white sneaker.' > assets/cc0/ASSET_LICENSES.txt
           test -s assets/cc0/high-ponytail-hairstyle.glb
           test -s assets/cc0/womens-fitted-t-shirt.glb
           test -s assets/cc0/pleated-skirt.glb
@@ -63,8 +67,14 @@ jobs:
       - name: Create dressed ARASH appearance
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
+          set -o pipefail
+          blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py 2>&1 | tee appearance-build.log
+          if grep -q "Traceback (most recent call last)" appearance-build.log; then
+            echo "::error::Blender appearance script raised a Python exception."
+            exit 1
+          fi
           test -s ARASH_CHARACTER_RIG.blend
+          test -s ARASH_WARDROBE_FIT_REPORT.json
       - name: Generate reusable wardrobe library from the current character body
         working-directory: tools/blender
         run: |
@@ -93,18 +103,21 @@ jobs:
       - name: Verify generated assets
         working-directory: tools/blender
         run: |
-          test -s ARASH_CHARACTER_RIG.blend
-          test -s ARASH_CHARACTER.glb
-          test -s ARASH_ENGINE_REPORT.json
-          test -s ARASH_CHARACTER_REVIEW/front.png
-          test -s ARASH_CHARACTER_REVIEW/three_quarter.png
-          test -s ARASH_CHARACTER_REVIEW/profile.png
-          test -s ARASH_CHARACTER_REVIEW/back.png
-          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ENGINE_REPORT.json ARASH_CHARACTER_REVIEW/*.png
+          missing=0
+          for file in ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ENGINE_REPORT.json ARASH_WARDROBE_FIT_REPORT.json ARASH_CHARACTER_REVIEW/front.png ARASH_CHARACTER_REVIEW/three_quarter.png ARASH_CHARACTER_REVIEW/profile.png ARASH_CHARACTER_REVIEW/back.png; do
+            if [ ! -s "$file" ]; then
+              echo "::error::Required output is missing or empty: $file"
+              missing=1
+            else
+              echo "VERIFIED_OUTPUT=$file ($(stat -c%s "$file") bytes)"
+            fi
+          done
+          ls -lah ARASH_CHARACTER_REVIEW/ || true
           if [ -s ARASH_ANIMATION_PREVIEW.mp4 ]; then
-            ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
-            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
+            ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4 || missing=1
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4 || missing=1
           fi
+          exit "$missing"
       - name: Upload ARASH 3D assets
         uses: actions/upload-artifact@v4
         with:
@@ -115,6 +128,7 @@ jobs:
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
+            tools/blender/ARASH_WARDROBE_FIT_REPORT.json
             tools/blender/ARASH_CHARACTER_REVIEW/*.png
             tools/blender/ARASH_RENDER_FRAMES/*.png
           if-no-files-found: error

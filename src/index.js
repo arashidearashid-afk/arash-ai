@@ -7,6 +7,7 @@ import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
+import { generate3DAsset, get3DProviderStatus } from "./three-d/bridge.js";
 
 export default {
   async fetch(request, env) {
@@ -63,6 +64,11 @@ export default {
         database,
         adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD || env.OWNER_PANEL_PASSWORD)
       });
+    }
+
+    // وضعیت اتصال موتور تولید سه‌بعدی؛ بدون اجرای مدل یا مصرف سهمیه.
+    if (request.method === "GET" && url.pathname === "/3d-status") {
+      return json({ success: true, threeD: get3DProviderStatus(env) });
     }
 
     // مشاهده وضعیت موتور مرکزی بدون مصرف سهمیه هوش مصنوعی
@@ -131,6 +137,23 @@ export default {
 
     try {
       const body = await request.json();
+
+      // ARASH TEXT/IMAGE TO 3D: securely forward to a configured GPU inference service.
+      if (body.action === "3d-generate") {
+        try {
+          const result = await generate3DAsset({
+            mode: body.mode,
+            prompt: body.prompt,
+            imageDataUrl: body.image
+          }, env);
+          return json(result);
+        } catch (error) {
+          const status = Number(error?.status) || 400;
+          return json({ success: false, engine: "ARASH TEXT/IMAGE TO 3D",
+            error: String(error?.message || "تولید مدل سه‌بعدی انجام نشد.").slice(0, 500),
+            providerStatus: get3DProviderStatus(env).status }, status >= 400 && status < 600 ? status : 502);
+        }
+      }
 
       // ARASH MEDICAL ASSIST: safety-first doctor/nurse guidance with deterministic emergency escalation.
       if (body.action === "medical-assist") {
