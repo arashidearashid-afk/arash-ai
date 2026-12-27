@@ -40,18 +40,16 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
         run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
-      - name: Download CharMorph and Antonia character database
+      - name: Restore the earlier ARASH Blender character project
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --recursive --depth 1 https://github.com/Upliner/CharMorph.git "$RUNNER_TEMP/CharMorph"
-          test -s "$RUNNER_TEMP/CharMorph/__init__.py"
-          test -s "$RUNNER_TEMP/CharMorph/data/characters/antonia/char.blend"
-          echo "CHARMORPH_ROOT=$RUNNER_TEMP" >> "$GITHUB_ENV"
-          echo "ANTONIA_BASE=$RUNNER_TEMP/CharMorph/data/characters/antonia" >> "$GITHUB_ENV"
-      - name: Build Antonia base and Rigify controls
-        working-directory: tools/blender
-        run: |
-          blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
-          test -s ARASH_CHARACTER_RIG.blend
+          mkdir -p "$RUNNER_TEMP/previous-arash"
+          gh run download 51937403177 --repo "$GITHUB_REPOSITORY" --name arash-animation-3d-assets --dir "$RUNNER_TEMP/previous-arash"
+          test -s "$RUNNER_TEMP/previous-arash/ARASH_CHARACTER_RIG.blend"
+          cp "$RUNNER_TEMP/previous-arash/ARASH_CHARACTER_RIG.blend" tools/blender/ARASH_CHARACTER_RIG.blend
+          echo "ARASH_BASE_REUSED=previous-blender-project" >> "$GITHUB_ENV"
+          blender --background tools/blender/ARASH_CHARACTER_RIG.blend --python-expr "import bpy; assert bpy.data.objects.get('ARASH_CHARACTER_RIG'); assert bpy.data.objects.get('ARASH_CONTINUOUS_HUMAN_BODY'); print('ARASH_PREVIOUS_CHARACTER_RESTORED=OK')"
       - name: Download reusable CC0 wardrobe library
         working-directory: tools/blender
         run: |
