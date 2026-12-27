@@ -52,7 +52,10 @@ def rings(n,rows,m,seg=40):
 def join(objs,name):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:o.select_set(True)
-    bpy.context.view_layer.objects.active=objs[0]; bpy.ops.object.join()
+    bpy.context.view_layer.objects.active=objs[0]
+    # Convert bevelled curve details (brows, fringe, mouth) to meshes before joining.
+    bpy.ops.object.convert(target="MESH")
+    bpy.ops.object.join()
     o=bpy.context.object; o.name=name; return o
 def export(objs,path):
     bpy.ops.object.select_all(action="DESELECT")
