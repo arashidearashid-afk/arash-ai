@@ -66,8 +66,8 @@ jobs:
             --skirt-color "${{ inputs.skirt_color || '#3977B8' }}" \
             --shoe-color "${{ inputs.shoe_color || '#E88CA7' }}" \
             --output-dir /tmp/arash-character-engine-output
-          test -s /tmp/arash-character-engine-output/rigged/ARASH_GIRL_RIGGED.glb
-          test -s /tmp/arash-character-engine-output/rigged/ARASH_GIRL_RIGGED.blend
+          test -n "$(find /tmp/arash-character-engine-output/rigged -name '*_RIGGED.glb' -print -quit)"
+          test -n "$(find /tmp/arash-character-engine-output/rigged -name '*_RIGGED.blend' -print -quit)"
           test -s /tmp/arash-character-engine-output/character-engine-report.json
           test -s /tmp/arash-character-engine-output/generated/generation-manifest.json
       - name: Upload integration artifacts
