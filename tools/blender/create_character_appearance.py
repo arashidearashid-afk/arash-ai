@@ -6,7 +6,7 @@ from mathutils.kdtree import KDTree
 ROOT=os.path.dirname(os.path.abspath(__file__))
 ASSET=os.path.join(ROOT,"assets","cc0")
 FILES={
- "hair":os.path.join(ASSET,"bob-haircut.glb"),
+ "hair":os.path.join(ASSET,"short-curly-bob-hairstyle.glb"),
  "shirt":os.path.join(ASSET,"womens-fitted-t-shirt.glb"),
  "jeans":os.path.join(ASSET,"blue-jeans.glb"),
  "shoe":os.path.join(ASSET,"white-leather-sneaker.glb"),
@@ -83,19 +83,24 @@ def nearest_weights(obj):
                 dst_groups[name].add([i],g.weight,"REPLACE")
     arm=obj.modifiers.new("ARASH imported garment skin","ARMATURE");arm.object=rig
 
-def fit_mesh(obj,target_pts,name,uniform=True):
-    # Preserve garment proportions: never stretch X/Y/Z independently.
+def fit_mesh(obj,target_pts,name,uniform=False):
+    # Fit each imported asset to the measured body-region envelope before skin-weight transfer.
+    # This avoids the oversized vertical offset seen when only the horizontal footprint is scaled.
     src_pts=world_vertices(obj);smin,smax=bounds(src_pts);tmin,tmax=bounds(target_pts)
     sd=smax-smin;td=tmax-tmin
-    if min(sd.x,sd.y,sd.z)<=1e-6: raise RuntimeError("Invalid source dimensions for "+name)
-    # Fit the horizontal footprint first; let the garment retain its authored vertical shape.
-    ratios=[td.x/sd.x,td.y/sd.y]
-    factor=min(r for r in ratios if r>1e-6)
+    if min(sd.x,sd.y,sd.z,td.x,td.y,td.z)<=1e-6:
+        raise RuntimeError("Invalid source or target dimensions for "+name)
+    scale=Vector((td.x/sd.x,td.y/sd.y,td.z/sd.z))
+    if any(not math.isfinite(v) or v<=0 for v in scale):
+        raise RuntimeError("Invalid automatic fit scale for "+name)
     sc=(smin+smax)*.5;tc=(tmin+tmax)*.5
+    inverse=obj.matrix_world.inverted()
     for v in obj.data.vertices:
         wp=obj.matrix_world @ v.co
-        fitted=Vector(((wp.x-sc.x)*factor+tc.x,(wp.y-sc.y)*factor+tc.y,(wp.z-sc.z)*factor+tc.z))
-        v.co=obj.matrix_world.inverted() @ fitted
+        fitted=Vector(((wp.x-sc.x)*scale.x+tc.x,
+                       (wp.y-sc.y)*scale.y+tc.y,
+                       (wp.z-sc.z)*scale.z+tc.z))
+        v.co=inverse @ fitted
     obj.data.update()
     mark(obj,name)
     return obj
@@ -162,12 +167,12 @@ fit_mesh(hair,head_pts,"ARASH_CC0_CHESTNUT_BOB_HAIR")
 head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
 if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
-arm=hair.modifiers.new("Ponytail follows head","ARMATURE");arm.object=rig
+arm=hair.modifiers.new("Bob hair follows head","ARMATURE");arm.object=rig
 set_material_tint(hair,(.12,.035,.012))  # dark chestnut brown
 
 # Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
-rig["arash_loaded_asset_types"]="CC0 GLB assets: bob haircut, fitted women's shirt, blue denim jeans, white leather sneakers; uniform-proportion fitting and garment surface conform"
+rig["arash_loaded_asset_types"]="CC0 GLB assets: bob haircut, fitted women's shirt, blue denim jeans, white leather sneakers; measured body-envelope fitting and skin-weight transfer"
 rig["arash_asset_library"]="Mint CC0 1.0: bob-haircut; womens-fitted-t-shirt; blue-jeans; white-leather-sneaker"
 for key in ("arash_topology_validated","arash_deformation_tests_passed","arash_facial_expression_tests_passed","arash_hand_articulation_tests_passed","arash_cinematic_review_passed"):
     rig[key]=False
