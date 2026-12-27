@@ -6,9 +6,9 @@ from mathutils.kdtree import KDTree
 ROOT=os.path.dirname(os.path.abspath(__file__))
 ASSET=os.path.join(ROOT,"assets","cc0")
 FILES={
- "hair":os.path.join(ASSET,"short-curly-bob-hairstyle.glb"),
+ "hair":os.path.join(ASSET,"high-ponytail-hairstyle.glb"),
  "shirt":os.path.join(ASSET,"womens-fitted-t-shirt.glb"),
- "jeans":os.path.join(ASSET,"blue-jeans.glb"),
+ "skirt":os.path.join(ASSET,"pleated-skirt.glb"),
  "shoe":os.path.join(ASSET,"white-leather-sneaker.glb"),
 }
 for key,path in FILES.items():
@@ -131,14 +131,15 @@ def import_one(path,keyword=None):
 shirt=import_one(FILES["shirt"])
 fit_mesh(shirt,body_region(1.02,1.445,.31),"ARASH_CC0_WOMENS_FITTED_TOP")
 
-set_material_tint(shirt,(1.0,.72,.08))  # agreed golden-yellow shirt
+set_material_tint(shirt,(.92,.92,.92))  # preserve the approved white shirt
 nearest_weights(shirt)
 
-# Full-length blue denim jeans: fit from pelvis through ankles, then transfer body weights.
-jeans=import_one(FILES["jeans"])
-fit_mesh(jeans,body_region(.12,1.02,.36),"ARASH_CC0_BLUE_DENIM_JEANS")
-set_material_tint(jeans,(.035,.12,.34))
-nearest_weights(jeans)
+# Preserve the approved blue skirt silhouette from the earlier character render.
+skirt=import_one(FILES["skirt"])
+fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT")
+conform_garment(skirt,.012,"ARASH_SKIRT")
+set_material_tint(skirt,(.035,.12,.34))
+nearest_weights(skirt)
 
 # Shoes: import a real sneaker mesh and fit a mirrored copy to each foot.
 shoe_src=import_one(FILES["shoe"])
@@ -162,18 +163,18 @@ bpy.context.view_layer.objects.active=hair_objs[0]
 if len(hair_objs)>1:bpy.ops.object.join()
 hair=bpy.context.object
 head_pts=body_region(1.49,1.84,.22)
-fit_mesh(hair,head_pts,"ARASH_CC0_CHESTNUT_BOB_HAIR")
+fit_mesh(hair,head_pts,"ARASH_CC0_HIGH_PONYTAIL")
 # Fit hair slightly above the forehead; attach to the head bone for head turns.
 head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
 if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
 arm=hair.modifiers.new("Bob hair follows head","ARMATURE");arm.object=rig
-set_material_tint(hair,(.12,.035,.012))  # dark chestnut brown
+set_material_tint(hair,(.72,.56,.22))  # preserve the approved warm blonde hair
 
 # Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
-rig["arash_loaded_asset_types"]="CC0 GLB assets: bob haircut, fitted women's shirt, blue denim jeans, white leather sneakers; measured body-envelope fitting and skin-weight transfer"
-rig["arash_asset_library"]="Mint CC0 1.0: bob-haircut; womens-fitted-t-shirt; blue-jeans; white-leather-sneaker"
+rig["arash_loaded_asset_types"]="CC0 GLB assets: high ponytail, fitted women's shirt, pleated blue skirt, white leather sneakers; measured body-envelope fitting and skin-weight transfer"
+rig["arash_asset_library"]="Mint CC0 1.0: high-ponytail-hairstyle; womens-fitted-t-shirt; pleated-skirt; white-leather-sneaker"
 for key in ("arash_topology_validated","arash_deformation_tests_passed","arash_facial_expression_tests_passed","arash_hand_articulation_tests_passed","arash_cinematic_review_passed"):
     rig[key]=False
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
@@ -183,7 +184,7 @@ bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"
 required = {
     "hair": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "PONYTAIL" in o.name],
     "shirt": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "FITTED_TOP" in o.name],
-    "jeans": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "BLUE_DENIM_JEANS" in o.name],
+    "skirt": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "PLEATED_SKIRT" in o.name],
     "left_shoe": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "SNEAKER_L" in o.name],
     "right_shoe": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "SNEAKER_R" in o.name],
 }
