@@ -7,6 +7,13 @@ on:
         description: Blender project path to inspect
         required: true
         default: assets/animation/ARASH_CHARACTER_RIG.blend
+  push:
+    branches:
+      - feat/character-rig-validation
+    paths:
+      - "assets/animation/**"
+      - "tools/blender/**"
+      - ".github/workflows/character-rig-validation.yml"
   pull_request:
     paths:
       - "assets/animation/**"
