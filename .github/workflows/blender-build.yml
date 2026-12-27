@@ -51,11 +51,11 @@ jobs:
         working-directory: tools/blender
         run: |
           mkdir -p assets/cc0
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/high-ponytail-hairstyle.glb -o assets/cc0/high-ponytail-hairstyle.glb
+          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/bob-haircut.glb -o assets/cc0/bob-haircut.glb
           curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/womens-fitted-t-shirt.glb -o assets/cc0/womens-fitted-t-shirt.glb
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/pleated-skirt.glb -o assets/cc0/pleated-skirt.glb
+          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/blue-jeans.glb -o assets/cc0/blue-jeans.glb
           curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/white-leather-sneaker.glb -o assets/cc0/white-leather-sneaker.glb
-          printf '%s\\n' 'CC0 1.0 assets from Mint: high ponytail, fitted T-shirt, pleated skirt, white sneaker.' > assets/cc0/ASSET_LICENSES.txt
+          printf '%s\\n' 'CC0 1.0 assets from Mint: chestnut bob haircut, fitted T-shirt, blue denim jeans, white sneaker.' > assets/cc0/ASSET_LICENSES.txt
           test -s assets/cc0/high-ponytail-hairstyle.glb
           test -s assets/cc0/womens-fitted-t-shirt.glb
           test -s assets/cc0/pleated-skirt.glb
