@@ -51,7 +51,7 @@ def main():
     weighted_meshes = []
     for mesh in meshes:
         arm_mods = [m for m in mesh.modifiers if m.type == "ARMATURE" and m.object in armatures]
-        has_weights = any(vg.name in deform_bones and len(vg.data) > 0 for vg in mesh.vertex_groups)
+        deform_group_indices = {vg.index for vg in mesh.vertex_groups if vg.name in deform_bones}\n        has_weights = any(any(group.group in deform_group_indices for group in vertex.groups) for vertex in mesh.data.vertices)
         if arm_mods and has_weights:
             weighted_meshes.append(mesh.name)
         else:
