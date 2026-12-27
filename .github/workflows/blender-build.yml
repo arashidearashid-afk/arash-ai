@@ -97,19 +97,21 @@ jobs:
       - name: Verify generated assets
         working-directory: tools/blender
         run: |
-          test -s ARASH_CHARACTER_RIG.blend
-          test -s ARASH_CHARACTER.glb
-          test -s ARASH_ENGINE_REPORT.json
-          test -s ARASH_WARDROBE_FIT_REPORT.json
-          test -s ARASH_CHARACTER_REVIEW/front.png
-          test -s ARASH_CHARACTER_REVIEW/three_quarter.png
-          test -s ARASH_CHARACTER_REVIEW/profile.png
-          test -s ARASH_CHARACTER_REVIEW/back.png
-          ls -lh ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ENGINE_REPORT.json ARASH_CHARACTER_REVIEW/*.png
+          missing=0
+          for file in ARASH_CHARACTER_RIG.blend ARASH_CHARACTER.glb ARASH_ENGINE_REPORT.json ARASH_WARDROBE_FIT_REPORT.json ARASH_CHARACTER_REVIEW/front.png ARASH_CHARACTER_REVIEW/three_quarter.png ARASH_CHARACTER_REVIEW/profile.png ARASH_CHARACTER_REVIEW/back.png; do
+            if [ ! -s "$file" ]; then
+              echo "::error::Required output is missing or empty: $file"
+              missing=1
+            else
+              echo "VERIFIED_OUTPUT=$file ($(stat -c%s "$file") bytes)"
+            fi
+          done
+          ls -lah ARASH_CHARACTER_REVIEW/ || true
           if [ -s ARASH_ANIMATION_PREVIEW.mp4 ]; then
-            ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
-            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
+            ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4 || missing=1
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4 || missing=1
           fi
+          exit "$missing"
       - name: Upload ARASH 3D assets
         uses: actions/upload-artifact@v4
         with:
