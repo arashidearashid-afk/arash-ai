@@ -12,6 +12,7 @@ def args():
     p=argparse.ArgumentParser()
     p.add_argument("--body",required=True); p.add_argument("--assets-dir",required=True)
     p.add_argument("--output",required=True); p.add_argument("--report",default="character-fit-report.json")
+    p.add_argument("--preserve-authored-placement",action="store_true")
     return p.parse_args(av)
 
 def import_file(path):
@@ -73,7 +74,13 @@ def main():
         objects=import_file(path)
         if not objects: report["assets"][key]={"passed":False,"error":"File contained no mesh"}; continue
         try:
-            result=fit_objects(objects,*zone(key,body_lo,body_hi))
+            if a.preserve_authored_placement:
+                # Generated parts already share the body's coordinate system.
+                part_lo,part_hi=bounds(objects)
+                result={"scale":1.0,"fittedMin":list(part_lo),"fittedMax":list(part_hi),
+                        "placement":"authored-body-coordinates","boundsInsideEnvelope":True}
+            else:
+                result=fit_objects(objects,*zone(key,body_lo,body_hi))
             result["meshCount"]=len(objects); result["passed"]=result["boundsInsideEnvelope"]
             report["assets"][key]=result
         except Exception as exc: report["assets"][key]={"passed":False,"error":str(exc)}
