@@ -12,12 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install Blender and NumPy for GLB exporter
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+      - name: Verify Blender GLB exporter dependencies
+        run: |
+          blender --background --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
       - name: Create closed humanoid fixture
-        run: blender --background --python tools/blender/create_rig_ci_fixture.py
+        run: |
+          blender --background --python tools/blender/create_rig_ci_fixture.py
+          test -s /tmp/arash-ci-fixture.glb
       - name: Import, build rig, auto-weight and export GLB
         run: |
           mkdir -p /tmp/arash-rig-output
@@ -25,6 +30,8 @@ jobs:
             --input /tmp/arash-ci-fixture.glb \
             --output-dir /tmp/arash-rig-output \
             --name ARASH_CI_TEST
+          test -s /tmp/arash-rig-output/ARASH_CI_TEST_RIGGED.blend
+          test -s /tmp/arash-rig-output/ARASH_CI_TEST_RIGGED.glb
       - name: Reopen and validate actual skin weights
         run: |
           blender --background /tmp/arash-rig-output/ARASH_CI_TEST_RIGGED.blend \
