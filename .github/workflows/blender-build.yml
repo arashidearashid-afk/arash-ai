@@ -51,14 +51,14 @@ jobs:
         working-directory: tools/blender
         run: |
           mkdir -p assets/cc0
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/short-curly-bob-hairstyle.glb -o assets/cc0/short-curly-bob-hairstyle.glb
+          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/high-ponytail-hairstyle.glb -o assets/cc0/high-ponytail-hairstyle.glb
           curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/womens-fitted-t-shirt.glb -o assets/cc0/womens-fitted-t-shirt.glb
-          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/blue-jeans.glb -o assets/cc0/blue-jeans.glb
+          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/pleated-skirt.glb -o assets/cc0/pleated-skirt.glb
           curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/white-leather-sneaker.glb -o assets/cc0/white-leather-sneaker.glb
-          printf '%s\\n' 'CC0 1.0 assets from Mint: short curly bob hairstyle, fitted T-shirt, blue denim jeans, white sneaker.' > assets/cc0/ASSET_LICENSES.txt
-          test -s assets/cc0/short-curly-bob-hairstyle.glb
+          printf '%s\\n' 'CC0 1.0 assets from Mint: high ponytail, white fitted T-shirt, blue skirt, white sneaker.' > assets/cc0/ASSET_LICENSES.txt
+          test -s assets/cc0/high-ponytail-hairstyle.glb
           test -s assets/cc0/womens-fitted-t-shirt.glb
-          test -s assets/cc0/blue-jeans.glb
+          test -s assets/cc0/pleated-skirt.glb
           test -s assets/cc0/white-leather-sneaker.glb
       - name: Create dressed ARASH appearance
         working-directory: tools/blender
