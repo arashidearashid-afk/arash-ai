@@ -1,0 +1,21 @@
+name: ARASH Blender rig worker checks
+on:
+  pull_request:
+    paths:
+      - 'tools/blender/rig_imported_humanoid.py'
+      - 'tools/blender/validate_rigged_scene.py'
+      - '.github/workflows/arash-blender-rig-check.yml'
+  workflow_dispatch:
+
+jobs:
+  blender-script-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Check Blender Python scripts compile
+        run: |
+          blender --background --python-expr "import ast; ast.parse(open('tools/blender/rig_imported_humanoid.py', encoding='utf-8').read()); ast.parse(open('tools/blender/validate_rigged_scene.py', encoding='utf-8').read()); print('ARASH_BLENDER_SCRIPTS_COMPILE=passed')"
