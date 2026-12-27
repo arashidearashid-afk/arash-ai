@@ -5,6 +5,7 @@ import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
+import { createCharacterStudioPlan } from "./animation/character-studio.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
 
@@ -195,6 +196,25 @@ export default {
               ? "مغز درخواست را به موتور ویدئو هدایت می‌کند؛ اجرای آن به کلید معتبر ارائه‌دهنده نیاز دارد."
               : "درخواست به ابزار مناسب هدایت شد."
         });
+      }
+
+      // ARASH 3D CHARACTER STUDIO: validate text-to-character and image-to-character requests.
+      if (body.action === "character-studio-plan") {
+        try {
+          const plan = createCharacterStudioPlan({
+            sourceMode: body.sourceMode,
+            prompt: body.prompt,
+            imageAssetId: body.imageAssetId,
+            name: body.name,
+            characterId: body.characterId,
+            style: body.style,
+            actions: body.actions,
+            output: body.output
+          });
+          return json({ success: true, plan });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "درخواست ساخت شخصیت معتبر نیست.") }, 400);
+        }
       }
 
       // ARASH ANIMATION ENGINE: create a validated scene plan without pretending to render.
