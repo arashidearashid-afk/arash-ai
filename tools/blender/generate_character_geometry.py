@@ -120,9 +120,10 @@ def shirt(m):
       ball("SleeveR",(-.27,0,.29),(.13,.14,.16),m["shirt"])],"shirt")
 def skirt(mat_skirt):
     return rings("skirt",[(.30,.17,.105),(.20,.20,.12),(-.05,.31,.18),(-.12,.34,.19)],mat_skirt,48)
-def shoe(m,name):
-    return join([ball("ShoeUpper",(0,-.025,.035),(.105,.18,.075),m["shoe"]),
-      ball("ShoeSole",(0,-.02,-.018),(.112,.185,.025),m["sole"])],name)
+def shoe(m,name,side):
+    x=side*.115
+    return join([ball("ShoeUpper",(x,-.095,.055),(.105,.18,.075),m["shoe"]),
+      ball("ShoeSole",(x,-.09,.002),(.112,.185,.025),m["sole"])],name)
 def main():
     a=cli(); out=os.path.abspath(a.output_dir); ad=os.path.join(out,"assets"); os.makedirs(ad,exist_ok=True); clear()
     m={"skin":mat("Skin",a.skin_color),"hair":mat("Hair",a.hair_color),"white":mat("EyeWhite","#FFF9F1"),
@@ -131,7 +132,7 @@ def main():
        "mouth":mat("Mouth","#9C5556")}
     b=body(m); export([b],os.path.join(out,"body.glb"))
     items=[(hair(m["hair"],a.hair_style),"hair"),(eyes(m),"eyes"),(brows(mat("Eyebrow",a.hair_color)),"brows"),
-      (shirt(m),"shirt"),(skirt(m["skirt"]),"skirt"),(shoe(m,"shoe_l"),"shoe_l"),(shoe(m,"shoe_r"),"shoe_r")]
+      (shirt(m),"shirt"),(skirt(m["skirt"]),"skirt"),(shoe(m,"shoe_l",1),"shoe_l"),(shoe(m,"shoe_r",-1),"shoe_r")]
     for o,k in items: export([o],os.path.join(ad,k+".glb"))
     manifest={"generator":"ARASH procedural stylized geometry","name":a.name,"hairStyle":a.hair_style,
       "generated":["body","hair","eyes","brows","shirt","skirt","shoe_l","shoe_r"],
