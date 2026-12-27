@@ -1,20 +1,32 @@
-# ARASH Character Fitting Engine
+# ARASH AI Character Engine
 
-## Purpose
-`fit_character_assets.py` measures an existing upright humanoid body and fits a modular library of 3D assets into body-relative envelopes. It is the first fitting/quality-gate layer of the character pipeline.
+## One entry point
 
-## Inputs
-- An existing humanoid body mesh in GLB/GLTF, FBX or OBJ.
-- A folder containing these GLB assets: `hair.glb`, `eyes.glb`, `brows.glb`, `shirt.glb`, `skirt.glb`, `shoe_l.glb`, `shoe_r.glb`.
+Use `tools/blender/run_character_engine.py` as the single command for the current character assembly pipeline. Internally it runs the fitting, rigging, skin-weight and validation stages in order, and stops if a stage fails.
 
-## Run
 ```bash
-blender --background --python tools/blender/fit_character_assets.py -- \
-  --body character_body.glb --assets-dir character_parts \
-  --output assembled_character.glb --report character-fit-report.json
+python3 tools/blender/run_character_engine.py \
+  --blender blender \
+  --body character_body.glb \
+  --assets-dir character_parts \
+  --output-dir arash_character_output
 ```
 
-## Important quality boundary
-The script uses measured body bounds, shape-preserving uniform scaling, body-relative placement and a strict required-asset gate. It writes a preview/report but exits with an error unless all seven assets exist and pass the fitting-envelope checks.
+The component folder currently requires seven GLB files: `hair.glb`, `eyes.glb`, `brows.glb`, `shirt.glb`, `skirt.glb`, `shoe_l.glb`, and `shoe_r.glb`.
 
-This is not yet a full garment simulation or visual-fit solver. A bounds check cannot prove that fabric hugs the torso, that hair strands follow the scalp, that eyes sit on the curved face, or that parts do not intersect during animation. Those require surface landmarks, collision/intersection checks, deformation tests and human-reviewed reference renders. It also does not generate detailed hair, clothing or shoes from a blank file: those geometries must come from a reusable asset library or a connected 3D generation model. The pipeline must not claim a finished character until those stronger checks pass.
+## Pipeline
+
+1. Import an existing upright humanoid body.
+2. Fit each supplied component using body-relative bounds and world-space transforms.
+3. Block the pipeline if a component is missing or fails the fitting-envelope gate.
+4. Rig the assembled mesh with a proportional humanoid armature and automatic weights.
+5. Reopen the saved Blender file and validate the armature, mesh modifier and positive weights.
+6. Write a combined JSON report and GLB/BLEND outputs.
+
+## Current limitations — important
+
+This is a unified **orchestrator**, not yet a complete text/photo-to-3D generator. The seven component meshes and the body mesh must already exist as 3D files. It does not yet create detailed hair strands, eyes, brows, cloth, shoes or a complete body from a 2D photograph or prompt.
+
+The fitting gate currently checks bounding envelopes, not surface landmarks, visual contact, self-intersections, garment collisions or motion deformation. Automatic weights are a starting point and need visual review in animation. The CI fixture is synthetic test geometry and is not a production character or proof of professional visual quality.
+
+The engine must report these limitations and must not mark an actual character production-ready until real source meshes and stronger visual/deformation checks are available.
