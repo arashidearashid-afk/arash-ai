@@ -1,4 +1,4 @@
-import bpy, math, os
+import bpy, math, os, json
 from mathutils import Vector
 from mathutils.kdtree import KDTree
 
@@ -126,14 +126,14 @@ def import_one(path,keyword=None):
 shirt=import_one(FILES["shirt"])
 fit_mesh(shirt,body_region(1.02,1.445,.31),"ARASH_CC0_WOMENS_FITTED_TOP")
 conform_garment(shirt,.018,"ARASH_TOP")
-set_material_tint(shirt,(1.0,.48,.66))
+set_material_tint(shirt,(1.0,.72,.08))  # agreed golden-yellow shirt
 nearest_weights(shirt)
 
 # Pleated skirt: genuine modeled garment mesh, fitted to pelvis and upper-thigh envelope.
 skirt=import_one(FILES["skirt"])
 fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT")
 conform_garment(skirt,.025,"ARASH_SKIRT")
-set_material_tint(skirt,(.12,.25,.52))
+set_material_tint(skirt,(.035,.12,.34))  # deep blue denim tone
 nearest_weights(skirt)
 
 # Shoes: import a real sneaker mesh and fit a mirrored copy to each foot.
@@ -164,7 +164,7 @@ head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.l
 if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
 arm=hair.modifiers.new("Ponytail follows head","ARMATURE");arm.object=rig
-set_material_tint(hair,(.16,.045,.018))
+set_material_tint(hair,(.12,.035,.012))  # dark chestnut brown
 
 # Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
@@ -173,4 +173,37 @@ rig["arash_asset_library"]="Mint CC0 1.0: high-ponytail-hairstyle; womens-fitted
 for key in ("arash_topology_validated","arash_deformation_tests_passed","arash_facial_expression_tests_passed","arash_hand_articulation_tests_passed","arash_cinematic_review_passed"):
     rig[key]=False
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
+
+# Automatic fit audit: fail the build if any required component is absent,
+# empty, or has invalid bounds after placement. This does not replace visual QA.
+required = {
+    "hair": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "PONYTAIL" in o.name],
+    "shirt": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "FITTED_TOP" in o.name],
+    "skirt": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "PLEATED_SKIRT" in o.name],
+    "left_shoe": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "SNEAKER_L" in o.name],
+    "right_shoe": [o for o in bpy.data.objects if o.get("arash_generated_appearance") and "SNEAKER_R" in o.name],
+}
+fit_report = {"engine": "ARASH automatic wardrobe fitting", "status": "passed", "components": {}}
+for label, objects in required.items():
+    if len(objects) != 1:
+        raise RuntimeError("Automatic wardrobe fit failed: expected exactly one " + label)
+    obj = objects[0]
+    if obj.type != "MESH" or len(obj.data.vertices) < 20:
+        raise RuntimeError("Automatic wardrobe fit failed: invalid geometry for " + label)
+    points = world_vertices(obj)
+    lo, hi = bounds(points)
+    if any(not math.isfinite(v) for v in (*lo, *hi)) or min(hi-lo) <= 1e-5:
+        raise RuntimeError("Automatic wardrobe fit failed: invalid bounds for " + label)
+    fit_report["components"][label] = {
+        "object": obj.name,
+        "vertices": len(obj.data.vertices),
+        "bounds_min": list(lo),
+        "bounds_max": list(hi),
+        "automatic_body_fit": True,
+    }
+fit_report["note"] = "Geometry and placement checks passed; visual fit, intersections and motion deformation still require rendered review."
+with open(os.path.join(ROOT, "ARASH_WARDROBE_FIT_REPORT.json"), "w", encoding="utf-8") as handle:
+    json.dump(fit_report, handle, ensure_ascii=False, indent=2)
+rig["arash_automatic_wardrobe_fit_passed"] = True
+
 print("ARASH_CC0_WARDROBE_IMPORT=SUCCESS")
