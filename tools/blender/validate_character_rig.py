@@ -51,7 +51,11 @@ def main():
     weighted_meshes = []
     for mesh in meshes:
         arm_mods = [m for m in mesh.modifiers if m.type == "ARMATURE" and m.object in armatures]
-        deform_group_indices = {vg.index for vg in mesh.vertex_groups if vg.name in deform_bones}\n        has_weights = any(any(group.group in deform_group_indices for group in vertex.groups) for vertex in mesh.data.vertices)
+        deform_group_indices = {vg.index for vg in mesh.vertex_groups if vg.name in deform_bones}
+        has_weights = any(
+            any(group.group in deform_group_indices and group.weight > 0.0 for group in vertex.groups)
+            for vertex in mesh.data.vertices
+        )
         if arm_mods and has_weights:
             weighted_meshes.append(mesh.name)
         else:
@@ -83,7 +87,8 @@ def main():
     print("ARASH_RIG_VALIDATION=" + json.dumps(report, ensure_ascii=False))
 
     if report["errors"]:
-        raise RuntimeError("Rig validation failed; see " + report_path)
+        print("ARASH_RIG_VALIDATION_FAILED=" + report_path, file=sys.stderr)
+        sys.exit(1)
 
     bpy.ops.object.select_all(action="DESELECT")
     for obj in meshes + armatures:
