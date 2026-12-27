@@ -115,11 +115,13 @@ def brows(m):
     return join([tube("BrowL",[(-.12,-.16,1.866),(-.075,-.178,1.884),(-.025,-.16,1.875)],.012,m),
       tube("BrowR",[(.12,-.16,1.866),(.075,-.178,1.884),(.025,-.16,1.875)],.012,m)],"brows")
 def shirt(m):
-    return join([rings("ShirtBody",[(-.40,.23,.13),(-.30,.25,.145),(.05,.265,.15),(.28,.22,.13),(.40,.16,.11)],m["shirt"]),
-      ball("SleeveL",(.27,0,.29),(.13,.14,.16),m["shirt"]),
-      ball("SleeveR",(-.27,0,.29),(.13,.14,.16),m["shirt"])],"shirt")
+    # Match the generated torso coordinates (roughly z=0.98..1.58).
+    return join([rings("ShirtBody",[(1.05,.245,.145),(1.12,.265,.15),(1.38,.235,.135),(1.50,.19,.12),(1.57,.15,.105)],m["shirt"]),
+      ball("SleeveL",(.27,0,1.43),(.13,.14,.16),m["shirt"]),
+      ball("SleeveR",(-.27,0,1.43),(.13,.14,.16),m["shirt"])],"shirt")
 def skirt(mat_skirt):
-    return rings("skirt",[(.30,.17,.105),(.20,.20,.12),(-.05,.31,.18),(-.12,.34,.19)],mat_skirt,48)
+    # Waist sits below the torso; hem clears the upper legs.
+    return rings("skirt",[(1.02,.18,.115),(.96,.205,.13),(.78,.29,.17),(.73,.32,.18)],mat_skirt,48)
 def shoe(m,name,side):
     x=side*.115
     return join([ball("ShoeUpper",(x,-.095,.055),(.105,.18,.075),m["shoe"]),
