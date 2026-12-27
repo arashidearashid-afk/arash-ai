@@ -30,3 +30,24 @@ This is a unified **orchestrator**, not yet a complete text/photo-to-3D generato
 The fitting gate currently checks bounding envelopes, not surface landmarks, visual contact, self-intersections, garment collisions or motion deformation. Automatic weights are a starting point and need visual review in animation. The CI fixture is synthetic test geometry and is not a production character or proof of professional visual quality.
 
 The engine must report these limitations and must not mark an actual character production-ready until real source meshes and stronger visual/deformation checks are available.
+
+
+## Procedural geometry generation (new starter stage)
+
+The unified runner can now generate a stylized starter body and seven separate 3D component meshes inside Blender, then feed them through the same fit/rig/validation path:
+
+```bash
+python3 tools/blender/run_character_engine.py \
+  --blender blender --generate \
+  --name ARASH_GIRL \
+  --hair-style ponytail \
+  --hair-color "#E8B94F" \
+  --shirt-color "#F5F2EA" \
+  --skirt-color "#3977B8" \
+  --shoe-color "#E88CA7" \
+  --output-dir arash_character_output
+```
+
+The geometry generator creates a stylized body silhouette, head, ears, arms, hands/fingers, legs/feet, hair cap/locks/ponytail, eyes/irises/pupils/highlights, brows, shirt, flared skirt and shoes as Blender mesh/curve geometry. The output is a reusable GLB/BLEND rig pipeline input.
+
+**Quality boundary:** this is a procedural starter character, not a high-detail sculpt, not a photorealistic character and not a text-to-3D neural model. The first implementation uses smooth parametric surfaces and rounded forms. It needs visual render review, improved topology/surface fitting, clothing collision checks and motion deformation tests before being described as professional or production-ready. It does not infer a person's exact identity or body shape from a photo.
