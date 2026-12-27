@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARASH AI — استودیوی شخصیت سه‌بعدی</title>
+<style>
+:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif;background:#07091d;color:#f5f4ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#22205b 0,#0a0c25 48%,#050615 100%)}
+main{width:min(920px,94vw);margin:24px auto;padding:20px;border:1px solid #5548a8;border-radius:22px;background:#0b0d27eF;box-shadow:0 0 35px #583eff26}
+h1{font-size:clamp(22px,5vw,34px);color:#c9b8ff;margin:8px 0}p{line-height:1.9;color:#d4d2ec}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+.panel{padding:16px;border:1px solid #37366e;border-radius:16px;background:#111431}
+.drop{min-height:210px;border:2px dashed #7165c7;border-radius:14px;display:grid;place-items:center;text-align:center;padding:12px;overflow:hidden}
+.drop img{max-width:100%;max-height:300px;object-fit:contain;border-radius:10px}
+input,select,button{font:inherit}input[type=file]{max-width:100%;margin:12px 0;color:#ddd}
+select,button{width:100%;padding:12px;border-radius:11px;border:1px solid #7366c7;background:#171943;color:white;margin-top:10px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{padding:13px;border-radius:12px;background:#30220d;color:#ffdca1;line-height:1.8;margin-top:15px}
+ul{line-height:2;color:#d9d7f0;padding-right:22px}.muted{font-size:13px;color:#a8a6c8}
+a{color:#aeeaff}
+</style></head>
+<body><main>
+<a href="./">بازگشت به ARASH AI</a>
+<h1>استودیوی تبدیل عکس به شخصیت سه‌بعدی</h1>
+<p>عکس مرجع را انتخاب کن تا در این صفحه پیش‌نمایش و تنظیمات شخصیت را ببینی. این بخش برای مسیر «عکس ← مدل سه‌بعدی ← اسکلت و ریگ ← حرکت» آماده شده است.</p>
+<div class="grid">
+<section class="panel">
+<h2>۱. عکس مرجع</h2>
+<div class="drop" id="preview">هنوز عکسی انتخاب نشده است</div>
+<input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
+<label for="style">سبک شخصیت</label>
+<select id="style"><option value="cartoon">کارتونی سه‌بعدی</option><option value="anime">انیمه</option><option value="realistic">واقع‌گرایانه</option><option value="3d">سه‌بعدی عمومی</option></select>
+<label for="actions">حرکت‌های موردنیاز</label>
+<select id="actions" multiple size="5"><option value="idle" selected>ایستادن و حالت عادی</option><option value="walk" selected>راه رفتن</option><option value="run" selected>دویدن</option><option value="sit">نشستن</option><option value="dance">رقصیدن</option><option value="talk" selected>صحبت کردن</option><option value="laugh">خندیدن</option></select>
+</section>
+<section class="panel">
+<h2>۲. مراحل ساخت</h2>
+<ul><li>تحلیل عکس و حفظ چهره و لباس</li><li>ساخت مش سه‌بعدی کامل</li><li>ساخت اسکلت و اتصال استخوان‌ها</li><li>وزن‌دهی پوست و آزمون خم‌شدن مفاصل</li><li>ساخت حرکت‌ها و خروجی GLB</li></ul>
+<div class="status" id="status"><strong>وضعیت فعلی:</strong> سرویس تولید سه‌بعدی و اجرای Blender هنوز به سرور متصل و اعتبارسنجی نشده‌اند. انتخاب عکس در حال حاضر فقط پیش‌نمایش محلی است؛ هیچ مدل یا ریگی ساخته نمی‌شود.</div>
+<button id="convert" disabled>تبدیل عکس به مدل سه‌بعدی و ریگ</button>
+<p class="muted">دکمه تا زمان اتصال و آزمایش واقعی سازندهٔ مدل سه‌بعدی و Blender غیرفعال می‌ماند؛ این صفحه خروجی ساختگی یا فایل نمایشی تحویل نمی‌دهد.</p>
+</section></div></main>
+<script>
+const input=document.getElementById('photo'),preview=document.getElementById('preview'),status=document.getElementById('status');
+let previewUrl=null;
+input.addEventListener('change',()=>{
+ const file=input.files&&input.files[0];
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ if(!file){preview.textContent='هنوز عکسی انتخاب نشده است';return;}
+ if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){input.value='';preview.textContent='فقط PNG، JPG یا WEBP مجاز است.';return;}
+ previewUrl=URL.createObjectURL(file);
+ const img=document.createElement('img');img.alt='پیش‌نمایش عکس انتخاب‌شده';img.src=previewUrl;
+ preview.replaceChildren(img);
+ status.innerHTML='<strong>عکس انتخاب شد.</strong> پیش‌نمایش فقط روی همین دستگاه نمایش داده می‌شود و هنوز برای ساخت سه‌بعدی ارسال نشده است.';
+});
+</script></body></html>

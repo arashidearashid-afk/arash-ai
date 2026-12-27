@@ -1,0 +1,77 @@
+name: ARASH Blender character engine checks v2
+on:
+  pull_request:
+    paths:
+      - 'tools/blender/rig_imported_humanoid.py'
+      - 'tools/blender/validate_rigged_scene.py'
+      - 'tools/blender/fit_character_assets.py'
+      - 'tools/blender/generate_character_geometry.py'
+      - 'tools/blender/run_character_engine.py'
+      - '.github/workflows/arash-blender-rig-check.yml'
+  workflow_dispatch:
+    inputs:
+      character_name:
+        description: "Character name"
+        required: true
+        default: "ARASH_GIRL"
+        type: string
+      hair_style:
+        description: "Hair style"
+        required: true
+        default: "ponytail"
+        type: choice
+        options:
+          - ponytail
+          - long
+          - bob
+      hair_color:
+        description: "Hair color hex"
+        required: true
+        default: "#E8B94F"
+        type: string
+      shirt_color:
+        description: "Shirt color hex"
+        required: true
+        default: "#F5F2EA"
+        type: string
+      skirt_color:
+        description: "Skirt color hex"
+        required: true
+        default: "#3977B8"
+        type: string
+      shoe_color:
+        description: "Shoe color hex"
+        required: true
+        default: "#E88CA7"
+        type: string
+jobs:
+  character-engine-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and NumPy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy
+      - name: Verify Blender GLB exporter dependencies
+        run: blender --background --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
+      - name: Run unified procedural character pipeline
+        run: |
+          python3 tools/blender/run_character_engine.py \
+            --blender blender --generate \
+            --name "${{ inputs.character_name || 'ARASH_GIRL' }}" \
+            --hair-style "${{ inputs.hair_style || 'ponytail' }}" \
+            --hair-color "${{ inputs.hair_color || '#E8B94F' }}" \
+            --shirt-color "${{ inputs.shirt_color || '#F5F2EA' }}" \
+            --skirt-color "${{ inputs.skirt_color || '#3977B8' }}" \
+            --shoe-color "${{ inputs.shoe_color || '#E88CA7' }}" \
+            --output-dir /tmp/arash-character-engine-output
+          test -n "$(find /tmp/arash-character-engine-output/rigged -name '*_RIGGED.glb' -print -quit)"
+          test -n "$(find /tmp/arash-character-engine-output/rigged -name '*_RIGGED.blend' -print -quit)"
+          test -s /tmp/arash-character-engine-output/character-engine-report.json
+          test -s /tmp/arash-character-engine-output/generated/generation-manifest.json
+      - name: Upload integration artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-character-engine-ci
+          path: /tmp/arash-character-engine-output/
