@@ -28,7 +28,9 @@ def main():
         if not a.body or not a.assets_dir: raise RuntimeError("Supply --body and --assets-dir, or use --generate.")
         body=Path(a.body).resolve(); assets=Path(a.assets_dir).resolve()
     assembled=out/(a.name+"_FITTED.glb"); fit_report=out/"fit-report.json"
-    run([a.blender,"--background","--python",FIT,"--","--body",body,"--assets-dir",assets,"--output",assembled,"--report",fit_report])
+    fit_cmd=[a.blender,"--background","--python",FIT,"--","--body",body,"--assets-dir",assets,"--output",assembled,"--report",fit_report]
+    if a.generate: fit_cmd.append("--preserve-authored-placement")
+    run(fit_cmd)
     with fit_report.open(encoding="utf-8") as f: fit=json.load(f)
     if not fit.get("ready"): raise RuntimeError("Fit quality gate blocked; rigging will not start.")
     rig_dir=out/"rigged"
