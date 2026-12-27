@@ -272,7 +272,7 @@ for label, objects in required.items():
         "surface_fit": surface_distance_report(obj) if label in ("shirt","skirt") else "not_applicable",
     }
 fit_report["note"] = "Old duplicate wardrobe/hair and preview heads are hidden; skin material normalized; authored garment silhouettes retained without destructive full-surface shrinkwrap. This report is not visual approval; intersections, silhouette and motion deformation still require rendered review."
-with open(os.path.join(ROOT, "ARASH_WARDROBE_FIT_REPORT.json"), "w", encoding="utf-8") as handle:
+with open(os.path.abspath("ARASH_WARDROBE_FIT_REPORT.json"), "w", encoding="utf-8") as handle:
     json.dump(fit_report, handle, ensure_ascii=False, indent=2)
 rig["arash_automatic_wardrobe_fit_passed"] = False
 rig["arash_wardrobe_surface_fit_measured"] = True
