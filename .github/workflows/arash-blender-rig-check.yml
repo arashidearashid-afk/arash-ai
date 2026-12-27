@@ -4,11 +4,11 @@ on:
     paths:
       - 'tools/blender/rig_imported_humanoid.py'
       - 'tools/blender/validate_rigged_scene.py'
+      - 'tools/blender/create_rig_ci_fixture.py'
       - '.github/workflows/arash-blender-rig-check.yml'
   workflow_dispatch:
-
 jobs:
-  blender-script-check:
+  blender-auto-rig-integration:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,6 +16,21 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
-      - name: Check Blender Python scripts compile
+      - name: Create closed humanoid fixture
+        run: blender --background --python tools/blender/create_rig_ci_fixture.py
+      - name: Import, build rig, auto-weight and export GLB
         run: |
-          blender --background --python-expr "import ast; ast.parse(open('tools/blender/rig_imported_humanoid.py', encoding='utf-8').read()); ast.parse(open('tools/blender/validate_rigged_scene.py', encoding='utf-8').read()); print('ARASH_BLENDER_SCRIPTS_COMPILE=passed')"
+          mkdir -p /tmp/arash-rig-output
+          blender --background --python tools/blender/rig_imported_humanoid.py -- \
+            --input /tmp/arash-ci-fixture.glb \
+            --output-dir /tmp/arash-rig-output \
+            --name ARASH_CI_TEST
+      - name: Reopen and validate actual skin weights
+        run: |
+          blender --background /tmp/arash-rig-output/ARASH_CI_TEST_RIGGED.blend \
+            --python tools/blender/validate_rigged_scene.py
+      - name: Upload rigged test artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-rig-worker-test
+          path: /tmp/arash-rig-output/
