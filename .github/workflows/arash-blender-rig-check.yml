@@ -1,4 +1,4 @@
-name: ARASH Blender character engine checks
+name: ARASH Blender character engine checks v2
 on:
   pull_request:
     paths:
