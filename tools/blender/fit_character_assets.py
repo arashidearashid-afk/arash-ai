@@ -33,7 +33,7 @@ def bounds(objects):
 def zone(key,lo,hi):
     w=hi.x-lo.x; d=hi.y-lo.y; h=hi.z-lo.z; cx=(lo.x+hi.x)/2; cy=(lo.y+hi.y)/2
     zones={
-      "hair":(cx-w*.24,cx+w*.24,cy-d*.30,cy+d*.30,lo.z+h*.83,hi.z+h*.025),
+      "hair":(cx-w*.24,cx+w*.24,lo.y-d*.15,hi.y+d*.90,lo.z+h*.83,hi.z+h*.025),
       "eyes":(cx-w*.19,cx+w*.19,lo.y-d*.10,lo.y+d*.16,lo.z+h*.865,lo.z+h*.925),
       "brows":(cx-w*.20,cx+w*.20,lo.y-d*.10,lo.y+d*.16,lo.z+h*.925,lo.z+h*.955),
       "shirt":(cx-w*.27,cx+w*.27,cy-d*.25,cy+d*.25,lo.z+h*.56,lo.z+h*.84),
