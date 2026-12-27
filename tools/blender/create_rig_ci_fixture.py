@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Create a closed synthetic humanoid-shaped test mesh for Blender CI only."""
+"""Create a closed synthetic humanoid-shaped test mesh for Blender CI only.
+
+The workflow verifies the exported GLB exists before attempting import/rigging.
+"""
 import bpy, os
 out=os.path.abspath(os.environ.get("ARASH_FIXTURE_PATH","/tmp/arash-ci-fixture.glb"))
 bpy.ops.object.select_all(action="SELECT")
