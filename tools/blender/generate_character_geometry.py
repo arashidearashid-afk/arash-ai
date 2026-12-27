@@ -118,8 +118,8 @@ def shirt(m):
     return join([rings("ShirtBody",[(-.40,.23,.13),(-.30,.25,.145),(.05,.265,.15),(.28,.22,.13),(.40,.16,.11)],m["shirt"]),
       ball("SleeveL",(.27,0,.29),(.13,.14,.16),m["shirt"]),
       ball("SleeveR",(-.27,0,.29),(.13,.14,.16),m["shirt"])],"shirt")
-def skirt(m):
-    return rings("skirt",[(.30,.17,.105),(.20,.20,.12),(-.05,.31,.18),(-.12,.34,.19)],m["skirt"],48)
+def skirt(mat_skirt):
+    return rings("skirt",[(.30,.17,.105),(.20,.20,.12),(-.05,.31,.18),(-.12,.34,.19)],mat_skirt,48)
 def shoe(m,name):
     return join([ball("ShoeUpper",(0,-.025,.035),(.105,.18,.075),m["shoe"]),
       ball("ShoeSole",(0,-.02,-.018),(.112,.185,.025),m["sole"])],name)
