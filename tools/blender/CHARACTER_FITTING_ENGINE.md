@@ -51,3 +51,10 @@ python3 tools/blender/run_character_engine.py \
 The geometry generator creates a stylized body silhouette, head, ears, arms, hands/fingers, legs/feet, hair cap/locks/ponytail, eyes/irises/pupils/highlights, brows, shirt, flared skirt and shoes as Blender mesh/curve geometry. The output is a reusable GLB/BLEND rig pipeline input.
 
 **Quality boundary:** this is a procedural starter character, not a high-detail sculpt, not a photorealistic character and not a text-to-3D neural model. The first implementation uses smooth parametric surfaces and rounded forms. It needs visual render review, improved topology/surface fitting, clothing collision checks and motion deformation tests before being described as professional or production-ready. It does not infer a person's exact identity or body shape from a photo.
+
+
+## Run from a phone through GitHub Actions
+
+The Blender workflow has a manual `workflow_dispatch` form with a character name, hairstyle and color fields. From the repository's **Actions** tab, choose **ARASH Blender character engine checks v2**, tap **Run workflow**, set the options and start the run. When it completes, download the `arash-character-engine-ci` artifact; it contains the generated GLB/BLEND files and JSON reports.
+
+This is a manual cloud-run path, not yet a button connected to the public ARASH website. A website-triggered job needs a secure server-side dispatch bridge and artifact delivery route; a GitHub token must never be embedded in browser JavaScript.
