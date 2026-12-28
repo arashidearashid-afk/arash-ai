@@ -160,13 +160,15 @@ report = {
     "hair_object": hair_obj.name,
     "hair_object_type": hair_obj.type,
     "hair_guides": len(roots),
-    "hair_points_per_guide": point_count,\n    "rigify_status": rigify_status,\n    "modeling_tools_available": modeling_available,\n    "cloth_simulation_configured_for": cloth_configured,\n    "cloth_simulation_status": "configured_on_existing_garments" if cloth_configured else "ready_but_no_garment_meshes_in_this_test",
+    "hair_points_per_guide": point_count,
+    "rigify_status": rigify_status,\n    "modeling_tools_available": modeling_available,\n    "cloth_simulation_configured_for": cloth_configured,\n    "cloth_simulation_status": "configured_on_existing_garments" if cloth_configured else "ready_but_no_garment_meshes_in_this_test",
     "status": "integration_smoke_test_passed_not_production_ready",
     "limitations": [
         "MPFB2 creates a human base and standard rig; this is not a Pixar-quality cartoon sculpt.",
         "Hair Curves guides are generated and saved, but still need scalp UV attachment, grooming, density, clumping, dynamics and visual review.",
         "This CI test uses MPFB2 inside Blender; importing from the separate MakeHuman desktop app requires that app's socket server to be running on the same machine.",
-        "Cloth simulation is configured only when real garment meshes are present; this test does not create tailored clothes or shoes.",\n        "Rigify generation is attempted; if it fails, MPFB2 standard rig is used and the report records the fallback.",\n        "Blender Modeling is a native toolset, not a single automatic clothing/shoe generator."
+        "Cloth simulation is configured only when real garment meshes are present; this test does not create tailored clothes or shoes.",\n        "Rigify generation is attempted; if it fails, MPFB2 standard rig is used and the report records the fallback.",
+        "Blender Modeling is a native toolset, not a single automatic clothing/shoe generator."
     ]
 }
 with open("ARASH_MPFB2_HAIRCURVES_REPORT.json", "w", encoding="utf-8") as f:
