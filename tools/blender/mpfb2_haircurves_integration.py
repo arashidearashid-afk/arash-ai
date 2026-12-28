@@ -10,34 +10,23 @@ if not mpfb_src or not os.path.isdir(os.path.join(mpfb_src, "mpfb")):
 if tuple(bpy.app.version) < (4, 2, 0):
     raise RuntimeError("MPFB2 integration requires Blender 4.2 or newer")
 
-sys.path.insert(0, mpfb_src)
+# Install MPFB2 as a real legacy Blender add-on before enabling it.
+# Calling mpfb.register() directly is insufficient: MPFB2 preference access
+# checks Blender's registered add-on collection and fails with "I don't seem to exist".
+import shutil
+addons_dir = bpy.utils.user_resource("SCRIPTS", path="addons", create=True)
+if not addons_dir:
+    raise RuntimeError("Could not locate Blender user add-ons directory")
+target_addon = os.path.join(addons_dir, "mpfb")
+if os.path.isdir(target_addon):
+    shutil.rmtree(target_addon)
+shutil.copytree(os.path.join(mpfb_src, "mpfb"), target_addon)
+if addons_dir not in sys.path:
+    sys.path.insert(0, addons_dir)
+bpy.ops.preferences.addon_enable(module="mpfb")
+if "mpfb" not in bpy.context.preferences.addons:
+    raise RuntimeError("Blender did not register MPFB2 as an enabled add-on")
 import mpfb
-
-# MPFB2's source-tree import is not registered as a Blender 4.2 extension.
-# Its location service nevertheless calls extension_path_user("mpfb"), which
-# rejects that plain module name. Give MPFB2 a stable user config directory
-# for this CI/source checkout while preserving Blender's normal behavior for
-# every other extension package.
-_original_extension_path_user = bpy.utils.extension_path_user
-def _mpfb_compatible_extension_path_user(package, *path_parts):
-    try:
-        return _original_extension_path_user(package, *path_parts)
-    except ValueError as exc:
-        if package != "mpfb":
-            raise
-        base = bpy.utils.user_resource("CONFIG", path="mpfb", create=True)
-        if not base:
-            raise RuntimeError("Could not create MPFB2 user configuration directory") from exc
-        os.makedirs(base, exist_ok=True)
-        target = os.path.join(base, *path_parts) if path_parts else base
-        os.makedirs(target, exist_ok=True)
-        return target
-
-bpy.utils.extension_path_user = _mpfb_compatible_extension_path_user
-try:
-    mpfb.register()
-finally:
-    bpy.utils.extension_path_user = _original_extension_path_user
 
 # Start with a clean scene and create a human using MPFB2's documented operator.
 bpy.ops.object.select_all(action="SELECT")
