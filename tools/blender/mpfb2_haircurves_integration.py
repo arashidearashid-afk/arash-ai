@@ -12,7 +12,32 @@ if tuple(bpy.app.version) < (4, 2, 0):
 
 sys.path.insert(0, mpfb_src)
 import mpfb
-mpfb.register()
+
+# MPFB2's source-tree import is not registered as a Blender 4.2 extension.
+# Its location service nevertheless calls extension_path_user("mpfb"), which
+# rejects that plain module name. Give MPFB2 a stable user config directory
+# for this CI/source checkout while preserving Blender's normal behavior for
+# every other extension package.
+_original_extension_path_user = bpy.utils.extension_path_user
+def _mpfb_compatible_extension_path_user(package, *path_parts):
+    try:
+        return _original_extension_path_user(package, *path_parts)
+    except ValueError as exc:
+        if package != "mpfb":
+            raise
+        base = bpy.utils.user_resource("CONFIG", path="mpfb", create=True)
+        if not base:
+            raise RuntimeError("Could not create MPFB2 user configuration directory") from exc
+        os.makedirs(base, exist_ok=True)
+        target = os.path.join(base, *path_parts) if path_parts else base
+        os.makedirs(target, exist_ok=True)
+        return target
+
+bpy.utils.extension_path_user = _mpfb_compatible_extension_path_user
+try:
+    mpfb.register()
+finally:
+    bpy.utils.extension_path_user = _original_extension_path_user
 
 # Start with a clean scene and create a human using MPFB2's documented operator.
 bpy.ops.object.select_all(action="SELECT")
