@@ -17,6 +17,15 @@ if tuple(bpy.app.version) < (4, 2, 0):
 # the headless CI error "The 'mpfb' addon does not exist".
 if mpfb_src not in sys.path:
     sys.path.insert(0, mpfb_src)
+# MPFB2 is a legacy add-on source checkout, not a Blender 4.2 extension
+# package. Its LocationService asks extension_path_user() for a user config path;
+# map that legacy request to Blender's regular CONFIG resource directory.
+_original_extension_path_user = bpy.utils.extension_path_user
+def _mpfb_legacy_user_path(package, *args, **kwargs):
+    if package == "mpfb":
+        return bpy.utils.user_resource("CONFIG", path="mpfb", create=True)
+    return _original_extension_path_user(package, *args, **kwargs)
+bpy.utils.extension_path_user = _mpfb_legacy_user_path
 if "mpfb" in bpy.context.preferences.addons:
     bpy.ops.preferences.addon_disable(module="mpfb")
 enable_result = bpy.ops.preferences.addon_enable(module="mpfb")
