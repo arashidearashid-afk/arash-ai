@@ -90,6 +90,12 @@ jobs:
       - name: Render fast character review views
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python render_character_review.py
+      - name: Measure appearance fit and pose-review coverage
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python appearance_quality_gate.py
+          test -s ARASH_APPEARANCE_QA.json
+          cat ARASH_APPEARANCE_QA.json
       - name: Render cinematic animation preview only after production approval
         if: steps.audit.outputs.production_ready == 'true'
         working-directory: tools/blender
@@ -122,6 +128,7 @@ jobs:
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
+            tools/blender/ARASH_APPEARANCE_QA.json
             tools/blender/ARASH_CHARACTER_REVIEW/*.png
             tools/blender/ARASH_RENDER_FRAMES/*.png
           if-no-files-found: error
