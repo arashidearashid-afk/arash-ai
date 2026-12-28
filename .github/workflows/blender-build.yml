@@ -20,6 +20,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  mpfb2-haircurves-prototype:
+    name: MPFB2 and Blender Hair Curves integration test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+      - name: Download Blender 4.2 LTS
+        run: |
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Download MPFB2 source
+        run: |
+          git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git "$RUNNER_TEMP/mpfb2"
+          test -s "$RUNNER_TEMP/mpfb2/src/mpfb/__init__.py"
+          echo "MPFB2_SRC=$RUNNER_TEMP/mpfb2/src" >> "$GITHUB_ENV"
+      - name: Build MPFB2 character and Hair Curves guides
+        working-directory: tools/blender
+        run: |
+          blender --background --factory-startup --python mpfb2_haircurves_integration.py -- "$MPFB2_SRC"
+          test -s ARASH_MPFB2_HAIRCURVES.blend
+          test -s ARASH_MPFB2_HAIRCURVES_REPORT.json
+          cat ARASH_MPFB2_HAIRCURVES_REPORT.json
+      - name: Upload MPFB2 Hair Curves prototype
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-mpfb2-haircurves-prototype
+          path: |
+            tools/blender/ARASH_MPFB2_HAIRCURVES.blend
+            tools/blender/ARASH_MPFB2_HAIRCURVES_REPORT.json
+          if-no-files-found: error
+          retention-days: 14
+
   build-character:
     name: Build ARASH character with Blender
     runs-on: ubuntu-latest
