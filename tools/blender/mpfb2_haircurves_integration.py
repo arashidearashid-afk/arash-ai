@@ -33,21 +33,65 @@ body.name = "ARASH_MPFB2_BODY"
 body["arash_source"] = "MPFB2 MakeHuman-compatible Blender character creator"
 body["arash_source_version"] = ".".join(map(str, mpfb.VERSION))
 
-# Add the documented MPFB2 standard rig and verify a real armature is attached.
-bpy.ops.object.select_all(action="DESELECT")
-body.select_set(True)
-bpy.context.view_layer.objects.active = body
-if not hasattr(bpy.ops.mpfb, "add_standard_rig"):
-    raise RuntimeError("MPFB2 standard-rig operator is unavailable")
-rig_result = bpy.ops.mpfb.add_standard_rig()
-if "FINISHED" not in rig_result:
-    raise RuntimeError("MPFB2 standard rig creation failed: " + str(rig_result))
-rig = body.find_armature()
-if not rig:
-    rig = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE"), None)
-if not rig:
-    raise RuntimeError("MPFB2 did not produce an armature")
-rig.name = "ARASH_MPFB2_RIG"
+# Generate a Rigify human control rig when the bundled add-on is available.
+# Keep the MPFB2 base rig as a fallback and report which rig was actually generated.
+rigify_status = "unavailable"
+rig = None
+try:
+    bpy.ops.preferences.addon_enable(module="rigify")
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.ops.object.armature_human_metarig_add()
+    meta = bpy.context.object
+    meta.name = "ARASH_RIGIFY_METARIG"
+    bpy.ops.object.select_all(action="DESELECT")
+    meta.select_set(True)
+    bpy.context.view_layer.objects.active = meta
+    bpy.ops.pose.rigify_generate()
+    generated = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE" and o.name != meta.name), None)
+    if generated:
+        rig = generated
+        rig.name = "ARASH_RIGIFY_CONTROL_RIG"
+        rigify_status = "generated"
+        bpy.data.objects.remove(meta, do_unlink=True)
+except Exception as exc:
+    rigify_status = "failed: " + str(exc)[:300]
+
+if rig is None:
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    if not hasattr(bpy.ops.mpfb, "add_standard_rig"):
+        raise RuntimeError("Neither Rigify nor MPFB2 standard-rig operator is available")
+    rig_result = bpy.ops.mpfb.add_standard_rig()
+    if "FINISHED" not in rig_result:
+        raise RuntimeError("MPFB2 standard rig creation failed: " + str(rig_result))
+    rig = body.find_armature()
+    if not rig:
+        rig = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE"), None)
+    if not rig:
+        raise RuntimeError("MPFB2 did not produce an armature")
+    rig.name = "ARASH_MPFB2_RIG"
+
+# Blender Modeling tools are native bpy mesh/curve operators. Record availability
+# and configure collision on the body for future garment fitting and cloth simulation.
+modeling_available = hasattr(bpy.ops.mesh, "primitive_cube_add") and hasattr(bpy.ops.mesh, "primitive_uv_sphere_add")
+body.modifiers.new("ARASH_BODY_CLOTH_COLLISION", "COLLISION")
+body["arash_modeling_tools"] = "Blender native mesh, curve and sculpt operators"
+body["arash_cloth_collision_enabled"] = True
+
+# Configure Cloth simulation on any actual garment meshes already present in the scene.
+# This test deliberately does not invent garments; absence is reported as pending.
+garment_tokens = ("shirt", "top", "skirt", "pants", "dress", "coat", "garment", "shoe")
+garments = [o for o in bpy.context.scene.objects if o.type == "MESH" and o != body and any(t in o.name.lower() for t in garment_tokens)]
+cloth_configured = []
+for garment in garments:
+    cloth = garment.modifiers.get("ARASH_CLOTH_SIMULATION") or garment.modifiers.new("ARASH_CLOTH_SIMULATION", "CLOTH")
+    if cloth.type == "CLOTH":
+        cloth.settings.quality = 5
+        cloth.settings.mass = 0.3
+        cloth.collision_settings.use_collision = True
+        cloth.collision_settings.distance_min = 0.015
+        cloth_configured.append(garment.name)
 
 # Build actual Blender Hair Curves guides from upper-head vertices.
 # These are starter guides, not a finished groom; the report explicitly says so.
@@ -116,13 +160,13 @@ report = {
     "hair_object": hair_obj.name,
     "hair_object_type": hair_obj.type,
     "hair_guides": len(roots),
-    "hair_points_per_guide": point_count,
+    "hair_points_per_guide": point_count,\n    "rigify_status": rigify_status,\n    "modeling_tools_available": modeling_available,\n    "cloth_simulation_configured_for": cloth_configured,\n    "cloth_simulation_status": "configured_on_existing_garments" if cloth_configured else "ready_but_no_garment_meshes_in_this_test",
     "status": "integration_smoke_test_passed_not_production_ready",
     "limitations": [
         "MPFB2 creates a human base and standard rig; this is not a Pixar-quality cartoon sculpt.",
         "Hair Curves guides are generated and saved, but still need scalp UV attachment, grooming, density, clumping, dynamics and visual review.",
         "This CI test uses MPFB2 inside Blender; importing from the separate MakeHuman desktop app requires that app's socket server to be running on the same machine.",
-        "Clothing, footwear, facial animation and cinematic motion are not validated by this integration test."
+        "Cloth simulation is configured only when real garment meshes are present; this test does not create tailored clothes or shoes.",\n        "Rigify generation is attempted; if it fails, MPFB2 standard rig is used and the report records the fallback.",\n        "Blender Modeling is a native toolset, not a single automatic clothing/shoe generator."
     ]
 }
 with open("ARASH_MPFB2_HAIRCURVES_REPORT.json", "w", encoding="utf-8") as f:
