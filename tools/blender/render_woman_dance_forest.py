@@ -27,7 +27,7 @@ hi=Vector((max(p.x for p in pts),max(p.y for p in pts),max(p.z for p in pts)))
 center=(lo+hi)*.5; h=max(hi.z-lo.z,1.0); w=max(hi.x-lo.x,1.0)
 # Build a looping, beat-like dance from the imported rig's own bones.
 for pb in arm.pose.bones: pb.rotation_mode='XYZ'
-scene.frame_start=1; scene.frame_end=120; scene.render.fps=24
+scene.frame_start=1; scene.frame_end=60; scene.render.fps=12
 for frame in range(1,121,4):
  t=(frame-1)/120.0*math.tau
  for pb in arm.pose.bones:
@@ -74,7 +74,7 @@ cube("Soft green forest floor",(center.x,center.y,lo.z-0.18),(22,22,0.25),grass)
 # Surrounding trees leave an open clearing around the dancer.
 for i,(x,y,s) in enumerate([(-5,-1,1.5),(5,-1,1.4),(-6,3,1.7),(6,3,1.6),(-4,7,1.8),(4,7,1.7),(-8,8,1.5),(8,8,1.5),(-2,10,1.6),(2,10,1.7)]): tree(center.x+x,center.y+y,s,i)
 # Lighting and camera.
-scene.render.engine="BLENDER_EEVEE_NEXT"; scene.render.resolution_x=720; scene.render.resolution_y=960; scene.render.resolution_percentage=100
+scene.render.engine="BLENDER_EEVEE_NEXT"; scene.render.resolution_x=480; scene.render.resolution_y=640; scene.render.resolution_percentage=50; scene.eevee.taa_render_samples=8
 scene.render.image_settings.file_format="PNG"; scene.render.film_transparent=False
 if scene.world is None: scene.world=bpy.data.worlds.new("ARASH Forest World")
 scene.world.color=(0.12,0.22,0.12)
@@ -94,7 +94,7 @@ frames=os.path.join(out,"frames"); os.makedirs(frames,exist_ok=True)
 scene.render.filepath=os.path.join(frames,"frame_"); scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"
 bpy.ops.render.render(animation=True)
 mp4=os.path.join(out,"woman-dancing-green-forest.mp4")
-subprocess.run(["ffmpeg","-y","-framerate","24","-i",os.path.join(frames,"frame_%04d.png"),"-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart",mp4],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
-report={"success":True,"source":os.path.relpath(model),"bones":len(arm.data.bones),"frames":120,"duration_seconds":5,"fps":24,"scene":"green forest clearing","dance":"procedural looping rig pose","mp4":os.path.basename(mp4)}
+subprocess.run(["ffmpeg","-y","-framerate","12","-i",os.path.join(frames,"frame_%04d.png"),"-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart",mp4],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+report={"success":True,"source":os.path.relpath(model),"bones":len(arm.data.bones),"frames":60,"duration_seconds":5,"fps":12,"scene":"green forest clearing","dance":"procedural looping rig pose","mp4":os.path.basename(mp4)}
 with open(os.path.join(out,"dance-forest-report.json"),"w",encoding="utf-8") as f: json.dump(report,f,ensure_ascii=False,indent=2)
 print("ARASH_DANCE_FOREST_REPORT="+json.dumps(report,ensure_ascii=False))
