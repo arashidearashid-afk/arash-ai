@@ -489,3 +489,30 @@ if ("speechSynthesis" in window) {
 
 console.log("ARASH AI loaded.");
   
+
+
+/* ---------- 3D character studio entry ---------- */
+(function addCharacterStudioEntry() {
+  if (document.getElementById("arashCharacterStudioLink")) return;
+  const link = document.createElement("a");
+  link.id = "arashCharacterStudioLink";
+  link.href = "./character-studio.html";
+  link.textContent = "استودیوی شخصیت سه‌بعدی";
+  link.setAttribute("aria-label", "باز کردن استودیوی شخصیت سه‌بعدی آرش");
+  Object.assign(link.style, {
+    position: "fixed",
+    right: "12px",
+    bottom: "max(12px, env(safe-area-inset-bottom))",
+    zIndex: "45",
+    display: "block",
+    padding: "11px 15px",
+    border: "1px solid #54dcff",
+    borderRadius: "18px",
+    color: "#fff",
+    background: "linear-gradient(135deg, rgba(91,35,150,.96), rgba(15,54,94,.96))",
+    boxShadow: "0 0 16px rgba(70,190,255,.55)",
+    font: "bold 12px Tahoma,Arial,sans-serif",
+    textDecoration: "none"
+  });
+  document.body.appendChild(link);
+})();
