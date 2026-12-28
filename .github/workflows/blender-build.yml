@@ -81,7 +81,7 @@ jobs:
         id: audit
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python engine_v2.py
+          blender --background ARASH_CHARACTER_RIG.blend --python engine_v3.py
           ready=$(python -c "import json; print(str(json.load(open('ARASH_ENGINE_REPORT.json'))['production_ready']).lower())")
           echo "production_ready=$ready" >> "$GITHUB_OUTPUT"
       - name: Export GLB
