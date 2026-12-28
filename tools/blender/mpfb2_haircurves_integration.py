@@ -10,23 +10,18 @@ if not mpfb_src or not os.path.isdir(os.path.join(mpfb_src, "mpfb")):
 if tuple(bpy.app.version) < (4, 2, 0):
     raise RuntimeError("MPFB2 integration requires Blender 4.2 or newer")
 
-# Install MPFB2 as a real legacy Blender add-on before enabling it.
-# Calling mpfb.register() directly is insufficient: MPFB2 preference access
-# checks Blender's registered add-on collection and fails with "I don't seem to exist".
-import shutil
-addons_dir = bpy.utils.user_resource("SCRIPTS", path="addons", create=True)
-if not addons_dir:
-    raise RuntimeError("Could not locate Blender user add-ons directory")
-target_addon = os.path.join(addons_dir, "mpfb")
-if os.path.isdir(target_addon):
-    shutil.rmtree(target_addon)
-shutil.copytree(os.path.join(mpfb_src, "mpfb"), target_addon)
-if addons_dir not in sys.path:
-    sys.path.insert(0, addons_dir)
-bpy.ops.preferences.addon_enable(module="mpfb")
-if "mpfb" not in bpy.context.preferences.addons:
-    raise RuntimeError("Blender did not register MPFB2 as an enabled add-on")
+# Bootstrap MPFB2 in headless Blender without bpy.ops.preferences.addon_enable().
+# Blender only adds an add-on to preferences.addons after register() returns, while
+# MPFB2's UI service reads preferences during register(). That creates a circular
+# dependency in background CI ("I don't seem to exist"). Import the package first
+# and provide a safe default for UI-only preferences; the character operators and
+# data services are still registered by MPFB2's normal register() function.
+import importlib
+if mpfb_src not in sys.path:
+    sys.path.insert(0, mpfb_src)
 import mpfb
+mpfb.get_preference = lambda name: None
+mpfb.register()
 
 # Start with a clean scene and create a human using MPFB2's documented operator.
 bpy.ops.object.select_all(action="SELECT")
