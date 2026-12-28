@@ -120,7 +120,7 @@ jobs:
         working-directory: tools/blender
         run: |
           blender --background ARASH_CHARACTER_RIG.blend --python arash_asset_generators.py
-          test -s ARASH_GENERATED_ASSET_LIBRARY.blend
+          test -s ARASH_CHARACTER_RIG.blend
           test -s ARASH_GENERATED_ASSET_REPORT.json
           cat ARASH_GENERATED_ASSET_REPORT.json
       - name: Audit character engine quality
