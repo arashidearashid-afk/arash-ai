@@ -185,14 +185,16 @@ hair=bpy.context.object
 # Fit hair to the actual head-weighted vertices, not a hard-coded neck/face Z slice.
 head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
 if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
-head_group=body.vertex_groups.get(head_bone.name)
-if head_group is None:
-    head_group=next((g for g in body.vertex_groups if "head" in g.name.lower()),None)
-if head_group is None: raise RuntimeError("No head skin-weight group exists on the base character")
-head_ids={v.index for v in body.data.vertices
-          if any(g.group==head_group.index and g.weight>=0.15 for g in v.groups)}
-head_pts=[body.matrix_world @ body.data.vertices[i].co for i in head_ids]
-if len(head_pts)<100: raise RuntimeError("Head-weighted region is too small to fit hairstyle safely")
+# CharMorph can name its deform head bone differently from the body vertex group.
+# Derive a robust head fitting envelope from the upper body bounds instead of
+# relying on a sparse/missing head weight group.
+all_body_pts=world_vertices(body)
+body_min,body_max=bounds(all_body_pts)
+body_height=body_max.z-body_min.z
+if body_height<=1e-5: raise RuntimeError("Invalid body height for hairstyle fitting")
+head_floor=body_max.z-body_height*0.235
+head_pts=[p for p in all_body_pts if p.z>=head_floor]
+if len(head_pts)<100: raise RuntimeError("Upper-head fitting region is too small to fit hairstyle safely")
 fit_mesh(hair,head_pts,"ARASH_CC0_HIGH_PONYTAIL",fit_axis="x",padding=(1.08,1.12,1.08))
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
 arm=hair.modifiers.new("Ponytail follows head","ARMATURE");arm.object=rig
