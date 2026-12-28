@@ -65,7 +65,9 @@ scene.render.resolution_percentage = 100
 scene.render.fps = 24
 scene.render.image_settings.file_format = "PNG"
 scene.render.film_transparent = False
-if scene.world is None:\n    scene.world = bpy.data.worlds.new("ARASH_Test_World")\nscene.world.color = (0.025, 0.025, 0.04)
+if scene.world is None:
+    scene.world = bpy.data.worlds.new("ARASH_Test_World")
+scene.world.color = (0.025, 0.025, 0.04)
 
 camera_data = bpy.data.cameras.new("ARASH_Woman_Test_Camera")
 camera = bpy.data.objects.new("ARASH_Woman_Test_Camera", camera_data)
