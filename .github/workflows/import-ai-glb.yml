@@ -1,0 +1,43 @@
+name: ARASH Import AI GLB into Blender
+
+on:
+  workflow_dispatch:
+    inputs:
+      glb_url:
+        description: Temporary HTTPS GLB URL returned by ARASH asset3d-status
+        required: true
+        type: string
+      asset_name:
+        description: Output asset name
+        required: false
+        default: arash-generated-asset
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  import-glb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Import generated GLB and save Blender project
+        env:
+          GLB_URL: ${{ inputs.glb_url }}
+          ASSET_NAME: ${{ inputs.asset_name }}
+        run: |
+          blender --background --factory-startup --python tools/blender/import_ai_glb.py -- "$GLB_URL" "$ASSET_NAME"
+          test -s tools/blender/AI_ASSET_IMPORT/"$ASSET_NAME".blend
+          test -s tools/blender/AI_ASSET_IMPORT/"$ASSET_NAME"-report.json
+      - name: Upload Blender project and source mesh
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-ai-blender-asset
+          path: tools/blender/AI_ASSET_IMPORT/
+          if-no-files-found: error
+          retention-days: 14

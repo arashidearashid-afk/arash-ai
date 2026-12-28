@@ -1,0 +1,32 @@
+name: ARASH Animation Provider Tests
+
+on:
+  push:
+    branches: [feature/arash-multi-engine-bridge]
+    paths:
+      - "src/animation/**"
+      - "src/core/router.js"
+      - "src/index.js"
+      - "tests/animation-providers.test.js"
+      - ".github/workflows/animation-provider-tests.yml"
+  pull_request:
+    paths:
+      - "src/animation/**"
+      - "src/core/router.js"
+      - "src/index.js"
+      - "tests/animation-providers.test.js"
+      - ".github/workflows/animation-provider-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run test suite
+        run: npm test
