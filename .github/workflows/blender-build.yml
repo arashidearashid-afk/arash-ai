@@ -7,6 +7,10 @@ on:
     paths:
       - "tools/blender/**"
       - ".github/workflows/blender-build.yml"
+  pull_request:
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/blender-build.yml"
 
 permissions:
   contents: read
