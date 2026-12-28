@@ -5,7 +5,7 @@ import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
-import { getAnimationEngineStatus, submitAnimationVideo, getAnimationVideoStatus } from "./animation/providers.js";
+import { getAnimationEngineStatus, submitAnimationVideo, getAnimationVideoStatus, submit3DAsset, get3DAssetStatus } from "./animation/providers.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
 
@@ -215,6 +215,31 @@ export default {
           return json({ ...result, engineName: "ARASH MULTI-ENGINE ROUTER" }, 202);
         } catch (error) {
           return json({ success: false, error: String(error?.message || "ارسال به موتور انیمیشن ناموفق بود.") },
+            Number(error?.status) || 502);
+        }
+      }
+
+      if (body.action === "asset3d-submit") {
+        const quota = await consumeDailyLimit(env, request, "asset3d-submit", 2);
+        if (!quota.allowed) {
+          return json({ success: false, error: quota.reason === "limit"
+            ? "سهمیه روزانه ساخت مدل سه‌بعدی تمام شده است."
+            : "بررسی سهمیه ساخت مدل سه‌بعدی ناموفق بود؛ درخواست متوقف شد." }, quota.reason === "limit" ? 429 : 503);
+        }
+        try {
+          const result = await submit3DAsset(body, env);
+          return json({ ...result, engineName: "ARASH 3D ASSET GENERATOR" }, 202);
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "ارسال به موتور سه‌بعدی ناموفق بود.") },
+            Number(error?.status) || 502);
+        }
+      }
+
+      if (body.action === "asset3d-status") {
+        try {
+          return json(await get3DAssetStatus(body, env));
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "بررسی وضعیت مدل سه‌بعدی ناموفق بود.") },
             Number(error?.status) || 502);
         }
       }
