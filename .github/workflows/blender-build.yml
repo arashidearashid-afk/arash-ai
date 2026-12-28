@@ -171,7 +171,6 @@ jobs:
           path: |
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_WARDROBE_LIBRARY.blend
-            tools/blender/ARASH_GENERATED_ASSET_LIBRARY.blend
             tools/blender/ARASH_GENERATED_ASSET_REPORT.json
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
