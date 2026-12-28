@@ -10,7 +10,7 @@ from mathutils import Vector
 
 BODY_NAME = "ARASH_CONTINUOUS_HUMAN_BODY"
 RIG_NAME = "ARASH_CHARACTER_RIG"
-OUT = os.path.abspath("ARASH_GENERATED_ASSET_LIBRARY.blend")
+OUT = os.path.abspath("ARASH_CHARACTER_RIG.blend")
 body = bpy.data.objects.get(BODY_NAME)
 rig = bpy.data.objects.get(RIG_NAME)
 if not body or body.type != "MESH" or not rig:
@@ -150,10 +150,9 @@ for side,label in [(-1,"L"),(1,"R")]:
     shoe_mesh("ARASH_GENERATED_SHOE_SOLE_"+label,fz0-thick*.15,thick*.35,wx*.56,dy*.58,SOLE,"shoe_sole")
     shoe_mesh("ARASH_GENERATED_SHOE_UPPER_"+label,fz0+thick*.10,thick*1.65,wx*.53,dy*.54,UPPER,"shoe_upper")
 
-# Save a distinct editable library file and report what was actually built.
-bpy.ops.wm.save_as_mainfile(filepath=OUT)
-report={"generator":"ARASH procedural wearable asset generators","status":"prototype_assets_generated",
-        "production_ready":False,"assets":[o.name for o in lib.objects],
+# Keep generator meshes in the character file as a reusable, non-rendering tool library.\n# The production appearance imported earlier remains the visible outfit; these\n# starter meshes are selectable templates for later outfit/style operations.\nlib.hide_render = True\nlib.hide_viewport = True\nfor ob in lib.objects:\n    ob.hide_render = True\n    ob.hide_set(True)\n# Persist the library inside the actual character scene so the next pipeline\n# stages and exported project can access it (rather than saving a disconnected file).\nbpy.ops.wm.save_as_mainfile(filepath=OUT)
+report={"generator":"ARASH procedural wearable asset generators","status":"prototype_assets_generated_and_embedded_in_character_file",
+        "production_ready":False,"embedded_in":"ARASH_CHARACTER_RIG.blend","render_visibility":"hidden_tool_templates","assets":[o.name for o in lib.objects],
         "counts":{"hair_guides":64,"top":1,"skirt":1,"trouser_legs":2,"shoe_parts":4},
         "limitations":["Procedural starter geometry needs artist sculpt/topology and material review.",
         "Body-envelope fitting is approximate; verify intersections and skin weights in motion.",
