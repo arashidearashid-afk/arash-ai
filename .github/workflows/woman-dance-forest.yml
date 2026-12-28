@@ -1,0 +1,54 @@
+name: ARASH Woman Dance in Green Forest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/render_woman_dance_forest.py"
+      - ".github/workflows/woman-dance-forest.yml"
+      - "gallery/woman-rigged.glb"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arash-woman-dance-forest
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Create five-second forest dance preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils ffmpeg libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+      - name: Download Blender 4.2 LTS
+        run: |
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Render woman dancing in green forest
+        working-directory: tools/blender
+        run: |
+          blender --background --factory-startup --python render_woman_dance_forest.py -- ../../gallery/woman-rigged.glb WOMAN_DANCE_FOREST
+          test -s WOMAN_DANCE_FOREST/dance-forest-report.json
+          test -s WOMAN_DANCE_FOREST/woman-dancing-green-forest.png
+          test -s WOMAN_DANCE_FOREST/woman-dancing-green-forest.mp4
+          cat WOMAN_DANCE_FOREST/dance-forest-report.json
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 WOMAN_DANCE_FOREST/woman-dancing-green-forest.mp4
+      - name: Upload forest dance render
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-woman-dance-green-forest
+          path: |
+            tools/blender/WOMAN_DANCE_FOREST/dance-forest-report.json
+            tools/blender/WOMAN_DANCE_FOREST/woman-dancing-green-forest.png
+            tools/blender/WOMAN_DANCE_FOREST/woman-dancing-green-forest.mp4
+          if-no-files-found: error
+          retention-days: 14
