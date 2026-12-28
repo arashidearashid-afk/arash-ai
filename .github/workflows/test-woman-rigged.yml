@@ -1,0 +1,65 @@
+name: ARASH Woman Rigged GLB Import Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/test_import_woman_rigged.py"
+      - "gallery/woman-rigged.glb"
+      - ".github/workflows/test-woman-rigged.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arash-woman-rigged-test
+  cancel-in-progress: false
+
+jobs:
+  import-and-render:
+    name: Import rigged GLB and render its walk animation
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout ARASH AI
+        uses: actions/checkout@v4
+
+      - name: Install Blender runtime and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils ffmpeg libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+
+      - name: Download Blender 4.2 LTS
+        run: |
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+
+      - name: Verify source GLB
+        run: |
+          test -s gallery/woman-rigged.glb
+          file gallery/woman-rigged.glb
+          ls -lh gallery/woman-rigged.glb
+
+      - name: Import model, verify rig and clips, render walk test
+        working-directory: tools/blender
+        run: |
+          blender --background --factory-startup --python test_import_woman_rigged.py -- ../../gallery/woman-rigged.glb WOMAN_RIGGED_TEST
+          test -s WOMAN_RIGGED_TEST/import-report.json
+          test -s WOMAN_RIGGED_TEST/woman-rigged-front.png
+          test -s WOMAN_RIGGED_TEST/woman-rigged-walk-test.mp4
+          cat WOMAN_RIGGED_TEST/import-report.json
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 WOMAN_RIGGED_TEST/woman-rigged-walk-test.mp4
+
+      - name: Upload imported model review and animation
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-woman-rigged-import-test
+          path: |
+            tools/blender/WOMAN_RIGGED_TEST/import-report.json
+            tools/blender/WOMAN_RIGGED_TEST/woman-rigged-front.png
+            tools/blender/WOMAN_RIGGED_TEST/woman-rigged-walk-test.mp4
+          if-no-files-found: error
+          retention-days: 14
