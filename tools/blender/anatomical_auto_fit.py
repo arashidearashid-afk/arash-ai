@@ -66,7 +66,14 @@ def fit_asset(obj, target, label, padding=(1.04,1.04,1.04), max_axis_ratio=8.0):
     if min(sd) <= 1e-5 or min(td) <= 1e-5:
         raise RuntimeError("Degenerate bounds for "+obj.name)
     factors = Vector(tuple((td[i]*padding[i])/sd[i] for i in range(3)))
-    if any(not 0.03 <= f <= 12.0 for f in factors):
+    # Imported hair GLBs are frequently authored at a much larger scene scale
+    # than the metric character. The previous universal 0.03 lower bound
+    # rejected valid head fits (the ponytail measured ~0.018-0.084 per axis),
+    # leaving the unscaled hairstyle surrounding the entire character.
+    # Permit a smaller bounded scale for hair only; garments and shoes retain
+    # the stricter threshold so bad source assets are still rejected.
+    min_axis_scale = 0.005 if "PONYTAIL" in label.upper() or "HAIR" in label.upper() else 0.03
+    if any(not min_axis_scale <= f <= 12.0 for f in factors):
         raise RuntimeError("Unsafe scale for "+obj.name+": "+str(tuple(factors)))
     # Extreme axis mismatch is a strong signal that the source is rotated or
     # the anatomical region is wrong. Never silently flatten/stretch it.
