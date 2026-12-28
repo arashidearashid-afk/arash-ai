@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>استودیوی شخصیت سه‌بعدی | ARASH AI</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
+<style>
+:root{color-scheme:dark;--cyan:#37d9ff;--violet:#b34cff;--pink:#ff4dd2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:Tahoma,Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 35%,#25104a 0,#0a0620 55%,#05030f 100%)}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #8b4bff66}
+h1{font-size:clamp(15px,3vw,22px);margin:0;text-shadow:0 0 12px var(--violet)}
+a{color:#fff;text-decoration:none;border:1px solid #b34cff;border-radius:20px;padding:8px 13px}
+main{height:calc(100dvh - 58px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+model-viewer{width:min(100%,760px);height:min(68dvh,690px);min-height:240px;background:radial-gradient(ellipse at 50% 65%,#32205a,#0a0719 72%);border:1px solid #9a55ff88;border-radius:22px;--poster-color:transparent}
+.controls{width:min(100%,760px);display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+button{border:1px solid #a95aff;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,#40206c,#15264d);color:white;font:700 14px Tahoma;box-shadow:0 0 12px #9d43ff55;cursor:pointer}
+button:disabled{opacity:.45}
+#status{font-size:12px;color:#cfc0ef;text-align:center;min-height:18px}
+.note{font-size:11px;color:#aa9cc9;text-align:center;max-width:680px;line-height:1.8}
+@media(max-height:560px) and (orientation:landscape){header{height:42px}main{height:calc(100dvh - 42px);flex-direction:row;gap:12px}.viewer-wrap{height:100%;flex:1;display:flex;justify-content:center;align-items:center}model-viewer{height:94%;width:100%;min-height:0}.panel{width:190px}.controls{width:100%;flex-direction:column}.controls button{padding:9px}.note{display:none}}
+</style>
+</head>
+<body>
+<header><h1>استودیوی شخصیت سه‌بعدی ARASH AI</h1><a href="./index.html">بازگشت به خانه</a></header>
+<main>
+<div class="viewer-wrap">
+<model-viewer id="character" src="./gallery/woman-rigged.glb" alt="شخصیت سه‌بعدی ریگ‌شده آرش" camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1" environment-image="neutral" interaction-prompt="auto" camera-orbit="0deg 75deg 3.2m" field-of-view="30deg"></model-viewer>
+</div>
+<section class="panel">
+<div class="controls">
+<button id="walk" disabled>راه رفتن</button>
+<button id="run" disabled>دویدن</button>
+<button id="play" disabled>پخش</button>
+<button id="pause" disabled>توقف</button>
+<button id="reset" disabled>شروع دوباره</button>
+</div>
+<div id="status" role="status">در حال بارگذاری مدل سه‌بعدی…</div>
+<p class="note">مدل در مرورگر نمایش داده می‌شود. برای چرخاندن، روی شخصیت انگشت بکش؛ برای بزرگ‌نمایی دو انگشت را باز و بسته کن. این نسخه کلیپ‌های موجود در فایل را اجرا می‌کند و هنوز انیمیشن تازه از متن تولید نمی‌کند.</p>
+</section>
+</main>
+<script>
+const viewer=document.querySelector('#character');
+const status=document.querySelector('#status');
+const buttons=['walk','run','play','pause','reset'].map(id=>document.getElementById(id));
+function setReady(ready){buttons.forEach(b=>b.disabled=!ready)}
+function chooseAnimation(fragment){
+ const name=viewer.availableAnimations.find(n=>n.toLowerCase().includes(fragment));
+ if(!name){status.textContent='کلیپ موردنظر در فایل مدل پیدا نشد.';return}
+ viewer.animationName=name;
+ viewer.currentTime=0;
+ viewer.play();
+ status.textContent='در حال اجرا: '+name;
+}
+viewer.addEventListener('load',()=>{
+ const names=viewer.availableAnimations;
+ setReady(names.length>0);
+ status.textContent=names.length?'مدل آماده است؛ کلیپ‌ها: '+names.join('، '):'مدل بارگذاری شد اما کلیپ انیمیشن ندارد.';
+});
+viewer.addEventListener('error',()=>{setReady(false);status.textContent='بارگذاری مدل ناموفق بود. اتصال اینترنت و مسیر فایل GLB را بررسی کن.'});
+document.getElementById('walk').addEventListener('click',()=>chooseAnimation('walk'));
+document.getElementById('run').addEventListener('click',()=>chooseAnimation('run'));
+document.getElementById('play').addEventListener('click',()=>{viewer.play();status.textContent='پخش انیمیشن';});
+document.getElementById('pause').addEventListener('click',()=>{viewer.pause();status.textContent='انیمیشن متوقف شد.';});
+document.getElementById('reset').addEventListener('click',()=>{viewer.pause();viewer.currentTime=0;status.textContent='به ابتدای حرکت برگشت.';});
+</script>
+</body>
+</html>
