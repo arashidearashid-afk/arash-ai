@@ -123,6 +123,13 @@ jobs:
           test -s ARASH_CHARACTER_RIG.blend
           test -s ARASH_GENERATED_ASSET_REPORT.json
           cat ARASH_GENERATED_ASSET_REPORT.json
+      - name: Measure and automatically fit hair garments and shoes to anatomy
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python anatomical_auto_fit.py
+          test -s ARASH_CHARACTER_RIG.blend
+          test -s ARASH_ANATOMICAL_FIT_REPORT.json
+          cat ARASH_ANATOMICAL_FIT_REPORT.json
       - name: Audit character engine quality
         id: audit
         working-directory: tools/blender
@@ -176,6 +183,7 @@ jobs:
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
             tools/blender/ARASH_APPEARANCE_QA.json
+            tools/blender/ARASH_ANATOMICAL_FIT_REPORT.json
             tools/blender/ARASH_CHARACTER_REVIEW/*.png
             tools/blender/ARASH_RENDER_FRAMES/*.png
           if-no-files-found: error
