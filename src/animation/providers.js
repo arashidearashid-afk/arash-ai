@@ -67,9 +67,10 @@ export function getAnimationEngineStatus(env = {}) {
       note: "HY-Motion produces 3D skeleton motion; it needs a GPU inference service and a Blender retargeting bridge."
     },
     asset3d: {
-      configured: Boolean(env.ASSET3D_API_URL && env.ASSET3D_API_KEY),
-      status: env.ASSET3D_API_URL && env.ASSET3D_API_KEY ? "bridge-configured-unverified" : "gpu-bridge-required",
-      note: "Text/image-to-3D generation needs a hosted model service; GitHub Actions is not a suitable GPU inference host."
+      configured: Boolean(env.RUNWAY_API_KEY),
+      provider: "Runway Tripo H3.1 / H3.5 text-to-mesh",
+      status: env.RUNWAY_API_KEY ? "configured-not-yet-live-tested" : "missing-runway-secret",
+      note: "Generates GLB assets from text. The GLB is static unless a separate rigging and motion stage is completed."
     }
   };
 }
@@ -211,4 +212,52 @@ export async function getAnimationVideoStatus(input = {}, env = {}) {
     error: data.status === "FAILED" ? (data.failure || data.failureCode || "تولید ویدئو ناموفق بود.") : null
   };
 }
-\nexport async function submit3DAsset(input = {}, env = {}) {\n  const prompt = String(input.prompt || "").trim();\n  const model = String(input.model || "tripo3d_h3_5");\n  const quality = String(input.quality || "standard");\n  if (!prompt || prompt.length > 1024) throw new TypeError("توضیح مدل سه‌بعدی باید بین ۱ تا ۱۰۲۴ نویسه باشد.");\n  if (!["tripo3d_h3_1", "tripo3d_h3_5"].includes(model)) throw new TypeError("مدل سه‌بعدی انتخاب‌شده پشتیبانی نمی‌شود.");\n  if (!["standard", "detailed"].includes(quality)) throw new TypeError("کیفیت هندسه معتبر نیست.");\n  if (!env.RUNWAY_API_KEY) {\n    const error = new Error("کلید RUNWAY_API_KEY تنظیم نشده است؛ تولید GLB هنوز متصل نیست.");\n    error.status = 503;\n    throw error;\n  }\n  const response = await fetch("https://api.dev.runwayml.com/v1/text_to_mesh", {\n    method: "POST",\n    headers: {\n      "Authorization": "Bearer " + env.RUNWAY_API_KEY,\n      "X-Runway-Version": "2024-11-06",\n      "Content-Type": "application/json"\n    },\n    body: JSON.stringify({\n      model, promptText: prompt, faceLimit: quality === "detailed" ? 1500000 : 500000,\n      texture: true, pbr: true, textureQuality: quality, geometryQuality: quality, autoSize: true\n    })\n  });\n  const data = await readJson(response);\n  if (!data.id) throw new Error("موتور سه‌بعدی شناسه وظیفه برنگرداند.");\n  return { success: true, provider: "runway", model, taskId: data.id, status: data.status || "PENDING",\n    note: "درخواست تولید مش سه‌بعدی ثبت شد؛ پس از تکمیل، فایل GLB برای ورود به Blender برمی‌گردد. این خروجی هنوز ریگ‌شده نیست." };\n}\n\nexport async function get3DAssetStatus(input = {}, env = {}) {\n  const taskId = String(input.taskId || "");\n  const model = String(input.model || "");\n  if (!["tripo3d_h3_1", "tripo3d_h3_5"].includes(model)) throw new TypeError("مدل سه‌بعدی معتبر نیست.");\n  if (!/^[A-Za-z0-9_-]{8,100}$/.test(taskId)) throw new TypeError("شناسه وظیفه معتبر نیست.");\n  if (!env.RUNWAY_API_KEY) {\n    const error = new Error("کلید RUNWAY_API_KEY تنظیم نشده است.");\n    error.status = 503;\n    throw error;\n  }\n  const data = await readJson(await fetch("https://api.dev.runwayml.com/v1/tasks/" + encodeURIComponent(taskId), {\n    headers: { "Authorization": "Bearer " + env.RUNWAY_API_KEY, "X-Runway-Version": "2024-11-06" }\n  }));\n  const glbUrl = Array.isArray(data.output) ? data.output.find(item => typeof item === "string" && item.startsWith("https://")) : null;\n  return { success: true, provider: "runway", model, taskId, status: data.status || "UNKNOWN",\n    glbUrl: data.status === "SUCCEEDED" ? glbUrl : null,\n    error: data.status === "FAILED" ? (data.failure || data.failureCode || "ساخت مدل سه‌بعدی ناموفق بود.") : null };\n}\n
+
+export async function submit3DAsset(input = {}, env = {}) {
+  const prompt = String(input.prompt || "").trim();
+  const model = String(input.model || "tripo3d_h3_5");
+  const quality = String(input.quality || "standard");
+  if (!prompt || prompt.length > 1024) throw new TypeError("توضیح مدل سه‌بعدی باید بین ۱ تا ۱۰۲۴ نویسه باشد.");
+  if (!["tripo3d_h3_1", "tripo3d_h3_5"].includes(model)) throw new TypeError("مدل سه‌بعدی انتخاب‌شده پشتیبانی نمی‌شود.");
+  if (!["standard", "detailed"].includes(quality)) throw new TypeError("کیفیت هندسه معتبر نیست.");
+  if (!env.RUNWAY_API_KEY) {
+    const error = new Error("کلید RUNWAY_API_KEY تنظیم نشده است؛ تولید GLB هنوز متصل نیست.");
+    error.status = 503;
+    throw error;
+  }
+  const response = await fetch("https://api.dev.runwayml.com/v1/text_to_mesh", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + env.RUNWAY_API_KEY,
+      "X-Runway-Version": "2024-11-06",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model, promptText: prompt, faceLimit: quality === "detailed" ? 1500000 : 500000,
+      texture: true, pbr: true, textureQuality: quality, geometryQuality: quality, autoSize: true
+    })
+  });
+  const data = await readJson(response);
+  if (!data.id) throw new Error("موتور سه‌بعدی شناسه وظیفه برنگرداند.");
+  return { success: true, provider: "runway", model, taskId: data.id, status: data.status || "PENDING",
+    note: "درخواست تولید مش سه‌بعدی ثبت شد؛ پس از تکمیل، فایل GLB برای ورود به Blender برمی‌گردد. این خروجی هنوز ریگ‌شده نیست." };
+}
+
+export async function get3DAssetStatus(input = {}, env = {}) {
+  const taskId = String(input.taskId || "");
+  const model = String(input.model || "");
+  if (!["tripo3d_h3_1", "tripo3d_h3_5"].includes(model)) throw new TypeError("مدل سه‌بعدی معتبر نیست.");
+  if (!/^[A-Za-z0-9_-]{8,100}$/.test(taskId)) throw new TypeError("شناسه وظیفه معتبر نیست.");
+  if (!env.RUNWAY_API_KEY) {
+    const error = new Error("کلید RUNWAY_API_KEY تنظیم نشده است.");
+    error.status = 503;
+    throw error;
+  }
+  const data = await readJson(await fetch("https://api.dev.runwayml.com/v1/tasks/" + encodeURIComponent(taskId), {
+    headers: { "Authorization": "Bearer " + env.RUNWAY_API_KEY, "X-Runway-Version": "2024-11-06" }
+  }));
+  const glbUrl = Array.isArray(data.output) ? data.output.find(item => typeof item === "string" && item.startsWith("https://")) : null;
+  return { success: true, provider: "runway", model, taskId, status: data.status || "UNKNOWN",
+    glbUrl: data.status === "SUCCEEDED" ? glbUrl : null,
+    error: data.status === "FAILED" ? (data.failure || data.failureCode || "ساخت مدل سه‌بعدی ناموفق بود.") : null };
+}
