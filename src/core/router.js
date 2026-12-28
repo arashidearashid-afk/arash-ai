@@ -11,7 +11,7 @@ export const CORE_CAPABILITIES = {
   image: { label: "ساخت تصویر", provider: "cloudflare-ai", model: "@cf/black-forest-labs/flux-1-schnell", binding: "AI", status: "connected" },
   video: { label: "ساخت ویدئو", kind: "client", provider: "arash-local-browser-video-renderer", model: "Canvas + MediaRecorder WebM", binding: null, status: "local" },
   music: { label: "ساخت موسیقی", kind: "client", provider: "arash-local-browser-synth", model: "Web Audio OfflineAudioContext", binding: null, status: "local" },
-  animation: { label: "ساخت انیمیشن", provider: "blender-pipeline", model: null, binding: "ANIMATION_API_URL", status: "optional-adapter" },
+  animation: { label: "ساخت انیمیشن", provider: "fal + Runway + Blender", model: "Kling 3 / Kling 4 / Seedance 2.5; HY-Motion GPU bridge optional", binding: "FAL_KEY / RUNWAY_API_KEY", status: "optional-adapter" },
   voice: { label: "گفتار و شنیدن", kind: "client", provider: "browser-native-speech", model: "Web Speech API", binding: null, status: "browser-dependent" },
   discovery: { label: "کشف متن‌باز", provider: "github-public-api", model: "GitHub REST API", binding: null, status: "public" }
 };
@@ -43,7 +43,7 @@ export function resolveProvider(action, env) {
   if (action === "image") configured = Boolean(env?.AI);
   else if (action === "video") configured = Boolean(env?.AGNES_API_KEY);
   else if (action === "music") configured = Boolean(env?.MUSIC_API_URL && env?.MUSIC_API_KEY);
-  else if (action === "animation") configured = Boolean(env?.ANIMATION_API_URL && env?.ANIMATION_API_KEY);
+  else if (action === "animation") configured = Boolean(env?.FAL_KEY || env?.RUNWAY_API_KEY || (env?.ANIMATION_API_URL && env?.ANIMATION_API_KEY));
   else if (action === "voice") configured = Boolean(env?.VOICE_API_URL && env?.VOICE_API_KEY);
   else if (action === "discovery") configured = true;
 
