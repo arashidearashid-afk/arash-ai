@@ -67,8 +67,11 @@ jobs:
       - name: Create dressed ARASH appearance
         working-directory: tools/blender
         run: |
+          rm -f ARASH_APPEARANCE_SUCCESS
           blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
+          test -s ARASH_APPEARANCE_SUCCESS
           test -s ARASH_CHARACTER_RIG.blend
+          echo "Verified: hair, shirt, skirt and both shoes were fitted."
       - name: Generate reusable wardrobe library from the current character body
         working-directory: tools/blender
         run: |
