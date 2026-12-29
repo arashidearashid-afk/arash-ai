@@ -27,6 +27,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Setup Node.js for Ara 3D Gen
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Restore ARASH fit-learning history
         uses: actions/cache/restore@v4
         with:
@@ -67,6 +71,21 @@ jobs:
         run: |
           blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
           test -s ARASH_CHARACTER_RIG.blend
+      - name: Generate Ara 3D Gen rigged human sample
+        working-directory: tools/blender
+        env:
+          ARA3D_TELEMETRY: "0"
+        run: |
+          mkdir -p assets/ara3d
+          npx --yes "ara3d@0.34.0" export --random 101 --detail medium --animations walk,run,idle --formats glb --out assets/ara3d
+          find assets/ara3d -maxdepth 2 -type f -printf '%p %s bytes\\n'
+          test -s assets/ara3d/random_101.glb
+      - name: Import Ara character beside the original ARASH base
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python import_ara3d_character.py
+          test -s ARASH_ARA3D_IMPORT_REPORT.json
+          cat ARASH_ARA3D_IMPORT_REPORT.json
       - name: Download reusable CC0 wardrobe library
         working-directory: tools/blender
         run: |
@@ -176,10 +195,10 @@ jobs:
             tools/blender/ARASH_WARDROBE_LIBRARY.blend
             tools/blender/ARASH_GENERATED_ASSET_REPORT.json
             tools/blender/ARASH_WARDROBE_CANDIDATE_REPORT.json
-            tools/blender/ARASH_CHARACTER.glb
+            tools/blender/ARASH_CHARACTER.glb\n            tools/blender/assets/ara3d/random_101.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
-            tools/blender/ARASH_APPEARANCE_QA.json
+            tools/blender/ARASH_APPEARANCE_QA.json\n            tools/blender/ARASH_ARA3D_IMPORT_REPORT.json
             tools/blender/ARASH_ANATOMICAL_FIT_REPORT.json
             tools/blender/ARASH_CHARACTER_REVIEW/*.png
             tools/blender/ARASH_RENDER_FRAMES/*.png
