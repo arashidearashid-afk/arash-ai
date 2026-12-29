@@ -27,7 +27,7 @@ for ob in created:
     ob["arash_source"]="Ara 3D Gen 0.34.0"
     ob["arash_role"]="independent_imported_character"
 # Determine mesh bounds in world coordinates and normalize height to the
-# canonical body's measured height, without changing internal proportions.
+# canonical body's measured height without disturbing the imported rig hierarchy.
 def bounds(objects):
     pts=[ob.matrix_world @ v.co for ob in objects for v in ob.data.vertices]
     return (min(p.z for p in pts),max(p.z for p in pts),min(p.x for p in pts),max(p.x for p in pts))
@@ -39,12 +39,20 @@ z0,z1,x0,x1=bounds(meshes)
 ara_h=z1-z0
 if body_h<=0.1 or ara_h<=0.1: raise RuntimeError("Invalid character height")
 factor=body_h/ara_h
-pivot=Vector(((x0+x1)*.5,0,z0))
+# A single parent empty scales the imported character as a unit. Mesh-to-rig
+# parenting and skin bind relationships remain intact.
+root=bpy.data.objects.new("ARASH_ARA3D_CHARACTER_ROOT",None)
+coll.objects.link(root)
+root.empty_display_type="PLAIN_AXES"
 for ob in created:
-    ob.location=(ob.location-pivot)*factor
-    ob.location.x += (max(p.x for p in bpts)-min(p.x for p in bpts))*.9 + .55
-    ob.scale=ob.scale*factor
-    ob["arash_import_scale_to_canonical_height"]=factor
+    world=ob.matrix_world.copy()
+    ob.parent=root
+    ob.matrix_world=world
+root.scale=(factor,factor,factor)
+root.location.x=(max(p.x for p in bpts)-min(p.x for p in bpts))*.9+.55
+root.location.z=min(p.z for p in bpts)-z0*factor
+root["arash_source"]="Ara 3D Gen 0.34.0"
+root["arash_role"]="independent_imported_character"
 # Capture real structure, animation and skinning without claiming visual approval.
 clips=[]
 for act in bpy.data.actions:
