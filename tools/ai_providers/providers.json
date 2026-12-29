@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Provider connection registry for ARASH learning hub. Secrets are environment variables only.",
+  "default_policy": {
+    "auto_submit": false,
+    "auto_spend": false,
+    "store_provider_model_weights": false,
+    "store_unapproved_as_training_examples": false,
+    "require_human_approval_before_reuse": true
+  },
+  "providers": {
+    "meshy": {
+      "enabled": true,
+      "secret_env": "MESHY_API_KEY",
+      "base_url": "https://api.meshy.ai",
+      "docs": "https://docs.meshy.ai/en",
+      "tasks": ["text-to-3d", "image-to-3d", "texturing", "rigging", "animation"],
+      "notes": "API task credit cost varies by operation. Check current pricing before submitting."
+    },
+    "viggle": {
+      "enabled": true,
+      "secret_env": "VIGGLE_API_KEY",
+      "base_url": "https://apis.viggle.ai",
+      "docs": "https://docs.viggle.ai/v1/introduction",
+      "tasks": ["image-to-video", "character-animation", "motion-transfer", "3d-motion"],
+      "notes": "API is pay-as-you-go after any introductory credits."
+    },
+    "wavespeed": {
+      "enabled": true,
+      "secret_env": "WAVESPEED_API_KEY",
+      "base_url": "https://api.wavespeed.ai",
+      "docs": "https://wavespeed.ai/docs/get-started-api",
+      "tasks": ["image-generation", "image-to-video", "text-to-video", "3d-models"],
+      "notes": "Requires a model-specific endpoint and sufficient balance for billable models."
+    },
+    "kinemiq": {
+      "enabled": false,
+      "secret_env": null,
+      "base_url": null,
+      "docs": null,
+      "tasks": [],
+      "notes": "Disabled until an official public API and authentication contract are verified."
+    }
+  }
+}
