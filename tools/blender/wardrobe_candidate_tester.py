@@ -74,7 +74,7 @@ def process(path,category):
  obj=None
  try:
   obj=import_file(path)
-  smn,smx,sd=dimensions(obj); tmn,tmx,td=target_for(category)
+  smn,smx,sd=dimensions(obj); tmn,tmx=target_for(category); td=tmx-tmn
   if min(sd)<=1e-5 or min(td)<=1e-5: raise RuntimeError("Degenerate source or target dimensions")
   # Uniform scaling preserves the authored proportions. Never flatten a model
   # independently on X/Y/Z just to make its bounding box appear to fit.
