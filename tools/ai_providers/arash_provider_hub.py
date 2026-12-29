@@ -65,7 +65,7 @@ PROVIDERS: dict[str, dict[str, Any]] = {
 }
 
 SECRET_PATTERNS = (
-    re.compile(r"(?i)(api[_-]?key|authorization|bearer|token|secret)(\s*[:=]\s*)[^\s,;]+"),
+    re.compile(r"(?i)((?:api[_-]?key|authorization|bearer|token|secret)\s*[:=]\s*(?:bearer\s+)?)[^\s,;]+"),
 )
 
 
