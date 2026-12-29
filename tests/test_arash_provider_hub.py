@@ -56,6 +56,14 @@ class ProviderHubTests(unittest.TestCase):
         self.assertNotIn("do-not-store", raw)
         self.assertNotIn('"secret"', raw)
 
+    def test_secret_values_inside_text_are_redacted(self):
+        record_external_result("viggle", "animation", "walk",
+                               {"header_note": "Authorization: Bearer abc123"},
+                               path=self.path)
+        raw = self.path.read_text(encoding="utf-8")
+        self.assertNotIn("abc123", raw)
+        self.assertIn("[REDACTED]", raw)
+
     def test_corrupt_memory_line_is_ignored(self):
         self.path.write_text("not json\n" + json.dumps({"id": "ok"}) + "\n", encoding="utf-8")
         self.assertEqual([{"id": "ok"}], load_experiences(self.path))
