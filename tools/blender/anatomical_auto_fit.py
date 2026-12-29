@@ -3,9 +3,17 @@
 This pass deliberately rejects ambiguous measurements rather than stretching an
 asset across unrelated anatomy (e.g. shoulders included in a head envelope).
 """
-import bpy, json, os, re
+import bpy, json, os, re, sys
 from mathutils import Vector
 from mathutils.kdtree import KDTree
+# Blender's --python script execution does not reliably add the script folder
+# to sys.path. Resolve sibling modules explicitly for reproducible CI runs.
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+from arash_learning_engine import load_json, predict
+
+LEARNED_MODEL = load_json(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ARASH_FIT_POLICY_MODEL.json"), {"policies": {}})
 
 BODY_NAME = "ARASH_CONTINUOUS_HUMAN_BODY"
 RIG_NAME = "ARASH_CHARACTER_RIG"
@@ -106,6 +114,8 @@ def fit_asset(obj, target, label, padding=(1.04,1.04,1.04), max_axis_ratio=8.0):
     if min(sd) <= 1e-5 or min(td) <= 1e-5:
         raise RuntimeError("Degenerate bounds for "+obj.name)
     factors = Vector(tuple((td[i]*padding[i])/sd[i] for i in range(3)))
+    correction, learning_source = predict(LEARNED_MODEL, label)
+    factors = Vector(tuple(factors[i] * correction[i] for i in range(3)))
     # Imported hair GLBs are frequently authored at a much larger scene scale
     # than the metric character. The previous universal 0.03 lower bound
     # rejected valid head fits (the ponytail measured ~0.018-0.084 per axis),
@@ -136,14 +146,15 @@ def fit_asset(obj, target, label, padding=(1.04,1.04,1.04), max_axis_ratio=8.0):
     return {"object":obj.name,"region":label,
             "scale_xyz":[round(float(x),5) for x in factors],
             "anisotropy":round(anisotropy,4),
-            "target_dimensions":[round(float(x),5) for x in (tmax-tmin)]}
+            "target_dimensions":[round(float(x),5) for x in (tmax-tmin)],
+            "learning_source":learning_source,"learned_correction_xyz":correction}
 
 specs = [
     ("ARASH_CC0_HIGH_PONYTAIL", ["head"], (0.865,0.985), None, (1.05,1.08,1.06), 1.65),
     ("ARASH_CC0_WOMENS_FITTED_TOP", ["spine","chest"], (0.57,0.81), None, (1.06,1.08,1.02), 1.65),
     ("ARASH_CC0_PLEATED_SKIRT", ["pelvis","hips"], (0.39,0.57), None, (1.08,1.08,1.04), 1.65),
 ]
-report={"engine":"ARASH Anatomical Auto-Fit","version":"2.0.0",
+report={"engine":"ARASH Anatomical Auto-Fit + Learning","version":"2.1.0",
         "status":"completed_with_review_required","production_ready":False,
         "fits":[],"warnings":[],"rejected":[]}
 for name,tokens,band,side,padding,limit in specs:
@@ -153,7 +164,16 @@ for name,tokens,band,side,padding,limit in specs:
     width={"ARASH_CC0_HIGH_PONYTAIL":0.18,"ARASH_CC0_WOMENS_FITTED_TOP":0.38,"ARASH_CC0_PLEATED_SKIRT":0.34}.get(name)
     pts,source=region(tokens,band,side,center_width=width)
     try:
-        item=fit_asset(obj,pts,name,padding,limit); transfer_skin_weights(obj); item["measurement_source"]=source
+        if obj.get("arash_pre_fitted",False):
+            dims=bounds(mesh_points(obj))
+            item={"object":obj.name,"region":name,"scale_xyz":[1.0,1.0,1.0],
+                  "anisotropy":1.0,"target_dimensions":[round(float(x),5) for x in (dims[1]-dims[0])],
+                  "learning_source":"pre_fitted_in_character_appearance_stage",
+                  "learned_correction_xyz":[1.0,1.0,1.0],"measurement_source":source}
+        else:
+            item=fit_asset(obj,pts,name,padding,limit)
+            transfer_skin_weights(obj)
+            item["measurement_source"]=source
         report["fits"].append(item)
     except Exception as exc:
         report["rejected"].append({"object":name,"reason":str(exc)})

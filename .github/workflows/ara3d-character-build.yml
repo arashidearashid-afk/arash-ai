@@ -1,0 +1,61 @@
+name: ARASH Ara 3D Gen character build
+# Run the pinned Ara CLI on CI; no GPU training is performed here.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/arash-learning-unified-engine]
+    paths:
+      - "tools/assets/validate_ara3d_exports.py"
+      - "tools/assets/ara3d/**"
+      - ".github/workflows/ara3d-character-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arash-ara3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-ara-characters:
+    name: Generate and validate Ara rigged characters
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ARA3D_VERSION: "0.34.0"
+      ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
+      ARA3D_TELEMETRY: "0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Restore Ara character data cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-${{ env.ARA3D_VERSION }}
+      - name: Generate two rigged animated sample characters
+        run: |
+          npx --yes "ara3d@${ARA3D_VERSION}" export --random 101-102 --detail medium --animations walk,run,idle --formats glb,fbx --out build/ara3d
+          find build/ara3d -maxdepth 2 -type f -printf '%p %s bytes\\n'
+      - name: Validate GLB meshes, skeletons and animation clips
+        run: python tools/assets/validate_ara3d_exports.py build/ara3d
+      - name: Save Ara character data cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-${{ env.ARA3D_VERSION }}
+      - name: Upload Ara generated characters and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-ara3d-rigged-character-samples
+          path: |
+            build/ara3d/**
+            build/ARASH_ARA3D_VALIDATION.json
+          if-no-files-found: error
+          retention-days: 14

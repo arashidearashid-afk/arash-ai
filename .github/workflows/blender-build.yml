@@ -3,7 +3,7 @@ name: ARASH Blender asset build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feat/arash-learning-unified-engine]
     paths:
       - "tools/blender/**"
       - ".github/workflows/blender-build.yml"
@@ -27,6 +27,17 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Setup Node.js for Ara 3D Gen
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Restore ARASH fit-learning history
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/blender/ARASH_FIT_EXPERIENCE.json
+          key: arash-fit-experience-${{ github.run_id }}
+          restore-keys: |
+            arash-fit-experience-
       - name: Install Blender runtime libraries
         run: |
           sudo apt-get update
@@ -60,6 +71,42 @@ jobs:
         run: |
           blender --background --factory-startup --python build_charmorph_character.py -- "$CHARMORPH_ROOT" "$ANTONIA_BASE"
           test -s ARASH_CHARACTER_RIG.blend
+      - name: Generate Ara 3D Gen rigged human sample
+        working-directory: tools/blender
+        env:
+          ARA3D_TELEMETRY: "0"
+        run: |
+          mkdir -p assets/ara3d
+          npx --yes "ara3d@0.34.0" export --random 101 --detail medium --animations walk,run,idle --formats glb --out assets/ara3d
+          find assets/ara3d -maxdepth 2 -type f -printf '%p %s bytes\\n'
+          test -s assets/ara3d/random_101.glb
+      - name: Export fully dressed Ara3D female and male characters
+        working-directory: tools/blender
+        env:
+          ARA3D_TELEMETRY: "0"
+        run: |
+          mkdir -p assets/ara3d/female assets/ara3d/male
+          npx --yes "ara3d@0.34.0" export --preset "The Female Executive" --detail medium --animations walk,run,idle --formats glb --out assets/ara3d/female
+          npx --yes "ara3d@0.34.0" export --preset "The Soldier" --detail medium --animations walk,run,idle --formats glb --out assets/ara3d/male
+          female_glb=$(find assets/ara3d/female -type f -name '*.glb' | head -n 1)
+          male_glb=$(find assets/ara3d/male -type f -name '*.glb' | head -n 1)
+          test -s "$female_glb"
+          test -s "$male_glb"
+          cp "$female_glb" assets/ara3d/ARASH_ARA3D_FEMALE.glb
+          cp "$male_glb" assets/ara3d/ARASH_ARA3D_MALE.glb
+          ls -lh assets/ara3d/ARASH_ARA3D_FEMALE.glb assets/ara3d/ARASH_ARA3D_MALE.glb
+      - name: Render and audit dressed Ara3D pair
+        working-directory: tools/blender
+        run: |
+          blender --background --factory-startup --python review_ara3d_pair.py
+          test -s ARASH_ARA3D_PAIR_REVIEW/ARASH_ARA3D_PAIR_REPORT.json
+          cat ARASH_ARA3D_PAIR_REVIEW/ARASH_ARA3D_PAIR_REPORT.json
+      - name: Import Ara character beside the original ARASH base
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python import_ara3d_character.py
+          test -s ARASH_ARA3D_IMPORT_REPORT.json
+          cat ARASH_ARA3D_IMPORT_REPORT.json
       - name: Download reusable CC0 wardrobe library
         working-directory: tools/blender
         run: |
@@ -99,6 +146,13 @@ jobs:
           test -s ARASH_CHARACTER_RIG.blend
           test -s ARASH_GENERATED_ASSET_REPORT.json
           cat ARASH_GENERATED_ASSET_REPORT.json
+      - name: Train conservative fit policy from approved previous reviews
+        working-directory: tools/blender
+        run: |
+          python arash_learning_engine.py
+          test -s ARASH_FIT_POLICY_MODEL.json
+          test -s ARASH_LEARNING_REPORT.json
+          cat ARASH_LEARNING_REPORT.json
       - name: Measure and automatically fit hair garments and shoes to anatomy
         working-directory: tools/blender
         run: |
@@ -147,6 +201,12 @@ jobs:
             ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
           fi
+      - name: Save ARASH fit-learning history for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: tools/blender/ARASH_FIT_EXPERIENCE.json
+          key: arash-fit-experience-${{ github.run_id }}
       - name: Upload ARASH 3D assets
         uses: actions/upload-artifact@v4
         with:
@@ -156,10 +216,14 @@ jobs:
             tools/blender/ARASH_WARDROBE_LIBRARY.blend
             tools/blender/ARASH_GENERATED_ASSET_REPORT.json
             tools/blender/ARASH_WARDROBE_CANDIDATE_REPORT.json
-            tools/blender/ARASH_CHARACTER.glb
+            tools/blender/ARASH_CHARACTER.glb\n            tools/blender/assets/ara3d/random_101.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
-            tools/blender/ARASH_APPEARANCE_QA.json
+            tools/blender/ARASH_APPEARANCE_QA.json\n            tools/blender/ARASH_ARA3D_IMPORT_REPORT.json
+            tools/blender/assets/ara3d/ARASH_ARA3D_FEMALE.glb
+            tools/blender/assets/ara3d/ARASH_ARA3D_MALE.glb
+            tools/blender/ARASH_ARA3D_PAIR_REVIEW/*.png
+            tools/blender/ARASH_ARA3D_PAIR_REVIEW/ARASH_ARA3D_PAIR_REPORT.json
             tools/blender/ARASH_ANATOMICAL_FIT_REPORT.json
             tools/blender/ARASH_CHARACTER_REVIEW/*.png
             tools/blender/ARASH_RENDER_FRAMES/*.png
