@@ -46,14 +46,32 @@ def height_band(low, high, side=None, center_width=None):
         selected = [p for p in selected if ((p.x >= cx) == (side == "L"))]
     return selected
 
-def region(tokens, fallback, side=None, min_count=24):
-    pts = points_for_groups(tokens, side)
-    if len(pts) >= min_count:
-        return pts, "vertex_groups:"+",".join(tokens)
-    pts = height_band(*fallback, side=side)
-    if len(pts) < min_count:
-        raise RuntimeError("Anatomical region too sparse: "+str((tokens, fallback, side)))
-    return pts, "height_band_fallback"
+def region(tokens, fallback, side=None, min_count=24, center_width=None):
+    # A vertex group may span the whole spine/arm chain. Intersect it with a
+    # normalized anatomical height band and central/side envelope before sizing.
+    all_pts = world_body_vertices()
+    lo, hi = bounds(all_pts); h = hi.z-lo.z
+    cx = (lo.x+hi.x)*0.5
+    low_z, high_z = lo.z+h*fallback[0], lo.z+h*fallback[1]
+    indices = {g.index for g in body.vertex_groups
+               if any(t in g.name.lower() for t in tokens)}
+    if indices:
+        pts=[]
+        for v in body.data.vertices:
+            if not any(a.group in indices and a.weight >= 0.18 for a in v.groups):
+                continue
+            p=body.matrix_world @ v.co
+            if not low_z <= p.z <= high_z: continue
+            if center_width is not None and abs(p.x-cx)>center_width: continue
+            if side and ((p.x>=cx)!=(side=="L")): continue
+            pts.append(p)
+        source="vertex_groups_intersect_height_band:"+",".join(tokens)
+    else:
+        pts=height_band(*fallback,side=side,center_width=center_width)
+        source="height_band_fallback"
+    if len(pts)<min_count:
+        raise RuntimeError("Anatomical group/band intersection too sparse: "+str((tokens,fallback,side,len(pts))))
+    return pts, source
 
 def mesh_points(obj):
     return [obj.matrix_world @ v.co for v in obj.data.vertices]
@@ -79,7 +97,7 @@ def fit_asset(obj, target, label, padding=(1.04,1.04,1.04), max_axis_ratio=8.0):
     # the anatomical region is wrong. Never silently flatten/stretch it.
     positive = [float(f) for f in factors]
     anisotropy = max(positive)/min(positive)
-    if anisotropy > max_axis_ratio:
+    if anisotropy > min(max_axis_ratio, 1.65):
         raise RuntimeError("Ambiguous axis mapping for "+obj.name+
                            "; refusing destructive fit, scale="+str(tuple(round(x,4) for x in factors)))
     sc=(smin+smax)*0.5; tc=(tmin+tmax)*0.5
@@ -99,9 +117,9 @@ def fit_asset(obj, target, label, padding=(1.04,1.04,1.04), max_axis_ratio=8.0):
             "target_dimensions":[round(float(x),5) for x in (tmax-tmin)]}
 
 specs = [
-    ("ARASH_CC0_HIGH_PONYTAIL", ["head"], (0.865,0.985), None, (1.05,1.08,1.06), 8.0),
-    ("ARASH_CC0_WOMENS_FITTED_TOP", ["spine","chest"], (0.57,0.81), None, (1.06,1.08,1.02), 5.0),
-    ("ARASH_CC0_PLEATED_SKIRT", ["pelvis","hips"], (0.39,0.57), None, (1.08,1.08,1.04), 5.0),
+    ("ARASH_CC0_HIGH_PONYTAIL", ["head"], (0.865,0.985), None, (1.05,1.08,1.06), 1.65),
+    ("ARASH_CC0_WOMENS_FITTED_TOP", ["spine","chest"], (0.57,0.81), None, (1.06,1.08,1.02), 1.65),
+    ("ARASH_CC0_PLEATED_SKIRT", ["pelvis","hips"], (0.39,0.57), None, (1.08,1.08,1.04), 1.65),
 ]
 report={"engine":"ARASH Anatomical Auto-Fit","version":"2.0.0",
         "status":"completed_with_review_required","production_ready":False,
@@ -110,7 +128,7 @@ for name,tokens,band,side,padding,limit in specs:
     obj=bpy.data.objects.get(name)
     if not obj:
         report["warnings"].append("Missing expected asset: "+name); continue
-    pts,source=region(tokens,band,side)
+    width={"ARASH_CC0_HIGH_PONYTAIL":0.18,"ARASH_CC0_WOMENS_FITTED_TOP":0.38,"ARASH_CC0_PLEATED_SKIRT":0.34}.get(name)\n    pts,source=region(tokens,band,side,center_width=width)
     try:
         item=fit_asset(obj,pts,name,padding,limit); item["measurement_source"]=source
         report["fits"].append(item)
@@ -122,7 +140,7 @@ for side in ("L","R"):
     obj=bpy.data.objects.get(name)
     if not obj:
         report["warnings"].append("Missing expected shoe: "+side); continue
-    pts,source=region(["foot","toe"],(0.0,0.16),side)
+    pts,source=region(["foot","toe"],(0.0,0.16),side,center_width=0.22)
     try:
         item=fit_asset(obj,pts,"foot_"+side,(1.06,1.08,1.06),5.0)
         item["measurement_source"]=source; report["fits"].append(item)
