@@ -88,6 +88,19 @@ def audit():
     }
 
 report = audit()
+learning_path = os.path.abspath("ARASH_LEARNING_REPORT.json")
+learning = {}
+try:
+    with open(learning_path, encoding="utf-8") as f:
+        learning = json.load(f)
+except (OSError, ValueError):
+    learning = {"status": "not_run"}
+report["learning"] = learning
+report["character_generation_model"] = {
+    "status": "not_implemented",
+    "text_to_3d_training": False,
+    "reason": "No licensed paired prompt-to-3D training dataset or pretrained model/runtime is configured. The fit learner is a separate small supervised policy and does not generate new human meshes."
+}
 out = os.path.abspath("ARASH_ENGINE_REPORT.json")
 with open(out, "w", encoding="utf-8") as f:
     json.dump(report, f, ensure_ascii=False, indent=2)
