@@ -160,16 +160,39 @@ def import_one(path,keyword=None,exclude_tokens=("reference_head","reference_bod
     if len(objs)>1:bpy.ops.object.join()
     return bpy.context.object
 
-# Shirt: use a complete fitted garment asset, then transfer body skin weights.
+# Build compact anatomical target envelopes from the canonical body.  The
+# imported CC0 files are not guaranteed to share the character's origin/scale;
+# merely importing them (the old behaviour) left the skirt at scene scale.
+body_pts=world_vertices(body)
+body_min,body_max=bounds(body_pts)
+body_h=body_max.z-body_min.z
+def weighted_region(tokens,low,high,center_width):
+    ids={g.index for g in body.vertex_groups if any(t in g.name.lower() for t in tokens)}
+    pts=[]
+    for v in body.data.vertices:
+        p=body.matrix_world @ v.co
+        if not (body_min.z+body_h*low <= p.z <= body_min.z+body_h*high): continue
+        if abs(p.x-(body_min.x+body_max.x)*.5)>center_width: continue
+        if ids and not any(a.group in ids and a.weight>=0.18 for a in v.groups): continue
+        pts.append(p)
+    if len(pts)<40: raise RuntimeError("Insufficient anatomical target vertices: "+str(tokens))
+    return pts
+
+# Shirt: fit on the torso's vertical envelope, then bind weights to the rig.
 shirt=import_one(FILES["shirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
 mark(shirt,"ARASH_CC0_WOMENS_FITTED_TOP")
+fit_mesh(shirt,weighted_region(("spine","chest"),.56,.82,.22),"ARASH_TOP","z",(1.06,1.06,1.02))
+nearest_weights(shirt)
+shirt["arash_pre_fitted"]=True
 conform_garment(shirt,.018,"ARASH_TOP")
 set_material_tint(shirt,(1.0,.62,.06))
 
-
-# Pleated skirt: genuine modeled garment mesh, fitted to pelvis and upper-thigh envelope.
+# Pleated skirt: fit to pelvis/upper-thigh envelope and bind it to the same rig.
 skirt=import_one(FILES["skirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
 mark(skirt,"ARASH_CC0_PLEATED_SKIRT")
+fit_mesh(skirt,weighted_region(("pelvis","hips"),.36,.60,.25),"ARASH_SKIRT","z",(1.04,1.04,1.01))
+nearest_weights(skirt)
+skirt["arash_pre_fitted"]=True
 conform_garment(skirt,.025,"ARASH_SKIRT")
 set_material_tint(skirt,(.12,.25,.52))
 
