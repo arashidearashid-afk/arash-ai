@@ -1,0 +1,80 @@
+name: ARASH Free Provider Result Intake
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Free website used
+        required: true
+        type: choice
+        options:
+          - meshy
+          - viggle
+      task:
+        description: What was generated (for example image-to-3d or image-to-video)
+        required: true
+        type: string
+      prompt:
+        description: Exact prompt used on the provider website
+        required: true
+        type: string
+      output_url:
+        description: Optional HTTPS link to the generated result (do not use private links)
+        required: false
+        type: string
+      settings_json:
+        description: Settings as JSON object, for example {"quality":"draft","source":"free-web"}
+        required: false
+        default: '{}'
+        type: string
+      outcome:
+        description: Initial result status; it is never auto-approved
+        required: true
+        default: pending
+        type: choice
+        options:
+          - pending
+          - success
+          - failed
+      notes:
+        description: QA notes or what failed
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  store-experience:
+    if: github.ref == 'refs/heads/feat/arash-provider-learning-hub'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout experimental branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/arash-provider-learning-hub
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate and store result in ARASH learning memory
+        env:
+          ARASH_PROVIDER: ${{ inputs.provider }}
+          ARASH_TASK: ${{ inputs.task }}
+          ARASH_PROMPT: ${{ inputs.prompt }}
+          ARASH_OUTPUT_URL: ${{ inputs.output_url }}
+          ARASH_SETTINGS_JSON: ${{ inputs.settings_json }}
+          ARASH_OUTCOME: ${{ inputs.outcome }}
+          ARASH_NOTES: ${{ inputs.notes }}
+        run: python tools/ai_providers/intake_result.py
+      - name: Commit experience memory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/ai_providers/ARASH_PROVIDER_EXPERIENCES.jsonl
+          if git diff --cached --quiet; then
+            echo "No memory change to commit."
+            exit 0
+          fi
+          git commit -m "Store reviewed-provider intake as unapproved experience"
+          git push origin feat/arash-provider-learning-hub
