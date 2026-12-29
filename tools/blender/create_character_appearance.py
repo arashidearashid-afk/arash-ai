@@ -162,17 +162,17 @@ def import_one(path,keyword=None,exclude_tokens=("reference_head","reference_bod
 
 # Shirt: use a complete fitted garment asset, then transfer body skin weights.
 shirt=import_one(FILES["shirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
-fit_mesh(shirt,body_region(1.02,1.49,.36,group_tokens=("spine","chest")),"ARASH_CC0_WOMENS_FITTED_TOP",fit_axis="z",padding=(1.07,1.05,1.0))
+mark(shirt,"ARASH_CC0_WOMENS_FITTED_TOP")
 conform_garment(shirt,.018,"ARASH_TOP")
 set_material_tint(shirt,(1.0,.62,.06))
-nearest_weights(shirt)
+
 
 # Pleated skirt: genuine modeled garment mesh, fitted to pelvis and upper-thigh envelope.
 skirt=import_one(FILES["skirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
-fit_mesh(skirt,body_region(.68,.99,.35,group_tokens=("pelvis","hips")),"ARASH_CC0_PLEATED_SKIRT",fit_axis="z",padding=(1.07,1.05,1.0))
+mark(skirt,"ARASH_CC0_PLEATED_SKIRT")
 conform_garment(skirt,.025,"ARASH_SKIRT")
 set_material_tint(skirt,(.12,.25,.52))
-nearest_weights(skirt)
+
 
 # Shoes: import a real sneaker mesh and fit a mirrored copy to each foot.
 shoe_src=import_one(FILES["shoe"],exclude_tokens=("reference_head","reference_body","mannequin"))
@@ -182,8 +182,8 @@ for side in ("L","R"):
         shoe.data=shoe_src.data.copy()
         bpy.context.collection.objects.link(shoe)
     target=body_region(.015,.16,.22,side,group_tokens=("foot","toe"))
-    fit_mesh(shoe,target,"ARASH_CC0_WHITE_SNEAKER_"+side,fit_axis="y",padding=(1.05,1.05,1.0))
-    nearest_weights(shoe)
+    mark(shoe,"ARASH_CC0_WHITE_SNEAKER_"+side)
+    
     # Keep shoe's local geometry and armature weights; mirrored placement is handled by fitting to each foot.
 
 # Hair asset includes a temporary reference head mesh. Keep only the hair mesh.
@@ -210,7 +210,7 @@ if not head_group_indices: raise RuntimeError("No head vertex group found for ha
 head_pts=[body.matrix_world @ v.co for v in body.data.vertices
           if v.co.z >= head_floor and any(a.group in head_group_indices and a.weight>=0.18 for a in v.groups)]
 if len(head_pts)<100: raise RuntimeError("Upper-head fitting region is too small to fit hairstyle safely")
-fit_mesh(hair,head_pts,"ARASH_CC0_HIGH_PONYTAIL",fit_axis="x",padding=(1.08,1.12,1.08))
+mark(hair,"ARASH_CC0_HIGH_PONYTAIL")
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
 arm=hair.modifiers.new("Ponytail follows head","ARMATURE");arm.object=rig
 set_material_tint(hair,(.16,.045,.018))
