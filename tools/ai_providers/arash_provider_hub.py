@@ -27,30 +27,36 @@ PROVIDERS: dict[str, dict[str, Any]] = {
         "env": "MESHY_API_KEY",
         "base_url": "https://api.meshy.ai",
         "default_endpoint": "/openapi/v1/text-to-3d",
-        "enabled": True,
-        "capabilities": ["text-to-3d", "image-to-3d", "texturing", "rigging", "animation"],
+        "enabled": False,
+        "web_free_mode": True,
+        "web_url": "https://www.meshy.ai/",
+        "capabilities": ["free-web-image-to-3d-limited"],
         "docs": "https://docs.meshy.ai/en",
-        "note": "API tasks consume Meshy credits; check the current task price first.",
+        "note": "Free website tier exists; official docs say API requires Pro or higher. API disabled to prevent charges.",
     },
     "viggle": {
         "title": "Viggle",
         "env": "VIGGLE_API_KEY",
         "base_url": "https://apis.viggle.ai",
         "default_endpoint": "/v1/videos",
-        "enabled": True,
-        "capabilities": ["image-to-video", "character-animation", "motion-transfer", "3d-motion"],
+        "enabled": False,
+        "web_free_mode": True,
+        "web_url": "https://viggle.ai/",
+        "capabilities": ["free-web-character-video-limited"],
         "docs": "https://docs.viggle.ai/v1/introduction",
-        "note": "API is pay-as-you-go after any introductory credits.",
+        "note": "Website free tier has daily credits; API has introductory credits then pay-as-you-go. API disabled to guarantee no charge.",
     },
     "wavespeed": {
         "title": "WaveSpeed AI",
         "env": "WAVESPEED_API_KEY",
         "base_url": "https://api.wavespeed.ai",
         "default_endpoint": "",
-        "enabled": True,
+        "enabled": False,
+        "web_free_mode": False,
+        "web_url": "https://wavespeed.ai/",
         "capabilities": ["image-generation", "image-to-video", "text-to-video", "3d-models"],
         "docs": "https://wavespeed.ai/docs/get-started-api",
-        "note": "A model-specific endpoint is required; billable tasks need sufficient credits.",
+        "note": "Disabled until a verifiable no-cost generation route is available.",
     },
     "kinemiq": {
         "title": "KinemIQ",
@@ -176,11 +182,7 @@ def submit_json(provider: str, endpoint: str, payload: dict[str, Any],
     """Submit one API job. No retries: a timed-out POST may already be billable."""
     if provider not in PROVIDERS:
         raise ValueError(f"Unknown provider: {provider}")
-    config = PROVIDERS[provider]
-    if not config["enabled"]:
-        raise RuntimeError(f"{config['title']} connector is disabled pending API verification")
-    if not confirm_paid_request:
-        raise PermissionError("Blocked: add --confirm-paid-request only after checking the provider's current cost")
+    raise PermissionError("Zero-cost policy: live API submissions are disabled. Use the provider free website and record the result with the record command.")
     env_name = config["env"]
     api_key = os.environ.get(env_name, "") if env_name else ""
     if not api_key:
