@@ -1,4 +1,5 @@
 name: ARASH Ara 3D Gen character build
+# Run the pinned Ara CLI on CI; no GPU training is performed here.
 
 on:
   workflow_dispatch:
