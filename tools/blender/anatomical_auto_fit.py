@@ -3,9 +3,14 @@
 This pass deliberately rejects ambiguous measurements rather than stretching an
 asset across unrelated anatomy (e.g. shoulders included in a head envelope).
 """
-import bpy, json, os, re
+import bpy, json, os, re, sys
 from mathutils import Vector
 from mathutils.kdtree import KDTree
+# Blender's --python script execution does not reliably add the script folder
+# to sys.path. Resolve sibling modules explicitly for reproducible CI runs.
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
 from arash_learning_engine import load_json, predict
 
 LEARNED_MODEL = load_json(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ARASH_FIT_POLICY_MODEL.json"), {"policies": {}})
