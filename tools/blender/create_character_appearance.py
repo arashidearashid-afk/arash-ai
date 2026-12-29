@@ -77,13 +77,25 @@ def set_material_tint(obj,color):
                     mat.node_tree.links.new(mix.outputs["Color"],bs.inputs["Base Color"])
                 else: bs.inputs["Base Color"].default_value=(*color,1)
 
-def body_region(z0,z1,xmax=None,side=None):
+def body_region(z0,z1,xmax=None,side=None,group_tokens=None,min_weight=0.18):
+    # Intersect the height/side envelope with anatomical vertex groups.
+    # Group-only bounds can accidentally include the whole spine or raised arms.
+    allowed=None
+    if group_tokens:
+        indices={g.index for g in body.vertex_groups
+                 if any(token in g.name.lower() for token in group_tokens)}
+        if not indices:
+            raise RuntimeError("Missing anatomical groups: "+str(group_tokens))
+        allowed=set()
+        for v in body.data.vertices:
+            if any(a.group in indices and a.weight>=min_weight for a in v.groups):
+                allowed.add(v.index)
     pts=[]
     for v in body.data.vertices:
         p=body.matrix_world @ v.co
-        if z0<=p.z<=z1 and (xmax is None or abs(p.x)<=xmax) and (side is None or (p.x>0 if side=="L" else p.x<0)):
+        if z0<=p.z<=z1 and (allowed is None or v.index in allowed) and (xmax is None or abs(p.x)<=xmax) and (side is None or (p.x>0 if side=="L" else p.x<0)):
             pts.append(p)
-    if len(pts)<20: raise RuntimeError("Too few body vertices in fitting region "+str((z0,z1,xmax,side)))
+    if len(pts)<20: raise RuntimeError("Too few anatomically constrained body vertices in fitting region "+str((z0,z1,xmax,side,group_tokens)))
     return pts
 
 def nearest_weights(obj):
@@ -150,14 +162,14 @@ def import_one(path,keyword=None,exclude_tokens=("reference_head","reference_bod
 
 # Shirt: use a complete fitted garment asset, then transfer body skin weights.
 shirt=import_one(FILES["shirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
-fit_mesh(shirt,body_region(1.02,1.60,.36),"ARASH_CC0_WOMENS_FITTED_TOP",fit_axis="z",padding=(1.07,1.05,1.0))
+fit_mesh(shirt,body_region(1.02,1.49,.36,group_tokens=("spine","chest")),"ARASH_CC0_WOMENS_FITTED_TOP",fit_axis="z",padding=(1.07,1.05,1.0))
 conform_garment(shirt,.018,"ARASH_TOP")
 set_material_tint(shirt,(1.0,.62,.06))
 nearest_weights(shirt)
 
 # Pleated skirt: genuine modeled garment mesh, fitted to pelvis and upper-thigh envelope.
 skirt=import_one(FILES["skirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
-fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT",fit_axis="z",padding=(1.07,1.05,1.0))
+fit_mesh(skirt,body_region(.68,.99,.35,group_tokens=("pelvis","hips")),"ARASH_CC0_PLEATED_SKIRT",fit_axis="z",padding=(1.07,1.05,1.0))
 conform_garment(skirt,.025,"ARASH_SKIRT")
 set_material_tint(skirt,(.12,.25,.52))
 nearest_weights(skirt)
@@ -169,7 +181,7 @@ for side in ("L","R"):
     if side=="R":
         shoe.data=shoe_src.data.copy()
         bpy.context.collection.objects.link(shoe)
-    target=body_region(.015,.16,.22,side)
+    target=body_region(.015,.16,.22,side,group_tokens=("foot","toe"))
     fit_mesh(shoe,target,"ARASH_CC0_WHITE_SNEAKER_"+side,fit_axis="y",padding=(1.05,1.05,1.0))
     nearest_weights(shoe)
     # Keep shoe's local geometry and armature weights; mirrored placement is handled by fitting to each foot.
@@ -192,8 +204,11 @@ all_body_pts=world_vertices(body)
 body_min,body_max=bounds(all_body_pts)
 body_height=body_max.z-body_min.z
 if body_height<=1e-5: raise RuntimeError("Invalid body height for hairstyle fitting")
-head_floor=body_max.z-body_height*0.235
-head_pts=[p for p in all_body_pts if p.z>=head_floor]
+head_floor=body_max.z-body_height*0.135
+head_group_indices={g.index for g in body.vertex_groups if "head" in g.name.lower()}
+if not head_group_indices: raise RuntimeError("No head vertex group found for hairstyle fitting")
+head_pts=[body.matrix_world @ v.co for v in body.data.vertices
+          if v.co.z >= head_floor and any(a.group in head_group_indices and a.weight>=0.18 for a in v.groups)]
 if len(head_pts)<100: raise RuntimeError("Upper-head fitting region is too small to fit hairstyle safely")
 fit_mesh(hair,head_pts,"ARASH_CC0_HIGH_PONYTAIL",fit_axis="x",padding=(1.08,1.12,1.08))
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
