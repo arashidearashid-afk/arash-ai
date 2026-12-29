@@ -31,8 +31,8 @@ def request_json(url: str, data: bytes | None = None, headers: dict | None = Non
 def multipart_upload(url: str, file_path: Path) -> dict:
     boundary = "----ARASHAnimatoBoundary" + str(int(time.time() * 1000))
     mime = mimetypes.guess_type(file_path.name)[0] or "model/gltf-binary"
-    prefix = (f"--{boundary}\\r\\n" f'Content-Disposition: form-data; name="file"; filename="{file_path.name}"\\r\\n' f"Content-Type: {mime}\\r\\n\\r\\n").encode()
-    suffix = f"\\r\\n--{boundary}--\\r\\n".encode()
+    prefix = (f"--{boundary}\r\n" f'Content-Disposition: form-data; name="file"; filename="{file_path.name}"\r\n' f"Content-Type: {mime}\r\n\r\n").encode()
+    suffix = f"\r\n--{boundary}--\r\n".encode()
     return request_json(url, prefix + file_path.read_bytes() + suffix, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
 
 def prepare(base_url: str, model: Path, motion: str, output: Path) -> dict:
