@@ -182,6 +182,7 @@ def weighted_region(tokens,low,high,center_width):
 shirt=import_one(FILES["shirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
 mark(shirt,"ARASH_CC0_WOMENS_FITTED_TOP")
 fit_mesh(shirt,weighted_region(("spine","chest"),.56,.82,.22),"ARASH_TOP","z",(1.06,1.06,1.02))
+mark(shirt,"ARASH_CC0_WOMENS_FITTED_TOP")
 nearest_weights(shirt)
 shirt["arash_pre_fitted"]=True
 conform_garment(shirt,.018,"ARASH_TOP")
@@ -191,6 +192,7 @@ set_material_tint(shirt,(1.0,.62,.06))
 skirt=import_one(FILES["skirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
 mark(skirt,"ARASH_CC0_PLEATED_SKIRT")
 fit_mesh(skirt,weighted_region(("pelvis","hips"),.36,.60,.25),"ARASH_SKIRT","z",(1.04,1.04,1.01))
+mark(skirt,"ARASH_CC0_PLEATED_SKIRT")
 nearest_weights(skirt)
 skirt["arash_pre_fitted"]=True
 conform_garment(skirt,.025,"ARASH_SKIRT")
@@ -205,9 +207,22 @@ for side in ("L","R"):
         shoe.data=shoe_src.data.copy()
         bpy.context.collection.objects.link(shoe)
     target=body_region(.015,.16,.22,side,group_tokens=("foot","toe"))
+    # Fit the imported shoe uniformly to the measured foot envelope. Preserve
+    # shoe proportions; do not independently stretch axes or trust source units.
+    src_pts=world_vertices(shoe); smin,smax=bounds(src_pts); tmin,tmax=bounds(target)
+    sd=smax-smin; td=tmax-tmin
+    if min(sd.x,sd.y,sd.z)<=1e-6 or max(td.x,td.y,td.z)<=1e-6:
+        raise RuntimeError("Invalid shoe or foot dimensions for "+side)
+    factor=max(td.x,td.y,td.z)/max(sd.x,sd.y,sd.z)
+    if not 0.001<=factor<=20.0: raise RuntimeError("Unsafe shoe fit scale "+str(factor))
+    sc=(smin+smax)*.5; tc=(tmin+tmax)*.5
+    for v in shoe.data.vertices:
+        wp=shoe.matrix_world @ v.co
+        fitted=(wp-sc)*factor+tc
+        v.co=shoe.matrix_world.inverted() @ fitted
+    shoe.data.update()
     mark(shoe,"ARASH_CC0_WHITE_SNEAKER_"+side)
-    
-    # Keep shoe's local geometry and armature weights; mirrored placement is handled by fitting to each foot.
+    nearest_weights(shoe)
 
 # Hair asset includes a temporary reference head mesh. Keep only the hair mesh.
 hair_objs=import_meshes(FILES["hair"],exclude_tokens=("head","reference","mannequin","body"))
