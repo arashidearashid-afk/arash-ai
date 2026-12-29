@@ -5,6 +5,7 @@ asset across unrelated anatomy (e.g. shoulders included in a head envelope).
 """
 import bpy, json, os, re
 from mathutils import Vector
+from mathutils.kdtree import KDTree
 
 BODY_NAME = "ARASH_CONTINUOUS_HUMAN_BODY"
 RIG_NAME = "ARASH_CHARACTER_RIG"
@@ -76,6 +77,27 @@ def region(tokens, fallback, side=None, min_count=24, center_width=None):
 def mesh_points(obj):
     return [obj.matrix_world @ v.co for v in obj.data.vertices]
 
+def transfer_skin_weights(obj):
+    # Transfer weights only AFTER the authoritative anatomical transform.
+    src = world_body_vertices()
+    tree = KDTree(len(src))
+    for i, p in enumerate(src):
+        tree.insert(p, i)
+    tree.balance()
+    groups = {g.name: obj.vertex_groups.get(g.name) or obj.vertex_groups.new(name=g.name)
+              for g in body.vertex_groups}
+    for i, vertex in enumerate(obj.data.vertices):
+        p = obj.matrix_world @ vertex.co
+        _co, index, _distance = tree.find(p)
+        for assignment in body.data.vertices[index].groups:
+            name = body.vertex_groups[assignment.group].name
+            if name in groups and assignment.weight > 0.0:
+                groups[name].add([i], assignment.weight, "REPLACE")
+    arm = next((m for m in obj.modifiers if m.type == "ARMATURE"), None)
+    if not arm:
+        arm = obj.modifiers.new("ARASH anatomical skin", "ARMATURE")
+    arm.object = rig
+
 def fit_asset(obj, target, label, padding=(1.04,1.04,1.04), max_axis_ratio=8.0):
     if obj.type != "MESH" or not obj.data.vertices:
         raise RuntimeError("Cannot fit empty/non-mesh asset: "+obj.name)
@@ -131,7 +153,7 @@ for name,tokens,band,side,padding,limit in specs:
     width={"ARASH_CC0_HIGH_PONYTAIL":0.18,"ARASH_CC0_WOMENS_FITTED_TOP":0.38,"ARASH_CC0_PLEATED_SKIRT":0.34}.get(name)
     pts,source=region(tokens,band,side,center_width=width)
     try:
-        item=fit_asset(obj,pts,name,padding,limit); item["measurement_source"]=source
+        item=fit_asset(obj,pts,name,padding,limit); transfer_skin_weights(obj); item["measurement_source"]=source
         report["fits"].append(item)
     except Exception as exc:
         report["rejected"].append({"object":name,"reason":str(exc)})
@@ -143,7 +165,7 @@ for side in ("L","R"):
         report["warnings"].append("Missing expected shoe: "+side); continue
     pts,source=region(["foot","toe"],(0.0,0.16),side,center_width=0.22)
     try:
-        item=fit_asset(obj,pts,"foot_"+side,(1.06,1.08,1.06),5.0)
+        item=fit_asset(obj,pts,"foot_"+side,(1.06,1.08,1.06),5.0); transfer_skin_weights(obj)
         item["measurement_source"]=source; report["fits"].append(item)
     except Exception as exc:
         report["rejected"].append({"object":name,"reason":str(exc)})
