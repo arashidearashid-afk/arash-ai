@@ -68,3 +68,21 @@ This is experience retrieval/reuse, not fine-tuning or transfer of the provider'
 ```bash
 python -m unittest tests.test_arash_provider_hub -v
 ```
+
+
+## Mobile intake: connect a free website result to ARASH memory
+
+The branch now includes a GitHub Actions form so a result made on Meshy or Viggle can be recorded from a phone without running Python locally.
+
+1. Open the repository **Actions** tab.
+2. Select **ARASH Free Provider Result Intake**.
+3. Tap **Run workflow** and select branch `feat/arash-provider-learning-hub`.
+4. Enter the provider, task, exact prompt, optional public HTTPS result link, settings JSON, outcome and QA notes.
+5. Run the workflow. It validates the submission and appends it to `ARASH_PROVIDER_EXPERIENCES.jsonl` on this experimental branch.
+
+Important:
+- This form records metadata and a link; it does not fetch private files from Meshy/Viggle or trigger generation on those sites.
+- Only Meshy and Viggle are accepted by this zero-cost intake. Stop if either website asks for payment or an upgrade.
+- Every intake remains **unapproved**. Review the actual output first; failed results can also be stored as negative experience.
+- Do not enter passwords, API keys, access tokens, session cookies or private download links.
+- Nothing is deployed to the ARASH public website, and all provider API generation remains blocked.
