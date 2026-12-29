@@ -220,6 +220,10 @@ jobs:
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
             tools/blender/ARASH_APPEARANCE_QA.json\n            tools/blender/ARASH_ARA3D_IMPORT_REPORT.json
+            tools/blender/assets/ara3d/ARASH_ARA3D_FEMALE.glb
+            tools/blender/assets/ara3d/ARASH_ARA3D_MALE.glb
+            tools/blender/ARASH_ARA3D_PAIR_REVIEW/*.png
+            tools/blender/ARASH_ARA3D_PAIR_REVIEW/ARASH_ARA3D_PAIR_REPORT.json
             tools/blender/ARASH_ANATOMICAL_FIT_REPORT.json
             tools/blender/ARASH_CHARACTER_REVIEW/*.png
             tools/blender/ARASH_RENDER_FRAMES/*.png
