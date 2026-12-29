@@ -6,32 +6,60 @@
     "auto_spend": false,
     "store_provider_model_weights": false,
     "store_unapproved_as_training_examples": false,
-    "require_human_approval_before_reuse": true
+    "require_human_approval_before_reuse": true,
+    "zero_cost_only": true,
+    "api_submission_enabled": false,
+    "automatic_generation_enabled": false
   },
   "providers": {
     "meshy": {
-      "enabled": true,
+      "enabled": false,
       "secret_env": "MESHY_API_KEY",
       "base_url": "https://api.meshy.ai",
       "docs": "https://docs.meshy.ai/en",
-      "tasks": ["text-to-3d", "image-to-3d", "texturing", "rigging", "animation"],
-      "notes": "API task credit cost varies by operation. Check current pricing before submitting."
+      "tasks": [
+        "text-to-3d",
+        "image-to-3d",
+        "texturing",
+        "rigging",
+        "animation"
+      ],
+      "notes": "Free web plan has limited credits; official docs say API access requires Pro or higher. API blocked.",
+      "api_enabled": false,
+      "web_free_mode": true,
+      "web_url": "https://www.meshy.ai/"
     },
     "viggle": {
-      "enabled": true,
+      "enabled": false,
       "secret_env": "VIGGLE_API_KEY",
       "base_url": "https://apis.viggle.ai",
       "docs": "https://docs.viggle.ai/v1/introduction",
-      "tasks": ["image-to-video", "character-animation", "motion-transfer", "3d-motion"],
-      "notes": "API is pay-as-you-go after any introductory credits."
+      "tasks": [
+        "image-to-video",
+        "character-animation",
+        "motion-transfer",
+        "3d-motion"
+      ],
+      "notes": "Website has limited free daily credits. API is pay-as-you-go after 100 introductory credits; API blocked.",
+      "api_enabled": false,
+      "web_free_mode": true,
+      "web_url": "https://viggle.ai/"
     },
     "wavespeed": {
-      "enabled": true,
+      "enabled": false,
       "secret_env": "WAVESPEED_API_KEY",
       "base_url": "https://api.wavespeed.ai",
       "docs": "https://wavespeed.ai/docs/get-started-api",
-      "tasks": ["image-generation", "image-to-video", "text-to-video", "3d-models"],
-      "notes": "Requires a model-specific endpoint and sufficient balance for billable models."
+      "tasks": [
+        "image-generation",
+        "image-to-video",
+        "text-to-video",
+        "3d-models"
+      ],
+      "notes": "No verified no-cost generation route configured; disabled.",
+      "api_enabled": false,
+      "web_free_mode": false,
+      "web_url": "https://wavespeed.ai/"
     },
     "kinemiq": {
       "enabled": false,
@@ -39,7 +67,9 @@
       "base_url": null,
       "docs": null,
       "tasks": [],
-      "notes": "Disabled until an official public API and authentication contract are verified."
+      "notes": "Disabled until official API and free terms are verified.",
+      "api_enabled": false,
+      "web_free_mode": false
     }
   }
 }
