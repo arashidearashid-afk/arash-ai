@@ -65,7 +65,7 @@ PROVIDERS: dict[str, dict[str, Any]] = {
 }
 
 SECRET_PATTERNS = (
-    re.compile(r"(?i)(api[_-]?key|authorization|bearer|token|secret)(\\s*[:=]\\s*)[^\\s,;]+"),
+    re.compile(r"(?i)(api[_-]?key|authorization|bearer|token|secret)(\s*[:=]\s*)[^\s,;]+"),
 )
 
 
@@ -87,7 +87,7 @@ def redact(value: Any) -> Any:
     if isinstance(value, str):
         result = value
         for pattern in SECRET_PATTERNS:
-            result = pattern.sub(r"\\1[REDACTED]", result)
+            result = pattern.sub(r"\1[REDACTED]", result)
         return result
     return value
 
