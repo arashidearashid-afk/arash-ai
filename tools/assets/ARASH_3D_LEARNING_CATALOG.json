@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Metadata catalogue for licensed 3D learning examples; this file does not itself train a model.",
+  "asset_categories": [
+    "human_character",
+    "child_character",
+    "animal",
+    "tree_plant",
+    "rock_mountain",
+    "vehicle_car",
+    "vehicle_aircraft",
+    "vehicle_bicycle",
+    "building",
+    "furniture",
+    "environment_forest",
+    "environment_beach",
+    "environment_city",
+    "environment_village",
+    "water_weather",
+    "other"
+  ],
+  "review_status": [
+    "pending",
+    "approved",
+    "rejected"
+  ],
+  "assets": [],
+  "required_fields": [
+    "asset_id",
+    "category",
+    "source_url",
+    "license_id",
+    "attribution",
+    "file_format",
+    "units",
+    "up_axis",
+    "forward_axis",
+    "scale_reference",
+    "review_status"
+  ],
+  "policy": {
+    "allow_only_rights_cleared_assets": true,
+    "unreviewed_is_training_label": false,
+    "preserve_attribution": true,
+    "store_large_binary_outside_git_history": true
+  }
+}
