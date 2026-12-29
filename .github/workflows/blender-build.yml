@@ -80,6 +80,27 @@ jobs:
           npx --yes "ara3d@0.34.0" export --random 101 --detail medium --animations walk,run,idle --formats glb --out assets/ara3d
           find assets/ara3d -maxdepth 2 -type f -printf '%p %s bytes\\n'
           test -s assets/ara3d/random_101.glb
+      - name: Export fully dressed Ara3D female and male characters
+        working-directory: tools/blender
+        env:
+          ARA3D_TELEMETRY: "0"
+        run: |
+          mkdir -p assets/ara3d/female assets/ara3d/male
+          npx --yes "ara3d@0.34.0" export --preset "The Female Executive" --detail medium --animations walk,run,idle --formats glb --out assets/ara3d/female
+          npx --yes "ara3d@0.34.0" export --preset "The Soldier" --detail medium --animations walk,run,idle --formats glb --out assets/ara3d/male
+          female_glb=$(find assets/ara3d/female -type f -name '*.glb' | head -n 1)
+          male_glb=$(find assets/ara3d/male -type f -name '*.glb' | head -n 1)
+          test -s "$female_glb"
+          test -s "$male_glb"
+          cp "$female_glb" assets/ara3d/ARASH_ARA3D_FEMALE.glb
+          cp "$male_glb" assets/ara3d/ARASH_ARA3D_MALE.glb
+          ls -lh assets/ara3d/ARASH_ARA3D_FEMALE.glb assets/ara3d/ARASH_ARA3D_MALE.glb
+      - name: Render and audit dressed Ara3D pair
+        working-directory: tools/blender
+        run: |
+          blender --background --factory-startup --python review_ara3d_pair.py
+          test -s ARASH_ARA3D_PAIR_REVIEW/ARASH_ARA3D_PAIR_REPORT.json
+          cat ARASH_ARA3D_PAIR_REVIEW/ARASH_ARA3D_PAIR_REPORT.json
       - name: Import Ara character beside the original ARASH base
         working-directory: tools/blender
         run: |
