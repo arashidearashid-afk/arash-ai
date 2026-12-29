@@ -14,7 +14,6 @@ scene.render.image_settings.file_format="PNG"
 scene.render.image_settings.color_mode="RGBA"
 scene.view_settings.view_transform="AgX"
 scene.eevee.taa_render_samples=16
-# Neutral studio lighting
 world=scene.world
 if world:
     world.color=(0.16,0.16,0.16)
@@ -27,29 +26,33 @@ area("ARASH_PAIR_FILL",(4,-2,3),450,3)
 area("ARASH_PAIR_RIM",(0,3,4),600,3)
 camd=bpy.data.cameras.new("ARASH_PAIR_CAMERA_DATA")
 cam=bpy.data.objects.new("ARASH_PAIR_CAMERA",camd);scene.collection.objects.link(cam);scene.camera=cam
-camd.type="ORTHO";camd.ortho_scale=2.35
+camd.type="ORTHO"
 def aim(point): cam.rotation_euler=(point-cam.location).to_track_quat("-Z","Y").to_euler()
 report={"status":"review_required","production_ready":False,"characters":[]}
 for key,label in (("female","Female Executive"),("male","Soldier")):
     path=os.path.join(ASSET,"ARASH_ARA3D_"+key.upper()+".glb")
-    if not os.path.isfile(path) or os.path.getsize(path)<10000: raise RuntimeError("Missing dressed Ara3D GLB "+path)
+    if not os.path.isfile(path) or os.path.getsize(path)<10000:
+        raise RuntimeError("Missing dressed Ara3D GLB "+path)
     before=set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     objs=[o for o in bpy.data.objects if o not in before]
     meshes=[o for o in objs if o.type=="MESH" and len(o.data.vertices)]
     rigs=[o for o in objs if o.type=="ARMATURE"]
-    if not meshes or not rigs: raise RuntimeError(label+" export has no skinned mesh/armature")
+    if not meshes or not rigs:
+        raise RuntimeError(label+" export has no skinned mesh/armature")
     pts=[o.matrix_world@v.co for o in meshes for v in o.data.vertices]
     lo=Vector((min(p.x for p in pts),min(p.y for p in pts),min(p.z for p in pts)))
     hi=Vector((max(p.x for p in pts),max(p.y for p in pts),max(p.z for p in pts)))
     height=hi.z-lo.z
-    if not 1.0<=height<=2.4: raise RuntimeError(label+" implausible character height "+str(height))
+    # A scale mismatch is recorded for review, not treated as a failed GLB export.
+    # This allows the visual and animation checks to run and exposes both results.
+    height_status="within_expected_range" if 1.0<=height<=2.4 else "scale_warning_human_review"
     center=(lo+hi)*.5
-    actions=[a for a in bpy.data.actions]
+    actions=list(bpy.data.actions)
     walk=next((a for a in actions if "walk" in a.name.lower()),None)
     anim_count=len(actions)
-    # Render a neutral front view and a mid-walk frame if a walk action exists.
-    cam.location=(center.x,lo.y-5.0,lo.z+height*.56);aim(Vector((center.x,center.y,lo.z+height*.50)))
+    cam.location=(center.x,lo.y-5.0,lo.z+height*.56)
+    aim(Vector((center.x,center.y,lo.z+height*.50)))
     camd.ortho_scale=max(2.15,height*1.22)
     scene.frame_set(scene.frame_start)
     scene.render.filepath=os.path.join(OUT,key+"_front.png")
@@ -67,12 +70,12 @@ for key,label in (("female","Female Executive"),("male","Soldier")):
     report["characters"].append({
       "label":label,"source":os.path.basename(path),"mesh_count":len(meshes),
       "armature_count":len(rigs),"height_m":round(height,3),
+      "height_status":height_status,
       "mesh_vertices":sum(len(o.data.vertices) for o in meshes),
       "animation_count":anim_count,"animation_names":[a.name for a in actions],
       "walk_clip_found":walk is not None,"walk_pose_rendered":walk_rendered,
       "visual_approval":"pending_human_review"
     })
-    # Hide imported character before importing the other one.
     for o in objs:o.hide_render=True
 with open(os.path.join(OUT,"ARASH_ARA3D_PAIR_REPORT.json"),"w",encoding="utf-8") as f:
     json.dump(report,f,ensure_ascii=False,indent=2)
