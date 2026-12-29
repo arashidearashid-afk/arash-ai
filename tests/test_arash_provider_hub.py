@@ -22,21 +22,16 @@ class ProviderHubTests(unittest.TestCase):
     def test_all_expected_providers_registered(self):
         self.assertTrue({"meshy", "viggle", "wavespeed", "kinemiq"}.issubset(PROVIDERS))
 
-    def test_kinemiq_disabled_until_verified(self):
-        with self.assertRaises(RuntimeError):
-            submit_json("kinemiq", "/api/run", {}, confirm_paid_request=True)
+    def test_all_live_api_submissions_are_blocked_in_zero_cost_mode(self):
+        for provider in ("meshy", "viggle", "wavespeed", "kinemiq"):
+            with self.subTest(provider=provider):
+                with self.assertRaises(PermissionError):
+                    submit_json(provider, "/test", {}, confirm_paid_request=True)
 
-    def test_submission_requires_explicit_cost_confirmation(self):
-        with patch.dict(os.environ, {"MESHY_API_KEY": "test-key"}):
-            with self.assertRaises(PermissionError):
-                submit_json("meshy", "/openapi/v1/text-to-3d", {})
-
-    def test_wavespeed_requires_model_endpoint(self):
-        with patch.dict(os.environ, {"WAVESPEED_API_KEY": "test-key"}):
-            with self.assertRaises(PermissionError):
-                submit_json("wavespeed", "", {})
-            with self.assertRaises(ValueError):
-                submit_json("wavespeed", "", {}, confirm_paid_request=True)
+    def test_free_website_mode_is_registered_for_meshy_and_viggle(self):
+        self.assertTrue(PROVIDERS["meshy"]["web_free_mode"])
+        self.assertTrue(PROVIDERS["viggle"]["web_free_mode"])
+        self.assertFalse(PROVIDERS["wavespeed"]["enabled"])
 
     def test_unapproved_examples_are_not_recommended(self):
         record_id = record_external_result("meshy", "image-to-3d", "woman character",
