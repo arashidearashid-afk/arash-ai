@@ -27,6 +27,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Restore ARASH fit-learning history
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/blender/ARASH_FIT_EXPERIENCE.json
+          key: arash-fit-experience-${{ github.run_id }}
+          restore-keys: |
+            arash-fit-experience-
       - name: Install Blender runtime libraries
         run: |
           sudo apt-get update
@@ -99,6 +106,13 @@ jobs:
           test -s ARASH_CHARACTER_RIG.blend
           test -s ARASH_GENERATED_ASSET_REPORT.json
           cat ARASH_GENERATED_ASSET_REPORT.json
+      - name: Train conservative fit policy from approved previous reviews
+        working-directory: tools/blender
+        run: |
+          python arash_learning_engine.py
+          test -s ARASH_FIT_POLICY_MODEL.json
+          test -s ARASH_LEARNING_REPORT.json
+          cat ARASH_LEARNING_REPORT.json
       - name: Measure and automatically fit hair garments and shoes to anatomy
         working-directory: tools/blender
         run: |
@@ -147,6 +161,12 @@ jobs:
             ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 ARASH_ANIMATION_PREVIEW.mp4
           fi
+      - name: Save ARASH fit-learning history for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: tools/blender/ARASH_FIT_EXPERIENCE.json
+          key: arash-fit-experience-${{ github.run_id }}
       - name: Upload ARASH 3D assets
         uses: actions/upload-artifact@v4
         with:
