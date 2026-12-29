@@ -1,0 +1,33 @@
+name: ARASH Animato bridge checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/arash-animato-bridge]
+    paths:
+      - "tools/blender/animato_bridge.py"
+      - "tools/blender/ANIMATO_BRIDGE.md"
+      - "tests/animato-bridge.test.py"
+      - ".github/workflows/animato-bridge-check.yml"
+  pull_request:
+    paths:
+      - "tools/blender/animato_bridge.py"
+      - "tools/blender/ANIMATO_BRIDGE.md"
+      - "tests/animato-bridge.test.py"
+      - ".github/workflows/animato-bridge-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile bridge
+        run: python -m py_compile tools/blender/animato_bridge.py
+      - name: Run offline safety tests
+        run: python -m unittest tests/animato-bridge.test.py
