@@ -128,7 +128,8 @@ for name,tokens,band,side,padding,limit in specs:
     obj=bpy.data.objects.get(name)
     if not obj:
         report["warnings"].append("Missing expected asset: "+name); continue
-    width={"ARASH_CC0_HIGH_PONYTAIL":0.18,"ARASH_CC0_WOMENS_FITTED_TOP":0.38,"ARASH_CC0_PLEATED_SKIRT":0.34}.get(name)\n    pts,source=region(tokens,band,side,center_width=width)
+    width={"ARASH_CC0_HIGH_PONYTAIL":0.18,"ARASH_CC0_WOMENS_FITTED_TOP":0.38,"ARASH_CC0_PLEATED_SKIRT":0.34}.get(name)
+    pts,source=region(tokens,band,side,center_width=width)
     try:
         item=fit_asset(obj,pts,name,padding,limit); item["measurement_source"]=source
         report["fits"].append(item)
