@@ -164,7 +164,16 @@ for name,tokens,band,side,padding,limit in specs:
     width={"ARASH_CC0_HIGH_PONYTAIL":0.18,"ARASH_CC0_WOMENS_FITTED_TOP":0.38,"ARASH_CC0_PLEATED_SKIRT":0.34}.get(name)
     pts,source=region(tokens,band,side,center_width=width)
     try:
-        item=fit_asset(obj,pts,name,padding,limit); transfer_skin_weights(obj); item["measurement_source"]=source
+        if obj.get("arash_pre_fitted",False):
+            dims=bounds(mesh_points(obj))
+            item={"object":obj.name,"region":name,"scale_xyz":[1.0,1.0,1.0],
+                  "anisotropy":1.0,"target_dimensions":[round(float(x),5) for x in (dims[1]-dims[0])],
+                  "learning_source":"pre_fitted_in_character_appearance_stage",
+                  "learned_correction_xyz":[1.0,1.0,1.0],"measurement_source":source}
+        else:
+            item=fit_asset(obj,pts,name,padding,limit)
+            transfer_skin_weights(obj)
+            item["measurement_source"]=source
         report["fits"].append(item)
     except Exception as exc:
         report["rejected"].append({"object":name,"reason":str(exc)})
