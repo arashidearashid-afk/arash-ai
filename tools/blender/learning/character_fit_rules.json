@@ -1,15 +1,151 @@
 {
   "schema": "arash.character-fit-knowledge.v1",
-  "learning_kind": "reusable_procedural_fit_rules_not_neural_training",
+  "updated_at": "2026-12-30T12:38:42.048142+00:00",
+  "learning_kind": "persistent_reusable_procedural_fit_rules_not_neural_training",
   "rules": [
     "Import the existing skinned GLB and preserve its original body and armature.",
-    "Measure body bounds from the skinned body mesh, excluding unskinned helper geometry.",
+    "Remove only unskinned helper geometry; never delete the skinned source body.",
+    "Measure body bounds from the skinned body mesh, not helper spheres or scene bounds.",
     "Normalize garment fitting zones to measured body height and use robust vertex percentiles.",
     "Fit imported garment meshes with uniform scale to preserve authored proportions.",
-    "Transfer skin weights from nearest body vertices; require at least 90 percent vertex coverage.",
+    "Transfer skin weights from nearest body vertices and require at least 90 percent vertex coverage.",
     "Bind hairstyles to the actual deform Head bone discovered in the imported rig.",
     "Sample the existing walk action after fitting and keep visual approval as a separate gate."
   ],
-  "limitations": "This is persistent reusable fitting knowledge and case history; it does not train neural-network weights.",
-  "latest_case": null
+  "latest_case": {
+    "source_glb": "gallery/woman-rigged.glb",
+    "source_sha256": "a9f2bcf774e3e9d19416c99c68a6d73041b17808def97fddf72c50d71a8b2b8c",
+    "measured_body": {
+      "mesh": "char1",
+      "armature": "Armature",
+      "height_m": 1.700000314170154,
+      "bounds_min": [
+        -0.4509423077106476,
+        -0.18376992642879486,
+        -3.8569572780033923e-07
+      ],
+      "bounds_max": [
+        0.4544168710708618,
+        0.18376973271369934,
+        1.6999999284744263
+      ],
+      "body_vertices": 171151,
+      "removed_unskinned_helpers": [
+        "Icosphere"
+      ]
+    },
+    "fit_records": {
+      "shirt": {
+        "scale": 0.28584190462290676,
+        "source_dimensions": [
+          1.403541922569275,
+          0.826522171497345,
+          1.891693353652954
+        ],
+        "target_dimensions": [
+          0.6918087005615234,
+          0.24696335196495056,
+          0.5407252311706543
+        ]
+      },
+      "skirt": {
+        "scale": 0.15375131300350706,
+        "source_dimensions": [
+          1.441667914390564,
+          1.4712729454040527,
+          1.8900978565216064
+        ],
+        "target_dimensions": [
+          0.850886344909668,
+          0.22621014714241028,
+          0.323957622051239
+        ]
+      },
+      "shoe_left": {
+        "scale": 0.13826452400054534,
+        "source_dimensions": [
+          0.7854905128479004,
+          1.8974459171295166,
+          0.8164410591125488
+        ],
+        "target_dimensions": [
+          0.1460857391357422,
+          0.2623494565486908,
+          0.17546840012073517
+        ]
+      },
+      "shoe_right": {
+        "scale": 0.13907457342590562,
+        "source_dimensions": [
+          0.7854905128479004,
+          1.8974459171295166,
+          0.8164410591125488
+        ],
+        "target_dimensions": [
+          0.14396119117736816,
+          0.2638864815235138,
+          0.17432719469070435
+        ]
+      },
+      "hair": {
+        "scale": 0.7975383411752933,
+        "source_dimensions": [
+          0.16887855529785156,
+          0.31121835112571716,
+          0.27719372510910034
+        ],
+        "target_dimensions": [
+          0.2848380208015442,
+          0.24820856750011444,
+          0.24754011631011963
+        ]
+      }
+    },
+    "skin_weight_coverage": {
+      "shirt": 1.0,
+      "skirt": 1.0,
+      "shoe_left": 1.0,
+      "shoe_right": 1.0,
+      "hair_head_bone": 1.0
+    },
+    "walk_deformation_samples": [
+      {
+        "frame": 1,
+        "walk_action": "walk_Armature",
+        "wardrobe_deformed": true
+      },
+      {
+        "frame": 8,
+        "walk_action": "walk_Armature",
+        "wardrobe_deformed": true
+      },
+      {
+        "frame": 16,
+        "walk_action": "walk_Armature",
+        "wardrobe_deformed": true
+      },
+      {
+        "frame": 24,
+        "walk_action": "walk_Armature",
+        "wardrobe_deformed": true
+      },
+      {
+        "frame": 32,
+        "walk_action": "walk_Armature",
+        "wardrobe_deformed": true
+      }
+    ],
+    "checks": {
+      "source_body_preserved": true,
+      "actual_head_bone_used": "Head",
+      "shirt_present": true,
+      "skirt_present": true,
+      "two_shoes_present": true,
+      "hair_present": true,
+      "all_wardrobe_weight_coverage_at_least_90pct": true,
+      "walk_action_deformation_sampled": true,
+      "visual_approval": false
+    }
+  },
+  "limitations": "Reusable fitting rules and measured case history; no neural-network weight training."
 }
