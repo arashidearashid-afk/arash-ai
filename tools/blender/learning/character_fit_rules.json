@@ -1,0 +1,15 @@
+{
+  "schema": "arash.character-fit-knowledge.v1",
+  "learning_kind": "reusable_procedural_fit_rules_not_neural_training",
+  "rules": [
+    "Import the existing skinned GLB and preserve its original body and armature.",
+    "Measure body bounds from the skinned body mesh, excluding unskinned helper geometry.",
+    "Normalize garment fitting zones to measured body height and use robust vertex percentiles.",
+    "Fit imported garment meshes with uniform scale to preserve authored proportions.",
+    "Transfer skin weights from nearest body vertices; require at least 90 percent vertex coverage.",
+    "Bind hairstyles to the actual deform Head bone discovered in the imported rig.",
+    "Sample the existing walk action after fitting and keep visual approval as a separate gate."
+  ],
+  "limitations": "This is persistent reusable fitting knowledge and case history; it does not train neural-network weights.",
+  "latest_case": null
+}
