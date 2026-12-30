@@ -62,7 +62,7 @@ export async function researchAnimationKnowledge({ db, summarize }) {
   const curriculumBrief = curriculum.map(domain =>
     domain.id + " | " + domain.name + " | skills: " + domain.skills.join(", ") + " | acceptance: " + domain.acceptance
   ).join("\n");
-  const researchPrompt = "ARASH PRODUCTION CURRICULUM (use this as the required capability map; do not claim any capability is learned without evidence):\\n" + curriculumBrief + "\n\n" + available.map(item =>
+  const researchPrompt = "ARASH PRODUCTION CURRICULUM (use this as the required capability map; do not claim any capability is learned without evidence):\n" + curriculumBrief + "\n\n" + available.map(item =>
     "SOURCE: " + item.name + "\nFOCUS: " + item.focus + "\nURL: " + item.url + "\nDOCUMENT:\n" + item.text
   ).join("\n\n================ SOURCE BREAK ================\n\n");
 
