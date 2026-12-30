@@ -477,7 +477,9 @@ export default {
 
       // ARASH CORE — اتصال آزمایشی به Agnes AI Video 2.5 Flash
       // کلید فقط از Cloudflare Worker Secret خوانده می‌شود و هرگز به مرورگر فرستاده نمی‌شود.
-      if (body.action === "video-generate") {
+      // ARASH CORE: one entry point for anime/cartoon/animation generation.
+      if (body.action === "video-generate" || body.action === "animation-core-submit") {
+        const isCoreRequest = body.action === "animation-core-submit";
         if (!env.AGNES_API_KEY) {
           return json({
             success: false,
@@ -485,7 +487,27 @@ export default {
           }, 503);
         }
 
-        const videoPrompt = String(body.prompt || "").trim();
+        let videoPrompt = String(body.prompt || "").trim();
+        const visualStyle = String(body.style || "animation").toLowerCase();
+        if (!["animation", "anime", "cartoon", "cinematic", "fantasy", "realistic"].includes(visualStyle)) {
+          return json({ success: false, error: "سبک انتخاب‌شده معتبر نیست." }, 400);
+        }
+        let researchUsed = false;
+        if (isCoreRequest && env.DB) {
+          try {
+            const saved = await listAnimationResearch(env.DB, 1);
+            const knowledge = String(saved?.[0]?.summary || "").slice(0, 1800);
+            if (knowledge) {
+              videoPrompt += "\\n\\nARASH production guidance from saved technical research: " + knowledge;
+              researchUsed = true;
+            }
+          } catch (error) {
+            console.error("ARASH CORE research retrieval failed:", String(error?.message || error).slice(0, 200));
+          }
+        }
+        if (!videoPrompt || videoPrompt.length > 5000) {
+          return json({ success: false, error: "توضیح انیمیشن باید وارد شود و حداکثر ۵۰۰۰ نویسه باشد." }, 400);
+        }
         const seconds = String(body.seconds || "5");
         const aspectRatio = String(body.aspectRatio || "16:9");
         if (!videoPrompt || videoPrompt.length > 3000) {
@@ -534,11 +556,16 @@ export default {
         }
         return json({
           success: true,
+          engine: isCoreRequest ? "ARASH CORE ANIMATION ORCHESTRATOR" : "Agnes AI",
           provider: "Agnes AI",
           model: "agnes-video-2.5-flash",
           videoId: result.video_id || result.id,
           status: result.status || "queued",
-          seconds: result.seconds || seconds
+          seconds: result.seconds || seconds,
+          style: visualStyle,
+          researchUsed,
+          pipeline: ["prompt-analysis", "saved-research-retrieval", "ai-video-generation", "status-tracking"],
+          note: "این مسیر از سرویس تولید ویدئوی AI استفاده می‌کند؛ تولید اختصاصی مدل سه‌بعدی ریگ‌شده و تضمین ثبات شخصیت در همه نماها هنوز متصل نیست."
         });
       }
 
@@ -573,6 +600,26 @@ export default {
           progress: Number(result.progress || 0),
           videoUrl: result.url || null,
           error: result.error || null
+        });
+      }
+
+      if (body.action === "animation-core-status") {
+        let savedResearchCount = 0;
+        if (env.DB) {
+          try {
+            const row = await env.DB.prepare("SELECT COUNT(*) AS total FROM arash_animation_research").first();
+            savedResearchCount = Number(row?.total || 0);
+          } catch (_) {}
+        }
+        return json({
+          success: true,
+          engine: "ARASH CORE ANIMATION ORCHESTRATOR",
+          providers: {
+            aiVideo: { configured: Boolean(env.AGNES_API_KEY), provider: "Agnes AI", ready: Boolean(env.AGNES_API_KEY) },
+            research: { database: Boolean(env.DB), savedResearchCount },
+            blenderPromptVideo: { configured: Boolean(env.GITHUB_TOKEN), limitation: "kinetic typography only; not character animation" },
+            riggedCharacterPipeline: { ready: false, limitation: "general prompt-to-rigged-character rendering is not connected yet" }
+          }
         });
       }
 
