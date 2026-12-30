@@ -1,3 +1,4 @@
+import { getAnimationLearningCurriculum } from "./learning-curriculum.js";
 // ARASH ANIMATION RESEARCH & LEARNING ENGINE
 // Collects public technical documentation, summarizes actionable methods,
 // and stores versioned research notes in D1. It does NOT train model weights.
@@ -57,7 +58,11 @@ export async function researchAnimationKnowledge({ db, summarize }) {
       checkedAt: new Date().toISOString(), sources: collected.map(({id,name,url,status,error}) => ({id,name,url,status,error})) };
   }
 
-  const researchPrompt = available.map(item =>
+  const curriculum = getAnimationLearningCurriculum();
+  const curriculumBrief = curriculum.map(domain =>
+    domain.id + " | " + domain.name + " | skills: " + domain.skills.join(", ") + " | acceptance: " + domain.acceptance
+  ).join("\n");
+  const researchPrompt = "ARASH PRODUCTION CURRICULUM (use this as the required capability map; do not claim any capability is learned without evidence):\\n" + curriculumBrief + "\n\n" + available.map(item =>
     "SOURCE: " + item.name + "\nFOCUS: " + item.focus + "\nURL: " + item.url + "\nDOCUMENT:\n" + item.text
   ).join("\n\n================ SOURCE BREAK ================\n\n");
 
@@ -73,7 +78,9 @@ export async function researchAnimationKnowledge({ db, summarize }) {
         "3) نیازمندی سخت‌افزار و نرم‌افزار",
         "4) محدودیت‌ها و مجوز استفاده (if not stated, say unknown)",
         "5) چه بخش‌هایی را می‌توان با معماری ARASH تطبیق داد",
-        "6) آزمایش بعدی قابل‌اندازه‌گیری برای ساخت یک شخصیت rigged که راه می‌رود",
+        "6) آزمایش بعدی قابل‌اندازه‌گیری برای هر حوزه از نقشه قابلیت ARASH",
+        "7) وابستگی‌های فنی و ترتیب اجرای حوزه‌ها",
+        "8) شواهد لازم برای تأیید واقعی هر قابلیت؛ صرف وجود فایل یا موفقیت workflow را یادگیری حساب نکن",
         "Separate documented facts from your recommendations. Never claim ARASH has connected to or executed these projects."
       ].join("\n")
     },
@@ -103,6 +110,7 @@ export async function researchAnimationKnowledge({ db, summarize }) {
     sourceCount: available.length,
     sources: collected.map(({id,name,url,focus,status,error}) => ({id,name,url,focus,status,error})),
     knowledge: note,
+    curriculum: curriculum.map(({id,name,prerequisites,evidence,acceptance}) => ({id,name,prerequisites,evidence,acceptance})),
     learningType: "document-research-and-retrieval",
     modelWeightTraining: false,
     note: "این موتور مستندات عمومی را خوانده، خلاصه کاربردی را در D1 ذخیره کرده است؛ وزن‌های مدل را آموزش نداده و هنوز موتور رندر انیمیشن نیست."
