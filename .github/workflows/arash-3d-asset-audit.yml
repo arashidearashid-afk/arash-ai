@@ -22,7 +22,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.5"
+          node-version: "22.15"
 
       - name: Install Game Development Studio CLI (verified release)
         shell: bash
@@ -49,6 +49,14 @@ jobs:
           npm install --global --prefix "$RUNNER_TEMP/gds-cli" --ignore-scripts "$RUNNER_TEMP/gds-install/$PACKAGE"
           echo "$RUNNER_TEMP/gds-cli/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/gds-cli/bin/game-dev" --version
+
+      - name: Install Blender for local GLB repair
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version | head -n 2
 
       - name: Audit the ARASH rigged character
         shell: bash
@@ -97,11 +105,55 @@ jobs:
           echo "Audit commands completed. Review REPORT.md and the individual logs."
           cat audit-report/REPORT.md
 
+      - name: Repair a copy of the rigged character
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL="gallery/woman-rigged.glb"
+          OUTPUT="gallery/woman-rigged.fixed.glb"
+          CLI="$RUNNER_TEMP/gds-cli/bin/game-dev"
+          mkdir -p repair-report "$RUNNER_TEMP/arash-asset-workspace"
+          test -s "$MODEL"
+          if [ -e "$OUTPUT" ]; then
+            echo "Refusing to overwrite existing $OUTPUT"
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/normalize-request.json" <<JSON
+          {
+            "modelPath": "$GITHUB_WORKSPACE/$MODEL",
+            "outputPath": "$GITHUB_WORKSPACE/$OUTPUT",
+            "overwrite": false,
+            "targetTriangles": 190000,
+            "cleanGeometry": true,
+            "normalizeMaterials": true,
+            "unwrapMissingUVs": false,
+            "angleLimitDegrees": 60,
+            "islandMargin": 0.02,
+            "mergeDistance": 0.00001,
+            "timeoutSeconds": 600
+          }
+          JSON
+          "$CLI" tool call normalize_mesh --request "$RUNNER_TEMP/normalize-request.json" --output-dir "$RUNNER_TEMP/arash-asset-workspace" --jsonl | tee repair-report/normalize.log
+          test -s "$OUTPUT"
+          "$CLI" asset inspect "$OUTPUT" --output-dir "$RUNNER_TEMP/arash-asset-workspace" --json > repair-report/inspect.json
+          "$CLI" asset validate "$OUTPUT" --output-dir "$RUNNER_TEMP/arash-asset-workspace" --json > repair-report/validate.json
+          {
+            echo "# ARASH repaired character candidate"
+            echo
+            echo "- Original preserved: $MODEL"
+            echo "- New candidate: $OUTPUT"
+            echo "- Triangle target: 190000"
+            echo "- Provider credits: none"
+            echo "- Blender: local GitHub runner"
+            echo
+            echo "Review normalize.log, inspect.json and validate.json before accepting the candidate."
+          } > repair-report/REPORT.md
+
       - name: Upload audit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: arash-3d-asset-audit
-          path: audit-report/
+          path: |\n            audit-report/\n            repair-report/\n            gallery/woman-rigged.fixed.glb
           if-no-files-found: warn
           retention-days: 14
