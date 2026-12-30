@@ -2,6 +2,11 @@ name: ARASH Animation Research Test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/animation/research.js"
+      - ".github/workflows/arash-animation-research.yml"
 
 permissions:
   contents: read
