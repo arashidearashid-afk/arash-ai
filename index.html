@@ -2464,8 +2464,11 @@ function openWorkspace(key) {
           <label>نسبت تصویر
             <select id="videoAspect"><option value="16:9">16:9 سینمایی</option><option value="9:16">9:16 عمودی</option><option value="1:1">1:1 مربعی</option></select>
           </label>
+          <label>سبک
+            <select id="videoStyle"><option value="cinematic">سینمایی</option><option value="animation">انیمیشن</option><option value="anime">انیمه</option><option value="cartoon">کارتون</option><option value="fantasy">فانتزی</option><option value="realistic">واقع‌گرا</option></select>
+          </label>
           <label>مدت کلیپ آزمایشی
-            <select id="videoDuration"><option value="5">۵ ثانیه</option><option value="8">۸ ثانیه</option><option value="10">۱۰ ثانیه</option><option value="12">۱۲ ثانیه</option><option value="15">۱۵ ثانیه</option></select>
+            <select id="videoDuration"><option value="5">۵ ثانیه</option><option value="8">۸ ثانیه</option><option value="10">۱۰ ثانیه</option><option value="12">۱۲ ثانیه</option></select>
           </label>
         </div>
         <button type="button" class="video-art-button" id="cinematicPlanButton">🎬 طراحی فیلمنامه و استوری‌بورد</button>
@@ -2785,39 +2788,33 @@ async function runWorkspaceTool(key){
    action='image';
    promptToSend='Create a polished visual concept image based on this request. Preserve the requested style and details: '+prompt;
   } else if(key==='video'){
-   if(output)output.textContent='در حال آماده‌سازی موتور ویدئوی محلی آرش...';
-   const {renderPromptVideo}=await import('./src/video/local-renderer.js');
-   const duration=Number(document.getElementById('videoDuration')?.value||'8');
+   const duration=Math.min(12,Math.max(4,Number(document.getElementById('videoDuration')?.value||'5')));
    const aspectRatio=document.getElementById('videoAspect')?.value||'16:9';
-   const rendered=await renderPromptVideo({
-    prompt,duration,aspectRatio,style:'cinematic',
-    onProgress:value=>{if(output)output.textContent='در حال ساخت ویدئو روی دستگاه شما: '+value+'٪';}
-   });
-   const videoUrl=URL.createObjectURL(rendered.blob);
-   if(window.arashLocalVideoUrl)URL.revokeObjectURL(window.arashLocalVideoUrl);
-   window.arashLocalVideoUrl=videoUrl;
-   if(output){
-    output.textContent='';
-    const title=document.createElement('p');title.textContent='ویدئو ساخته شد و در نمایشگر بالای همین صفحه قرار گرفت · '+rendered.engine+' · '+rendered.duration+' ثانیه';
-    const note=document.createElement('p');note.textContent=rendered.details;
-    output.append(title,note);
+   const style=document.getElementById('videoStyle')?.value||'cinematic';
+   if(output)output.textContent='ARASH CORE: در حال ارسال درخواست به موتور تولید ویدئوی هوش مصنوعی...';
+   const submitted=await requestARASH('animation-core-submit',prompt,'',{seconds:String(duration),aspectRatio,style});
+   if(!submitted.videoId)throw new Error('سرویس شناسه ساخت ویدئو برنگرداند.');
+   if(output)output.textContent='درخواست ثبت شد؛ موتور '+(submitted.engine||'ARASH CORE')+' در حال ساخت کلیپ است.\nسبک: '+style+' · مدت: '+submitted.seconds+' ثانیه · استفاده از دانش ذخیره‌شده: '+(submitted.researchUsed?'بله':'خیر')+'\nلطفاً این صفحه را باز نگه دار.';
+   let finalStatus=null;
+   for(let attempt=0;attempt<36;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,5000));
+    const status=await requestARASH('video-status','',{},{videoId:submitted.videoId});
+    finalStatus=status;
+    if(status.videoUrl)break;
+    if(['failed','error','cancelled'].includes(String(status.status||'').toLowerCase()))throw new Error(status.error||'ساخت ویدئو در سرویس ناموفق شد.');
+    if(output)output.textContent='ARASH CORE: ساخت ویدئو ادامه دارد...\nوضعیت: '+(status.status||'processing')+' · پیشرفت گزارش‌شده: '+(status.progress||0)+'٪';
    }
+   if(!finalStatus?.videoUrl)throw new Error('تا ۳ دقیقه لینک نهایی آماده نشد؛ وضعیت فعلی: '+(finalStatus?.status||'نامشخص')+'. بعداً دوباره وضعیت را بررسی کن.');
+   const videoUrl=finalStatus.videoUrl;
    const studioVideo=document.getElementById('studioPreviewVideo');
    const stage=document.getElementById('videoArtworkStage');
    const download=document.getElementById('videoPreviewDownload');
    const actions=document.getElementById('videoPreviewActions');
-   if(studioVideo){
-    studioVideo.pause();studioVideo.src=videoUrl;studioVideo.hidden=false;studioVideo.controls=false;studioVideo.load();
-    stage?.classList.remove('preview-active');
-    if(actions)actions.setAttribute('aria-hidden','true');
-    if(download)download.href=videoUrl;
-    studioVideo.onclick=()=>{
-      stage?.classList.toggle('preview-active');
-      if(actions)actions.setAttribute('aria-hidden',String(!stage?.classList.contains('preview-active')));
-      if(studioVideo.paused)studioVideo.play().catch(()=>{});
-      else studioVideo.pause();
-    };
-   }
+   if(studioVideo){studioVideo.pause();studioVideo.src=videoUrl;studioVideo.hidden=false;studioVideo.controls=true;studioVideo.load();}
+   if(stage)stage.classList.remove('preview-active');
+   if(actions)actions.setAttribute('aria-hidden','true');
+   if(download){download.href=videoUrl;download.download='arash-core-video.mp4';}
+   if(output){output.textContent='ساخت ویدئو با موفقیت تکمیل شد.\nموتور: '+(submitted.engine||'ARASH CORE')+' · مدل: '+(submitted.model||'AI video')+' · دانش پژوهشی استفاده شد: '+(submitted.researchUsed?'بله':'خیر')+'\nیادآوری: این خروجی از سرویس ویدئوساز AI آمده؛ هنوز موتور مستقل شخصیت سه‌بعدی ریگ‌شده نیست.';}
    const playButton=document.getElementById('videoPreviewPlay');
    if(playButton&&studioVideo)playButton.onclick=()=>{if(studioVideo.paused)studioVideo.play().catch(()=>{});else studioVideo.pause();};
    return;
