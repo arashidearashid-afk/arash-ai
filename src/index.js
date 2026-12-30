@@ -155,7 +155,7 @@ export default {
         } catch (error) {
           await refundDailyLimit(env, researchQuota.usageKey);
           console.error("ARASH animation research failed:", String(error?.message || error).slice(0, 400));
-          return json({ success: false, engine: "ARASH ANIMATION RESEARCH", error: "جمع‌آوری یا تحلیل مستندات ناموفق بود؛ سهمیه این تلاش برگشت داده شد." }, 502);
+          return json({ success: false, engine: "ARASH ANIMATION RESEARCH", error: "جمع‌آوری یا تحلیل مستندات ناموفق بود؛ سهمیه این تلاش برگشت داده شد.", diagnostic: String(error?.message || error).slice(0, 240) }, 502);
         }
       }
 
