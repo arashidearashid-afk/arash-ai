@@ -1,0 +1,50 @@
+name: ARASH modular asset builder test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/asset_builder.py"
+      - ".github/workflows/arash-asset-builder.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils ffmpeg libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Build modular object library and render review
+        working-directory: tools/blender
+        run: |
+          blender --background --factory-startup --python asset_builder.py
+          test -s ARASH_ASSET_LIBRARY.blend
+          test -s ARASH_ASSET_LIBRARY_PREVIEW.png
+          test -s ARASH_ASSET_BUILD_REPORT.json
+          python - <<'PY'
+          import json
+          r=json.load(open("ARASH_ASSET_BUILD_REPORT.json"))
+          assert len(r["assets"]) == 6
+          assert all(a["parts"] > 0 for a in r["assets"])
+          assert r["production_ready"] is False
+          print("ARASH_ASSET_BUILDER_TEST=PASS")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arash-modular-asset-builder-test
+          path: |
+            tools/blender/ARASH_ASSET_LIBRARY.blend
+            tools/blender/ARASH_ASSET_LIBRARY_PREVIEW.png
+            tools/blender/ARASH_ASSET_BUILD_REPORT.json
+          retention-days: 14
