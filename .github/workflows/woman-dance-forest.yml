@@ -1,4 +1,5 @@
 name: ARASH Woman Dance in Green Forest
+# Validation refresh: render a five-second rigged-character scene for review.
 
 on:
   push:
