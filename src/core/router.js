@@ -113,5 +113,24 @@ export async function runTextProvider(action, messages, env) {
   if (!env?.AI) throw new Error("No fallback text provider is configured");
   const model = CLOUDFLARE_TEXT_MODEL;
   const result = await env.AI.run(model, { messages });
-  return { provider: "cloudflare-ai", model, text: result?.response || "" };
+  const candidates = [
+    result?.response,
+    result?.output_text,
+    result?.text,
+    result?.choices?.[0]?.message?.content,
+    result?.result?.response,
+    result?.result?.output_text
+  ];
+  let text = candidates.find(value => typeof value === "string" && value.trim()) || "";
+  if (!text && Array.isArray(result?.content)) {
+    text = result.content
+      .map(item => typeof item?.text === "string" ? item.text : "")
+      .filter(Boolean)
+      .join("\n");
+  }
+  if (!text) {
+    const keys = result && typeof result === "object" ? Object.keys(result).slice(0, 20).join(",") : typeof result;
+    throw new Error("Cloudflare AI returned no usable text; response shape: " + keys);
+  }
+  return { provider: "cloudflare-ai", model, text: text.trim() };
 }
