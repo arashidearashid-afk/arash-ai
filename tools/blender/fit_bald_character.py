@@ -3,7 +3,7 @@ from mathutils import Vector, kdtree
 from datetime import datetime, timezone
 
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-SOURCE=os.path.join(ROOT,"gallery","woman-rigged.glb")
+SOURCE=os.path.join(ROOT,"gallery","bald-girl-base.glb")
 ASSET_DIR=os.path.abspath(os.path.join(os.path.dirname(__file__),"assets","cc0"))
 OUT_DIR=os.path.abspath("ARASH_BARE_GIRL_DRESSED")
 os.makedirs(OUT_DIR,exist_ok=True)
@@ -15,7 +15,7 @@ FILES={
 }
 for p in [SOURCE,*FILES.values()]:
     if not os.path.isfile(p) or os.path.getsize(p)<10000:
-        raise RuntimeError("Missing or invalid source/CC0 asset: "+p)
+        raise RuntimeError("Missing or invalid source/CC0 asset: "+p+" — the bald-girl base must be gallery/bald-girl-base.glb; refusing to dress the already-clothed woman-rigged.glb.")
 
 def sha(path):
     h=hashlib.sha256()
@@ -167,13 +167,13 @@ shirt=join_meshes(import_meshes(FILES["shirt"]),"ARASH_FITTED_CC0_TSHIRT")
 fit_records["shirt"]=fit_uniform(shirt,bands["shirt"],"upper_torso")
 add_surface_conform(shirt,body,.012,"T-shirt")
 coverage["shirt"]=add_skin_weights(shirt,body,rig)
-tint(shirt,(.86,.24,.43))
+tint(shirt,(1.0,.78,.08))  # requested bright yellow T-shirt
 
 skirt=join_meshes(import_meshes(FILES["skirt"]),"ARASH_FITTED_CC0_PLEATED_SKIRT")
 fit_records["skirt"]=fit_uniform(skirt,bands["skirt"],"pelvis_upper_thigh")
 add_surface_conform(skirt,body,.018,"Pleated skirt")
 coverage["skirt"]=add_skin_weights(skirt,body,rig)
-tint(skirt,(.12,.22,.48))
+tint(skirt,(.18,.24,.52))  # requested blue plaid/pleated skirt base
 
 shoe_src=join_meshes(import_meshes(FILES["shoe"]),"ARASH_FITTED_CC0_SNEAKER_LEFT")
 # Fit a separate copy to the opposite foot, keeping the original GLB untouched.
@@ -185,7 +185,7 @@ for side,obj in (("left",shoe_src),("right",shoe_right)):
     if len(pts)<20:pts=bands["shoes"]
     fit_records["shoe_"+side]=fit_uniform(obj,pts,"foot_"+side,"bottom",-.004)
     coverage["shoe_"+side]=add_skin_weights(obj,body,rig)
-    tint(obj,(.88,.9,.94))
+    tint(obj,(.96,.94,.98))  # white sneaker base; pink accents are added in the corrected asset pass
 
 hair_objs=import_meshes(FILES["hair"])
 hair_objs=[o for o in hair_objs if "head" not in o.name.lower()]
@@ -262,7 +262,7 @@ report={
  "schema":"arash.character-fit-result.v1",
  "created_at":datetime.now(timezone.utc).isoformat(),
  "status":"fitted_and_rendered_requires_visual_approval",
- "source_glb":"gallery/woman-rigged.glb",
+ "source_glb":"gallery/bald-girl-base.glb",
  "source_sha256":sha(SOURCE),
  "measured_body":{"mesh":body.name,"armature":rig.name,"height_m":height,
                   "bounds_min":[float(body_min[i]) for i in range(3)],
