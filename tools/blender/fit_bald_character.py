@@ -291,12 +291,17 @@ report={
 with open("ARASH_BARE_GIRL_DRESSED_REPORT.json","w",encoding="utf-8") as f:json.dump(report,f,ensure_ascii=False,indent=2)
 
 # Export the actual dressed body, armature and generated wardrobe as one skinned GLB.
+# glTF skin export requires every skinned mesh to be parented to its armature.
+for ob in [body,*generated]:
+    world_matrix=ob.matrix_world.copy()
+    ob.parent=rig
+    ob.matrix_world=world_matrix
 bpy.ops.object.select_all(action="DESELECT")
 for ob in [body,rig,*generated]:ob.select_set(True)
 bpy.context.view_layer.objects.active=rig
 bpy.ops.export_scene.gltf(filepath=os.path.abspath("ARASH_BARE_GIRL_DRESSED.glb"),
     export_format="GLB",use_selection=True,export_animations=True,
-    export_skins=True,export_morph=True,export_apply=False)
+    export_skins=True,export_morph=True,export_apply=False,\n    export_nla_strips=True,export_anim_single_armature=True)
 if not os.path.isfile("ARASH_BARE_GIRL_DRESSED.glb") or os.path.getsize("ARASH_BARE_GIRL_DRESSED.glb")<100000:
     raise RuntimeError("Dressed GLB export missing or suspiciously small")
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_BARE_GIRL_DRESSED.blend"))
