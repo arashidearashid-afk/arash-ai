@@ -59,6 +59,7 @@ jobs:
           assert r["checks"]["walk_action_deformation_sampled"]
           PY
       - name: Persist reusable ARASH fitting lessons
+        continue-on-error: true
         run: |
           mkdir -p tools/blender/learning
           python - <<'PY'
@@ -87,6 +88,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tools/blender/learning/character_fit_rules.json
           git commit -m "Store ARASH character fitting lessons" || echo "No learning rule changes to commit"
+          git fetch origin main
+          git rebase origin/main
           git push
       - name: Upload dressed character, QA report and review renders
         uses: actions/upload-artifact@v4
