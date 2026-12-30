@@ -30,7 +30,7 @@ jobs:
             --data '{"action":"animation-research"}')
 
           echo "Research HTTP status: $HTTP_CODE"
-          jq '{success, engine, status, sourceCount, sources, learningType, modelWeightTraining, note, error}' /tmp/research.json
+          jq '{success, engine, status, sourceCount, sources, learningType, modelWeightTraining, note, error, diagnostic}' /tmp/research.json
 
           if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ] || [ "$(jq -r '.success // false' /tmp/research.json)" != "true" ]; then
             echo "Research did not complete successfully. See response above."
