@@ -28,7 +28,7 @@ const SOURCES = [
   }
 ];
 
-const MAX_SOURCE_CHARS = 14000;
+const MAX_SOURCE_CHARS = 4000;
 const MAX_SUMMARY_CHARS = 7000;
 
 export async function researchAnimationKnowledge({ db, summarize }) {
@@ -40,7 +40,7 @@ export async function researchAnimationKnowledge({ db, summarize }) {
     try {
       const response = await fetch(source.url, {
         headers: { "Accept": "text/plain", "User-Agent": "ARASH-AI-Animation-Research/1.0" },
-        signal: AbortSignal.timeout(12000)
+        signal: AbortSignal.timeout(18000)
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const text = (await response.text()).slice(0, MAX_SOURCE_CHARS);
