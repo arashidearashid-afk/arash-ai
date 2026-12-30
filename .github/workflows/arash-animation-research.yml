@@ -1,0 +1,56 @@
+name: ARASH Animation Research Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arash-animation-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Run ARASH research and save findings to D1
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="https://arash-ai-api.arashidearashid.workers.dev/api"
+
+          echo "1) Sending one research request to ARASH..."
+          HTTP_CODE=$(curl --silent --show-error --output /tmp/research.json --write-out "%{http_code}" \
+            --max-time 780 \
+            -X POST "$API" \
+            -H "Content-Type: application/json" \
+            --data '{"action":"animation-research"}')
+
+          echo "Research HTTP status: $HTTP_CODE"
+          jq '{success, engine, status, sourceCount, sources, learningType, modelWeightTraining, note, error}' /tmp/research.json
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ] || [ "$(jq -r '.success // false' /tmp/research.json)" != "true" ]; then
+            echo "Research did not complete successfully. See response above."
+            exit 1
+          fi
+
+          echo
+          echo "2) Reading the saved research notes back from D1..."
+          LIST_CODE=$(curl --silent --show-error --output /tmp/research-list.json --write-out "%{http_code}" \
+            --max-time 60 \
+            -X POST "$API" \
+            -H "Content-Type: application/json" \
+            --data '{"action":"animation-research-list","limit":10}')
+
+          echo "List HTTP status: $LIST_CODE"
+          jq '{success, count, items: [.items[]? | {research_id, title, created_at, sources, summary}]}' /tmp/research-list.json
+
+          if [ "$LIST_CODE" -lt 200 ] || [ "$LIST_CODE" -ge 300 ] || [ "$(jq -r '.success // false' /tmp/research-list.json)" != "true" ]; then
+            echo "Could not verify the saved notes."
+            exit 1
+          fi
+
+          echo
+          echo "PASS: ARASH research endpoint ran and the D1 list endpoint responded."
