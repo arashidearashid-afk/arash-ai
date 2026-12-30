@@ -26,6 +26,30 @@ const SOURCES = [
     name: "ComfyUI AnimoFlow",
     url: "https://raw.githubusercontent.com/AnimoFlow/comfyui-animoflow/main/README.md",
     focus: "Text-to-motion models, rigging, cleanup and export pipeline"
+  },
+  {
+    id: "blender-rigify",
+    name: "Blender Rigify",
+    url: "https://raw.githubusercontent.com/blender/blender/main/scripts/addons_core/rigify/README.md",
+    focus: "Production character rig generation, controls, deformation and animation-ready skeletons"
+  },
+  {
+    id: "makehuman-community",
+    name: "MakeHuman",
+    url: "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/README.md",
+    focus: "Human body generation, proportion controls, mesh topology, materials and export for character pipelines"
+  },
+  {
+    id: "mb-lab",
+    name: "MB-Lab",
+    url: "https://raw.githubusercontent.com/animate1978/MB-Lab/master/README.md",
+    focus: "Parametric human character creation, facial/body shape, materials and rigging inside Blender"
+  },
+  {
+    id: "mesh2motion",
+    name: "Mesh2Motion",
+    url: "https://raw.githubusercontent.com/mesh2motion/mesh2motion/main/README.md",
+    focus: "Browser-based 3D character auto-rigging and animation workflow; verify repository availability and license"
   }
 ];
 
@@ -81,7 +105,12 @@ export async function researchAnimationKnowledge({ db, summarize }) {
         "6) آزمایش بعدی قابل‌اندازه‌گیری برای هر حوزه از نقشه قابلیت ARASH",
         "7) وابستگی‌های فنی و ترتیب اجرای حوزه‌ها",
         "8) شواهد لازم برای تأیید واقعی هر قابلیت؛ صرف وجود فایل یا موفقیت workflow را یادگیری حساب نکن",
-        "Separate documented facts from your recommendations. Never claim ARASH has connected to or executed these projects."
+        "Separate documented facts from your recommendations. Never claim ARASH has connected to or executed these projects.",
+        "CRITICAL: distinguish primitive procedural geometry, reusable authored assets, parametric character generators, motion retargeting, and neural generative models. They are different technologies.",
+        "For each source, identify whether it can create a complete high-quality asset from scratch or only rig/animate an existing asset. Never describe a rigging tool as a character generator.",
+        "Prioritize a zero-cost CPU/cloud-CPU-compatible prototype path, but explicitly flag GPU/model-weight requirements and any commercial/non-commercial license restrictions. Never assume a hosted free GPU is available.",
+        "Design measurable practical exercises for five deliverables: realistic human girl, mountain landscape, passenger aircraft, road vehicle, and dense natural forest. Each exercise must specify input assets, build steps, render output, objective checks, and visual approval gate.",
+        "Recommend replacing primitive-only output with a hybrid pipeline: licensed high-quality base assets or parametric generators, detailed materials, rigging/retargeting, scene assembly, and automatic QA. Do not claim that reading documentation trains model weights."
       ].join("\n")
     },
     { role: "user", content: researchPrompt }
