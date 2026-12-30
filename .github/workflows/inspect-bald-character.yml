@@ -1,0 +1,47 @@
+name: ARASH inspect bald character for wardrobe fitting
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arash-bald-character-inspection
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+      - name: Download Blender 4.2 LTS
+        run: |
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Inspect the exact existing bald/base GLB
+        run: |
+          blender --background --factory-startup --python tools/blender/inspect_bald_character.py
+          test -s ARASH_BALD_CHARACTER_INSPECTION.json
+          python - <<'PY'
+          import json
+          r=json.load(open("ARASH_BALD_CHARACTER_INSPECTION.json",encoding="utf-8"))
+          print("FIT_ALLOWED="+str(r["checks"]["wardrobe_fit_allowed"]))
+          print("MESH_COUNT="+str(r["mesh_count"]))
+          print("HEIGHT="+str(r["character_world_bounds"]["height"]))
+          print("LEARNING_KIND="+r["learning"]["kind"])
+          PY
+      - name: Upload inspection and ARASH fitting lessons
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-bald-character-fit-inspection
+          path: ARASH_BALD_CHARACTER_INSPECTION.json
+          if-no-files-found: error
+          retention-days: 30
