@@ -235,6 +235,7 @@ def aim(obj,point):obj.rotation_euler=(point-obj.location).to_track_quat("-Z","Y
 cam_data=bpy.data.cameras.new("ARASH_DRESSED_REVIEW_CAMERA_DATA")
 cam=bpy.data.objects.new("ARASH_DRESSED_REVIEW_CAMERA",cam_data);scene.collection.objects.link(cam);scene.camera=cam
 cam.data.type="ORTHO";cam.data.ortho_scale=2.05
+target=Vector((0,0,body_min.z+height*.52))
 # Explicit key/fill/rim lighting for headless EEVEE review renders.
 def add_area_light(name,location,energy,size,color):
     data=bpy.data.lights.new(name,"AREA");data.energy=energy;data.shape="DISK";data.size=size
