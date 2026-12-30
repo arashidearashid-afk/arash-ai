@@ -7,7 +7,6 @@ on:
     paths:
       - "tools/blender/fit_bald_character.py"
       - ".github/workflows/fit-bald-character.yml"
-      - "tools/blender/learning/character_fit_rules.json"
 
 permissions:
   contents: write
