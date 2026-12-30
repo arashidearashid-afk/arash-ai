@@ -1,0 +1,107 @@
+name: ARASH 3D Asset Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arash-3d-asset-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Inspect and validate the rigged character asset
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out ARASH
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.5"
+
+      - name: Install Game Development Studio CLI (verified release)
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="1.5.1"
+          RELEASE="https://github.com/theisegoria/game-development-studio/releases/download/v${VERSION}"
+          PACKAGE="theisegoria-game-development-studio-${VERSION}.tgz"
+          mkdir -p "$RUNNER_TEMP/gds-install" "$RUNNER_TEMP/gds-cli"
+          cd "$RUNNER_TEMP/gds-install"
+          curl --fail --location --retry 2 "$RELEASE/$PACKAGE" --output "$PACKAGE"
+          curl --fail --location --retry 2 "$RELEASE/SHA256SUMS.txt" --output SHA256SUMS.txt
+          node --input-type=module - "$PACKAGE" <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const name = process.argv[2];
+          const records = readFileSync('SHA256SUMS.txt', 'utf8').trim().split(/\r?\n/);
+          const matches = records.filter(line => line.slice(66) === name && /^[a-f0-9]{64}  /.test(line));
+          if (matches.length !== 1) throw new Error('Missing or ambiguous CLI checksum');
+          const actual = createHash('sha256').update(readFileSync(name)).digest('hex');
+          if (actual !== matches[0].slice(0, 64)) throw new Error('CLI checksum mismatch');
+          console.log('Verified Game Development Studio release checksum.');
+          NODE
+          npm install --global --prefix "$RUNNER_TEMP/gds-cli" --ignore-scripts "$RUNNER_TEMP/gds-install/$PACKAGE"
+          echo "$RUNNER_TEMP/gds-cli/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/gds-cli/bin/game-dev" --version
+
+      - name: Audit the ARASH rigged character
+        shell: bash
+        run: |
+          set +e
+          mkdir -p audit-report
+          MODEL="gallery/woman-rigged.glb"
+          CLI="$RUNNER_TEMP/gds-cli/bin/game-dev"
+          {
+            echo "# ARASH 3D asset audit"
+            echo
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Asset: $MODEL"
+            echo "- CLI: Game Development Studio 1.5.1"
+            echo "- Provider services: not used"
+            echo "- GPU: not required for this inspection"
+            echo
+          } > audit-report/REPORT.md
+
+          run_step() {
+            LABEL="$1"
+            shift
+            FILE_LABEL="${LABEL// /_}"
+            echo "## $LABEL" | tee -a audit-report/REPORT.md
+            echo >> audit-report/REPORT.md
+            "$@" > "audit-report/$FILE_LABEL.log" 2>&1
+            STATUS=$?
+            cat "audit-report/$FILE_LABEL.log" | tee -a audit-report/REPORT.md
+            echo "- Exit code: $STATUS" >> audit-report/REPORT.md
+            echo >> audit-report/REPORT.md
+          }
+
+          run_step "CLI capabilities" "$CLI" capabilities --output-dir "$RUNNER_TEMP/arash-asset-workspace" --json
+          run_step "Environment doctor" "$CLI" doctor --output-dir "$RUNNER_TEMP/arash-asset-workspace" --json
+
+          if [ -f "$MODEL" ]; then
+            echo "- Asset file exists: yes" >> audit-report/REPORT.md
+            echo "- Asset size: $(wc -c < "$MODEL") bytes" >> audit-report/REPORT.md
+            run_step "GLB inspect" "$CLI" asset inspect "$MODEL" --output-dir "$RUNNER_TEMP/arash-asset-workspace" --json
+            run_step "GLB validate" "$CLI" asset validate "$MODEL" --output-dir "$RUNNER_TEMP/arash-asset-workspace" --json
+          else
+            echo "- Asset file exists: no" >> audit-report/REPORT.md
+            echo "The expected GLB was not found at $MODEL." >> audit-report/REPORT.md
+          fi
+
+          echo "Audit commands completed. Review REPORT.md and the individual logs."
+          cat audit-report/REPORT.md
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-3d-asset-audit
+          path: audit-report/
+          if-no-files-found: warn
+          retention-days: 14
