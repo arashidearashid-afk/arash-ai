@@ -1,0 +1,102 @@
+name: ARASH dress the existing bald girl
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/fit_bald_character.py"
+      - ".github/workflows/fit-bald-character.yml"
+      - "tools/blender/learning/character_fit_rules.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arash-fit-existing-bald-girl
+  cancel-in-progress: false
+
+jobs:
+  fit-and-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils ffmpeg libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+      - name: Download Blender 4.2 LTS
+        run: |
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Download CC0 wardrobe assets
+        working-directory: tools/blender
+        run: |
+          mkdir -p assets/cc0
+          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/high-ponytail-hairstyle.glb -o assets/cc0/high-ponytail-hairstyle.glb
+          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/womens-fitted-t-shirt.glb -o assets/cc0/womens-fitted-t-shirt.glb
+          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/pleated-skirt.glb -o assets/cc0/pleated-skirt.glb
+          curl -L --fail --retry 3 https://mint.gg/free-3d-models/download/white-leather-sneaker.glb -o assets/cc0/white-leather-sneaker.glb
+          printf '%s\n' 'Asset source: Mint.gg free 3D models. Existing ARASH workflow labels these assets CC0 1.0; verify upstream asset terms before redistribution.' > assets/cc0/ASSET_SOURCES.txt
+          for f in assets/cc0/*.glb; do test -s "$f"; done
+      - name: Fit real hair and clothes to the existing bald GLB
+        run: |
+          blender --background --factory-startup --python tools/blender/fit_bald_character.py
+          test -s ARASH_BARE_GIRL_DRESSED.glb
+          test -s ARASH_BARE_GIRL_DRESSED.blend
+          test -s ARASH_BARE_GIRL_DRESSED_REPORT.json
+          python - <<'PY'
+          import json
+          r=json.load(open("ARASH_BARE_GIRL_DRESSED_REPORT.json",encoding="utf-8"))
+          print("DRESSING_STATUS="+r["status"])
+          print("BODY_HEIGHT_M="+str(r["measured_body"]["height_m"]))
+          print("SKIN_COVERAGE="+json.dumps(r["skin_weight_coverage"]))
+          print("WALK_SAMPLES="+str(len(r["walk_deformation_samples"])))
+          print("VISUAL_APPROVAL="+str(r["checks"]["visual_approval"]))
+          assert r["checks"]["all_wardrobe_weight_coverage_at_least_90pct"]
+          assert r["checks"]["walk_action_deformation_sampled"]
+          PY
+      - name: Persist reusable ARASH fitting lessons
+        run: |
+          mkdir -p tools/blender/learning
+          python - <<'PY'
+          import json, os
+          r=json.load(open("ARASH_BARE_GIRL_DRESSED_REPORT.json",encoding="utf-8"))
+          out={
+            "schema":"arash.character-fit-knowledge.v1",
+            "updated_at":r["created_at"],
+            "learning_kind":r["learning"]["kind"],
+            "rules":r["learning"]["rules"],
+            "latest_case":{
+              "source_glb":r["source_glb"],
+              "source_sha256":r["source_sha256"],
+              "measured_body":r["measured_body"],
+              "fit_records":r["fit_records"],
+              "skin_weight_coverage":r["skin_weight_coverage"],
+              "walk_deformation_samples":r["walk_deformation_samples"],
+              "checks":r["checks"]
+            },
+            "limitations":"Reusable fitting rules and measured case history; no neural-network weight training."
+          }
+          with open("tools/blender/learning/character_fit_rules.json","w",encoding="utf-8") as f:
+            json.dump(out,f,ensure_ascii=False,indent=2)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/blender/learning/character_fit_rules.json
+          git commit -m "Store ARASH character fitting lessons" || echo "No learning rule changes to commit"
+          git push
+      - name: Upload dressed character, QA report and review renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-dressed-existing-bald-girl
+          path: |
+            ARASH_BARE_GIRL_DRESSED.glb
+            ARASH_BARE_GIRL_DRESSED.blend
+            ARASH_BARE_GIRL_DRESSED_REPORT.json
+            ARASH_BARE_GIRL_DRESSED/*.png
+          if-no-files-found: error
+          retention-days: 30
