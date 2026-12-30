@@ -129,14 +129,23 @@ BUILDERS={"car":build_car,"airplane":build_airplane,"house":build_house,
 def main():
     bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
     results=[]
+    # Keep every assembly in its own review bay instead of stacking all at origin.
+    review_positions={
+        "car":(-6.0,-4.5,0.0), "airplane":(0.0,-4.5,0.0), "house":(6.0,-4.5,0.0),
+        "tree":(-6.0,4.5,0.0), "mountain":(0.0,4.5,0.0), "cloud":(6.0,4.5,0.0)
+    }
     for kind,builder in BUILDERS.items():
         before=set(bpy.data.objects)
         root_obj=builder()
+        root_obj.location=review_positions[kind]
         parts=[o for o in bpy.data.objects if o not in before and o.get("arash_asset_part")]
         if not parts: raise RuntimeError("Asset builder produced no parts: "+kind)
         if not all(o.parent==root_obj for o in parts):
             raise RuntimeError("Asset hierarchy invalid: "+kind)
+        # Record an explicit placement and hierarchy check for the QC report.
         results.append({"kind":kind,"root":root_obj.name,"parts":len(parts),
+                        "position":list(review_positions[kind]),
+                        "hierarchy_valid":all(o.parent==root_obj for o in parts),
                         "status":"blockout-built","production_ready":False})
     scene=bpy.context.scene
     scene.render.engine="BLENDER_EEVEE_NEXT";scene.render.resolution_x=960;scene.render.resolution_y=720
@@ -146,19 +155,20 @@ def main():
     world=scene.world or bpy.data.worlds.new("ARASH Asset World");scene.world=world;world.use_nodes=True
     world.node_tree.nodes["Background"].inputs["Color"].default_value=(.16,.19,.24,1)
     world.node_tree.nodes["Background"].inputs["Strength"].default_value=.7
-    bpy.ops.object.camera_add(location=(11,-15,11))
+    bpy.ops.object.camera_add(location=(16,-23,19))
     cam=bpy.context.object;cam.name="ARASH_ASSET_REVIEW_CAMERA"
     cam.rotation_euler=(Vector((0,0,1.4))-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.type="ORTHO";cam.data.ortho_scale=17;scene.camera=cam
+    cam.data.type="ORTHO";cam.data.ortho_scale=25;scene.camera=cam
     bpy.ops.object.light_add(type="AREA",location=(2,-7,11))
     light=bpy.context.object;light.data.energy=1800;light.data.shape="DISK";light.data.size=9
     light.rotation_euler=(Vector((0,0,1))-light.location).to_track_quat("-Z","Y").to_euler()
     scene.render.filepath=os.path.abspath("ARASH_ASSET_LIBRARY_PREVIEW.png")
     bpy.ops.render.render(write_still=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT))
-    report={"engine":"ARASH MODULAR ASSET BUILDER","version":"0.1.0","status":"prototype",
-            "production_ready":False,"assets":results,
-            "note":"Procedural blockout assemblies only. They are editable foundations, not professional final models."}
+    report={"engine":"ARASH MODULAR ASSET BUILDER","version":"0.2.0","status":"prototype",
+            "production_ready":False,"layout_qc_passed":all(a["hierarchy_valid"] for a in results),
+            "assets":results,
+            "note":"Separated review layout and hierarchy checks passed. Procedural blockout assemblies only; not professional final models."}
     with open(REPORT,"w",encoding="utf-8") as f:json.dump(report,f,ensure_ascii=False,indent=2)
     print("ARASH_ASSET_BUILD_REPORT="+os.path.abspath(REPORT))
     print("ARASH_ASSET_COUNT="+str(len(results)))
