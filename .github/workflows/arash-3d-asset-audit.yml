@@ -2,6 +2,10 @@ name: ARASH 3D Asset Audit
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/arash-3d-asset-audit.yml'
+      - 'gallery/woman-rigged.glb'
 
 permissions:
   contents: read
