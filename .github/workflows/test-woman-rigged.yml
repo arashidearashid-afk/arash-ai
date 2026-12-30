@@ -1,4 +1,5 @@
 name: ARASH Woman Rigged GLB Import Test
+# Manual validation refresh: verify imported character, rig, materials and walk clip.
 
 on:
   push:
