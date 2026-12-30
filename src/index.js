@@ -511,8 +511,8 @@ export default {
         }
         const seconds = String(body.seconds || "5");
         const aspectRatio = String(body.aspectRatio || "16:9");
-        if (!videoPrompt || videoPrompt.length > 3000) {
-          return json({ success: false, error: "توضیح ویدئو را وارد کن (حداکثر ۳۰۰۰ نویسه)." }, 400);
+        if (!videoPrompt || videoPrompt.length > (isCoreRequest ? 5000 : 3000)) {
+          return json({ success: false, error: isCoreRequest ? "توضیح انیمیشن و راهنمای پژوهشی بیش از حد طولانی است." : "توضیح ویدئو را وارد کن (حداکثر ۳۰۰۰ نویسه)." }, 400);
         }
         if (!["4", "5", "6", "7", "8", "9", "10", "11", "12"].includes(seconds)) {
           return json({ success: false, error: "مدت آزمایشی باید بین ۴ تا ۱۲ ثانیه باشد." }, 400);
