@@ -141,6 +141,46 @@ jobs:
           JSON
           "$CLI" tool call normalize_mesh --request "$RUNNER_TEMP/normalize-request.json" --output-dir "$RUNNER_TEMP/arash-asset-workspace" --jsonl | tee repair-report/normalize.log
           test -s "$OUTPUT"
+          # Re-export the repaired GLB with MikkTSpace tangent data for its normal map.
+          cat > "$RUNNER_TEMP/add-glb-tangents.py" <<'PY'
+          import bpy
+          import os
+
+          source = os.environ["ARASH_GLB_SOURCE"]
+          target = os.environ["ARASH_GLB_TARGET"]
+          temp = target + ".tangent.tmp.glb"
+
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          bpy.ops.import_scene.gltf(filepath=source)
+
+          mesh_count = 0
+          for obj in bpy.context.scene.objects:
+              if obj.type != "MESH":
+                  continue
+              mesh_count += 1
+              if not obj.data.uv_layers:
+                  raise RuntimeError(f"Mesh {obj.name} has no UV map; cannot generate tangents")
+              obj.data.uv_layers.active = obj.data.uv_layers[0]
+              obj.data.calc_tangents(uvmap=obj.data.uv_layers.active.name)
+
+          if mesh_count == 0:
+              raise RuntimeError("No mesh objects found in repaired GLB")
+
+          bpy.ops.export_scene.gltf(
+              filepath=temp,
+              export_format="GLB",
+              export_tangents=True,
+              export_animations=True,
+              export_skins=True,
+              export_apply=False,
+          )
+          os.replace(temp, target)
+          print(f"ARASH_TANGENTS_EXPORTED mesh_count={mesh_count}")
+          PY
+          ARASH_GLB_SOURCE="$OUTPUT" ARASH_GLB_TARGET="$RUNNER_TEMP/woman-rigged.tangent.glb" \
+            blender --background --python "$RUNNER_TEMP/add-glb-tangents.py"
+          test -s "$RUNNER_TEMP/woman-rigged.tangent.glb"
+          mv "$RUNNER_TEMP/woman-rigged.tangent.glb" "$OUTPUT"
           "$CLI" asset inspect "$OUTPUT" --output-dir "$RUNNER_TEMP/arash-asset-workspace" --json > repair-report/inspect.json
           "$CLI" asset validate "$OUTPUT" --output-dir "$RUNNER_TEMP/arash-asset-workspace" --json > repair-report/validate.json
           {
