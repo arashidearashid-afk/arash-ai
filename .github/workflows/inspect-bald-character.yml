@@ -2,6 +2,11 @@ name: ARASH inspect bald character for wardrobe fitting
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/inspect_bald_character.py"
+      - ".github/workflows/inspect-bald-character.yml"
 
 permissions:
   contents: read
