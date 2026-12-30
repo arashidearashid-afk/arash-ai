@@ -126,21 +126,41 @@ def build_airplane():
 
 def build_house():
     r=root("ARASH_HOUSE_ROOT")
-    cube("Main plaster walls",(0,0,1.35),(4.2,3.5,2.7),M["wall"],r,.07)
-    # True gable end geometry, not floating roof slabs.
+    cube("Stone foundation",(0,0,.18),(4.45,3.72,.36),M["rock"],r,.09)
+    cube("Main plaster walls",(0,0,1.48),(4.2,3.5,2.6),M["wall"],r,.07)
+    # True gable end geometry with a visible triangular attic face.
     for side in (-1,1):
         y=side*1.76
-        mesh_obj("Triangular gable", [(-2.1,y,2.65),(2.1,y,2.65),(0,y,4.0)],
+        mesh_obj("Triangular gable", [(-2.1,y,2.76),(2.1,y,2.76),(0,y,4.05)],
                  [(0,1,2)],M["wall"],r)
-    # Two pitched roof planes meet at ridge.
+    # Thick pitched roof, ridge cap and individually modeled terracotta tile courses.
+    slope=math.atan2(1.46,2.05)
     for side in (-1,1):
-        ob=mesh_obj("Pitched roof plane",[(-2.35,0,4.08),(2.35,0,4.08),(2.35,side*2.05,2.62),(-2.35,side*2.05,2.62)],
+        ob=mesh_obj("Pitched roof plane",[(-2.4,0,4.12),(2.4,0,4.12),(2.4,side*2.12,2.62),(-2.4,side*2.12,2.62)],
                     [(0,1,2,3)],M["roof"],r)
-        solid=ob.modifiers.new("Roof thickness","SOLIDIFY");solid.thickness=.12
-        bevel=ob.modifiers.new("Roof edge","BEVEL");bevel.width=.035;bevel.segments=2
+        solid=ob.modifiers.new("Roof thickness","SOLIDIFY");solid.thickness=.16
+        bevel=ob.modifiers.new("Roof edge","BEVEL");bevel.width=.045;bevel.segments=3
+        for row in range(5):
+            y=side*(.28+row*.36);z=4.12-(abs(y)/2.12)*1.5+.11
+            for col in range(10):
+                x=-2.12+col*.47+(row%2)*.12
+                tile=cube("Individual roof tile",(x,y,z),(.43,.34,.075),M["roof"],r,.035)
+                tile.rotation_euler[0]=-side*slope
+    cyl("Ridge cap",(0,0,4.16),.12,4.9,M["trim"],r,(0,math.pi/2,0),24)
+    # Chimney with cap and subtle masonry bands.
+    cube("Chimney",(1.45,.65,4.35),(.55,.55,1.15),M["wall"],r,.045)
+    cube("Chimney cap",(1.45,.65,4.94),(.68,.68,.12),M["rock"],r,.035)
+    for z in (4.12,4.32,4.52):
+        cube("Chimney masonry band",(1.45,.365,z),(.55,.035,.035),M["trim"],r,.008)
     cube("Front door",(0,-1.79,.95),(.82,.09,1.9),M["wood"],r,.035)
     cube("Door inset",(0,-1.845,1.05),(.58,.025,1.35),M["trim"],r,.015)
     uv("Door knob",(.28,-1.88,.95),(.045,.035,.045),M["metal"],r,16)
+    # Covered entrance porch and two broad steps.
+    cube("Porch platform",(0,-2.05,.28),(2.0,.75,.22),M["rock"],r,.06)
+    cube("Lower porch step",(0,-2.38,.13),(2.25,.42,.18),M["trim"],r,.045)
+    for x in (-.88,.88):
+        cyl("Porch support column",(x,-2.28,1.42),.075,2.25,M["trim"],r,vertices=16)
+    cube("Porch lintel",(0,-2.28,2.48),(2.0,.18,.16),M["trim"],r,.035)
     for x in (-1.25,1.25):
         cube("Window frame",(x,-1.79,1.75),(.95,.1,.95),M["trim"],r,.025)
         cube("Window glass",(x,-1.85,1.75),(.78,.035,.78),M["glasshouse"],r,.015)
@@ -193,11 +213,16 @@ def build_mountain():
             a=j*(n+1)+i
             faces.append((a,a+1,a+n+2,a+n+1))
     ob=mesh_obj("Sculpted mountain terrain",verts,faces,M["rock"],r,True)
+    # Snow is assigned directly to high terrain faces, so it follows the summit instead of floating.
+    ob.data.materials.append(M["snow"])
+    for poly in ob.data.polygons:
+        avg=sum(ob.data.vertices[i].co.z for i in poly.vertices)/len(poly.vertices)
+        if avg>2.65: poly.material_index=1
     sub=ob.modifiers.new("Terrain smoothing","SUBSURF");sub.levels=1
     solid=ob.modifiers.new("Terrain thickness","SOLIDIFY");solid.thickness=-.35
-    # Snow caps on high summit regions.
-    for loc,sc in [((.8,-.4,3.8),(1.0,.9,.42)),((-3.0,2.0,2.4),(.7,.65,.3))]:
-        uv("Snow summit",loc,sc,M["snow"],r,32)
+    # Layered foothill shoulders and exposed rock spurs add a readable mountain silhouette.
+    for loc,sc in [((-3.7,-1.2,1.05),(1.8,1.4,.85)),((3.5,1.8,.85),(1.7,1.5,.7))]:
+        uv("Rocky mountain shoulder",loc,sc,M["rock"],r,24)
     return r
 
 def build_cloud():
