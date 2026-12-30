@@ -1,0 +1,43 @@
+name: ARASH KinemIQ CC0 Motion Library Intake
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/inspect_kinemiq_archive.py"
+      - ".github/workflows/arash-kinemiq-motion-intake.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arash-kinemiq-motion-intake
+  cancel-in-progress: false
+jobs:
+  inspect-motion-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout ARASH
+        uses: actions/checkout@v4
+      - name: Download pinned CC0 GLB release
+        run: |
+          curl -L --fail --retry 3 \
+            https://github.com/KinemiQ/free-game-animations/releases/download/v1.0/KinemIQ_Free_Animations_CC0_GLB.zip \
+            -o "$RUNNER_TEMP/KinemIQ_Free_Animations_CC0_GLB.zip"
+          test -s "$RUNNER_TEMP/KinemIQ_Free_Animations_CC0_GLB.zip"
+          ls -lh "$RUNNER_TEMP/KinemIQ_Free_Animations_CC0_GLB.zip"
+      - name: Inspect archive and create source manifest
+        run: |
+          python3 tools/blender/inspect_kinemiq_archive.py \
+            "$RUNNER_TEMP/KinemIQ_Free_Animations_CC0_GLB.zip" \
+            "$RUNNER_TEMP/kinemiq-intake"
+          cat "$RUNNER_TEMP/kinemiq-intake/kinemiq-intake-manifest.json"
+          cat "$RUNNER_TEMP/kinemiq-intake/archive-files.txt"
+      - name: Upload intake evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-kinemiq-cc0-motion-intake
+          path: |
+            ${{ runner.temp }}/kinemiq-intake/kinemiq-intake-manifest.json
+            ${{ runner.temp }}/kinemiq-intake/archive-files.txt
+          if-no-files-found: error
+          retention-days: 14
