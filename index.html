@@ -2798,7 +2798,7 @@ async function runWorkspaceTool(key){
    let finalStatus=null;
    for(let attempt=0;attempt<36;attempt++){
     await new Promise(resolve=>setTimeout(resolve,5000));
-    const status=await requestARASH('video-status','',{},{videoId:submitted.videoId});
+    const status=await requestARASH('video-status','', '', {videoId:submitted.videoId});
     finalStatus=status;
     if(status.videoUrl)break;
     if(['failed','error','cancelled'].includes(String(status.status||'').toLowerCase()))throw new Error(status.error||'ساخت ویدئو در سرویس ناموفق شد.');
