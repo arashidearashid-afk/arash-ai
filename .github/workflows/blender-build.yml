@@ -1,4 +1,4 @@
-name: ARASH Blender asset build
+name: ARASH Blender asset build — appearance fitting verification
 
 on:
   workflow_dispatch:
