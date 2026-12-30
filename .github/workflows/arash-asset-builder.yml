@@ -35,10 +35,12 @@ jobs:
           python - <<'PY'
           import json
           r=json.load(open("ARASH_ASSET_BUILD_REPORT.json"))
-          assert len(r["assets"]) == 6
-          assert all(a["parts"] > 0 for a in r["assets"])
+          expected = {"airplane", "house", "tree", "mountain", "cloud", "forest"}
+          assert {a["kind"] for a in r["assets"]} == expected
+          assert all(a["parts"] > 0 and a["hierarchy_valid"] for a in r["assets"])
+          assert len(r["learning_recipes"]) >= 5
           assert r["production_ready"] is False
-          print("ARASH_ASSET_BUILDER_TEST=PASS")
+          print("ARASH_DETAILED_ASSET_BUILDER_TEST=PASS")
           PY
       - uses: actions/upload-artifact@v4
         with:
