@@ -158,6 +158,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: arash-3d-asset-audit
-          path: |\n            audit-report/\n            repair-report/\n            gallery/woman-rigged.fixed.glb
+          path: |
+            audit-report/
+            repair-report/
+            gallery/woman-rigged.fixed.glb
           if-no-files-found: warn
           retention-days: 14
