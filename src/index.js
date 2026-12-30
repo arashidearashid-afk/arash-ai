@@ -5,6 +5,7 @@ import { classifyIntent } from "./core/brain.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
+import { researchAnimationKnowledge, listAnimationResearch } from "./animation/research.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
 
@@ -131,6 +132,44 @@ export default {
 
     try {
       const body = await request.json();
+
+      // ARASH ANIMATION RESEARCH: read public technical docs, synthesize methods, and persist findings in D1.
+      if (body.action === "animation-research") {
+        if (!env.DB) return json({ success: false, error: "برای ذخیره دانش پژوهشی، D1 باید متصل باشد." }, 503);
+        const textRoute = resolveProvider("chat", env);
+        if (!textRoute.configured) return json({ success: false, error: "برای تحلیل مستندات، موتور متنی ARASH CORE فعال نیست." }, 503);
+        const researchQuota = await consumeDailyLimit(env, request, "animation-research", 2);
+        if (!researchQuota.allowed) return json({ success: false, error: researchQuota.reason === "limit"
+          ? "سهمیه پژوهش روزانه تمام شده است."
+          : "بررسی سهمیه پژوهش ناموفق بود؛ درخواست متوقف شد." }, researchQuota.reason === "limit" ? 429 : 503);
+        try {
+          const result = await researchAnimationKnowledge({
+            db: env.DB,
+            summarize: messages => runTextProvider("chat", messages, env)
+          });
+          if (!result.success) {
+            await refundDailyLimit(env, researchQuota.usageKey);
+            return json(result, 502);
+          }
+          return json({ ...result, quota: { dailyLimit: 2, used: researchQuota.used, remaining: Math.max(0, 2 - researchQuota.used) } });
+        } catch (error) {
+          await refundDailyLimit(env, researchQuota.usageKey);
+          console.error("ARASH animation research failed:", String(error?.message || error).slice(0, 400));
+          return json({ success: false, engine: "ARASH ANIMATION RESEARCH", error: "جمع‌آوری یا تحلیل مستندات ناموفق بود؛ سهمیه این تلاش برگشت داده شد." }, 502);
+        }
+      }
+
+      // Retrieve previously saved animation research notes.
+      if (body.action === "animation-research-list") {
+        try {
+          const items = await listAnimationResearch(env.DB, body.limit);
+          return json({ success: true, engine: "ARASH ANIMATION KNOWLEDGE", count: items.length, items });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "خواندن دانش پژوهشی ناموفق بود.") }, 503);
+        }
+      }
+
+
 
       // ARASH MEDICAL ASSIST: safety-first doctor/nurse guidance with deterministic emergency escalation.
       if (body.action === "medical-assist") {
