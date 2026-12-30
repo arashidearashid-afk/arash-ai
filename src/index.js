@@ -492,6 +492,7 @@ export default {
         if (!["animation", "anime", "cartoon", "cinematic", "fantasy", "realistic"].includes(visualStyle)) {
           return json({ success: false, error: "سبک انتخاب‌شده معتبر نیست." }, 400);
         }
+        videoPrompt = "Visual style: " + visualStyle + ". Preserve character identity, costume and scene continuity where possible. " + videoPrompt;
         let researchUsed = false;
         if (isCoreRequest && env.DB) {
           try {
