@@ -53,18 +53,18 @@ export const ANIMATION_LEARNING_CURRICULUM = Object.freeze([
   {
     id: "vehicles-machines",
     name: "Vehicles and mechanical objects",
-    skills: ["hard-surface modeling", "parts hierarchy", "wheels and suspension", "hinges", "propellers", "mechanical constraints"],
+    skills: ["hard-surface modeling", "aerodynamic fuselage lofting", "swept wing geometry", "cockpit and windows", "engines and nacelles", "parts hierarchy", "mechanical constraints"],
     prerequisites: [],
-    evidence: ["component_inventory", "mechanical_hierarchy", "motion_constraint_test", "multi_view_review"],
-    acceptance: "A vehicle or machine has coherent geometry, correctly connected parts and mechanically plausible motion."
+    evidence: ["component_inventory", "mechanical_hierarchy", "geometry_detail_report", "multi_view_review"],
+    acceptance: "A vehicle or aircraft has coherent aerodynamic proportions, connected detailed parts and passes front, side and top view review."
   },
   {
     id: "environments",
     name: "Worlds and environments",
-    skills: ["terrain", "buildings", "roads", "vegetation", "sky", "clouds", "set dressing", "scale"],
+    skills: ["height-field terrain", "mountain ridges and snow caps", "gable-roof architecture", "window and door detailing", "broadleaf and pine trees", "procedural forest distribution", "understory vegetation", "sky and clouds", "scene scale"],
     prerequisites: [],
-    evidence: ["scene_inventory", "scale_checks", "lighting_review", "camera_review"],
-    acceptance: "A complete scene has consistent scale, coherent layout and readable lighting/camera composition."
+    evidence: ["scene_inventory", "terrain_geometry_report", "vegetation_distribution_report", "scale_checks", "lighting_review", "camera_review"],
+    acceptance: "A mountain, building or forest scene has varied natural forms, consistent scale, coherent layout and readable lighting/camera composition."
   },
   {
     id: "materials",
