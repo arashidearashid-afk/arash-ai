@@ -1,6 +1,11 @@
 name: ARASH vision inference smoke test
 
 on:
+  pull_request:
+    paths:
+      - 'training/vision/**'
+      - '.github/workflows/arash-vision-inference-smoke.yml'
+      - 'arash_vision_expanded_dataset.zip'
   workflow_dispatch:
     inputs:
       model_run_id:
@@ -29,26 +34,26 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: arash-vision-segmentation-5
-          run-id: ${{ inputs.model_run_id }}
+          run-id: ${{ inputs.model_run_id || '52979642423' }}
           github-token: ${{ github.token }}
           path: model-artifact
       - name: Install free CPU inference dependencies
         run: python -m pip install --disable-pip-version-check numpy pillow onnxruntime
       - name: Prepare held-out dataset sample
-        if: inputs.image_path == ''
+        if: ${{ github.event_name == 'pull_request' || inputs.image_path == '' }}
         run: |
           unzip -q arash_vision_expanded_dataset.zip -d .
           test -d dataset/images
           test -s model-artifact/training-metrics.json
       - name: Validate requested image path
-        if: inputs.image_path != ''
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.image_path != '' }}
         env:
           IMAGE_PATH: ${{ inputs.image_path }}
         run: test -s "$IMAGE_PATH"
       - name: Run segmentation inference
         shell: bash
         env:
-          IMAGE_PATH: ${{ inputs.image_path }}
+          IMAGE_PATH: ${{ inputs.image_path || '' }}
         run: |
           if [ -n "$IMAGE_PATH" ]; then
             python training/vision/predict_segmentation.py --image "$IMAGE_PATH" --output-dir vision-inference-output
