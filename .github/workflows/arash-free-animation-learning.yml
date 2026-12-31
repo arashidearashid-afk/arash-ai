@@ -1,6 +1,10 @@
 name: ARASH Free Animation Learning
 
 on:
+  pull_request:
+    paths:
+      - "training/animation/**"
+      - ".github/workflows/arash-free-animation-learning.yml"
   workflow_dispatch:
     inputs:
       epochs:
