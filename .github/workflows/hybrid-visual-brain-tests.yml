@@ -10,6 +10,7 @@ on:
     paths:
       - "src/vision/**"
       - "src/index.js"
+      - "index.html"
       - "tests/**"
       - "package.json"
 
