@@ -122,7 +122,8 @@ def main():
     torch.onnx.export(
         OutputOnly(model), torch.zeros(1, 3, SIZE, SIZE), args.onnx_output,
         input_names=["image"], output_names=["logits"], opset_version=17,
-        dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}}
+        dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}},
+        external_data=False
     )
     metrics = {"architecture": "deeplabv3_mobilenet_v3_large", "classes": classes,
                "training_examples": len(train_ds), "evaluation_examples": len(eval_ds),
