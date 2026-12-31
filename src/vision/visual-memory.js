@@ -1,0 +1,133 @@
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const ALLOWED_DOMAINS = new Set(["character", "animal", "vehicle", "building", "nature", "object", "other"]);
+
+export async function handleVisualMemoryAction(body, form, env) {
+  if (!env.DB) return reply({ success: false, error: "اتصال D1 در دسترس نیست." }, 503);
+  if (!env.ASSET_VAULT) return reply({ success: false, error: "فضای خصوصی ASSET_VAULT به Worker متصل نیست؛ هیچ فایلی ذخیره نشد." }, 503);
+
+  await ensureSchema(env.DB);
+  const action = String(body.action || "");
+
+  if (action === "visual-sample-upload") {
+    if (!form) return reply({ success: false, error: "برای ثبت نمونه باید فایل تصویر و ماسک ارسال شود." }, 400);
+    const image = form.get("image");
+    const mask = form.get("mask");
+    const domain = String(form.get("domain") || "").trim().toLowerCase();
+    const sourceLicense = String(form.get("sourceLicense") || "").trim().slice(0, 160);
+    const sourceReference = String(form.get("sourceReference") || "").trim().slice(0, 500);
+    const width = Number(form.get("width"));
+    const height = Number(form.get("height"));
+
+    if (!isFile(image) || !isFile(mask)) return reply({ success: false, error: "هر دو فایل تصویر و ماسک الزامی‌اند." }, 400);
+    if (!ALLOWED_IMAGE_TYPES.has(image.type) || mask.type !== "image/png") {
+      return reply({ success: false, error: "تصویر باید PNG/JPEG/WebP و ماسک باید PNG باشد." }, 415);
+    }
+    if (image.size < 1 || mask.size < 1 || image.size > MAX_FILE_BYTES || mask.size > MAX_FILE_BYTES) {
+      return reply({ success: false, error: "حجم هر فایل باید حداکثر ۸ مگابایت باشد." }, 413);
+    }
+    if (!ALLOWED_DOMAINS.has(domain) || !sourceLicense || !sourceReference ||
+        !Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 8192 || height > 8192) {
+      return reply({ success: false, error: "دسته‌بندی، مجوز/منبع و ابعاد معتبر تصویر لازم است." }, 400);
+    }
+
+    const imageBytes = await image.arrayBuffer();
+    const maskBytes = await mask.arrayBuffer();
+    const imageHash = await sha256(imageBytes);
+    const maskHash = await sha256(maskBytes);
+    const duplicate = await env.DB.prepare(
+      "SELECT sample_id FROM arash_visual_samples WHERE image_sha256 = ? AND mask_sha256 = ?"
+    ).bind(imageHash, maskHash).first();
+    if (duplicate) return reply({ success: false, error: "این جفت تصویر و ماسک قبلاً ثبت شده است.", sampleId: duplicate.sample_id }, 409);
+
+    const sampleId = crypto.randomUUID();
+    const imageKey = "visual/images/" + sampleId;
+    const maskKey = "visual/masks/" + sampleId;
+    const createdAt = new Date().toISOString();
+    try {
+      await env.ASSET_VAULT.put(imageKey, imageBytes, { metadata: { contentType: image.type, sampleId } });
+      await env.ASSET_VAULT.put(maskKey, maskBytes, { metadata: { contentType: "image/png", sampleId } });
+      await env.DB.prepare(
+        "INSERT INTO arash_visual_samples (sample_id,image_object_key,mask_object_key,mime_type,source_license,source_reference,domain,approved,split,image_sha256,mask_sha256,width,height,created_at,approved_at) VALUES (?,?,?,?,?,?,?,0,'unassigned',?,?,?,?,?,NULL)"
+      ).bind(sampleId, imageKey, maskKey, image.type, sourceLicense, sourceReference, domain, imageHash, maskHash, width, height, createdAt).run();
+    } catch (error) {
+      await Promise.allSettled([env.ASSET_VAULT.delete(imageKey), env.ASSET_VAULT.delete(maskKey)]);
+      console.error("Visual sample registration failed:", String(error?.message || error).slice(0, 240));
+      return reply({ success: false, error: "ذخیره نمونه کامل نشد؛ فایل ناقص پاک‌سازی شد." }, 503);
+    }
+    return reply({ success: true, sampleId, status: "pending-review", approved: false, note: "نمونه ثبت شد؛ تا تأیید مدیر وارد مجموعه آموزش نمی‌شود." });
+  }
+
+  if (action === "visual-sample-list") {
+    const result = await env.DB.prepare(
+      "SELECT sample_id,domain,mime_type,source_license,source_reference,approved,split,width,height,created_at,approved_at FROM arash_visual_samples ORDER BY created_at DESC LIMIT 200"
+    ).all();
+    return reply({ success: true, samples: result.results || [] });
+  }
+
+  if (action === "visual-sample-review") {
+    const sampleId = String(body.sampleId || "");
+    const decision = String(body.decision || "");
+    if (!/^[0-9a-f-]{36}$/i.test(sampleId) || !["approve", "reject"].includes(decision)) {
+      return reply({ success: false, error: "شناسه نمونه یا تصمیم معتبر نیست." }, 400);
+    }
+    const row = await env.DB.prepare("SELECT sample_id,image_sha256,mask_sha256 FROM arash_visual_samples WHERE sample_id = ?").bind(sampleId).first();
+    if (!row) return reply({ success: false, error: "نمونه پیدا نشد." }, 404);
+    if (decision === "reject") {
+      await env.DB.prepare("UPDATE arash_visual_samples SET approved = 0, split = 'unassigned', approved_at = NULL WHERE sample_id = ?").bind(sampleId).run();
+      return reply({ success: true, sampleId, status: "rejected" });
+    }
+    const digest = await sha256(new TextEncoder().encode(row.image_sha256 + ":" + row.mask_sha256));
+    const split = parseInt(digest.slice(0, 8), 16) % 5 === 0 ? "evaluation" : "train";
+    await env.DB.prepare("UPDATE arash_visual_samples SET approved = 1, split = ?, approved_at = ? WHERE sample_id = ?")
+      .bind(split, new Date().toISOString(), sampleId).run();
+    return reply({ success: true, sampleId, status: "approved", split });
+  }
+
+  if (action === "visual-dataset-manifest") {
+    const result = await env.DB.prepare(
+      "SELECT sample_id,image_object_key,mask_object_key,mime_type,domain,split,image_sha256,mask_sha256,width,height,source_license,source_reference FROM arash_visual_samples WHERE approved = 1 ORDER BY sample_id"
+    ).all();
+    const samples = result.results || [];
+    const counts = { total: samples.length, train: samples.filter(x => x.split === "train").length, evaluation: samples.filter(x => x.split === "evaluation").length };
+    const ready = counts.total >= 100 && counts.evaluation >= 10 &&
+      [...new Set(samples.map(x => x.domain))].every(domain => samples.filter(x => x.domain === domain).length >= 20);
+    return reply({ success: true, manifest: { version: 1, generatedAt: new Date().toISOString(), samples, counts, readyForTraining: ready }, note: "این فقط manifest است؛ مدل آموزش داده نشده است." });
+  }
+
+  if (action === "visual-sample-file") {
+    const key = String(body.key || "");
+    if (!/^visual\/(images|masks)\/[0-9a-f-]{36}$/i.test(key)) return reply({ success: false, error: "کلید فایل معتبر نیست." }, 400);
+    const stored = await env.ASSET_VAULT.getWithMetadata(key, "arrayBuffer");
+    if (!stored?.value) return reply({ success: false, error: "فایل پیدا نشد." }, 404);
+    const type = key.startsWith("visual/masks/") ? "image/png" : (stored.metadata?.contentType || "application/octet-stream");
+    return new Response(stored.value, { headers: { "Content-Type": type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
+  }
+
+  return reply({ success: false, error: "عملیات حافظه تصویری ناشناخته است." }, 400);
+}
+
+async function ensureSchema(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS arash_visual_samples (
+    sample_id TEXT PRIMARY KEY, image_object_key TEXT NOT NULL, mask_object_key TEXT NOT NULL,
+    mime_type TEXT NOT NULL, source_license TEXT NOT NULL, source_reference TEXT NOT NULL,
+    domain TEXT NOT NULL, approved INTEGER NOT NULL DEFAULT 0, split TEXT NOT NULL DEFAULT 'unassigned',
+    image_sha256 TEXT NOT NULL, mask_sha256 TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL,
+    created_at TEXT NOT NULL, approved_at TEXT
+  )`).run();
+  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_arash_visual_sample_hashes ON arash_visual_samples(image_sha256,mask_sha256)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_arash_visual_samples_approved ON arash_visual_samples(approved,domain,split)").run();
+}
+
+function isFile(value) {
+  return value && typeof value === "object" && typeof value.arrayBuffer === "function" && Number.isFinite(value.size);
+}
+
+async function sha256(bytes) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function reply(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+}
