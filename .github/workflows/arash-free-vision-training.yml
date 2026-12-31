@@ -58,7 +58,7 @@ jobs:
           name: arash-vision-segmentation-${{ github.run_number }}
           path: |
             arash-vision-segmentation.pt
-            arash-vision-segmentation.onnx
+            arash-vision-segmentation.onnx*
             training-metrics.json
           if-no-files-found: error
           retention-days: 30
