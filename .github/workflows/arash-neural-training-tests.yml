@@ -1,0 +1,28 @@
+name: ARASH neural training pipeline checks
+on:
+  push:
+    branches:
+      - build/arash-neural-training-runner
+  pull_request:
+    branches:
+      - build/arash-learning-readiness-v2
+    paths:
+      - "training/**"
+      - "notebooks/**"
+      - ".github/workflows/arash-neural-training-tests.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile trainer
+        run: python -m py_compile training/train_lora.py
+      - name: Test dataset validation and readiness
+        run: python -m unittest training/test_training.py
+      - name: Validate notebook JSON
+        run: python -c "import json; json.load(open('notebooks/arash-free-lora-training.ipynb', encoding='utf-8'))"
