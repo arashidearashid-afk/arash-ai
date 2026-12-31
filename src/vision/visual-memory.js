@@ -34,6 +34,81 @@ export async function handleVisualMemoryAction(body, form, env) {
     return reply({ success: true, classes: row?.classes_json ? JSON.parse(row.classes_json) : null, updatedAt: row?.updated_at || null });
   }
 
+  if (action === "visual-model-register") {
+    if (!form) return reply({ success: false, error: "فایل مدل باید به‌صورت multipart ارسال شود." }, 400);
+    const modelFile = form.get("modelFile");
+    const modelName = String(form.get("modelName") || "arash-vision-segmentation").trim().slice(0, 100);
+    const version = String(form.get("version") || "").trim().slice(0, 80);
+    const runtimeAdapter = String(form.get("runtimeAdapter") || "");
+    const manifestHash = String(form.get("datasetManifestSha256") || "");
+    let metrics;
+    try { metrics = JSON.parse(String(form.get("metricsJson") || "")); }
+    catch (_) { return reply({ success: false, error: "گزارش ارزیابی JSON معتبر نیست." }, 400); }
+    if (!isFile(modelFile) || modelFile.size < 1 || modelFile.size > 20 * 1024 * 1024) {
+      return reply({ success: false, error: "فایل ONNX باید بین ۱ بایت تا ۲۰ مگابایت باشد." }, 413);
+    }
+    if (!modelName || !/^[a-zA-Z0-9._-]{1,80}$/.test(version) || runtimeAdapter !== "onnxruntime-web" || !/^[a-f0-9]{64}$/i.test(manifestHash)) {
+      return reply({ success: false, error: "نام، نسخه، runtime یا هش مجموعه داده معتبر نیست." }, 400);
+    }
+    const trainCount = Number(metrics.training_examples);
+    const evalCount = Number(metrics.evaluation_examples);
+    const miou = Number(metrics.validation_mIoU);
+    if (!Number.isInteger(trainCount) || !Number.isInteger(evalCount) || trainCount < 1 || evalCount < 1 ||
+        !Number.isFinite(miou) || miou < 0 || miou > 1 || metrics.architecture !== "deeplabv3_mobilenet_v3_large") {
+      return reply({ success: false, error: "گزارش ارزیابی مدل ناقص یا نامعتبر است." }, 400);
+    }
+    const bytes = await modelFile.arrayBuffer();
+    const artifactHash = await sha256(bytes);
+    const modelId = crypto.randomUUID();
+    const objectKey = "models/vision-segmentation/" + modelId + ".onnx";
+    try {
+      await env.ASSET_VAULT.put(objectKey, bytes, { metadata: { contentType: "application/onnx", modelId, artifactHash } });
+      await env.DB.prepare(
+        "INSERT INTO arash_model_registry (model_id,modality,model_name,version,artifact_object_key,artifact_sha256,metrics_json,dataset_manifest_sha256,runtime_adapter,status,created_at,approved_at) VALUES (?,'segmentation',?,?,?,?,?,?,?,'evaluated',?,NULL)"
+      ).bind(modelId, modelName, version, objectKey, artifactHash, JSON.stringify(metrics), manifestHash, runtimeAdapter, new Date().toISOString()).run();
+    } catch (error) {
+      await env.ASSET_VAULT.delete(objectKey);
+      console.error("Model registry write failed:", String(error?.message || error).slice(0, 240));
+      return reply({ success: false, error: "ثبت مدل در registry ناموفق بود؛ فایل ناقص پاک شد." }, 503);
+    }
+    return reply({ success: true, modelId, status: "evaluated-awaiting-owner-approval", metrics: { validation_mIoU: miou, training_examples: trainCount, evaluation_examples: evalCount } });
+  }
+
+  if (action === "visual-model-list") {
+    const result = await env.DB.prepare(
+      "SELECT model_id,modality,model_name,version,artifact_sha256,metrics_json,dataset_manifest_sha256,runtime_adapter,status,created_at,approved_at FROM arash_model_registry ORDER BY created_at DESC LIMIT 50"
+    ).all();
+    return reply({ success: true, models: result.results || [] });
+  }
+
+  if (action === "visual-model-review") {
+    const modelId = String(body.modelId || "");
+    const decision = String(body.decision || "");
+    if (!/^[0-9a-f-]{36}$/i.test(modelId) || !["approve","reject"].includes(decision)) {
+      return reply({ success: false, error: "شناسه مدل یا تصمیم معتبر نیست." }, 400);
+    }
+    const row = await env.DB.prepare("SELECT artifact_object_key,status FROM arash_model_registry WHERE model_id = ?").bind(modelId).first();
+    if (!row) return reply({ success: false, error: "مدل در registry پیدا نشد." }, 404);
+    if (decision === "approve") {
+      if (row.status !== "evaluated") return reply({ success: false, error: "فقط مدل ارزیابی‌شده قابل تأیید است." }, 409);
+      const artifact = await env.ASSET_VAULT.get(row.artifact_object_key, "arrayBuffer");
+      if (!artifact) return reply({ success: false, error: "فایل مدل در فضای خصوصی پیدا نشد." }, 409);
+    }
+    await env.DB.prepare("UPDATE arash_model_registry SET status = ?, approved_at = ? WHERE model_id = ?")
+      .bind(decision === "approve" ? "approved" : "rejected", decision === "approve" ? new Date().toISOString() : null, modelId).run();
+    return reply({ success: true, modelId, status: decision === "approve" ? "approved" : "rejected" });
+  }
+
+  if (action === "visual-model-file") {
+    const modelId = String(body.modelId || "");
+    if (!/^[0-9a-f-]{36}$/i.test(modelId)) return reply({ success: false, error: "شناسه مدل معتبر نیست." }, 400);
+    const row = await env.DB.prepare("SELECT artifact_object_key,status,artifact_sha256 FROM arash_model_registry WHERE model_id = ?").bind(modelId).first();
+    if (!row || row.status !== "approved") return reply({ success: false, error: "مدل تأییدشده‌ای برای اجرا پیدا نشد." }, 404);
+    const artifact = await env.ASSET_VAULT.getWithMetadata(row.artifact_object_key, "arrayBuffer");
+    if (!artifact?.value) return reply({ success: false, error: "فایل مدل پیدا نشد." }, 404);
+    return new Response(artifact.value, { headers: { "Content-Type": "application/onnx", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Access-Control-Allow-Origin": "https://arashidearashid-afk.github.io", "Vary": "Origin" } });
+  }
+
   if (action === "visual-sample-upload") {
     if (!form) return reply({ success: false, error: "برای ثبت نمونه باید فایل تصویر و ماسک ارسال شود." }, 400);
     const image = form.get("image");
