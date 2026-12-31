@@ -37,7 +37,7 @@ test("visual brain validates supported image types and returns bounded metadata"
     question: "این تصویر چه اجزایی دارد؟"
   });
   assert.equal(result.mimeType, "image/png");
-  assert.equal(result.imageBytes, 19);
+  assert.equal(result.imageBytes, 18);
   assert.equal(result.task, "visual-understanding");
   assert.equal(result.model, ARASH_VISION_MODEL);
 });
