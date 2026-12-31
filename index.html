@@ -4453,6 +4453,7 @@ function initArashMemoryPanel(){
   <textarea id="arashVisualClasses" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border-radius:9px;background:#101a42;color:#fff;border:1px solid #7d8bff;font:12px monospace">{"background":0,"subject":1}</textarea>
  </label>
  <button id="arashVisualSaveClasses" type="button">ذخیره نقشهٔ کلاس‌ها</button>
+ <button id="arashVisualExportClasses" type="button">دریافت فایل JSON کلاس‌ها</button>
  <button id="arashVisualUpload" type="button">ثبت تصویر و ماسک در حافظه</button>
  <button id="arashVisualRefresh" type="button">نمایش نمونه‌ها</button>
  <button id="arashVisualStatus" type="button">بررسی اتصال و آمادگی</button>
@@ -4466,6 +4467,7 @@ function initArashMemoryPanel(){
  <button id="arashVisualInfer" type="button">تحلیل و ساخت ماسک با مدل تأییدشده</button>
  <canvas id="arashVisualInferCanvas" width="512" height="512" style="display:block;max-width:100%;max-height:42vh;margin:10px auto;border:1px solid #536cba;border-radius:10px"></canvas>
  <button id="arashVisualMaskDownload" type="button" disabled>دریافت ماسک PNG</button>
+ <p style="font-size:11px;color:#b8caff">ماسک و فایل JSON کلاس‌ها را می‌توان در Blender به یک صحنهٔ لایه‌ای ۲٫۵بعدی تبدیل کرد؛ این روش بازسازی حجمی یا ریگ خودکار نیست.</p>
  <pre id="arashVisualOutput">هنوز به حافظهٔ تصویری متصل نشده‌ایم.</pre>
  <div id="arashVisualSamples"></div>
 </section>
@@ -4546,6 +4548,7 @@ function initArashMemoryPanel(){
   }catch(error){out.textContent='خطا: '+error.message}
  }
  $('arashVisualSaveClasses').onclick=async()=>{try{const data=await request('visual-class-map-save',{classesJson:$('arashVisualClasses').value});out.textContent='نقشهٔ کلاس‌ها ذخیره شد: '+JSON.stringify(data.classes)}catch(e){out.textContent='خطا: '+e.message}};
+ $('arashVisualExportClasses').onclick=async()=>{try{const data=await request('visual-class-map-get');if(!data.classes)throw new Error('نقشهٔ کلاس‌ها هنوز ذخیره نشده است.');const blob=new Blob([JSON.stringify(data.classes,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='arash-vision-classes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){out.textContent='خطا: '+e.message}};
  $('arashVisualLauncher').addEventListener('click',async()=>{try{const data=await request('visual-class-map-get');if(data.classes)$('arashVisualClasses').value=JSON.stringify(data.classes,null,2)}catch(e){out.textContent='وضعیت حافظه: '+e.message}});
  $('arashVisualRefresh').onclick=refresh;
  $('arashVisualStatus').onclick=async()=>{try{const data=await request('visual-memory-status');out.textContent=JSON.stringify(data,null,2)}catch(e){out.textContent='خطا: '+e.message}};
