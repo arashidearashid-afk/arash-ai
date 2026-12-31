@@ -334,7 +334,7 @@ world.use_nodes=True; world.node_tree.nodes["Background"].inputs["Color"].defaul
 world.node_tree.nodes["Background"].inputs["Strength"].default_value=.55
 target=bpy.data.objects.new("ARASH_CAMERA_TARGET",None); scene.collection.objects.link(target); target.location=(0,0,1.0)
 camd=bpy.data.cameras.new("ARASH_CINEMA_CAMERA_DATA"); cam=bpy.data.objects.new("ARASH_CINEMA_CAMERA",camd)
-scene.collection.objects.link(cam); cam.location=(2.0,-6.5,2.0); camd.type="ORTHO"; camd.ortho_scale=1.95
+scene.collection.objects.link(cam); cam.location=(0.0,-7.2,1.95); camd.type="ORTHO"; camd.ortho_scale=1.95
 cam.rotation_euler=(Vector(target.location)-cam.location).to_track_quat("-Z","Y").to_euler(); scene.camera=cam
 for name,loc,power,color,size in [
  ("ARASH_KEY",(-3,-4,4),900,(1,.82,.68),4),
