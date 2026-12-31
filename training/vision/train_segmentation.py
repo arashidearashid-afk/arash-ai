@@ -4,7 +4,7 @@
 Dataset layout:
   dataset/images/<id>.jpg|png|webp
   dataset/masks/<id>.png   (8-bit class IDs, nearest-neighbour labels)
-  dataset/classes.json     (e.g. {"background":0,"person":1,"hair":2})
+  dataset/classes.json     (background: 0 plus contiguous foreground IDs)
 """
 import argparse, hashlib, json, random
 from pathlib import Path
@@ -14,6 +14,7 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset, DataLoader
 from torchvision.models.segmentation import deeplabv3_mobilenet_v3_large, DeepLabV3_MobileNet_V3_Large_Weights
+from validate_vision_dataset import load_classes
 
 SIZE = 512
 SEED = 42
@@ -24,7 +25,7 @@ def split_for(stem):
 class MaskDataset(Dataset):
     def __init__(self, root, split):
         self.root = Path(root)
-        self.classes = json.loads((self.root / "classes.json").read_text(encoding="utf-8"))
+        self.classes = load_classes(self.root / "classes.json")
         self.items = []
         for p in sorted((self.root / "images").iterdir()):
             if p.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
@@ -79,7 +80,7 @@ def main():
     if not 1 <= args.epochs <= 30: raise ValueError("epochs must be between 1 and 30")
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
     root = Path(args.dataset)
-    classes = json.loads((root / "classes.json").read_text(encoding="utf-8"))
+    classes = load_classes(root / "classes.json")
     n = len(classes)
     train_ds, eval_ds = MaskDataset(root, "train"), MaskDataset(root, "evaluation")
     if len(train_ds) + len(eval_ds) < 100 or len(eval_ds) < 10:
