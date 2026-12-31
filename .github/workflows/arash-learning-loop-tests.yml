@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - build/arash-learning-loop-foundation
+      - build/arash-learning-readiness-v2
   pull_request:
     branches:
       - build/arash-learning-loop-foundation

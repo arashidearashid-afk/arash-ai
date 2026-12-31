@@ -1,10 +1,13 @@
-// ARASH LEARNING LOOP — free, owner-controlled dataset curation.
-// Stores approved text examples and evaluation evidence in D1.
-// It deliberately does NOT claim to train or update neural-network weights.
+// ARASH LEARNING LOOP — owner-approved, provenance-aware dataset curation.
+// This prepares and evaluates data splits; it does NOT train or update model weights.
 const DOMAINS = new Set(["vision", "characters", "rigging", "motion", "materials", "animation", "general"]);
 const MAX_TEXT = 4000;
 const MAX_FEEDBACK = 2000;
 const MAX_ROWS = 5000;
+const MAX_EXPORT_ROWS = 200;
+export const MIN_TRAINING_EXAMPLES = 100;
+export const MIN_EXAMPLES_PER_DOMAIN = 20;
+export const MIN_EVALUATION_EXAMPLES = 10;
 
 export function normalizeLearningExample(input = {}) {
   const domain = String(input.domain || "general").trim().toLowerCase();
@@ -21,6 +24,31 @@ export function normalizeLearningExample(input = {}) {
   return { domain, prompt, target, feedback, sourceLicense, approved: true };
 }
 
+// Stable split by content hash keeps duplicate examples in the same partition.
+export function getLearningSplit(exampleHash = "") {
+  const hex = String(exampleHash).slice(0, 8);
+  if (!/^[a-f0-9]{8}$/i.test(hex)) return "train";
+  return Number.parseInt(hex, 16) % 10 === 0 ? "evaluation" : "train";
+}
+
+export function assessTrainingReadiness({ total = 0, byDomain = [], evaluationExamples = 0 } = {}) {
+  const domainCounts = (byDomain || []).map(item => Number(item.total || 0));
+  const enoughPerDomain = domainCounts.length > 0 && domainCounts.every(count => count >= MIN_EXAMPLES_PER_DOMAIN);
+  const ready = Number(total) >= MIN_TRAINING_EXAMPLES &&
+    enoughPerDomain && Number(evaluationExamples) >= MIN_EVALUATION_EXAMPLES;
+  return {
+    datasetReadyForTraining: ready,
+    minimumExamples: MIN_TRAINING_EXAMPLES,
+    minimumPerDomain: MIN_EXAMPLES_PER_DOMAIN,
+    minimumEvaluationExamples: MIN_EVALUATION_EXAMPLES,
+    missing: [
+      ...(Number(total) < MIN_TRAINING_EXAMPLES ? ["more-approved-examples"] : []),
+      ...(!enoughPerDomain ? ["more-examples-in-each-included-domain"] : []),
+      ...(Number(evaluationExamples) < MIN_EVALUATION_EXAMPLES ? ["held-out-evaluation-examples"] : [])
+    ]
+  };
+}
+
 export async function handleLearningAction(body = {}, env = {}) {
   if (!env.DB) return response(false, "دیتابیس یادگیری ARASH متصل نیست.", 503);
   await ensureTables(env.DB);
@@ -32,15 +60,24 @@ export async function handleLearningAction(body = {}, env = {}) {
     const groups = await env.DB.prepare(
       "SELECT domain, COUNT(*) AS total FROM arash_learning_examples WHERE approved = 1 GROUP BY domain ORDER BY domain"
     ).all();
+    const examples = await env.DB.prepare(
+      "SELECT example_hash FROM arash_learning_examples WHERE approved = 1 ORDER BY created_at ASC LIMIT ?"
+    ).bind(MAX_ROWS).all();
+    const evaluationExamples = (examples.results || []).filter(item => getLearningSplit(item.example_hash) === "evaluation").length;
+    const readiness = assessTrainingReadiness({ total: Number(row?.total || 0), byDomain: groups.results || [], evaluationExamples });
     return response(true, null, 200, {
       engine: "ARASH LEARNING LOOP",
       status: "curated-dataset-foundation",
       approvedExamples: Number(row?.total || 0),
       coveredDomains: Number(row?.domains || 0),
+      evaluationExamples,
       byDomain: groups.results || [],
+      ...readiness,
       neuralWeightsUpdated: false,
-      trainingReady: Number(row?.total || 0) > 0,
-      nextStep: "Export the approved dataset, then run a separately provisioned and evaluated LoRA/fine-tuning job."
+      trainingExecuted: false,
+      nextStep: readiness.datasetReadyForTraining
+        ? "Review the dataset license and run a separately provisioned LoRA/fine-tuning job with held-out evaluation."
+        : "Collect more owner-approved, licensed examples; no model training is started automatically."
     });
   }
   if (action === "learning-record") {
@@ -58,31 +95,46 @@ export async function handleLearningAction(body = {}, env = {}) {
     ).bind(crypto.randomUUID(), hash, example.domain, example.prompt, example.target, example.feedback, example.sourceLicense, now, now).run();
     return response(true, null, 201, {
       engine: "ARASH LEARNING LOOP",
-      stored: true,
+      stored: Number(result.meta?.changes || 0) > 0,
       deduplicated: Number(result.meta?.changes || 0) === 0,
       neuralWeightsUpdated: false,
-      note: "نمونه تأییدشده ذخیره شد؛ این کار به‌تنهایی وزن‌های شبکه عصبی را آموزش نمی‌دهد."
+      note: "نمونه تأییدشده ذخیره شد؛ وزن‌های شبکه عصبی هنوز آموزش داده نشده‌اند."
     });
   }
   if (action === "learning-export") {
-    const limit = Math.max(1, Math.min(MAX_ROWS, Number(body.limit) || MAX_ROWS));
+    const requested = Number(body.limit) || MAX_EXPORT_ROWS;
+    const limit = Math.max(1, Math.min(MAX_EXPORT_ROWS, requested));
     const rows = await env.DB.prepare(
-      "SELECT domain, prompt, target, feedback, source_license FROM arash_learning_examples WHERE approved = 1 ORDER BY created_at ASC LIMIT ?"
+      "SELECT example_hash, domain, prompt, target, feedback, source_license FROM arash_learning_examples WHERE approved = 1 ORDER BY created_at ASC LIMIT ?"
     ).bind(limit).all();
-    const examples = (rows.results || []).map(row => ({
-      messages: [
-        { role: "system", content: "You are ARASH, a specialist assistant for " + row.domain + ". Follow the approved target behavior." },
-        { role: "user", content: row.prompt },
-        { role: "assistant", content: row.target }
-      ],
-      metadata: { domain: row.domain, feedback: row.feedback, sourceLicense: row.source_license }
-    }));
+    const examples = (rows.results || []).map(row => {
+      const split = getLearningSplit(row.example_hash);
+      return {
+        messages: [
+          { role: "system", content: "You are ARASH, a specialist assistant for " + row.domain + ". Follow the approved target behavior." },
+          { role: "user", content: row.prompt },
+          { role: "assistant", content: row.target }
+        ],
+        metadata: { domain: row.domain, feedback: row.feedback, sourceLicense: row.source_license, split }
+      };
+    });
+    const trainingExamples = examples.filter(item => item.metadata.split === "train");
+    const evaluationExamples = examples.filter(item => item.metadata.split === "evaluation");
     return response(true, null, 200, {
       engine: "ARASH LEARNING DATASET",
-      format: "jsonl-compatible-chat-records",
+      format: "jsonl",
       count: examples.length,
+      trainingCount: trainingExamples.length,
+      evaluationCount: evaluationExamples.length,
+      jsonl: examples.map(item => JSON.stringify(item)).join("\n"),
       examples,
-      training: { executed: false, weightsUpdated: false, method: "LoRA/fine-tuning candidate", requires: ["compatible open-weight model", "licensed dataset review", "GPU or free compute allocation", "held-out evaluation"] }
+      training: {
+        executed: false,
+        weightsUpdated: false,
+        method: "LoRA/fine-tuning candidate",
+        requires: ["compatible open-weight model", "licensed dataset review", "free compute allocation with enough memory", "held-out evaluation"],
+        note: "Exporting data does not train a neural network."
+      }
     });
   }
   return response(false, "عملیات یادگیری پشتیبانی نمی‌شود.", 400);
