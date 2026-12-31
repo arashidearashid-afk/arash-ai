@@ -102,7 +102,7 @@ jobs:
           import { readFileSync } from 'node:fs';
           import { createHash } from 'node:crypto';
           const name = process.argv[2];
-          const rows = readFileSync('SHA256SUMS.txt','utf8').trim().split(/\\r?\\n/);
+          const rows = readFileSync('SHA256SUMS.txt','utf8').trim().split(/\r?\n/);
           const matches = rows.filter(x => x.slice(66) === name && /^[a-f0-9]{64}  /.test(x));
           if (matches.length !== 1) throw new Error('Missing or ambiguous Game Development Studio checksum');
           const actual = createHash('sha256').update(readFileSync(name)).digest('hex');
@@ -141,7 +141,7 @@ jobs:
           }
           r["status"]="built_and_cli_audited_requires_visual_approval"
           r["checks"]["visual_approval"]=False
-          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print("Game Development Studio inspected and validated the actual dressed MakeHuman GLB.")
           print("Human visual approval is still required; CLI validation is not an artistic quality verdict.")
           PY
