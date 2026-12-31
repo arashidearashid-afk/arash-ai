@@ -2,6 +2,9 @@ name: ARASH fresh MakeHuman character build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - build/new-mpfb-character
 
 permissions:
   contents: read
