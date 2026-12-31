@@ -36,6 +36,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes blender unzip
 
+      - name: Install NumPy into Blender's embedded Python
+        run: |
+          blender --background --python-expr "import ensurepip; ensurepip.bootstrap()"
+          blender --background --python-expr "import bpy, subprocess; subprocess.check_call([bpy.app.binary_path_python, '-m', 'pip', 'install', '--disable-pip-version-check', 'numpy'])"
+          blender --background --python-expr "import numpy; print('Blender NumPy:', numpy.__version__)"
+
       - name: Download verified CC0 animation pack
         run: |
           curl --fail --location --retry 3 \
@@ -47,7 +53,7 @@ jobs:
 
       - name: Convert CC0 GLB clips to JSON pose sequences (Blender)
         run: |
-          blender --background --factory-startup \
+          blender --background --factory-startup --python-exit-code 1 \
             --python training/animation/convert_glb_animations.py -- \
             --input-dir /tmp/arash-cc0-glb \
             --output-dir training/animation/dataset
