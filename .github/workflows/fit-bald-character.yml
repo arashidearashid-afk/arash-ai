@@ -35,12 +35,21 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
 
-      - name: Download MakeHuman MPFB2 add-on and official asset library
+      - name: Download MPFB2 and official MakeHuman asset packs
         run: |
           git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git "$RUNNER_TEMP/mpfb2"
-          git clone --depth 1 https://github.com/makehumancommunity/asset_repo.git "$RUNNER_TEMP/makehuman-assets"
+          mkdir -p "$RUNNER_TEMP/makehuman-assets"
+          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o "$RUNNER_TEMP/system-assets.zip"
+          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip -o "$RUNNER_TEMP/shirts01.zip"
+          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/skirts01/skirts01_cc0.zip -o "$RUNNER_TEMP/skirts01.zip"
+          unzip -q "$RUNNER_TEMP/system-assets.zip" -d "$RUNNER_TEMP/makehuman-assets"
+          unzip -q "$RUNNER_TEMP/shirts01.zip" -d "$RUNNER_TEMP/makehuman-assets"
+          unzip -q "$RUNNER_TEMP/skirts01.zip" -d "$RUNNER_TEMP/makehuman-assets"
           test -d "$RUNNER_TEMP/mpfb2/src/mpfb"
-          find "$RUNNER_TEMP/makehuman-assets" -type f | grep -E '/(bob01|joepal_crude_t-shirt_female|toigo_wool_pants|shoes02|high-poly|eyebrow001|eyelashes01|teeth_base)\.mh(clo|mat)$' | head -30
+          for asset in high-poly.mhclo eyebrow001.mhclo eyelashes01.mhclo teeth_base.mhclo joepal_crude_t-shirt_female.mhclo shoes02.mhclo ponytail01.mhclo frankyaye_mini_skirt_01.mhclo; do
+            find "$RUNNER_TEMP/makehuman-assets" -type f -name "$asset" -print -quit | grep -q .
+          done
+          echo "Official MakeHuman system, shirt and skirt packs verified."
 
       - name: Build the original continuous MakeHuman character with MPFB2
         working-directory: tools/blender
