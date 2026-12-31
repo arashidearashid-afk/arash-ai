@@ -4457,6 +4457,7 @@ function initArashMemoryPanel(){
  <button id="arashVisualRefresh" type="button">نمایش نمونه‌ها</button>
  <button id="arashVisualStatus" type="button">بررسی اتصال و آمادگی</button>
  <button id="arashVisualManifest" type="button">بررسی آمادگی آموزش</button>
+ <button id="arashVisualModels" type="button">مدیریت مدل‌های آموزش‌دیده</button>
  <pre id="arashVisualOutput">هنوز به حافظهٔ تصویری متصل نشده‌ایم.</pre>
  <div id="arashVisualSamples"></div>
 </section>
@@ -4541,6 +4542,28 @@ function initArashMemoryPanel(){
  $('arashVisualRefresh').onclick=refresh;
  $('arashVisualStatus').onclick=async()=>{try{const data=await request('visual-memory-status');out.textContent=JSON.stringify(data,null,2)}catch(e){out.textContent='خطا: '+e.message}};
  $('arashVisualManifest').onclick=async()=>{try{const data=await request('visual-dataset-manifest');out.textContent=JSON.stringify(data.manifest,null,2)}catch(e){out.textContent='خطا: '+e.message}};
+ $('arashVisualModels').onclick=async()=>{
+  try{
+   const data=await request('visual-model-list');list.replaceChildren();
+   out.textContent='مدل‌های ثبت‌شده: '+data.models.length;
+   data.models.forEach(model=>{
+    const card=document.createElement('div');card.style.cssText='margin:8px 0;padding:10px;border:1px solid #5066a8;border-radius:10px;background:#0b1438';
+    const info=document.createElement('div');
+    let metrics={};try{metrics=JSON.parse(model.metrics_json||'{}')}catch(_){}
+    info.textContent=model.model_name+' v'+model.version+' | '+model.status+' | mIoU: '+metrics.validation_mIoU;
+    card.appendChild(info);
+    if(model.status==='evaluated'){
+     const approve=document.createElement('button');approve.textContent='تأیید مدل برای اجرا';
+     approve.onclick=async()=>{try{const result=await request('visual-model-review',{modelId:model.model_id,decision:'approve'});out.textContent=JSON.stringify(result,null,2);$('arashVisualModels').click()}catch(e){out.textContent='خطا: '+e.message}};
+     card.appendChild(approve);
+     const reject=document.createElement('button');reject.textContent='رد مدل';
+     reject.onclick=async()=>{try{const result=await request('visual-model-review',{modelId:model.model_id,decision:'reject'});out.textContent=JSON.stringify(result,null,2);$('arashVisualModels').click()}catch(e){out.textContent='خطا: '+e.message}};
+     card.appendChild(reject);
+    }
+    list.appendChild(card);
+   });
+  }catch(e){out.textContent='خطا: '+e.message}
+ };
 })();
 </script>
 
