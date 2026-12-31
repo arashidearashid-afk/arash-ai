@@ -134,12 +134,20 @@ def tint(obj,color):
 # Start from the exact existing bald/base GLB. Keep a clean copy of its skinned body.
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath=SOURCE)
-body=next((o for o in bpy.context.scene.objects if o.type=="MESH" and o.name in ("ARASH_CONTINUOUS_HUMAN_BODY","char1")),None)
 rig=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE" and o.name=="ARASH_CHARACTER_RIG"),None)
 if rig is None: rig=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE"),None)
-if body is None or rig is None:raise RuntimeError("Expected skinned char1 mesh and armature were not found")
-if not any(m.type=="ARMATURE" and m.object==rig for m in body.modifiers):
-    raise RuntimeError("Original body is not bound to the imported armature")
+if rig is None:
+    raise RuntimeError("No armature was imported from the original ARASH MakeHuman GLB")
+# glTF export/import may rename the MPFB body mesh (often to 'base').
+# Identify the original body by its actual skin modifier, never by a guessed object name.
+skinned_candidates=[o for o in bpy.context.scene.objects if o.type=="MESH" and
+                    any(m.type=="ARMATURE" and m.object==rig for m in o.modifiers)]
+if not skinned_candidates:
+    details=[(o.name,[m.object.name for m in o.modifiers if m.type=="ARMATURE" and m.object])
+             for o in bpy.context.scene.objects if o.type=="MESH"]
+    raise RuntimeError("No mesh is skinned to imported rig %s; imported mesh bindings: %s"%(rig.name,details))
+body=max(skinned_candidates,key=lambda o:len(o.data.vertices))
+print("ARASH_ORIGINAL_BODY_SELECTED",body.name,len(body.data.vertices),"RIG",rig.name)
 head_bone=next((b for b in rig.data.bones if b.name.lower() in ("head","def-head","org-head") or b.name.lower().endswith("-head")),None)
 if head_bone is None:raise RuntimeError("Actual deform Head bone not found; refusing guessed hair binding")
 body_pts=mesh_world_points(body)
