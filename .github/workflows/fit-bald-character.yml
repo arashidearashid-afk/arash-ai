@@ -87,6 +87,65 @@ jobs:
           assert r["checks"]["walk_action_deformation_sampled"]
           PY
 
+      - name: Install verified Game Development Studio CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="1.5.1"
+          RELEASE="https://github.com/theisegoria/game-development-studio/releases/download/v${VERSION}"
+          PACKAGE="theisegoria-game-development-studio-${VERSION}.tgz"
+          mkdir -p "$RUNNER_TEMP/gds-install" "$RUNNER_TEMP/gds-cli"
+          cd "$RUNNER_TEMP/gds-install"
+          curl --fail --location --retry 2 "$RELEASE/$PACKAGE" --output "$PACKAGE"
+          curl --fail --location --retry 2 "$RELEASE/SHA256SUMS.txt" --output SHA256SUMS.txt
+          node --input-type=module - "$PACKAGE" <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const name = process.argv[2];
+          const rows = readFileSync('SHA256SUMS.txt','utf8').trim().split(/\\r?\\n/);
+          const matches = rows.filter(x => x.slice(66) === name && /^[a-f0-9]{64}  /.test(x));
+          if (matches.length !== 1) throw new Error('Missing or ambiguous Game Development Studio checksum');
+          const actual = createHash('sha256').update(readFileSync(name)).digest('hex');
+          if (actual !== matches[0].slice(0,64)) throw new Error('Game Development Studio checksum mismatch');
+          console.log('Game Development Studio checksum verified');
+          NODE
+          npm install --global --prefix "$RUNNER_TEMP/gds-cli" --ignore-scripts "$RUNNER_TEMP/gds-install/$PACKAGE"
+          echo "$RUNNER_TEMP/gds-cli/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/gds-cli/bin/game-dev" --version
+          "$RUNNER_TEMP/gds-cli/bin/game-dev" capabilities --json
+          "$RUNNER_TEMP/gds-cli/bin/game-dev" doctor --json
+
+      - name: Audit the actual dressed MakeHuman output with Game Development Studio
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p game-development-studio-report "$RUNNER_TEMP/arash-character-audit"
+          CLI="$RUNNER_TEMP/gds-cli/bin/game-dev"
+          MODEL="ARASH_BARE_GIRL_DRESSED.glb"
+          test -s "$MODEL"
+          "$CLI" asset inspect "$MODEL" --output-dir "$RUNNER_TEMP/arash-character-audit" --json > game-development-studio-report/inspect.json
+          "$CLI" asset validate "$MODEL" --output-dir "$RUNNER_TEMP/arash-character-audit" --json > game-development-studio-report/validate.json
+          cp tools/learning/character_quality_memory.json game-development-studio-report/character_quality_memory.json
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("ARASH_BARE_GIRL_DRESSED_REPORT.json")
+          r=json.loads(p.read_text(encoding="utf-8"))
+          m=json.loads(pathlib.Path("tools/learning/character_quality_memory.json").read_text(encoding="utf-8"))
+          r["game_development_studio"]={
+            "cli_audit":"completed",
+            "inspect_report":"game-development-studio-report/inspect.json",
+            "validate_report":"game-development-studio-report/validate.json",
+            "learning_memory_schema":m["schema"],
+            "learning_memory_applied_as_quality_policy":True,
+            "neural_training":False
+          }
+          r["status"]="built_and_cli_audited_requires_visual_approval"
+          r["checks"]["visual_approval"]=False
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          print("Game Development Studio inspected and validated the actual dressed MakeHuman GLB.")
+          print("Human visual approval is still required; CLI validation is not an artistic quality verdict.")
+          PY
+
       - name: Upload dressed MakeHuman character and review renders
         uses: actions/upload-artifact@v4
         with:
