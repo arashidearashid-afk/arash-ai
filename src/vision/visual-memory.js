@@ -58,6 +58,25 @@ export async function handleVisualMemoryAction(body, form, env) {
     return reply({ success: true, sampleId, status: "pending-review", approved: false, note: "نمونه ثبت شد؛ تا تأیید مدیر وارد مجموعه آموزش نمی‌شود." });
   }
 
+  if (action === "visual-memory-status") {
+    const total = await env.DB.prepare("SELECT COUNT(*) AS count FROM arash_visual_samples").first();
+    const approved = await env.DB.prepare("SELECT COUNT(*) AS count FROM arash_visual_samples WHERE approved = 1").first();
+    const evaluation = await env.DB.prepare("SELECT COUNT(*) AS count FROM arash_visual_samples WHERE approved = 1 AND split = 'evaluation'").first();
+    const domains = await env.DB.prepare("SELECT domain, COUNT(*) AS count FROM arash_visual_samples WHERE approved = 1 GROUP BY domain ORDER BY domain").all();
+    const count = Number(approved?.count || 0);
+    const evalCount = Number(evaluation?.count || 0);
+    const domainRows = domains.results || [];
+    return reply({
+      success: true,
+      storage: { database: "connected", privateVault: "connected" },
+      samples: { total: Number(total?.count || 0), approved: count, pending: Number(total?.count || 0) - count, evaluation: evalCount, domains: domainRows },
+      readyForTraining: count >= 100 && evalCount >= 10 && domainRows.every(row => Number(row.count) >= 20),
+      modelTraining: "not-run",
+      inference: "not-connected",
+      note: "وضعیت اتصال واقعی پس از احراز هویت مدیر؛ آمادگی داده به معنی آموزش مدل نیست."
+    });
+  }
+
   if (action === "visual-sample-list") {
     const result = await env.DB.prepare(
       "SELECT sample_id,domain,mime_type,source_license,source_reference,approved,split,width,height,created_at,approved_at FROM arash_visual_samples ORDER BY created_at DESC LIMIT 200"
