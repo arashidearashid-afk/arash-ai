@@ -1,0 +1,62 @@
+name: ARASH vision inference smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_run_id:
+        description: 'Successful training workflow run ID containing the ONNX artifact'
+        required: true
+        type: string
+        default: '52979642423'
+      image_path:
+        description: 'Optional repository image path (JPG/PNG/WebP); blank uses a held-out dataset image'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inference-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout ARASH inference adapter
+        uses: actions/checkout@v4
+      - name: Download trained ONNX model artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: arash-vision-segmentation-5
+          run-id: ${{ inputs.model_run_id }}
+          github-token: ${{ github.token }}
+          path: model-artifact
+      - name: Install free CPU inference dependencies
+        run: python -m pip install --disable-pip-version-check numpy pillow onnxruntime
+      - name: Prepare held-out dataset sample
+        if: inputs.image_path == ''
+        run: |
+          unzip -q arash_vision_expanded_dataset.zip -d .
+          test -d dataset/images
+          test -s model-artifact/training-metrics.json
+      - name: Validate requested image path
+        if: inputs.image_path != ''
+        run: test -s "${{ inputs.image_path }}"
+      - name: Run segmentation inference
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.image_path }}" ]; then
+            python training/vision/predict_segmentation.py --image "${{ inputs.image_path }}" --output-dir vision-inference-output
+          else
+            python training/vision/predict_segmentation.py --dataset dataset --output-dir vision-inference-output
+          fi
+      - name: Run inference adapter unit tests
+        run: python -m unittest discover -s training/vision -p 'test_predict_segmentation.py' -v
+      - name: Upload mask, overlay and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-vision-inference-result
+          path: vision-inference-output/
+          if-no-files-found: error
+          retention-days: 14
