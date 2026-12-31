@@ -36,10 +36,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes blender unzip
 
-      - name: Install NumPy into Blender's embedded Python
+      - name: Install NumPy for Blender using Ubuntu packages
         run: |
-          blender --background --python-expr "import ensurepip; ensurepip.bootstrap()"
-          blender --background --python-expr "import bpy, subprocess; subprocess.check_call([bpy.app.binary_path_python, '-m', 'pip', 'install', '--disable-pip-version-check', 'numpy'])"
+          sudo apt-get install --yes python3-numpy
           blender --background --python-expr "import numpy; print('Blender NumPy:', numpy.__version__)"
 
       - name: Download verified CC0 animation pack
