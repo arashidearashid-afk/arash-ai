@@ -1,85 +1,62 @@
 # ARASH Animation Learning — Stage 1
 
-This is the first **real, measurable animation-learning pipeline**. It learns short-term humanoid pose motion from licensed motion-capture or animator-authored sequences.
+This is the first **real, measurable animation-learning pipeline**. It learns short-term humanoid pose motion from a verified CC0 animation pack.
 
-It is not a text-to-video model, a character generator, or a professional animation renderer. The first model is a small GRU that predicts the next pose frame from recent pose frames. It is intentionally CPU-compatible and trains from scratch.
+The first model is a small GRU trained from scratch on CPU. It predicts the next 3D joint-position frame from the previous 16 frames. It is not text-to-video, a character generator, or a professional animation renderer.
 
-## Dataset contract
+## Free source dataset
 
-Create this layout:
+The workflow downloads **KinemIQ Free Game Animations (CC0)** from Hugging Face. The dataset card identifies 35 humanoid animations, one 66-bone skeleton, and CC0-1.0 licensing. The archive is 2.22 MB and its SHA-256 is pinned in the workflow. The source says the animations originate from Quaternius Universal Animation Library (CC0-1.0), retargeted and exported by KinemIQ.
+
+- Dataset: https://huggingface.co/datasets/Kinemiq/free-game-animations
+- Direct GLB archive: https://huggingface.co/datasets/Kinemiq/free-game-animations/resolve/main/KinemIQ_Free_Animations_CC0_GLB.zip
+- License: https://creativecommons.org/publicdomain/zero/1.0/
+
+The workflow does not use paid APIs, paid model providers, private tokens, or a paid GPU. It uses Blender and CPU PyTorch on a GitHub-hosted runner. GitHub Actions usage remains subject to the account/repository's available free minutes and limits.
+
+## Pipeline
+
+1. Download the public CC0 GLB archive and verify its pinned SHA-256.
+2. Use Blender in background mode to sample each animation into 3D joint-position sequences.
+3. Validate the generated manifest, skeleton consistency, sequence files, splits, and CC0 provenance.
+4. Train a small GRU motion predictor from scratch on CPU.
+5. Upload the checkpoint and validation metrics as a 30-day workflow artifact.
+
+The workflow is manual-only. It does not modify the website, Worker, or deployment.
+
+## Run training
+
+Open Actions → **ARASH Free Animation Learning** → Run workflow. Select 1–30 epochs. The default is 5.
+
+## Local dataset format
+
+The Blender converter writes:
 
 ```
 training/animation/dataset/
   manifest.json
   sequences/
-    walk_001.npz
-    run_001.npz
+    <clip>.npz
 ```
 
-Each NPZ must contain a float array named `poses` with shape `[frames, joints, 3]`, finite values, and at least 2 frames. Values are joint positions in meters in a documented coordinate system. All sequences in one dataset must use the same ordered skeleton.
+Each NPZ contains a float array named `poses` with shape `[frames, joints, 3]`. The manifest records the ordered skeleton, coordinate system, source URL, SPDX license, attribution, frame rate, and train/evaluation split.
 
-Example manifest:
-
-```json
-{
-  "schema_version": 1,
-  "skeleton": {
-    "name": "arash_humanoid_v1",
-    "coordinate_system": "right_handed_y_up_meters",
-    "joint_names": ["root", "hip_l", "hip_r", "spine", "head"],
-    "root_index": 0
-  },
-  "dataset": {
-    "name": "Example licensed motion set",
-    "source_url": "https://example.org/dataset",
-    "license_spdx": "CC-BY-4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "Author and dataset citation",
-    "rights_confirmed": true
-  },
-  "sequences": [
-    {
-      "id": "walk_001",
-      "file": "sequences/walk_001.npz",
-      "fps": 24,
-      "split": "train"
-    },
-    {
-      "id": "walk_002",
-      "file": "sequences/walk_002.npz",
-      "fps": 24,
-      "split": "evaluation"
-    }
-  ]
-}
-```
-
-The example URL is a placeholder, not an approved dataset. Replace it with the real source and accurate license information. Do not mark rights as confirmed unless the source license and attribution have been checked.
-
-Allowed licenses for this first pipeline: `CC0-1.0`, `CC-BY-4.0`, and `CC-BY-SA-4.0`. Research-only, non-commercial, unknown, or unverified datasets are rejected. Never remove attribution requirements.
-
-## Validate locally
+To convert an already extracted directory of GLB files locally:
 
 ```bash
+blender --background --python training/animation/convert_glb_animations.py -- \
+  --input-dir /path/to/extracted/glb/files \
+  --output-dir training/animation/dataset
 python training/animation/validate_motion_dataset.py --dataset training/animation/dataset
 ```
 
-## Train on free CPU GitHub Actions
-
-1. Add a verified, appropriately licensed dataset under `training/animation/dataset/`.
-2. Open Actions → **ARASH Free Animation Learning** → Run workflow.
-3. Choose 1–30 epochs. The workflow uses CPU PyTorch and does not call paid APIs.
-4. Download the `arash-animation-motion-model` artifact to inspect the checkpoint and metrics.
-
-The workflow is manual-only. It does not alter the website, Worker, or deployment.
-
 ## What the metric means
 
-The reported validation MAE is the mean absolute error of the predicted next-frame joint coordinates in the dataset's coordinate units. It is a basic learning signal, not proof of natural foot contact, good acting, identity consistency, facial animation, or production quality.
+Validation MAE is the mean absolute error of predicted next-frame joint coordinates in the dataset coordinate units. It is only a basic learning metric. It does not prove natural foot contact, expressive acting, retargeting quality, identity consistency, facial animation, or production readiness.
 
 ## Next stages
 
-- Retarget learned motion to the Blender character rig and test foot sliding/contact.
+- Retarget learned motion to the ARASH Blender rig and test foot sliding/contact.
 - Add 2D layered character rigs and frame-consistency evaluation.
 - Add facial blendshape/phoneme sequences and lip-sync.
 - Add style-specific character design and scene composition.
