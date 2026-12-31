@@ -101,7 +101,7 @@ export async function handleVisualMemoryAction(body, form, env) {
     const stored = await env.ASSET_VAULT.getWithMetadata(key, "arrayBuffer");
     if (!stored?.value) return reply({ success: false, error: "فایل پیدا نشد." }, 404);
     const type = key.startsWith("visual/masks/") ? "image/png" : (stored.metadata?.contentType || "application/octet-stream");
-    return new Response(stored.value, { headers: { "Content-Type": type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
+    return new Response(stored.value, { headers: { "Content-Type": type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Access-Control-Allow-Origin": "https://arashidearashid-afk.github.io", "Vary": "Origin" } });
   }
 
   return reply({ success: false, error: "عملیات حافظه تصویری ناشناخته است." }, 400);
@@ -129,5 +129,5 @@ async function sha256(bytes) {
 }
 
 function reply(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "https://arashidearashid-afk.github.io", "Vary": "Origin" } });
 }
