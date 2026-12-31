@@ -28,7 +28,7 @@ def fetch_file(api, password, key):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--api-url", default=os.environ.get("ARASH_ADMIN_API_URL", DEFAULT_API))
+    parser.add_argument("--api-url", default=os.environ.get("ARASH_ADMIN_API_URL") or DEFAULT_API)
     parser.add_argument("--output", default="dataset")
     args = parser.parse_args()
     password = os.environ.get("ARASH_ADMIN_PASSWORD", "")
