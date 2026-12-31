@@ -42,12 +42,16 @@ jobs:
           test -s model-artifact/training-metrics.json
       - name: Validate requested image path
         if: inputs.image_path != ''
-        run: test -s "${{ inputs.image_path }}"
+        env:
+          IMAGE_PATH: ${{ inputs.image_path }}
+        run: test -s "$IMAGE_PATH"
       - name: Run segmentation inference
         shell: bash
+        env:
+          IMAGE_PATH: ${{ inputs.image_path }}
         run: |
-          if [ -n "${{ inputs.image_path }}" ]; then
-            python training/vision/predict_segmentation.py --image "${{ inputs.image_path }}" --output-dir vision-inference-output
+          if [ -n "$IMAGE_PATH" ]; then
+            python training/vision/predict_segmentation.py --image "$IMAGE_PATH" --output-dir vision-inference-output
           else
             python training/vision/predict_segmentation.py --dataset dataset --output-dir vision-inference-output
           fi
