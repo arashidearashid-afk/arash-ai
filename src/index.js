@@ -3,6 +3,7 @@ import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.j
 import { discoverOpenSource } from "./core/discovery.js";
 import { classifyIntent } from "./core/brain.js";
 import { ARASH_VISION_MODEL, buildVisionInferenceInput, getVisionStatus, validateVisionImage, VISION_DAILY_REQUEST_LIMIT } from "./vision/engine.js";
+import { handleLearningAction } from "./learning/engine.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
@@ -1022,6 +1023,9 @@ async function handleAdminVault(request, env) {
   }
   if (action === "login") {
     return json({ success: true, message: "ورود مدیر تأیید شد." });
+  }
+  if (action.startsWith("learning-")) {
+    return handleLearningAction(body, env);
   }
   if (action.startsWith("memory-")) {
     if (action === "memory-init") {
