@@ -96,7 +96,7 @@ export async function handleVisualMemoryAction(body, form, env) {
       success: true,
       storage: { database: "connected", privateVault: "connected" },
       samples: { total: Number(total?.count || 0), approved: count, pending: Number(total?.count || 0) - count, evaluation: evalCount, domains: domainRows },
-      readyForTraining: count >= 100 && evalCount >= 10 && domainRows.every(row => Number(row.count) >= 20),
+      readyForTraining: Boolean(classMap?.classes_json) && count >= 100 && evalCount >= 10 && domainRows.every(row => Number(row.count) >= 20),
       classesConfigured: Boolean(classMap?.classes_json),
       classes: classMap?.classes_json ? JSON.parse(classMap.classes_json) : null,
       modelTraining: "not-run",
