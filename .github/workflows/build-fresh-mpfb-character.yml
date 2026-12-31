@@ -89,7 +89,7 @@ jobs:
           import { readFileSync } from 'node:fs';
           import { createHash } from 'node:crypto';
           const name=process.argv[2];
-          const rows=readFileSync('SHA256SUMS.txt','utf8').trim().split(/\\r?\\n/);
+          const rows=readFileSync('SHA256SUMS.txt','utf8').trim().split(/\n/);
           const match=rows.find(x=>x.slice(66)===name && /^[a-f0-9]{64}  /.test(x));
           if(!match) throw new Error('Game Development Studio checksum entry missing');
           if(createHash('sha256').update(readFileSync(name)).digest('hex')!==match.slice(0,64)) throw new Error('Game Development Studio checksum mismatch');
