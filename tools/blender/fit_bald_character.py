@@ -140,7 +140,7 @@ if rig is None: rig=next((o for o in bpy.context.scene.objects if o.type=="ARMAT
 if body is None or rig is None:raise RuntimeError("Expected skinned char1 mesh and armature were not found")
 if not any(m.type=="ARMATURE" and m.object==rig for m in body.modifiers):
     raise RuntimeError("Original body is not bound to the imported armature")
-head_bone=next((b for b in rig.data.bones if b.name.lower()=="head"),None)
+head_bone=next((b for b in rig.data.bones if b.name.lower() in ("head","def-head","org-head") or b.name.lower().endswith("-head")),None)
 if head_bone is None:raise RuntimeError("Actual deform Head bone not found; refusing guessed hair binding")
 body_pts=mesh_world_points(body)
 body_min,body_max=bounds(body_pts)
