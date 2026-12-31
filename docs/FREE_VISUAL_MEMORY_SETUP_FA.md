@@ -50,3 +50,11 @@ Worker باید Secret با نام `ADMIN_PASSWORD` یا `OWNER_PANEL_PASSWORD` 
 - GitHub Actions می‌تواند آزمون کد را رایگان اجرا کند، اما این آزمون‌ها آموزش مدل نیستند.
 - آموزش CPU رایگان است اما کندتر از GPU خواهد بود؛ اجرای workflow قبل از رسیدن به آستانه داده، عمداً متوقف می‌شود.
 - ONNX Runtime Web در مرورگر از مدل تأییدشده استفاده می‌کند؛ این مرحله هنوز بازسازی سه‌بعدی حجمی، عمق واقعی یا ریگ خودکار تولید نمی‌کند.
+
+## اتصال خروجی بینایی به Blender
+پس از تأیید یک مدل segmentation:
+1. در پنل، تصویر را انتخاب کن و «تحلیل و ساخت ماسک» را بزن؛ inference داخل مرورگر اجرا می‌شود.
+2. ماسک PNG و فایل JSON کلاس‌ها را دریافت کن.
+3. در Blender، فایل‌های mask و classes را کنار هم قرار بده و اسکریپت `tools/blender/vision_mask_to_2_5d.py` را اجرا کن:
+   `blender -b --python tools/blender/vision_mask_to_2_5d.py -- --mask mask.png --classes arash-vision-classes.json --output arash-vision-cutout.blend`
+4. خروجی یک صحنهٔ لایه‌ای ۲٫۵بعدی با حرکت دوربین ساده است؛ مدل از یک تصویر عمق واقعی، پشت اجسام یا ریگ اسکلتی را حدس نمی‌زند.
