@@ -96,8 +96,8 @@ export async function handleVisualMemoryAction(body, form, env) {
       await env.DB.prepare("UPDATE arash_visual_samples SET approved = 0, split = 'unassigned', approved_at = NULL WHERE sample_id = ?").bind(sampleId).run();
       return reply({ success: true, sampleId, status: "rejected" });
     }
-    const [imageHead, maskHead] = await Promise.all([env.ASSET_VAULT.head(row.image_object_key), env.ASSET_VAULT.head(row.mask_object_key)]);
-    if (!imageHead || !maskHead) return reply({ success: false, error: "فایل تصویر یا ماسک در فضای خصوصی پیدا نشد؛ نمونه تأیید نشد." }, 409);
+    const [imageBytes, maskBytes] = await Promise.all([env.ASSET_VAULT.get(row.image_object_key, "arrayBuffer"), env.ASSET_VAULT.get(row.mask_object_key, "arrayBuffer")]);
+    if (!imageBytes || !maskBytes) return reply({ success: false, error: "فایل تصویر یا ماسک در فضای خصوصی پیدا نشد؛ نمونه تأیید نشد." }, 409);
     const digest = await sha256(new TextEncoder().encode(row.image_sha256 + ":" + row.mask_sha256));
     const split = parseInt(digest.slice(0, 8), 16) % 5 === 0 ? "evaluation" : "train";
     await env.DB.prepare("UPDATE arash_visual_samples SET approved = 1, split = ?, approved_at = ? WHERE sample_id = ?")
