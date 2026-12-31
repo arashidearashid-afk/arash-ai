@@ -6,23 +6,24 @@ The first model is a small GRU trained from scratch on CPU. It predicts the next
 
 ## Free source dataset
 
-The workflow downloads **KinemIQ Free Game Animations (CC0)** from Hugging Face. The dataset card identifies 35 humanoid animations, one 66-bone skeleton, and CC0-1.0 licensing. The archive is 2.22 MB and its SHA-256 is pinned in the workflow. The source says the animations originate from Quaternius Universal Animation Library (CC0-1.0), retargeted and exported by KinemIQ.
+The workflow downloads **KinemIQ Free Game Animations (CC0)** from Hugging Face. The dataset card identifies 35 humanoid animations, one humanoid skeleton, and CC0-1.0 licensing. The archive is 2.22 MB and its SHA-256 is pinned in the workflow. The source says the animations originate from Quaternius Universal Animation Library (CC0-1.0), retargeted and exported by KinemIQ.
 
 - Dataset: https://huggingface.co/datasets/Kinemiq/free-game-animations
 - Direct GLB archive: https://huggingface.co/datasets/Kinemiq/free-game-animations/resolve/main/KinemIQ_Free_Animations_CC0_GLB.zip
 - License: https://creativecommons.org/publicdomain/zero/1.0/
 
-The workflow does not use paid APIs, paid model providers, private tokens, or a paid GPU. It uses Blender and CPU PyTorch on a GitHub-hosted runner. GitHub Actions usage remains subject to the account/repository's available free minutes and limits.
+The workflow does not use paid APIs, paid model providers, private tokens, or a paid GPU. It uses Blender for import/sampling and CPU PyTorch on a GitHub-hosted runner. GitHub Actions usage remains subject to the account/repository's available free minutes and limits.
 
 ## Pipeline
 
 1. Download the public CC0 GLB archive and verify its pinned SHA-256.
-2. Use Blender in background mode to sample each animation into 3D joint-position sequences.
-3. Validate the generated manifest, skeleton consistency, sequence files, splits, and CC0 provenance.
-4. Train a small GRU motion predictor from scratch on CPU.
-5. Upload the checkpoint and validation metrics as a 30-day workflow artifact.
+2. Use Blender in background mode to sample each animation into JSON 3D joint-position sequences. Blender's embedded Python does not need NumPy.
+3. Use the runner's normal Python environment to pack those sequences into NPZ.
+4. Validate the generated manifest, skeleton consistency, sequence files, splits, and CC0 provenance.
+5. Train a small GRU motion predictor from scratch on CPU.
+6. Upload the checkpoint and validation metrics as a 30-day workflow artifact.
 
-The workflow is manual-only. It does not modify the website, Worker, or deployment.
+The workflow does not modify the website, Worker, or deployment.
 
 ## Run training
 
@@ -30,11 +31,12 @@ Open Actions → **ARASH Free Animation Learning** → Run workflow. Select 1–
 
 ## Local dataset format
 
-The Blender converter writes:
+The Blender converter first writes temporary JSON files under `raw_sequences/`. The host-Python packer then writes:
 
 ```
 training/animation/dataset/
   manifest.json
+  raw_sequences/       # intermediate Blender exports
   sequences/
     <clip>.npz
 ```
@@ -44,9 +46,11 @@ Each NPZ contains a float array named `poses` with shape `[frames, joints, 3]`. 
 To convert an already extracted directory of GLB files locally:
 
 ```bash
-blender --background --python training/animation/convert_glb_animations.py -- \
-  --input-dir /path/to/extracted/glb/files \
+blender --background --python training/animation/convert_glb_animations.py -- \\
+  --input-dir /path/to/extracted/glb/files \\
   --output-dir training/animation/dataset
+python -m pip install numpy
+python training/animation/pack_motion_sequences.py --dataset training/animation/dataset
 python training/animation/validate_motion_dataset.py --dataset training/animation/dataset
 ```
 
