@@ -3,7 +3,7 @@ from mathutils import Vector, kdtree
 from datetime import datetime, timezone
 
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-SOURCE=os.path.join(ROOT,"gallery","bald-girl-base.glb")
+SOURCE=os.path.join(ROOT,"tools","blender","ARASH_CHARACTER.glb")
 ASSET_DIR=os.path.abspath(os.path.join(os.path.dirname(__file__),"assets","cc0"))
 OUT_DIR=os.path.abspath("ARASH_BARE_GIRL_DRESSED")
 os.makedirs(OUT_DIR,exist_ok=True)
@@ -134,8 +134,9 @@ def tint(obj,color):
 # Start from the exact existing bald/base GLB. Keep a clean copy of its skinned body.
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath=SOURCE)
-body=next((o for o in bpy.context.scene.objects if o.type=="MESH" and o.name=="char1"),None)
-rig=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE"),None)
+body=next((o for o in bpy.context.scene.objects if o.type=="MESH" and o.name in ("ARASH_CONTINUOUS_HUMAN_BODY","char1")),None)
+rig=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE" and o.name=="ARASH_CHARACTER_RIG"),None)
+if rig is None: rig=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE"),None)
 if body is None or rig is None:raise RuntimeError("Expected skinned char1 mesh and armature were not found")
 if not any(m.type=="ARMATURE" and m.object==rig for m in body.modifiers):
     raise RuntimeError("Original body is not bound to the imported armature")
@@ -149,7 +150,7 @@ if not 1.2<=height<=2.2:raise RuntimeError("Measured body height %.3fm is outsid
 # Remove the unrelated unskinned helper sphere; preserve source body and rig.
 removed_helpers=[]
 for ob in list(bpy.context.scene.objects):
-    if ob.type=="MESH" and ob!=body and not any(m.type=="ARMATURE" and m.object==rig for m in ob.modifiers):
+    if ob.type=="MESH" and ob!=body and ("icosphere" in ob.name.lower() or "helper" in ob.name.lower()):
         removed_helpers.append(ob.name);bpy.data.objects.remove(ob,do_unlink=True)
 
 def zband(a,b):
@@ -173,7 +174,16 @@ skirt=join_meshes(import_meshes(FILES["skirt"]),"ARASH_FITTED_CC0_PLEATED_SKIRT"
 fit_records["skirt"]=fit_uniform(skirt,bands["skirt"],"pelvis_upper_thigh")
 add_surface_conform(skirt,body,.018,"Pleated skirt")
 coverage["skirt"]=add_skin_weights(skirt,body,rig)
-tint(skirt,(.18,.24,.52))  # requested blue plaid/pleated skirt base
+tint(skirt,(.18,.24,.52))
+plaid=bpy.data.materials.new("ARASH_BLUE_PLAID_SKIRT")
+plaid.diffuse_color=(.12,.22,.48,1);plaid.use_nodes=True
+pn=plaid.node_tree.nodes;pl=plaid.node_tree.links
+bs=pn.get("Principled BSDF")
+tex=pn.new("ShaderNodeTexCoord")
+check=pn.new("ShaderNodeTexChecker");check.inputs["Color1"].default_value=(.035,.10,.28,1)
+check.inputs["Color2"].default_value=(.28,.43,.72,1);check.inputs["Scale"].default_value=18.0
+pl.new(tex.outputs["UV"],check.inputs["Vector"]);pl.new(check.outputs["Color"],bs.inputs["Base Color"])
+skirt.data.materials.clear();skirt.data.materials.append(plaid)
 
 shoe_src=join_meshes(import_meshes(FILES["shoe"]),"ARASH_FITTED_CC0_SNEAKER_LEFT")
 # Fit a separate copy to the opposite foot, keeping the original GLB untouched.
@@ -185,7 +195,17 @@ for side,obj in (("left",shoe_src),("right",shoe_right)):
     if len(pts)<20:pts=bands["shoes"]
     fit_records["shoe_"+side]=fit_uniform(obj,pts,"foot_"+side,"bottom",-.004)
     coverage["shoe_"+side]=add_skin_weights(obj,body,rig)
-    tint(obj,(.96,.94,.98))  # white sneaker base; pink accents are added in the corrected asset pass
+    tint(obj,(.96,.94,.98))
+    pink=bpy.data.materials.new("ARASH_SNEAKER_PINK_ACCENT");pink.diffuse_color=(1.0,.28,.52,1);pink.use_nodes=True
+    pink.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value=(1.0,.28,.52,1)
+    obj.data.materials.append(pink)
+    zs=[(obj.matrix_world @ v.co).z for v in obj.data.vertices]
+    zlo,zhi=min(zs),max(zs);xc=sum((obj.matrix_world @ v.co).x for v in obj.data.vertices)/len(obj.data.vertices)
+    xs=[(obj.matrix_world @ v.co).x for v in obj.data.vertices];xspan=max(xs)-min(xs)
+    for poly in obj.data.polygons:
+        c=obj.matrix_world @ poly.center
+        if c.z>zlo+.68*(zhi-zlo) and abs(c.x-xc)<.22*max(xspan,.001):
+            poly.material_index=len(obj.data.materials)-1
 
 hair_objs=import_meshes(FILES["hair"])
 hair_objs=[o for o in hair_objs if "head" not in o.name.lower()]
@@ -208,7 +228,7 @@ for ob in generated:
         raise RuntimeError("Non-finite vertex found in "+ob.name)
 for name,value in coverage.items():
     if value<.90:raise RuntimeError("Skin weight coverage below 90%% for %s: %.3f"%(name,value))
-walk=next((a for a in bpy.data.actions if "walk" in a.name.lower()),None)
+walk=next((a for a in bpy.data.actions if a.name=="ARASH_WALK_LOOP"),None) or next((a for a in bpy.data.actions if "walk" in a.name.lower()),None)
 if walk is None:raise RuntimeError("Original character walk action is missing")
 if rig.animation_data is None:rig.animation_data_create()
 rig.animation_data.action=walk
@@ -262,7 +282,7 @@ report={
  "schema":"arash.character-fit-result.v1",
  "created_at":datetime.now(timezone.utc).isoformat(),
  "status":"fitted_and_rendered_requires_visual_approval",
- "source_glb":"gallery/bald-girl-base.glb",
+ "source_glb":"tools/blender/ARASH_CHARACTER.glb",
  "source_sha256":sha(SOURCE),
  "measured_body":{"mesh":body.name,"armature":rig.name,"height_m":height,
                   "bounds_min":[float(body_min[i]) for i in range(3)],
