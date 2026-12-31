@@ -32,4 +32,4 @@ jobs:
         run: python -m py_compile training/vision/validate_vision_dataset.py training/vision/train_segmentation.py
       - name: Run dataset validation tests
         working-directory: training/vision
-        run: PYTHONPATH=. python -m unittest ../../tests/test_vision_dataset.py -v
+        run: PYTHONPATH=. python -m unittest discover -s ../../tests -p 'test_vision_dataset.py' -v
