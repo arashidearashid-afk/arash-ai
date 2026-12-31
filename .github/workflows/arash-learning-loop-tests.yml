@@ -1,0 +1,30 @@
+name: ARASH learning loop tests
+
+on:
+  push:
+    branches:
+      - build/arash-learning-loop-foundation
+  pull_request:
+    branches:
+      - build/arash-learning-loop-foundation
+      - build/hybrid-visual-brain-clean
+    paths:
+      - "src/learning/**"
+      - "src/index.js"
+      - "index.html"
+      - "tests/**"
+      - "package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run complete test suite
+        run: npm test
