@@ -90,12 +90,14 @@ export async function handleVisualMemoryAction(body, form, env) {
     if (!/^[0-9a-f-]{36}$/i.test(sampleId) || !["approve", "reject"].includes(decision)) {
       return reply({ success: false, error: "شناسه نمونه یا تصمیم معتبر نیست." }, 400);
     }
-    const row = await env.DB.prepare("SELECT sample_id,image_sha256,mask_sha256 FROM arash_visual_samples WHERE sample_id = ?").bind(sampleId).first();
+    const row = await env.DB.prepare("SELECT sample_id,image_object_key,mask_object_key,image_sha256,mask_sha256 FROM arash_visual_samples WHERE sample_id = ?").bind(sampleId).first();
     if (!row) return reply({ success: false, error: "نمونه پیدا نشد." }, 404);
     if (decision === "reject") {
       await env.DB.prepare("UPDATE arash_visual_samples SET approved = 0, split = 'unassigned', approved_at = NULL WHERE sample_id = ?").bind(sampleId).run();
       return reply({ success: true, sampleId, status: "rejected" });
     }
+    const [imageHead, maskHead] = await Promise.all([env.ASSET_VAULT.head(row.image_object_key), env.ASSET_VAULT.head(row.mask_object_key)]);
+    if (!imageHead || !maskHead) return reply({ success: false, error: "فایل تصویر یا ماسک در فضای خصوصی پیدا نشد؛ نمونه تأیید نشد." }, 409);
     const digest = await sha256(new TextEncoder().encode(row.image_sha256 + ":" + row.mask_sha256));
     const split = parseInt(digest.slice(0, 8), 16) % 5 === 0 ? "evaluation" : "train";
     await env.DB.prepare("UPDATE arash_visual_samples SET approved = 1, split = ?, approved_at = ? WHERE sample_id = ?")
@@ -136,6 +138,15 @@ async function ensureSchema(db) {
   )`).run();
   await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_arash_visual_sample_hashes ON arash_visual_samples(image_sha256,mask_sha256)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_arash_visual_samples_approved ON arash_visual_samples(approved,domain,split)").run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS arash_model_registry (
+    model_id TEXT PRIMARY KEY, modality TEXT NOT NULL, model_name TEXT NOT NULL, version TEXT NOT NULL,
+    artifact_object_key TEXT NOT NULL, artifact_sha256 TEXT NOT NULL, metrics_json TEXT NOT NULL,
+    dataset_manifest_sha256 TEXT NOT NULL, runtime_adapter TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('candidate','evaluated','approved','retired','rejected')),
+    created_at TEXT NOT NULL, approved_at TEXT,
+    UNIQUE(modality,model_name,version)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_arash_model_registry_status ON arash_model_registry(modality,status,created_at)").run();
 }
 
 function isFile(value) {
