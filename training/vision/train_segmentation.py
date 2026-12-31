@@ -4,7 +4,7 @@
 Dataset layout:
   dataset/images/<id>.jpg|png|webp
   dataset/masks/<id>.png   (8-bit class IDs, nearest-neighbour labels)
-  dataset/classes.json     (e.g. {"background":0,"person":1,"hair":2})
+  dataset/classes.json     (background: 0 plus contiguous foreground IDs)
 """
 import argparse, hashlib, json, random
 from pathlib import Path
@@ -14,6 +14,7 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset, DataLoader
 from torchvision.models.segmentation import deeplabv3_mobilenet_v3_large, DeepLabV3_MobileNet_V3_Large_Weights
+from validate_vision_dataset import load_classes
 
 SIZE = 512
 SEED = 42
@@ -24,7 +25,7 @@ def split_for(stem):
 class MaskDataset(Dataset):
     def __init__(self, root, split):
         self.root = Path(root)
-        self.classes = json.loads((self.root / "classes.json").read_text(encoding="utf-8"))
+        self.classes = load_classes(self.root / "classes.json")
         self.items = []
         for p in sorted((self.root / "images").iterdir()):
             if p.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
@@ -79,7 +80,7 @@ def main():
     if not 1 <= args.epochs <= 30: raise ValueError("epochs must be between 1 and 30")
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
     root = Path(args.dataset)
-    classes = json.loads((root / "classes.json").read_text(encoding="utf-8"))
+    classes = load_classes(root / "classes.json")
     n = len(classes)
     train_ds, eval_ds = MaskDataset(root, "train"), MaskDataset(root, "evaluation")
     if len(train_ds) + len(eval_ds) < 100 or len(eval_ds) < 10:
@@ -91,7 +92,11 @@ def main():
             appearances += int((arr == class_id).any())
         if class_id != 0 and appearances < 20:
             raise ValueError(f"Training gate: class '{name}' must appear in at least 20 masks.")
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=2)
+    if len(train_ds) < args.batch_size:
+        raise ValueError(f"Training split has {len(train_ds)} samples; batch size {args.batch_size} requires at least that many.")
+    # DeepLabV3 MobileNetV3 has BatchNorm layers that fail on a final
+    # singleton batch (1x1 feature maps). Drop only that incomplete batch.
+    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=2, drop_last=True)
     eval_loader = DataLoader(eval_ds, batch_size=args.batch_size, shuffle=False, num_workers=2)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = make_model(n, pretrained=not args.from_scratch).to(device)
@@ -117,7 +122,8 @@ def main():
     torch.onnx.export(
         OutputOnly(model), torch.zeros(1, 3, SIZE, SIZE), args.onnx_output,
         input_names=["image"], output_names=["logits"], opset_version=17,
-        dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}}
+        dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}},
+        external_data=False
     )
     metrics = {"architecture": "deeplabv3_mobilenet_v3_large", "classes": classes,
                "training_examples": len(train_ds), "evaluation_examples": len(eval_ds),
