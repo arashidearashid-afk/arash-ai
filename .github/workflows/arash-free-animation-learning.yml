@@ -27,7 +27,28 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install free CPU dependencies
+      - name: Install Blender for free GLB conversion
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender unzip
+
+      - name: Download verified CC0 animation pack
+        run: |
+          curl --fail --location --retry 3 \
+            https://huggingface.co/datasets/Kinemiq/free-game-animations/resolve/main/KinemIQ_Free_Animations_CC0_GLB.zip \
+            --output /tmp/KinemIQ_Free_Animations_CC0_GLB.zip
+          echo "64ca5ab4a92c9da079c5e88ca509391b0a58a24ccf2a1307b16e2f0fc6b23ffc  /tmp/KinemIQ_Free_Animations_CC0_GLB.zip" | sha256sum --check
+          mkdir --parents /tmp/arash-cc0-glb
+          unzip -q /tmp/KinemIQ_Free_Animations_CC0_GLB.zip -d /tmp/arash-cc0-glb
+
+      - name: Convert CC0 GLB clips to joint sequences
+        run: |
+          blender --background --factory-startup \
+            --python training/animation/convert_glb_animations.py -- \
+            --input-dir /tmp/arash-cc0-glb \
+            --output-dir training/animation/dataset
+
+      - name: Install free CPU training dependencies
         run: |
           python -m pip install --disable-pip-version-check --upgrade pip
           python -m pip install numpy
@@ -35,7 +56,9 @@ jobs:
 
       - name: Validate licensed motion dataset
         run: |
-          python training/animation/validate_motion_dataset.py             --dataset training/animation/dataset             --output motion-dataset-validation.json
+          python training/animation/validate_motion_dataset.py \
+            --dataset training/animation/dataset \
+            --output motion-dataset-validation.json
 
       - name: Run validator tests
         working-directory: training/animation
@@ -43,7 +66,12 @@ jobs:
 
       - name: Train motion predictor on CPU
         run: |
-          python training/animation/train_motion_predictor.py             --dataset training/animation/dataset             --output-dir arash-animation-model             --epochs "${{ inputs.epochs }}"             --batch-size 32             --history 16
+          python training/animation/train_motion_predictor.py \
+            --dataset training/animation/dataset \
+            --output-dir arash-animation-model \
+            --epochs "${{ inputs.epochs }}" \
+            --batch-size 32 \
+            --history 16
 
       - name: Upload trained model and metrics
         uses: actions/upload-artifact@v4
