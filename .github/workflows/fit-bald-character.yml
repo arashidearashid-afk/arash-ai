@@ -32,13 +32,14 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Build the original ARASH human body and rig from CharMorph
+        working-directory: tools/blender
         run: |
           git clone --recursive --depth 1 https://github.com/Upliner/CharMorph.git "$RUNNER_TEMP/CharMorph"
           test -s "$RUNNER_TEMP/CharMorph/data/characters/antonia/char.blend"
-          blender --background --factory-startup --python tools/blender/build_charmorph_character.py -- "$RUNNER_TEMP/CharMorph" "$RUNNER_TEMP/CharMorph/data/characters/antonia"
-          test -s tools/blender/ARASH_CHARACTER_RIG.blend
-          blender --background tools/blender/ARASH_CHARACTER_RIG.blend --python tools/blender/export_glb.py
-          test -s tools/blender/ARASH_CHARACTER.glb
+          blender --background --factory-startup --python build_charmorph_character.py -- "$RUNNER_TEMP/CharMorph" "$RUNNER_TEMP/CharMorph/data/characters/antonia"
+          test -s ARASH_CHARACTER_RIG.blend
+          blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
+          test -s ARASH_CHARACTER.glb
       - name: Download CC0 wardrobe assets
         working-directory: tools/blender
         run: |
