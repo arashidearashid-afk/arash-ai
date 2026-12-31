@@ -39,3 +39,9 @@ CREATE TABLE IF NOT EXISTS arash_model_registry (
 );
 CREATE INDEX IF NOT EXISTS idx_arash_model_registry_status
   ON arash_model_registry(modality, status, created_at);
+
+CREATE TABLE IF NOT EXISTS arash_visual_class_maps (
+  map_id TEXT PRIMARY KEY,
+  classes_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
