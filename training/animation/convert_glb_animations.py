@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Convert CC0 humanoid GLB animation clips to ARASH joint-position NPZ sequences.
+"""Convert CC0 humanoid GLB clips to JSON pose sequences inside Blender.
 
-Run inside Blender:
-  blender --background --python convert_glb_animations.py -- --input-dir extracted_glbs --output-dir dataset
+NumPy is deliberately not required in Blender's embedded Python. A separate
+system-Python step packs these JSON sequences into NPZ after Blender exits.
 """
 from __future__ import annotations
 
@@ -12,8 +12,6 @@ import sys
 from pathlib import Path
 
 import bpy
-import numpy as np
-from mathutils import Vector
 
 SOURCE_URL = "https://huggingface.co/datasets/Kinemiq/free-game-animations"
 LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -41,14 +39,15 @@ def main():
     args = parse_args()
     source_dir = Path(args.input_dir).resolve()
     output_dir = Path(args.output_dir).resolve()
-    sequence_dir = output_dir / "sequences"
-    sequence_dir.mkdir(parents=True, exist_ok=True)
+    raw_dir = output_dir / "raw_sequences"
+    raw_dir.mkdir(parents=True, exist_ok=True)
     glb_files = sorted(source_dir.rglob("*.glb"))
     if not glb_files:
         raise RuntimeError(f"No .glb files found under {source_dir}")
 
     sequence_records = []
     canonical_joint_names = None
+    root_index = 0
     scene = bpy.context.scene
     scene.render.fps = FPS
     scene.render.fps_base = 1.0
@@ -72,14 +71,15 @@ def main():
             raise RuntimeError(f"Too few joints in {glb_path.name}")
         if canonical_joint_names is None:
             canonical_joint_names = joint_names
+            root_index = next(
+                (i for i, name in enumerate(joint_names)
+                 if name.lower() in {"root", "hips", "pelvis"}),
+                0,
+            )
         elif joint_names != canonical_joint_names:
             raise RuntimeError(
                 f"Skeleton mismatch in {glb_path.name}; all clips must use the same ordered skeleton."
             )
-        root_index = next(
-            (i for i, name in enumerate(joint_names) if name.lower() in {"root", "hips", "pelvis"}),
-            0,
-        )
 
         for action in actions:
             armature.animation_data_create()
@@ -88,20 +88,24 @@ def main():
             frames = list(range(start, end + 1))
             if len(frames) < MIN_FRAMES:
                 continue
-            poses = np.zeros((len(frames), len(joint_names), 3), dtype=np.float32)
-            for frame_index, frame in enumerate(frames):
+            poses = []
+            for frame in frames:
                 scene.frame_set(frame)
                 bpy.context.view_layer.update()
-                for joint_index, joint_name in enumerate(joint_names):
+                frame_pose = []
+                for joint_name in joint_names:
                     pose_bone = armature.pose.bones.get(joint_name)
                     if pose_bone is None:
                         raise RuntimeError(f"Missing pose bone {joint_name} in {glb_path.name}")
                     point = armature.matrix_world @ pose_bone.head
-                    poses[frame_index, joint_index] = (point.x, point.y, point.z)
+                    frame_pose.append([float(point.x), float(point.y), float(point.z)])
+                poses.append(frame_pose)
 
             stem = safe_name(glb_path.stem + "__" + action.name)
-            relative_file = f"sequences/{stem}.npz"
-            np.savez_compressed(output_dir / relative_file, poses=poses)
+            relative_file = f"raw_sequences/{stem}.json"
+            (output_dir / relative_file).write_text(
+                json.dumps({"poses": poses}, separators=(",", ":")), encoding="utf-8"
+            )
             sequence_records.append({
                 "id": stem,
                 "file": relative_file,
@@ -133,7 +137,7 @@ def main():
     manifest = {
         "schema_version": 1,
         "skeleton": {
-            "name": "kinemiq_cc0_humanoid_66",
+            "name": "kinemiq_cc0_humanoid",
             "coordinate_system": "blender_world_xyz_meters_z_up",
             "joint_names": canonical_joint_names,
             "root_index": root_index,
@@ -158,6 +162,7 @@ def main():
         "evaluation_sequences": sum(x["split"] == "evaluation" for x in sequence_records),
         "output": str(output_dir),
         "license": LICENSE_SPDX,
+        "format": "JSON staging; packed to NPZ by host Python after Blender exits",
     }, indent=2))
 
 
