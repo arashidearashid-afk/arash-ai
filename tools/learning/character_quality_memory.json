@@ -1,0 +1,52 @@
+{
+  "schema": "arash.learning.character-quality.v1",
+  "purpose": "Reusable procedural lessons and acceptance gates for ARASH character builds. This is curated rule memory, not neural-model training.",
+  "updated_at": "2026-12-31",
+  "source_case": {
+    "id": "makehuman-dressing-run-19",
+    "workflow_run_id": 52913110559,
+    "outcome": "rejected_after_visual_review",
+    "observed_failures": [
+      "Uniform-scale fitting plus nearest-surface shrinkwrap produced garment intersections and a skirt collapsed into a small malformed region.",
+      "The imported hair did not read as a high ponytail and appeared as a cap-like mass.",
+      "Unexpected detached head-like geometry remained in the scene.",
+      "Shoes and outfit details were not visually legible."
+    ]
+  },
+  "rejected_methods": [
+    {
+      "method": "generic_uniform_scale_plus_shrinkwrap_for_complex_clothing",
+      "reason": "Bounding-box fitting does not preserve garment construction, pleats, waist placement, or body-specific cut.",
+      "action": "Do not use as the default production garment-fitting method."
+    },
+    {
+      "method": "accepting_build_from_mesh_presence_and_weight_coverage_only",
+      "reason": "Structural checks can pass while the rendered character is visibly broken.",
+      "action": "Never mark a character production-ready from structural checks alone."
+    }
+  ],
+  "preferred_workflow": [
+    "Preserve the original MakeHuman body mesh and armature; never replace the source identity with a different ready-made character.",
+    "Prefer native MPFB2/MakeHuman clothing assets fitted to the same base body and compatible rig.",
+    "Classify all imported meshes by semantic role and inspect scene hierarchy before retaining them.",
+    "Reject detached head/body duplicates, unexpected helper meshes, and meshes outside the expected body bounds.",
+    "Keep hair as a hairstyle asset with scalp coverage and a ponytail silhouette; inspect front, side, three-quarter, and back views.",
+    "Check shirt, skirt, shoes, and hair separately for intersections, missing geometry, scale, orientation, materials, and rig binding.",
+    "Test deformation at shoulders, elbows, hips, knees, ankles, and during a walk cycle.",
+    "Require front, side, three-quarter, and back renders plus close-up review before human approval.",
+    "Record every failure and the exact source asset hashes, script revision, diagnostics, and accepted correction."
+  ],
+  "acceptance_gates": {
+    "source_body_preserved": true,
+    "exactly_one_expected_character_head": true,
+    "no_detached_body_parts": true,
+    "no_major_garment_intersections": true,
+    "skirt_shape_and_pleats_visually_legible": true,
+    "ponytail_silhouette_visually_legible": true,
+    "both_shoes_present_and_oriented_correctly": true,
+    "rig_deformation_tests_pass": true,
+    "multi_angle_visual_review_required": true,
+    "human_visual_approval_required": true
+  },
+  "learning_boundary": "These entries are explicit reusable procedural rules. They do not mean a neural model has been trained or that the engine can autonomously infer artistic quality."
+}
