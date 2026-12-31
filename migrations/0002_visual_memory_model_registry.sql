@@ -1,5 +1,5 @@
 -- ARASH visual dataset and model registry metadata.
--- Image and mask bytes must live in a private R2 bucket; D1 stores metadata only.
+-- Image and mask bytes are stored in a private Cloudflare KV namespace binding (ASSET_VAULT); D1 stores metadata only.
 CREATE TABLE IF NOT EXISTS arash_visual_samples (
   sample_id TEXT PRIMARY KEY,
   image_object_key TEXT NOT NULL,
