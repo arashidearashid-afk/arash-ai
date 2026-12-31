@@ -1,0 +1,80 @@
+name: ARASH vision inference smoke test
+
+on:
+  pull_request:
+    paths:
+      - 'training/vision/**'
+      - '.github/workflows/arash-vision-inference-smoke.yml'
+      - 'arash_vision_expanded_dataset.zip'
+  workflow_dispatch:
+    inputs:
+      model_run_id:
+        description: 'Successful training workflow run ID containing the PyTorch checkpoint artifact'
+        required: true
+        type: string
+        default: '52979642423'
+      image_path:
+        description: 'Optional repository image path (JPG/PNG/WebP); blank uses a held-out dataset image'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inference-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout ARASH inference adapter
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download trained checkpoint artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: arash-vision-segmentation-5
+          run-id: ${{ inputs.model_run_id || '52979642423' }}
+          github-token: ${{ github.token }}
+          path: model-artifact
+      - name: Install free CPU export and inference dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          python -m pip install --disable-pip-version-check numpy pillow onnx onnxscript onnxruntime
+      - name: Export a self-contained ONNX model from the trained checkpoint
+        run: |
+          python training/vision/export_segmentation_onnx.py --checkpoint model-artifact/arash-vision-segmentation.pt --output model-artifact/arash-vision-segmentation.onnx
+      - name: Prepare held-out dataset sample
+        if: ${{ github.event_name == 'pull_request' || inputs.image_path == '' }}
+        run: |
+          unzip -q arash_vision_expanded_dataset.zip -d .
+          test -d dataset/images
+          test -s model-artifact/training-metrics.json
+      - name: Validate requested image path
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.image_path != '' }}
+        env:
+          IMAGE_PATH: ${{ inputs.image_path }}
+        run: test -s "$IMAGE_PATH"
+      - name: Run segmentation inference
+        shell: bash
+        env:
+          IMAGE_PATH: ${{ inputs.image_path || '' }}
+        run: |
+          if [ -n "$IMAGE_PATH" ]; then
+            python training/vision/predict_segmentation.py --model model-artifact/arash-vision-segmentation.onnx --image "$IMAGE_PATH" --output-dir vision-inference-output
+          else
+            python training/vision/predict_segmentation.py --model model-artifact/arash-vision-segmentation.onnx --dataset dataset --output-dir vision-inference-output
+          fi
+      - name: Run inference adapter unit tests
+        run: python -m unittest discover -s training/vision -p 'test_predict_segmentation.py' -v
+      - name: Upload mask, overlay and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-vision-inference-result
+          path: vision-inference-output/
+          if-no-files-found: error
+          retention-days: 14
