@@ -2,6 +2,7 @@
 import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.js";
 import { discoverOpenSource } from "./core/discovery.js";
 import { classifyIntent } from "./core/brain.js";
+import { getVisionStatus, validateVisionImage } from "./vision/engine.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
@@ -213,6 +214,40 @@ export default {
         }
         const result = await discoverOpenSource(category);
         return json({ success: true, engine: "ARASH OPEN SOURCE DISCOVERY", ...result });
+      }
+
+      // ARASH VISUAL BRAIN status is a no-model, no-Neurons diagnostic.
+      if (body.action === "vision-status") {
+        return json({ success: true, vision: getVisionStatus(env) });
+      }
+
+      // Validate image intake only; do not invoke the vision model in this foundation stage.
+      if (body.action === "vision-validate") {
+        const status = getVisionStatus(env);
+        if (!status.configured) {
+          return json({
+            success: false,
+            error: "تحلیل تصویری هنوز فعال نیست؛ پذیرش مجوز مدل و فعال‌سازی صریح مدیر لازم است.",
+            vision: status
+          }, 423);
+        }
+        try {
+          const image = validateVisionImage({
+            image: body.image,
+            mimeType: body.mimeType,
+            question: body.question
+          });
+          return json({
+            success: true,
+            engine: "ARASH VISUAL BRAIN",
+            status: "image-validated-model-not-called",
+            image: { mimeType: image.mimeType, imageBytes: image.imageBytes, question: image.question },
+            modelInvocation: false,
+            note: "تصویر اعتبارسنجی شد؛ در این مرحله هنوز هیچ مدل بینایی اجرا نمی‌شود."
+          });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "تصویر معتبر نیست.") }, 400);
+        }
       }
 
       // ARASH BRAIN: تشخیص نوع درخواست و انتخاب قابلیت مناسب؛ این مرحله مدل تولیدی را جعل نمی‌کند.
