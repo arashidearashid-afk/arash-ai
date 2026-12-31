@@ -2,6 +2,7 @@
 import { resolveProvider, getCoreStatus, runTextProvider } from "./core/router.js";
 import { discoverOpenSource } from "./core/discovery.js";
 import { classifyIntent } from "./core/brain.js";
+import { ARASH_VISION_MODEL, buildVisionInferenceInput, getVisionStatus, validateVisionImage, VISION_DAILY_REQUEST_LIMIT } from "./vision/engine.js";
 import { getMusicLibrary } from "./core/music-library.js";
 import { handleMemoryAction } from "./core/memory.js";
 import { createAnimationPlan } from "./animation/engine.js";
@@ -213,6 +214,40 @@ export default {
         }
         const result = await discoverOpenSource(category);
         return json({ success: true, engine: "ARASH OPEN SOURCE DISCOVERY", ...result });
+      }
+
+      // ARASH VISUAL BRAIN status is a no-model, no-Neurons diagnostic.
+      if (body.action === "vision-status") {
+        return json({ success: true, vision: getVisionStatus(env) });
+      }
+
+      // Validate image intake only; do not invoke the vision model in this foundation stage.
+      if (body.action === "vision-validate") {
+        const status = getVisionStatus(env);
+        if (!status.configured) {
+          return json({
+            success: false,
+            error: "تحلیل تصویری هنوز فعال نیست؛ تأیید پلن رایگان و فعال‌سازی صریح مدیر لازم است.",
+            vision: status
+          }, 423);
+        }
+        try {
+          const image = validateVisionImage({
+            image: body.image,
+            mimeType: body.mimeType,
+            question: body.question
+          });
+          return json({
+            success: true,
+            engine: "ARASH VISUAL BRAIN",
+            status: "image-validated-model-not-called",
+            image: { mimeType: image.mimeType, imageBytes: image.imageBytes, question: image.question },
+            modelInvocation: false,
+            note: "تصویر فقط اعتبارسنجی شد؛ برای اجرای تحلیل واقعی از مسیر امن مدیر استفاده کن."
+          });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "تصویر معتبر نیست.") }, 400);
+        }
       }
 
       // ARASH BRAIN: تشخیص نوع درخواست و انتخاب قابلیت مناسب؛ این مرحله مدل تولیدی را جعل نمی‌کند.
@@ -830,6 +865,36 @@ async function consumeDailyLimit(env, request, action, dailyLimit) {
   }
 }
 
+async function consumeGlobalDailyLimit(env, action, dailyLimit) {
+  if (!env.DB) return { allowed: false, reason: "database" };
+  try {
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS arash_ai_global_daily_usage (usage_key TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)"
+    ).run();
+    const utcDay = new Date().toISOString().slice(0, 10);
+    const usageKey = action + ":" + utcDay;
+    const now = new Date().toISOString();
+    const row = await env.DB.prepare(
+      "INSERT INTO arash_ai_global_daily_usage (usage_key, used, updated_at) VALUES (?, 1, ?) ON CONFLICT(usage_key) DO UPDATE SET used = used + 1, updated_at = excluded.updated_at WHERE used < ? RETURNING used"
+    ).bind(usageKey, now, dailyLimit).first();
+    return row ? { allowed: true, used: row.used, usageKey } : { allowed: false, reason: "limit" };
+  } catch (error) {
+    console.error("Global daily usage protection failed:", String(error?.message || error).slice(0, 240));
+    return { allowed: false, reason: "database" };
+  }
+}
+
+async function refundGlobalDailyLimit(env, usageKey) {
+  if (!env.DB || !usageKey) return;
+  try {
+    await env.DB.prepare(
+      "UPDATE arash_ai_global_daily_usage SET used = CASE WHEN used > 0 THEN used - 1 ELSE 0 END, updated_at = ? WHERE usage_key = ?"
+    ).bind(new Date().toISOString(), usageKey).run();
+  } catch (error) {
+    console.error("Global vision quota refund failed:", String(error?.message || error).slice(0, 240));
+  }
+}
+
 function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "https://arashidearashid-afk.github.io",
@@ -898,6 +963,63 @@ async function handleAdminVault(request, env) {
   }
 
   const action = String(body.action || "");
+  if (action === "vision-status") {
+    return json({ success: true, vision: getVisionStatus(env) });
+  }
+  if (action === "vision-analyze") {
+    const status = getVisionStatus(env);
+    if (!status.configured) {
+      return json({
+        success: false,
+        error: "تحلیل تصویری هنوز غیرفعال است؛ ابتدا پلن رایگان Cloudflare را تأیید و سپس قابلیت را صریحاً فعال کن.",
+        vision: status
+      }, 423);
+    }
+
+    let image;
+    try {
+      image = validateVisionImage({
+        image: body.image,
+        mimeType: body.mimeType,
+        question: body.question
+      });
+    } catch (error) {
+      return json({ success: false, error: String(error?.message || "تصویر معتبر نیست.") }, 400);
+    }
+
+    const quota = await consumeGlobalDailyLimit(env, "vision-analyze", VISION_DAILY_REQUEST_LIMIT);
+    if (!quota.allowed) {
+      return json({
+        success: false,
+        error: quota.reason === "limit"
+          ? "سهمیه تحلیل تصویری مدیر برای امروز تمام شده است."
+          : "برای جلوگیری از مصرف ناخواسته، تحلیل تصویری بدون دیتابیس سهمیه اجرا نشد."
+      }, quota.reason === "limit" ? 429 : 503);
+    }
+
+    try {
+      const result = await env.AI.run(ARASH_VISION_MODEL, buildVisionInferenceInput(image));
+      return json({
+        success: true,
+        engine: "ARASH VISUAL BRAIN",
+        model: ARASH_VISION_MODEL,
+        status: "structured-analysis-complete",
+        analysis: result?.answers || {},
+        usage: result?.usage || null,
+        imageStored: false,
+        modelInvocation: true,
+        limitations: ["این نسخه دسته‌بندی و ویژگی‌های قابل مشاهده را برمی‌گرداند؛ ماسک پیکسلی، عمق، مش سه‌بعدی و ریگ تولید نمی‌کند."]
+      });
+    } catch (error) {
+      await refundGlobalDailyLimit(env, quota.usageKey);
+      console.error("ARASH visual analysis failed:", String(error?.message || error).slice(0, 300));
+      return json({
+        success: false,
+        error: "مدل بینایی پاسخ نداد؛ سهمیه این تلاش برگشت داده شد.",
+        diagnostic: String(error?.message || error).slice(0, 180)
+      }, 502);
+    }
+  }
   if (action === "login") {
     return json({ success: true, message: "ورود مدیر تأیید شد." });
   }

@@ -3701,10 +3701,21 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
  <div class="olm-row"><label>بالا / پایین <input id="olmY" type="range" min="-35" max="35" step="0.2" value="0"></label><output id="olmYVal">0vh</output></div>
  <div class="olm-row">
   <button type="button" id="olmOpenMemory">مدیریت خصوصی ARASH MEMORY</button>
+  <button type="button" id="olmOpenVision">آزمایش مغز بینایی ARASH</button>
    <button type="button" id="olmSave">ذخیره همه تغییرات</button>
   <button type="button" id="olmReset">بازنشانی این صفحه</button>
   <button type="button" id="olmClose">بستن پنل</button>
   <button type="button" id="olmLogout">خروج مدیر</button>
+ </div>
+ <div id="olmVisionPanel" hidden style="margin:12px 0;padding:12px;border:1px solid rgba(95,210,255,.35);border-radius:14px;background:rgba(5,15,40,.75)">
+  <label style="display:block;margin-bottom:8px">تصویر مرجع (JPG / PNG / WebP، حداکثر ۴ مگابایت)
+   <input id="olmVisionFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:6px">
+  </label>
+  <label style="display:block;margin-bottom:8px">پرسش درباره تصویر
+   <textarea id="olmVisionQuestion" rows="2" maxlength="500" placeholder="مثلاً موضوع، سبک و اجزای قابل مشاهده را بررسی کن." style="display:block;width:100%;margin-top:6px"></textarea>
+  </label>
+  <button type="button" id="olmVisionAnalyze">تحلیل تصویر</button>
+  <pre id="olmVisionResult" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin-top:10px">ابتدا وضعیت مدل را بررسی کن.</pre>
  </div>
  <div class="olm-status" id="olmStatus">برای انتخاب، روی هر دکمه صفحه ضربه بزن؛ سپس با فلش‌ها یا نوارها جابه‌جایش کن.</div>
 </section>
@@ -3855,6 +3866,37 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
   saveLocal();refreshSelect();status.textContent='چیدمان دکمه‌های این صفحه به حالت اولیه برگشت.';
  });
  document.getElementById('olmOpenMemory').addEventListener('click',()=>{close();openWorkspace('memory');});
+ const visionPanel=document.getElementById('olmVisionPanel');
+ const visionFile=document.getElementById('olmVisionFile');
+ const visionQuestion=document.getElementById('olmVisionQuestion');
+ const visionResult=document.getElementById('olmVisionResult');
+ document.getElementById('olmOpenVision').addEventListener('click',async()=>{
+  visionPanel.hidden=!visionPanel.hidden;
+  if(visionPanel.hidden)return;
+  visionResult.textContent='در حال بررسی وضعیت مغز بینایی...';
+  try{
+   const data=await call('vision-status');
+   visionResult.textContent=JSON.stringify(data.vision,null,2);
+  }catch(err){visionResult.textContent='وضعیت دریافت نشد: '+err.message;}
+ });
+ document.getElementById('olmVisionAnalyze').addEventListener('click',async()=>{
+  const file=visionFile.files&&visionFile.files[0];
+  if(!file){visionResult.textContent='ابتدا یک تصویر انتخاب کن.';return;}
+  if(file.size<1||file.size>4*1024*1024){visionResult.textContent='حجم تصویر باید حداکثر ۴ مگابایت باشد.';return;}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){visionResult.textContent='فقط JPG، PNG یا WebP پشتیبانی می‌شود.';return;}
+  visionResult.textContent='در حال تحلیل تصویر؛ لطفاً صفحه را نبند...';
+  try{
+   const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||''));
+    reader.onerror=()=>reject(new Error('خواندن تصویر ناموفق بود.'));
+    reader.readAsDataURL(file);
+   });
+   const result=await call('vision-analyze',{image:dataUrl,mimeType:file.type,question:visionQuestion.value});
+   visionResult.textContent=JSON.stringify(result.analysis||result,null,2);
+   status.textContent='تحلیل ساختاری تصویر کامل شد؛ فایل تصویر در سرور ذخیره نشد.';
+  }catch(err){visionResult.textContent='تحلیل انجام نشد: '+err.message;}
+ });
  document.getElementById('olmClose').addEventListener('click',close);
  document.getElementById('olmLogout').addEventListener('click',()=>{
   close();ownerPassword='';sessionStorage.removeItem('arash_owner_admin_session');launcher.classList.remove('visible');status.textContent='از پنل مدیر خارج شدی.';
