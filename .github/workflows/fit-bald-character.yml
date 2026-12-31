@@ -49,7 +49,6 @@ jobs:
           test -s ARASH_CHARACTER_RIG.blend
           blender --background ARASH_CHARACTER_RIG.blend --python export_glb.py
           test -s ARASH_CHARACTER.glb
-          cp ARASH_CHARACTER.glb tools/blender/ARASH_CHARACTER.glb 2>/dev/null || true
 
       - name: Download wardrobe candidates
         working-directory: tools/blender
@@ -65,7 +64,6 @@ jobs:
         working-directory: .
         run: |
           mkdir -p tools/blender
-          cp tools/blender/ARASH_CHARACTER.glb tools/blender/ARASH_CHARACTER.glb
           blender --background --factory-startup --python tools/blender/fit_bald_character.py
           test -s ARASH_BARE_GIRL_DRESSED.glb
           test -s ARASH_BARE_GIRL_DRESSED.blend
