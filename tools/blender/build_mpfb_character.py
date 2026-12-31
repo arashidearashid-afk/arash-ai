@@ -99,7 +99,7 @@ asset_specs = [
     ("eyelashes", "eyelashes01.mhclo", "Eyelashes"),
     ("teeth", "teeth_base.mhclo", "Teeth"),
     ("clothes", "joepal_crude_t-shirt_female.mhclo", "Clothes"),
-    ("clothes", "frankyaye_mini_skirt_01.mhclo", "Clothes"),
+    ("clothes", "toigo_tiered_mini_skirt.mhclo", "Clothes"),
     ("clothes", "shoes02.mhclo", "Clothes"),
     ("hair/ponytail01", "ponytail01.mhclo", "Hair"),
 ]
@@ -146,22 +146,33 @@ links.new(coord.outputs["Generated"],tex.inputs["Vector"])
 links.new(tex.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
 shoe_white=arash_material("ARASH_SNEAKER_WHITE",(0.92,0.92,0.88))
 shoe_pink=arash_material("ARASH_SNEAKER_PINK_ACCENT",(0.95,0.24,0.48))
-for obj in bpy.data.objects:
-    if obj.type!="MESH": continue
-    low=obj.name.lower()
-    if "t-shirt" in low or "shirt_female" in low:
-        obj.data.materials.clear(); obj.data.materials.append(shirt_mat)
-        print("ARASH_MATERIAL_ASSIGNED","yellow shirt",obj.name)
-    elif "mini_skirt" in low:
-        obj.data.materials.clear(); obj.data.materials.append(skirt_mat)
-        print("ARASH_MATERIAL_ASSIGNED","blue plaid skirt",obj.name)
-    elif "shoes02" in low:
-        obj.data.materials.clear(); obj.data.materials.append(shoe_white); obj.data.materials.append(shoe_pink)
-        zs=[v.co.z for v in obj.data.vertices]
-        zmin=min(zs); zmax=max(zs); cutoff=zmin+(zmax-zmin)*0.20
-        for poly in obj.data.polygons:
-            if poly.center.z<=cutoff: poly.material_index=1
-        print("ARASH_MATERIAL_ASSIGNED","white/pink sneakers",obj.name)
+# Resolve the exact MPFB-returned object names rather than relying on a global
+# scene scan; MPFB may link fitted assets through nested collections.
+def assign_material_to_loaded_asset(fragment, materials, label):
+    matches=[]
+    for object_name in loaded_assets:
+        if fragment in object_name.lower():
+            obj=bpy.data.objects.get(object_name)
+            if obj and obj.type=="MESH":
+                obj.data.materials.clear()
+                for material in materials:
+                    obj.data.materials.append(material)
+                matches.append(obj)
+                print("ARASH_MATERIAL_ASSIGNED",label,obj.name,"slots",len(obj.data.materials))
+    if not matches:
+        raise RuntimeError("Could not apply required outfit material to loaded asset: "+label+" / "+fragment)
+    return matches
+
+assign_material_to_loaded_asset("t-shirt_female",[shirt_mat],"yellow shirt")
+skirt_objects=assign_material_to_loaded_asset("toigo_tiered_mini_skirt",[skirt_mat],"blue plaid pleated skirt")
+shoe_objects=assign_material_to_loaded_asset("shoes02",[shoe_white,shoe_pink],"white/pink sneakers")
+for obj in shoe_objects:
+    zs=[v.co.z for v in obj.data.vertices]
+    zmin=min(zs); zmax=max(zs); cutoff=zmin+(zmax-zmin)*0.20
+    for poly in obj.data.polygons:
+        if poly.center.z<=cutoff: poly.material_index=1
+    print("ARASH_SHOE_MATERIAL_SPLIT",obj.name,"pink_polygons",sum(1 for p in obj.data.polygons if p.material_index==1))
+
 
 rig["arash_loaded_asset_types"] = ",".join(sorted(loaded_asset_types))
 rig["arash_required_face_hair_assets_present"] = {"Eyes", "Eyebrows", "Eyelashes", "Hair"}.issubset(loaded_asset_types)
