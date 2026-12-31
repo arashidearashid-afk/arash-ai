@@ -29,7 +29,7 @@ jobs:
       - name: Install validation dependencies
         run: python -m pip install --disable-pip-version-check pillow numpy
       - name: Compile training scripts
-        run: python -m py_compile training/vision/validate_vision_dataset.py training/vision/train_segmentation.py
+        run: python -m py_compile training/vision/validate_vision_dataset.py training/vision/train_segmentation.py training/vision/fetch_private_dataset.py training/vision/register_model_candidate.py tools/blender/vision_mask_to_2_5d.py
       - name: Run dataset validation tests
         working-directory: training/vision
         run: PYTHONPATH=. python -m unittest discover -s ../../tests -p 'test_vision_dataset.py' -v

@@ -72,6 +72,8 @@ def main():
     p.add_argument("--epochs", type=int, default=5)
     p.add_argument("--batch-size", type=int, default=2)
     p.add_argument("--output", default="arash-vision-segmentation.pt")
+    p.add_argument("--onnx-output", default="arash-vision-segmentation.onnx")
+    p.add_argument("--metrics-output", default="training-metrics.json")
     p.add_argument("--from-scratch", action="store_true", help="Do not download pretrained weights")
     args = p.parse_args()
     if not 1 <= args.epochs <= 30: raise ValueError("epochs must be between 1 and 30")
@@ -107,7 +109,22 @@ def main():
             running += float(loss.detach())
         miou, per_class = evaluate(model, eval_loader, n, device)
         print(json.dumps({"epoch": epoch+1, "loss": round(running/max(1,len(train_loader)),4), "validation_mIoU": round(miou,4), "per_class_IoU": per_class, "device": str(device)}))
-    torch.save({"state_dict": model.cpu().state_dict(), "classes": classes, "architecture": "deeplabv3_mobilenet_v3_large", "input_size": SIZE, "training_epochs": args.epochs, "validation_mIoU": miou}, args.output)
-    print(json.dumps({"saved": args.output, "training_examples": len(train_ds), "evaluation_examples": len(eval_ds), "validation_mIoU": miou, "weights_updated": True}))
+    model = model.cpu().eval()
+    torch.save({"state_dict": model.state_dict(), "classes": classes, "architecture": "deeplabv3_mobilenet_v3_large", "input_size": SIZE, "training_epochs": args.epochs, "validation_mIoU": miou}, args.output)
+    class OutputOnly(nn.Module):
+        def __init__(self, wrapped): super().__init__(); self.wrapped = wrapped
+        def forward(self, images): return self.wrapped(images)["out"]
+    torch.onnx.export(
+        OutputOnly(model), torch.zeros(1, 3, SIZE, SIZE), args.onnx_output,
+        input_names=["image"], output_names=["logits"], opset_version=17,
+        dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}}
+    )
+    metrics = {"architecture": "deeplabv3_mobilenet_v3_large", "classes": classes,
+               "training_examples": len(train_ds), "evaluation_examples": len(eval_ds),
+               "training_epochs": args.epochs, "validation_mIoU": miou,
+               "per_class_IoU": per_class, "device": str(device),
+               "checkpoint": args.output, "onnx": args.onnx_output}
+    Path(args.metrics_output).write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"saved": args.output, "onnx": args.onnx_output, **metrics, "weights_updated": True}))
 
 if __name__ == "__main__": main()

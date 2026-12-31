@@ -11,6 +11,7 @@ import { researchAnimationKnowledge, listAnimationResearch } from "./animation/r
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
 import { getLearningArchitectureStatus, createLearningPipelinePlan } from "./core/learning-architecture.js";
+import { handleVisualMemoryAction } from "./vision/visual-memory.js";
 
 export default {
   async fetch(request, env) {
@@ -1038,6 +1039,9 @@ async function handleAdminVault(request, env) {
   }
   if (action === "login") {
     return json({ success: true, message: "ورود مدیر تأیید شد." });
+  }
+  if (action.startsWith("visual-")) {
+    return handleVisualMemoryAction(body, form, env);
   }
   if (action.startsWith("learning-")) {
     return handleLearningAction(body, env);
