@@ -6,7 +6,9 @@ addon_dir=args[0] if args else ""
 data_dir=args[1] if len(args)>1 else ""
 if addon_dir: bpy.utils.system_resource  # keep path explicit in workflow
 # Install CharMorph in Blender's user add-on directory and point it to its database.
-if addon_dir and addon_dir not in sys.path: sys.path.insert(0, addon_dir)
+if addon_dir:
+    addon_parent=os.path.dirname(os.path.abspath(addon_dir))
+    if addon_parent not in sys.path: sys.path.insert(0, addon_parent)
 os.environ["CHARMORPH_DATA_DIR"]=data_dir
 try:
     bpy.ops.preferences.addon_enable(module="CharMorph")
