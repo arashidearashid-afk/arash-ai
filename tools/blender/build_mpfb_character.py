@@ -85,8 +85,10 @@ rig.data.name="ARASH_MPFB_HUMANOID_SKELETON"
 human.name="ARASH_CONTINUOUS_HUMAN_BODY"
 
 skin_file = asset_path("toigo_light_skin_female_freckles.mhmat", "skins")
-if skin_file:
-    HumanService.set_character_skin(skin_file,human,skin_type="GAMEENGINE")
+if not skin_file:
+    raise RuntimeError("Required natural female skin material is missing; refusing white/untextured character.")
+HumanService.set_character_skin(skin_file,human,skin_type="GAMEENGINE")
+print("ARASH_SKIN_APPLIED", os.path.basename(skin_file))
 
 # Load actual MPFB-fitted accessories and garments, using its documented service API.
 # Pick complete fitted assets from the registered library; never replace missing
@@ -120,6 +122,47 @@ for section, filename, asset_type in asset_specs:
     except Exception as exc:
         print("ARASH_ASSET_LOAD_FAILED", asset_type, filename, repr(exc))
 print("ARASH_LOADED_ASSETS", loaded_assets)
+
+# Art direction: make the outfit colors intentional and readable in the GLB.
+# These are local procedural materials; no external image service or paid asset is used.
+def arash_material(name, color, roughness=0.72):
+    mat=bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.diffuse_color=(*color,1.0)
+    mat.use_nodes=True
+    bs=mat.node_tree.nodes.get("Principled BSDF")
+    if bs:
+        bs.inputs["Base Color"].default_value=(*color,1.0)
+        bs.inputs["Roughness"].default_value=roughness
+    return mat
+
+shirt_mat=arash_material("ARASH_SUNFLOWER_YELLOW_SHIRT",(0.95,0.66,0.035))
+skirt_mat=arash_material("ARASH_BLUE_PLAID_SKIRT_BASE",(0.045,0.16,0.42))
+# A woven blue/sky-blue checker gives the skirt a visible plaid-like pattern.
+nodes=skirt_mat.node_tree.nodes; links=skirt_mat.node_tree.links
+tex=nodes.new("ShaderNodeTexChecker"); tex.inputs["Color1"].default_value=(0.025,0.09,0.28,1)
+tex.inputs["Color2"].default_value=(0.22,0.48,0.82,1); tex.inputs["Scale"].default_value=18
+coord=nodes.new("ShaderNodeTexCoord")
+links.new(coord.outputs["Generated"],tex.inputs["Vector"])
+links.new(tex.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
+shoe_white=arash_material("ARASH_SNEAKER_WHITE",(0.92,0.92,0.88))
+shoe_pink=arash_material("ARASH_SNEAKER_PINK_ACCENT",(0.95,0.24,0.48))
+for obj in bpy.data.objects:
+    if obj.type!="MESH": continue
+    low=obj.name.lower()
+    if "t-shirt" in low or "shirt_female" in low:
+        obj.data.materials.clear(); obj.data.materials.append(shirt_mat)
+        print("ARASH_MATERIAL_ASSIGNED","yellow shirt",obj.name)
+    elif "mini_skirt" in low:
+        obj.data.materials.clear(); obj.data.materials.append(skirt_mat)
+        print("ARASH_MATERIAL_ASSIGNED","blue plaid skirt",obj.name)
+    elif "shoes02" in low:
+        obj.data.materials.clear(); obj.data.materials.append(shoe_white); obj.data.materials.append(shoe_pink)
+        zs=[v.co.z for v in obj.data.vertices]
+        zmin=min(zs); zmax=max(zs); cutoff=zmin+(zmax-zmin)*0.20
+        for poly in obj.data.polygons:
+            if poly.center.z<=cutoff: poly.material_index=1
+        print("ARASH_MATERIAL_ASSIGNED","white/pink sneakers",obj.name)
+
 rig["arash_loaded_asset_types"] = ",".join(sorted(loaded_asset_types))
 rig["arash_required_face_hair_assets_present"] = {"Eyes", "Eyebrows", "Eyelashes", "Hair"}.issubset(loaded_asset_types)
 missing_required_types = sorted({"Eyes", "Eyebrows", "Eyelashes", "Hair"} - loaded_asset_types)
@@ -278,9 +321,9 @@ scene.view_settings.view_transform="AgX"
 world=scene.world or bpy.data.worlds.new("ARASH_WORLD"); scene.world=world
 world.use_nodes=True; world.node_tree.nodes["Background"].inputs["Color"].default_value=(.16,.22,.30,1)
 world.node_tree.nodes["Background"].inputs["Strength"].default_value=.55
-target=bpy.data.objects.new("ARASH_CAMERA_TARGET",None); scene.collection.objects.link(target); target.location=(0,0,1.05)
+target=bpy.data.objects.new("ARASH_CAMERA_TARGET",None); scene.collection.objects.link(target); target.location=(0,0,1.0)
 camd=bpy.data.cameras.new("ARASH_CINEMA_CAMERA_DATA"); cam=bpy.data.objects.new("ARASH_CINEMA_CAMERA",camd)
-scene.collection.objects.link(cam); cam.location=(2.7,-6.5,2.25); camd.type="ORTHO"; camd.ortho_scale=2.35
+scene.collection.objects.link(cam); cam.location=(2.0,-6.5,2.0); camd.type="ORTHO"; camd.ortho_scale=1.95
 cam.rotation_euler=(Vector(target.location)-cam.location).to_track_quat("-Z","Y").to_euler(); scene.camera=cam
 for name,loc,power,color,size in [
  ("ARASH_KEY",(-3,-4,4),900,(1,.82,.68),4),
