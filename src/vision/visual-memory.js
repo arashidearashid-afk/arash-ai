@@ -9,6 +9,31 @@ export async function handleVisualMemoryAction(body, form, env) {
   await ensureSchema(env.DB);
   const action = String(body.action || "");
 
+  if (action === "visual-class-map-save") {
+    let classes;
+    try { classes = JSON.parse(String(body.classesJson || "")); }
+    catch (_) { return reply({ success: false, error: "JSON کلاس‌ها معتبر نیست." }, 400); }
+    if (!classes || typeof classes !== "object" || Array.isArray(classes) || Object.keys(classes).length < 2 || Object.keys(classes).length > 64) {
+      return reply({ success: false, error: "نقشه کلاس باید بین ۲ تا ۶۴ کلاس داشته باشد." }, 400);
+    }
+    const ids = Object.values(classes);
+    if (Object.keys(classes).some(name => !/^[a-z][a-z0-9_]{0,39}$/.test(name)) ||
+        ids.some(id => !Number.isInteger(id) || id < 0) ||
+        [...ids].sort((a,b) => a-b).some((id,index) => id !== index) ||
+        classes.background !== 0) {
+      return reply({ success: false, error: "نام کلاس‌ها باید انگلیسی ساده باشد؛ شناسه‌ها پیوسته از صفر باشند و background برابر صفر باشد." }, 400);
+    }
+    const now = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO arash_visual_class_maps (map_id,classes_json,updated_at) VALUES ('global',?,?) ON CONFLICT(map_id) DO UPDATE SET classes_json=excluded.classes_json,updated_at=excluded.updated_at")
+      .bind(JSON.stringify(classes), now).run();
+    return reply({ success: true, classes, updatedAt: now });
+  }
+
+  if (action === "visual-class-map-get") {
+    const row = await env.DB.prepare("SELECT classes_json,updated_at FROM arash_visual_class_maps WHERE map_id = 'global'").first();
+    return reply({ success: true, classes: row?.classes_json ? JSON.parse(row.classes_json) : null, updatedAt: row?.updated_at || null });
+  }
+
   if (action === "visual-sample-upload") {
     if (!form) return reply({ success: false, error: "برای ثبت نمونه باید فایل تصویر و ماسک ارسال شود." }, 400);
     const image = form.get("image");
@@ -59,6 +84,7 @@ export async function handleVisualMemoryAction(body, form, env) {
   }
 
   if (action === "visual-memory-status") {
+    const classMap = await env.DB.prepare("SELECT classes_json FROM arash_visual_class_maps WHERE map_id = 'global'").first();
     const total = await env.DB.prepare("SELECT COUNT(*) AS count FROM arash_visual_samples").first();
     const approved = await env.DB.prepare("SELECT COUNT(*) AS count FROM arash_visual_samples WHERE approved = 1").first();
     const evaluation = await env.DB.prepare("SELECT COUNT(*) AS count FROM arash_visual_samples WHERE approved = 1 AND split = 'evaluation'").first();
@@ -71,6 +97,8 @@ export async function handleVisualMemoryAction(body, form, env) {
       storage: { database: "connected", privateVault: "connected" },
       samples: { total: Number(total?.count || 0), approved: count, pending: Number(total?.count || 0) - count, evaluation: evalCount, domains: domainRows },
       readyForTraining: count >= 100 && evalCount >= 10 && domainRows.every(row => Number(row.count) >= 20),
+      classesConfigured: Boolean(classMap?.classes_json),
+      classes: classMap?.classes_json ? JSON.parse(classMap.classes_json) : null,
       modelTraining: "not-run",
       inference: "not-connected",
       note: "وضعیت اتصال واقعی پس از احراز هویت مدیر؛ آمادگی داده به معنی آموزش مدل نیست."
@@ -110,10 +138,12 @@ export async function handleVisualMemoryAction(body, form, env) {
       "SELECT sample_id,image_object_key,mask_object_key,mime_type,domain,split,image_sha256,mask_sha256,width,height,source_license,source_reference FROM arash_visual_samples WHERE approved = 1 ORDER BY sample_id"
     ).all();
     const samples = result.results || [];
+    const classMap = await env.DB.prepare("SELECT classes_json FROM arash_visual_class_maps WHERE map_id = 'global'").first();
+    const classes = classMap?.classes_json ? JSON.parse(classMap.classes_json) : null;
     const counts = { total: samples.length, train: samples.filter(x => x.split === "train").length, evaluation: samples.filter(x => x.split === "evaluation").length };
-    const ready = counts.total >= 100 && counts.evaluation >= 10 &&
+    const ready = Boolean(classes) && counts.total >= 100 && counts.evaluation >= 10 &&
       [...new Set(samples.map(x => x.domain))].every(domain => samples.filter(x => x.domain === domain).length >= 20);
-    return reply({ success: true, manifest: { version: 1, generatedAt: new Date().toISOString(), samples, counts, readyForTraining: ready }, note: "این فقط manifest است؛ مدل آموزش داده نشده است." });
+    return reply({ success: true, manifest: { version: 1, generatedAt: new Date().toISOString(), classes, samples, counts, readyForTraining: ready }, note: "این فقط manifest است؛ مدل آموزش داده نشده است." });
   }
 
   if (action === "visual-sample-file") {
@@ -147,6 +177,9 @@ async function ensureSchema(db) {
     UNIQUE(modality,model_name,version)
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_arash_model_registry_status ON arash_model_registry(modality,status,created_at)").run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS arash_visual_class_maps (
+    map_id TEXT PRIMARY KEY, classes_json TEXT NOT NULL, updated_at TEXT NOT NULL
+  )`).run();
 }
 
 function isFile(value) {
