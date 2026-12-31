@@ -42,6 +42,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/blender:$PATH"
           blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
 
       - name: Install MPFB2 and official MakeHuman CC0 assets
