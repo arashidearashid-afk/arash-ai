@@ -4451,6 +4451,7 @@ function initArashMemoryPanel(){
  </label>
  <button id="arashVisualUpload" type="button">ثبت تصویر و ماسک در حافظه</button>
  <button id="arashVisualRefresh" type="button">نمایش نمونه‌ها</button>
+ <button id="arashVisualStatus" type="button">بررسی اتصال و آمادگی</button>
  <button id="arashVisualManifest" type="button">بررسی آمادگی آموزش</button>
  <pre id="arashVisualOutput">هنوز به حافظهٔ تصویری متصل نشده‌ایم.</pre>
  <div id="arashVisualSamples"></div>
@@ -4507,6 +4508,19 @@ function initArashMemoryPanel(){
     const info=document.createElement('div');
     info.textContent=sample.sample_id+' | '+sample.domain+' | '+(sample.approved?'تأییدشده':'در انتظار بررسی')+' | '+sample.width+'×'+sample.height;
     card.appendChild(info);
+    const download=document.createElement('button');download.textContent='دریافت تصویر و ماسک';
+    download.onclick=async()=>{
+     try{
+      for(const [kind,key] of [['image','visual/images/'+sample.sample_id],['mask','visual/masks/'+sample.sample_id]]){
+       const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'visual-sample-file',password:password(),key})});
+       if(!response.ok)throw new Error('دریافت '+kind+' ناموفق بود؛ رمز و اتصال را بررسی کن.');
+       const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');
+       a.href=url;a.download=sample.sample_id+'-'+kind+(kind==='mask'?'.png':(sample.mime_type==='image/png'?'.png':sample.mime_type==='image/webp'?'.webp':'.jpg'));
+       document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      }
+     }catch(e){out.textContent='خطا: '+e.message}
+    };
+    card.appendChild(download);
     if(!sample.approved){
      for(const decision of ['approve','reject']){
       const btn=document.createElement('button');btn.textContent=decision==='approve'?'تأیید برای آموزش':'رد نمونه';
@@ -4519,6 +4533,7 @@ function initArashMemoryPanel(){
   }catch(error){out.textContent='خطا: '+error.message}
  }
  $('arashVisualRefresh').onclick=refresh;
+ $('arashVisualStatus').onclick=async()=>{try{const data=await request('visual-memory-status');out.textContent=JSON.stringify(data,null,2)}catch(e){out.textContent='خطا: '+e.message}};
  $('arashVisualManifest').onclick=async()=>{try{const data=await request('visual-dataset-manifest');out.textContent=JSON.stringify(data.manifest,null,2)}catch(e){out.textContent='خطا: '+e.message}};
 })();
 </script>
