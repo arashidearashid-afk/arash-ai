@@ -3702,7 +3702,6 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
  <div class="olm-row">
   <button type="button" id="olmOpenMemory">مدیریت خصوصی ARASH MEMORY</button>
   <button type="button" id="olmOpenVision">آزمایش مغز بینایی ARASH</button>
-  <button type="button" id="olmOpenLearning">مدیریت یادگیری عصبی</button>
    <button type="button" id="olmSave">ذخیره همه تغییرات</button>
   <button type="button" id="olmReset">بازنشانی این صفحه</button>
   <button type="button" id="olmClose">بستن پنل</button>
@@ -3717,41 +3716,6 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
   </label>
   <button type="button" id="olmVisionAnalyze">تحلیل تصویر</button>
   <pre id="olmVisionResult" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin-top:10px">ابتدا وضعیت مدل را بررسی کن.</pre>
- </div>
- <div id="olmLearningPanel" hidden style="margin:12px 0;padding:12px;border:1px solid rgba(95,210,255,.35);border-radius:14px;background:rgba(5,15,40,.75)">
-  <p style="margin:0 0 10px">این مرحله فقط نمونه‌های متنیِ دارای مجوز را برای آموزش آماده می‌کند؛ هنوز وزن‌های مدل را تغییر نمی‌دهد و تصویر/مش سه‌بعدی ذخیره نمی‌کند.</p>
-  <div class="olm-row">
-   <button type="button" id="olmLearningStatus">وضعیت مجموعه داده</button>
-   <button type="button" id="olmLearningExport">خروجی JSONL</button>
-  </div>
-  <form id="olmLearningForm">
-   <label style="display:block;margin:8px 0">حوزه
-    <select id="olmLearningDomain" style="display:block;width:100%">
-     <option value="vision">تحلیل بینایی (نمونه متنی)</option>
-     <option value="characters">شخصیت‌سازی</option>
-     <option value="rigging">ریگ و اسکلت</option>
-     <option value="motion">حرکت</option>
-     <option value="materials">متریال و ظاهر</option>
-     <option value="animation">انیمیشن</option>
-     <option value="general">عمومی</option>
-    </select>
-   </label>
-   <label style="display:block;margin:8px 0">درخواست یا ورودی
-    <textarea id="olmLearningPrompt" rows="2" maxlength="4000" required style="display:block;width:100%"></textarea>
-   </label>
-   <label style="display:block;margin:8px 0">پاسخ یا خروجی مطلوب
-    <textarea id="olmLearningTarget" rows="3" maxlength="4000" required style="display:block;width:100%"></textarea>
-   </label>
-   <label style="display:block;margin:8px 0">بازخورد اصلاحی (اختیاری)
-    <textarea id="olmLearningFeedback" rows="2" maxlength="2000" style="display:block;width:100%"></textarea>
-   </label>
-   <label style="display:block;margin:8px 0">مجوز / منشأ داده
-    <input id="olmLearningLicense" maxlength="200" required placeholder="مثلاً محتوای اصیل خودم یا CC0" style="display:block;width:100%">
-   </label>
-   <label style="display:block;margin:8px 0"><input id="olmLearningApproval" type="checkbox" required> این نمونه را بررسی کرده‌ام و اجازه استفاده از آن برای آموزش ARASH را دارم.</label>
-   <button type="submit" id="olmLearningSave">ثبت نمونه تأییدشده</button>
-  </form>
-  <pre id="olmLearningResult" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin-top:10px">هنوز وضعیتی دریافت نشده است.</pre>
  </div>
  <div class="olm-status" id="olmStatus">برای انتخاب، روی هر دکمه صفحه ضربه بزن؛ سپس با فلش‌ها یا نوارها جابه‌جایش کن.</div>
 </section>
@@ -3914,53 +3878,6 @@ body.owner-layout-editing button:not(#ownerLayoutLauncher):not(#ownerLayoutManag
    const data=await call('vision-status');
    visionResult.textContent=JSON.stringify(data.vision,null,2);
   }catch(err){visionResult.textContent='وضعیت دریافت نشد: '+err.message;}
- });
- const learningPanel=document.getElementById('olmLearningPanel');
- const learningResult=document.getElementById('olmLearningResult');
- const learningForm=document.getElementById('olmLearningForm');
- document.getElementById('olmOpenLearning').addEventListener('click',async()=>{
-  learningPanel.hidden=!learningPanel.hidden;
-  if(learningPanel.hidden)return;
-  learningResult.textContent='در حال خواندن وضعیت مجموعه یادگیری...';
-  try{
-   const data=await call('learning-status');
-   learningResult.textContent=JSON.stringify(data,null,2);
-  }catch(err){learningResult.textContent='وضعیت یادگیری دریافت نشد: '+err.message;}
- });
- document.getElementById('olmLearningStatus').addEventListener('click',async()=>{
-  learningResult.textContent='در حال بررسی...';
-  try{const data=await call('learning-status');learningResult.textContent=JSON.stringify(data,null,2);}
-  catch(err){learningResult.textContent=err.message;}
- });
- document.getElementById('olmLearningExport').addEventListener('click',async()=>{
-  learningResult.textContent='در حال آماده‌سازی خروجی...';
-  try{
-   const data=await call('learning-export',{limit:200});
-   if(!data.jsonl)throw new Error('هنوز نمونه‌ای برای خروجی وجود ندارد.');
-   const blob=new Blob([data.jsonl],{type:'application/x-ndjson;charset=utf-8'});
-   const url=URL.createObjectURL(blob);
-   const link=document.createElement('a');link.href=url;link.download='arash-approved-learning.jsonl';
-   document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
-   learningResult.textContent='خروجی ساخته شد: '+data.count+' نمونه؛ آموزش عصبی هنوز اجرا نشده است.';
-  }catch(err){learningResult.textContent='خروجی آماده نشد: '+err.message;}
- });
- learningForm.addEventListener('submit',async event=>{
-  event.preventDefault();
-  if(!document.getElementById('olmLearningApproval').checked){learningResult.textContent='برای ثبت، تأیید صریح استفاده آموزشی لازم است.';return;}
-  const example={
-   domain:document.getElementById('olmLearningDomain').value,
-   prompt:document.getElementById('olmLearningPrompt').value,
-   target:document.getElementById('olmLearningTarget').value,
-   feedback:document.getElementById('olmLearningFeedback').value,
-   sourceLicense:document.getElementById('olmLearningLicense').value,
-   approved:true
-  };
-  learningResult.textContent='در حال ثبت نمونه تأییدشده...';
-  try{
-   const data=await call('learning-record',{example});
-   learningResult.textContent=JSON.stringify(data,null,2);
-   if(data.stored)learningForm.reset();
-  }catch(err){learningResult.textContent='ثبت نمونه ناموفق بود: '+err.message;}
  });
  document.getElementById('olmVisionAnalyze').addEventListener('click',async()=>{
   const file=visionFile.files&&visionFile.files[0];
