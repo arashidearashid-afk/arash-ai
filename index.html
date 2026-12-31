@@ -4449,6 +4449,10 @@ function initArashMemoryPanel(){
  <label>منبع تصویر / توضیح
   <input id="arashVisualSource" maxlength="500" placeholder="آدرس منبع یا توضیح منشأ فایل">
  </label>
+ <label>نقشهٔ کلاس‌های ماسک (JSON؛ شناسهٔ پیکسل‌ها باید همین اعداد باشند)
+  <textarea id="arashVisualClasses" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border-radius:9px;background:#101a42;color:#fff;border:1px solid #7d8bff;font:12px monospace">{"background":0,"subject":1}</textarea>
+ </label>
+ <button id="arashVisualSaveClasses" type="button">ذخیره نقشهٔ کلاس‌ها</button>
  <button id="arashVisualUpload" type="button">ثبت تصویر و ماسک در حافظه</button>
  <button id="arashVisualRefresh" type="button">نمایش نمونه‌ها</button>
  <button id="arashVisualStatus" type="button">بررسی اتصال و آمادگی</button>
@@ -4532,6 +4536,8 @@ function initArashMemoryPanel(){
    });
   }catch(error){out.textContent='خطا: '+error.message}
  }
+ $('arashVisualSaveClasses').onclick=async()=>{try{const data=await request('visual-class-map-save',{classesJson:$('arashVisualClasses').value});out.textContent='نقشهٔ کلاس‌ها ذخیره شد: '+JSON.stringify(data.classes)}catch(e){out.textContent='خطا: '+e.message}};
+ $('arashVisualLauncher').addEventListener('click',async()=>{try{const data=await request('visual-class-map-get');if(data.classes)$('arashVisualClasses').value=JSON.stringify(data.classes,null,2)}catch(e){out.textContent='وضعیت حافظه: '+e.message}});
  $('arashVisualRefresh').onclick=refresh;
  $('arashVisualStatus').onclick=async()=>{try{const data=await request('visual-memory-status');out.textContent=JSON.stringify(data,null,2)}catch(e){out.textContent='خطا: '+e.message}};
  $('arashVisualManifest').onclick=async()=>{try{const data=await request('visual-dataset-manifest');out.textContent=JSON.stringify(data.manifest,null,2)}catch(e){out.textContent='خطا: '+e.message}};
