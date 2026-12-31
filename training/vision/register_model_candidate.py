@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import requests
 
-API = os.environ.get("ARASH_ADMIN_API_URL", "https://arash-ai-api.arashidearashid.workers.dev/admin-api")
+API = os.environ.get("ARASH_ADMIN_API_URL") or "https://arash-ai-api.arashidearashid.workers.dev/admin-api"
 ORIGIN = "https://arashidearashid-afk.github.io"
 
 def main():
