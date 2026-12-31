@@ -140,7 +140,7 @@ skirt_mat=arash_material("ARASH_BLUE_PLAID_SKIRT_BASE",(0.045,0.16,0.42))
 # A woven blue/sky-blue checker gives the skirt a visible plaid-like pattern.
 nodes=skirt_mat.node_tree.nodes; links=skirt_mat.node_tree.links
 tex=nodes.new("ShaderNodeTexChecker"); tex.inputs["Color1"].default_value=(0.025,0.09,0.28,1)
-tex.inputs["Color2"].default_value=(0.22,0.48,0.82,1); tex.inputs["Scale"].default_value=18
+tex.inputs["Color2"].default_value=(0.22,0.48,0.82,1); tex.inputs["Scale"].default_value=34
 coord=nodes.new("ShaderNodeTexCoord")
 links.new(coord.outputs["Generated"],tex.inputs["Vector"])
 links.new(tex.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
@@ -165,6 +165,15 @@ def assign_material_to_loaded_asset(fragment, materials, label):
 
 assign_material_to_loaded_asset("t-shirt_female",[shirt_mat],"yellow shirt")
 skirt_objects=assign_material_to_loaded_asset("toigo_tiered_mini_skirt",[skirt_mat],"blue plaid pleated skirt")
+for obj in skirt_objects:
+    if not any(m.type=="SOLIDIFY" for m in obj.modifiers):
+        solid=obj.modifiers.new("ARASH_SKIRT_LINING_THICKNESS","SOLIDIFY")
+        solid.thickness=0.008
+        solid.offset=0.0
+    if not any(m.type=="SUBSURF" for m in obj.modifiers):
+        smooth=obj.modifiers.new("ARASH_SKIRT_SOFT_FINISH","SUBSURF")
+        smooth.levels=1
+        smooth.render_levels=1
 shoe_objects=assign_material_to_loaded_asset("shoes02",[shoe_white,shoe_pink],"white/pink sneakers")
 for obj in shoe_objects:
     zs=[v.co.z for v in obj.data.vertices]
@@ -266,6 +275,51 @@ for nm,count in [("ARASH_WALK_LOOP",25),("ARASH_RUN_LOOP",19),("ARASH_TALK_LOOP"
 action("ARASH_IDLE_LOOP",[(1,0),(24,math.pi),(48,2*math.pi)],
        lambda f,p:(key(spine,f,(.018*math.sin(p),0,0)),key(head,f,(.01*math.sin(p),0,0))))
 
+
+# ARASH neutral presentation pose: front-facing, arms visible beside the torso,
+# hands slightly forward, and legs separated for a clean full-body review.
+# This is an editable NLA pose layer; it does not destructively alter the mesh.
+def add_presentation_pose():
+    pose_action=bpy.data.actions.new("ARASH_PRESENTATION_STAND")
+    ad=rig.animation_data_create()
+    ad.action=pose_action
+    for bn in (armL,armR,foreL,foreR,thL,thR,calL,calR):
+        if not bn: continue
+        bone=pb[bn]
+        bone.rotation_mode="XYZ"
+        bone.rotation_euler=(0.0,0.0,0.0)
+    # Shoulder swing brings both arms slightly toward the front plane;
+    # small outward rotation keeps elbows and hands from disappearing behind hips.
+    for bn,sign in ((armL,-1.0),(armR,1.0)):
+        if bn:
+            pb[bn].rotation_euler=( -0.30, 0.0, sign*0.22 )
+            pb[bn].keyframe_insert("rotation_euler",frame=1,group="ARASH presentation")
+    for bn in (foreL,foreR):
+        if bn:
+            pb[bn].rotation_euler=(-0.16,0.0,0.0)
+            pb[bn].keyframe_insert("rotation_euler",frame=1,group="ARASH presentation")
+    # Gentle symmetric hip abduction creates a visible natural stance.
+    for bn,sign in ((thL,-1.0),(thR,1.0)):
+        if bn:
+            pb[bn].rotation_euler=(0.0,sign*0.085,0.0)
+            pb[bn].keyframe_insert("rotation_euler",frame=1,group="ARASH presentation")
+    for bn in (calL,calR):
+        if bn:
+            pb[bn].rotation_euler=(0.0,0.0,0.0)
+            pb[bn].keyframe_insert("rotation_euler",frame=1,group="ARASH presentation")
+    for fc in pose_action.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation="CONSTANT"
+    ad.action=None
+    track=ad.nla_tracks.new()
+    track.name="ARASH_PRESENTATION_STAND"
+    strip=track.strips.new("ARASH_PRESENTATION_STAND",1,pose_action)
+    strip.blend_type="REPLACE"
+    strip.extrapolation="HOLD"
+    print("ARASH_PRESENTATION_POSE_READY",armL,armR,foreL,foreR,thL,thR)
+    return pose_action
+
+arash_presentation_pose=add_presentation_pose()
 
 # Add real animator-facing IK controls for elbows, wrists, knees and ankles.
 # Targets are placed at the current rest-pose endpoints, so the rig does not jump
