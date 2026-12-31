@@ -92,7 +92,11 @@ def main():
             appearances += int((arr == class_id).any())
         if class_id != 0 and appearances < 20:
             raise ValueError(f"Training gate: class '{name}' must appear in at least 20 masks.")
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=2)
+    if len(train_ds) < args.batch_size:
+        raise ValueError(f"Training split has {len(train_ds)} samples; batch size {args.batch_size} requires at least that many.")
+    # DeepLabV3 MobileNetV3 has BatchNorm layers that fail on a final
+    # singleton batch (1x1 feature maps). Drop only that incomplete batch.
+    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=2, drop_last=True)
     eval_loader = DataLoader(eval_ds, batch_size=args.batch_size, shuffle=False, num_workers=2)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = make_model(n, pretrained=not args.from_scratch).to(device)
