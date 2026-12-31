@@ -39,11 +39,13 @@ jobs:
           curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o "$RUNNER_TEMP/system.zip"
           curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip -o "$RUNNER_TEMP/shirts.zip"
           curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/skirts01/skirts01_cc0.zip -o "$RUNNER_TEMP/skirts.zip"
+          curl -L --fail --retry 3 https://files.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip -o "$RUNNER_TEMP/skins.zip"
           unzip -q "$RUNNER_TEMP/system.zip" -d "$RUNNER_TEMP/makehuman-assets"
           unzip -q "$RUNNER_TEMP/shirts.zip" -d "$RUNNER_TEMP/makehuman-assets"
           unzip -q "$RUNNER_TEMP/skirts.zip" -d "$RUNNER_TEMP/makehuman-assets"
+          unzip -q "$RUNNER_TEMP/skins.zip" -d "$RUNNER_TEMP/makehuman-assets"
           test -d "$RUNNER_TEMP/mpfb2/src/mpfb"
-          for asset in high-poly.mhclo eyebrow001.mhclo eyelashes01.mhclo teeth_base.mhclo joepal_crude_t-shirt_female.mhclo shoes02.mhclo ponytail01.mhclo frankyaye_mini_skirt_01.mhclo; do
+          for asset in high-poly.mhclo eyebrow001.mhclo eyelashes01.mhclo teeth_base.mhclo joepal_crude_t-shirt_female.mhclo shoes02.mhclo ponytail01.mhclo frankyaye_mini_skirt_01.mhclo toigo_light_skin_female_freckles.mhmat; do
             find "$RUNNER_TEMP/makehuman-assets" -type f -name "$asset" -print -quit | grep -q .
           done
           echo "MPFB2 and required native MakeHuman wardrobe/face assets found."
@@ -117,6 +119,21 @@ jobs:
           bpy.ops.render.render(write_still=True)
           '
           test -s ARASH_NEW_CHARACTER_REVIEW.png
+          blender --background ARASH_CHARACTER_RIG.blend --python-expr '
+          import bpy
+          s=bpy.context.scene
+          cam=s.camera
+          target=bpy.data.objects.get("ARASH_CAMERA_TARGET")
+          target.location=(0,0,1.58)
+          cam.location=(0,-2.8,1.72)
+          cam.data.type="ORTHO"
+          cam.data.ortho_scale=0.72
+          cam.rotation_euler=(target.location-cam.location).to_track_quat("-Z","Y").to_euler()
+          s.render.resolution_x=900; s.render.resolution_y=900; s.render.resolution_percentage=100
+          s.render.filepath="//ARASH_FACE_CLOSEUP.png"
+          bpy.ops.render.render(write_still=True)
+          '
+          test -s ARASH_FACE_CLOSEUP.png
 
       - name: Upload fresh character build for visual review
         uses: actions/upload-artifact@v4
@@ -126,6 +143,7 @@ jobs:
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_NEW_CHARACTER_REVIEW.png
+            tools/blender/ARASH_FACE_CLOSEUP.png
             game-development-studio-report/
           if-no-files-found: error
           retention-days: 30
