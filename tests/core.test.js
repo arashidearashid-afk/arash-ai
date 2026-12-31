@@ -200,3 +200,18 @@ test("ARASH local video engine validates prompt and duration before browser rend
   await assert.rejects(() => renderPromptVideo({ prompt: "" }), /توضیح/);
   await assert.rejects(() => renderPromptVideo({ prompt: "x".repeat(241) }), /۲۴۰/);
 });
+
+test("ARASH unified learning architecture reports honest no-execution boundaries", async () => {
+  const { getLearningArchitectureStatus, createLearningPipelinePlan } = await import("../src/core/learning-architecture.js");
+  const status = getLearningArchitectureStatus({ env: {}, visionStatus: { configured: false, model: "@cf/cloudflare/clef-2" } });
+  assert.equal(status.status, "foundation-connected");
+  assert.equal(status.modelInvocation, false);
+  assert.equal(status.trainingExecuted, false);
+  assert.equal(status.safety.automaticImageStorage, false);
+  assert.equal(status.stages.find(item => item.id === "production-inference").status, "not-connected");
+  const plan = createLearningPipelinePlan({ modality: "vision" });
+  assert.equal(plan.status, "plan-only");
+  assert.equal(plan.executionStarted, false);
+  assert.equal(plan.steps.length, 7);
+  assert.throws(() => createLearningPipelinePlan({ modality: "unknown" }), /حوزه/);
+});

@@ -10,6 +10,7 @@ import { createAnimationPlan } from "./animation/engine.js";
 import { researchAnimationKnowledge, listAnimationResearch } from "./animation/research.js";
 import { prepareMedicalRequest, createMedicalEmergencyReply } from "./medical/engine.js";
 import { buildCinematicDirectorPrompt, parseCinematicPlan } from "./video/cinematic-director.js";
+import { getLearningArchitectureStatus, createLearningPipelinePlan } from "./core/learning-architecture.js";
 
 export default {
   async fetch(request, env) {
@@ -220,6 +221,20 @@ export default {
       // ARASH VISUAL BRAIN status is a no-model, no-Neurons diagnostic.
       if (body.action === "vision-status") {
         return json({ success: true, vision: getVisionStatus(env) });
+      }
+
+      // Unified learning architecture diagnostics and plan are read-only.
+      // Neither action invokes AI, stores images, trains weights, or deploys models.
+      if (body.action === "learning-architecture-status") {
+        return json({ success: true, architecture: getLearningArchitectureStatus({ env, visionStatus: getVisionStatus(env) }) });
+      }
+
+      if (body.action === "learning-pipeline-plan") {
+        try {
+          return json({ success: true, plan: createLearningPipelinePlan({ modality: body.modality }) });
+        } catch (error) {
+          return json({ success: false, error: String(error?.message || "حوزه خط لوله معتبر نیست.") }, 400);
+        }
       }
 
       // Validate image intake only; do not invoke the vision model in this foundation stage.
