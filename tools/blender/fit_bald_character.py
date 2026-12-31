@@ -15,7 +15,7 @@ FILES={
 }
 for p in [SOURCE,*FILES.values()]:
     if not os.path.isfile(p) or os.path.getsize(p)<10000:
-        raise RuntimeError("Missing or invalid source/CC0 asset: "+p+" — the bald-girl base must be gallery/bald-girl-base.glb; refusing to dress the already-clothed woman-rigged.glb.")
+        raise RuntimeError("Missing or invalid source/CC0 asset: "+p+" — the original ARASH human base must be tools/blender/ARASH_CHARACTER.glb; refusing to substitute the already-clothed woman-rigged.glb.")
 
 def sha(path):
     h=hashlib.sha256()
