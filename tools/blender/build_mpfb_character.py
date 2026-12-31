@@ -97,9 +97,9 @@ asset_specs = [
     ("eyelashes", "eyelashes01.mhclo", "Eyelashes"),
     ("teeth", "teeth_base.mhclo", "Teeth"),
     ("clothes", "joepal_crude_t-shirt_female.mhclo", "Clothes"),
-    ("clothes", "toigo_wool_pants.mhclo", "Clothes"),
+    ("clothes", "frankyaye_mini_skirt_01.mhclo", "Clothes"),
     ("clothes", "shoes02.mhclo", "Clothes"),
-    ("hair/bob01", "bob01.mhclo", "Hair"),
+    ("hair/ponytail01", "ponytail01.mhclo", "Hair"),
 ]
 loaded_assets = []
 loaded_asset_types = set()
