@@ -50,6 +50,9 @@ def main():
     scene.render.resolution_x=480; scene.render.resolution_y=480; scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG"
     scene.render.film_transparent=False
+    if scene.world is None:
+        scene.world=bpy.data.worlds.new("ARASH_Stage21_World")
+    scene.world.use_nodes=True
     scene.world.color=(0.08,0.08,0.08)
     scene.view_settings.view_transform="Standard"
     scene.view_settings.look="Medium High Contrast"
