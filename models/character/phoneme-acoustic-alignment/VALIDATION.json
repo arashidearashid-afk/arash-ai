@@ -1,0 +1,11 @@
+{
+  "stage": 18,
+  "component": "phoneme_level_ctc_acoustic_alignment",
+  "default_model": "facebook/wav2vec2-lv-60-espeak-cv-ft",
+  "algorithm_tests": "passed_if_job_succeeds",
+  "real_audio_inference_run": false,
+  "persian_phone_inventory_compatibility_validated": false,
+  "english_phone_inventory_compatibility_validated": false,
+  "real_audio_boundary_accuracy_validated": false,
+  "fine_tuning_performed": false
+}
