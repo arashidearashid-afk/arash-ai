@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "node_count": 23,
+  "mesh_count": 23,
+  "separate_upper_teeth": 8,
+  "separate_lower_teeth": 8,
+  "glb_bytes": 117024
+}

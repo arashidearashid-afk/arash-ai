@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "format": "glTF 2.0 GLB",
+  "parts": [
+    "oral_cavity",
+    "upper_lip",
+    "lower_lip",
+    "upper_gum",
+    "lower_gum",
+    "tongue",
+    "jaw_chin",
+    "upper_tooth_01",
+    "upper_tooth_02",
+    "upper_tooth_03",
+    "upper_tooth_04",
+    "upper_tooth_05",
+    "upper_tooth_06",
+    "upper_tooth_07",
+    "upper_tooth_08",
+    "lower_tooth_01",
+    "lower_tooth_02",
+    "lower_tooth_03",
+    "lower_tooth_04",
+    "lower_tooth_05",
+    "lower_tooth_06",
+    "lower_tooth_07",
+    "lower_tooth_08"
+  ],
+  "mesh_count": 23,
+  "vertex_count": 3120,
+  "triangle_count": 5696,
+  "bytes": 117024,
+  "limitations": [
+    "Procedural low-poly blockout, not production dental anatomy.",
+    "No UVs, textures, mouth rig, skinning, blendshapes or speech animation.",
+    "Requires Blender/human visual review before production use."
+  ]
+}
