@@ -29,6 +29,7 @@ def parse_args():
     parser.add_argument("--input-dir", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--dataset-name", default="KinemIQ Free Game Animations (CC0)")
+    parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--source-url", default=SOURCE_URL)
     parser.add_argument("--license-spdx", default=LICENSE_SPDX)
     parser.add_argument("--license-url", default=LICENSE_URL)
@@ -46,6 +47,10 @@ def write_sequence(output_dir: Path, stem: str, poses: list, split: str) -> dict
 
 def main():
     args = parse_args()
+    global FPS
+    if not 1 <= args.fps <= 120:
+        raise ValueError("--fps must be between 1 and 120")
+    FPS = args.fps
     source_dir = Path(args.input_dir).resolve()
     output_dir = Path(args.output_dir).resolve()
     raw_dir = output_dir / "raw_sequences"
