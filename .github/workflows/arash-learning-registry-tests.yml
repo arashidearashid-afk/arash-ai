@@ -5,6 +5,8 @@ on:
     branches:
       - feature/animation-learning-foundation
     paths:
+      - "src/core/brain.js"
+      - "src/animation/**"
       - "src/core/learning-registry.js"
       - "src/core/learning-registry.test.js"
       - "tests/core.test.js"
