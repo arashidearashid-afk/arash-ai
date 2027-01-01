@@ -11,46 +11,46 @@
   "metrics": [
     {
       "epoch": 1,
-      "train_smooth_l1": 0.00037466408286568955,
-      "evaluation_smooth_l1": 3.20951767207589e-05
+      "train_smooth_l1": 0.00037466407296146866,
+      "evaluation_smooth_l1": 3.2095056667458266e-05
     },
     {
       "epoch": 2,
-      "train_smooth_l1": 1.967856514328873e-05,
-      "evaluation_smooth_l1": 1.5107106264622416e-05
+      "train_smooth_l1": 1.9678565634089826e-05,
+      "evaluation_smooth_l1": 1.5107459148566704e-05
     },
     {
       "epoch": 3,
-      "train_smooth_l1": 1.385283551299092e-05,
-      "evaluation_smooth_l1": 1.349204103462398e-05
+      "train_smooth_l1": 1.3852838327136485e-05,
+      "evaluation_smooth_l1": 1.3492222933564335e-05
     },
     {
       "epoch": 4,
-      "train_smooth_l1": 1.1132842436318781e-05,
-      "evaluation_smooth_l1": 9.245213732356206e-06
+      "train_smooth_l1": 1.1132837351366532e-05,
+      "evaluation_smooth_l1": 9.245369255950209e-06
     },
     {
       "epoch": 5,
-      "train_smooth_l1": 9.456943886704735e-06,
-      "evaluation_smooth_l1": 9.17296620173147e-06
+      "train_smooth_l1": 9.456940847776836e-06,
+      "evaluation_smooth_l1": 9.17288980417652e-06
     },
     {
       "epoch": 6,
-      "train_smooth_l1": 8.680036152517757e-06,
-      "evaluation_smooth_l1": 1.0111906703968998e-05
+      "train_smooth_l1": 8.68003169799737e-06,
+      "evaluation_smooth_l1": 1.0111846677318681e-05
     },
     {
       "epoch": 7,
-      "train_smooth_l1": 7.897282751623192e-06,
-      "evaluation_smooth_l1": 8.040288776101079e-06
+      "train_smooth_l1": 7.897233515611757e-06,
+      "evaluation_smooth_l1": 8.063511813816149e-06
     },
     {
       "epoch": 8,
-      "train_smooth_l1": 7.413589775970116e-06,
-      "evaluation_smooth_l1": 5.868099833605811e-06
+      "train_smooth_l1": 7.412333269782901e-06,
+      "evaluation_smooth_l1": 5.86324131290894e-06
     }
   ],
-  "final_evaluation_smooth_l1": 5.868099833605811e-06,
+  "final_evaluation_smooth_l1": 5.86324131290894e-06,
   "contact_labels": "not available in source; no contact classifier trained",
   "limitations": [
     "This is a motion-prediction baseline, not a complete biomechanical simulator",
