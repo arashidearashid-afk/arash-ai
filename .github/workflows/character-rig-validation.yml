@@ -1,0 +1,66 @@
+name: ARASH Character Rig Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      blend_file:
+        description: Blender project path to inspect
+        required: true
+        default: assets/animation/ARASH_CHARACTER_RIG.blend
+  push:
+    branches:
+      - feat/character-rig-validation
+    paths:
+      - "assets/animation/**"
+      - "tools/blender/**"
+      - ".github/workflows/character-rig-validation.yml"
+  pull_request:
+    paths:
+      - "assets/animation/**"
+      - "tools/blender/**"
+      - ".github/workflows/character-rig-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Diagnose character objects and rig
+        env:
+          BLEND_FILE: ${{ github.event.inputs.blend_file || 'assets/animation/ARASH_CHARACTER_RIG.blend' }}
+        run: |
+          test -f "$BLEND_FILE"
+          mkdir -p artifacts
+          blender --background "$BLEND_FILE" --python tools/blender/diagnose_character_rig.py -- --output artifacts/character_diagnostic.json
+
+      - name: Validate rig and export GLB
+        if: always()
+        env:
+          BLEND_FILE: ${{ github.event.inputs.blend_file || 'assets/animation/ARASH_CHARACTER_RIG.blend' }}
+        run: |
+          if [ -f "$BLEND_FILE" ] && [ -f artifacts/character_diagnostic.json ]; then
+            blender --background "$BLEND_FILE" --python tools/blender/validate_character_rig.py -- --output artifacts/ARASH_CHARACTER_VALIDATED.glb
+          else
+            echo "Diagnostic did not complete; skipping rig validation."
+            exit 1
+          fi
+
+      - name: Upload diagnostic, validation report, and GLB
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-character-rig-diagnostic
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 7
