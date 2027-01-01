@@ -135,10 +135,15 @@ jobs:
             echo "No model-vault changes to persist."
           else
             git commit -m "Persist trained ARASH 100STYLE motion model"
+            # The branch may receive commits while CPU training is running.
+            # Rebase the trained-model commit onto the latest remote head before pushing.
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
       - name: Upload model, dataset provenance, and metrics
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: arash-100style-motion-model
