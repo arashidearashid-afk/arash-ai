@@ -1,5 +1,6 @@
 name: ARASH Stage 13 Facial Blendshape Prototype
 on:
+  workflow_dispatch:
   push:
     branches: [feature/animation-learning-foundation]
     paths:
@@ -8,13 +9,11 @@ on:
       - "training/character/test_facial_blendshape_validator.py"
       - "training/character/STAGE13.md"
       - ".github/workflows/arash-facial-blendshapes.yml"
-  pull_request:
-    paths:
-      - "training/character/build_facial_blendshapes.py"
-      - "training/character/validate_facial_blendshapes.py"
-      - "training/character/test_facial_blendshape_validator.py"
-      - "training/character/STAGE13.md"
-      - ".github/workflows/arash-facial-blendshapes.yml"
+
+concurrency:
+  group: arash-stage13-facial-blendshapes-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 jobs:
@@ -62,8 +61,7 @@ jobs:
           cat > models/character/facial-blendshapes/PROVENANCE.md <<'EOF'
           # Stage 13 facial blendshape prototype
           Derived from the persisted Ara 3D Gen Athletic_woman.glb foundation.
-          Generator code is MIT; upstream MakeHuman assets are CC0-1.0.
-          The 25 shape keys are procedural spatial deformations, not neural training or hand-sculpted production expressions.
+          The 25 shape keys are procedural spatial deformations, not neural training or production-quality hand-sculpted expressions.
           See BUILD-REPORT.json and VALIDATION.json for scope and checks.
           EOF
           git config user.name "github-actions[bot]"
