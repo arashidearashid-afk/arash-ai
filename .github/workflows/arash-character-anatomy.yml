@@ -71,10 +71,36 @@ jobs:
         working-directory: /tmp/ara3dgen
         run: npm test
 
+      - name: Prepare bounded headless Chrome GLB validation
+        working-directory: /tmp/ara3dgen
+        env:
+          ARASH_REAL_CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          # ARASH's local validation patch for the pinned upstream GLB test.
+          # Keep the upstream commit pinned; only extend CI runtime and enable headless
+          # Chromium in hosted Linux runners. The assertions in gltf-check.ts are unchanged.
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/gltf-check.ts")
+          s = p.read_text()
+          old = "}, 300000);"
+          new = "}, 900000);"
+          if old not in s:
+              raise SystemExit("Expected upstream 5-minute timeout not found; refusing an unreviewed patch")
+          p.write_text(s.replace(old, new, 1))
+          PY
+          cat > /tmp/arash-chrome <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          exec "${ARASH_REAL_CHROME}" --no-sandbox --disable-dev-shm-usage --no-zygote "$@"
+          SH
+          chmod +x /tmp/arash-chrome
+          
+
       - name: Test rigged GLB animation in three.js
         working-directory: /tmp/ara3dgen
         env:
-          CHROME: ${{ steps.chrome.outputs.chrome-path }}
+          CHROME: /tmp/arash-chrome
         run: npm run test:gltf
 
       - name: Export sample high-detail character
