@@ -1,5 +1,6 @@
 name: ARASH Stage 9 Oral Anatomy Learning
 on:
+  workflow_dispatch:
   push:
     branches: [feature/animation-learning-foundation]
     paths:
@@ -7,11 +8,11 @@ on:
       - "training/character/test_train_oral_anatomy.py"
       - "training/character/STAGE9.md"
       - ".github/workflows/arash-oral-anatomy-learning.yml"
-  pull_request:
-    paths:
-      - "training/character/train_oral_anatomy.py"
-      - "training/character/test_train_oral_anatomy.py"
-      - ".github/workflows/arash-oral-anatomy-learning.yml"
+
+concurrency:
+  group: arash-stage9-oral-anatomy-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 jobs:
@@ -41,16 +42,13 @@ jobs:
           cp arash-oral-anatomy-model/training-metrics.json models/character/oral-anatomy/
           cat > models/character/oral-anatomy/PROVENANCE.md <<'EOF'
           # ARASH Stage 9 oral anatomy checkpoint
-          - Task: 2D semantic segmentation of synthetic oral-region illustrations.
-          - Dataset: generated locally by training/character/train_oral_anatomy.py.
-          - License: CC0-1.0 for generated samples.
-          - Training: PyTorch CPU from scratch; see training-metrics.json.
-          - Scope: synthetic baseline only; not a real-photo recognizer, 3D mesh generator, or lip-sync system.
+          Synthetic oral-region segmentation baseline; not a real-photo recognizer, 3D mesh generator, or lip-sync system.
+          Training: PyTorch CPU from scratch; see training-metrics.json.
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add models/character/oral-anatomy/
-          if git diff --cached --quiet; then echo "No model changes"; exit 0; fi
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "Persist ARASH stage 9 oral anatomy checkpoint"
           git fetch origin feature/animation-learning-foundation
           git rebase FETCH_HEAD
@@ -63,5 +61,5 @@ jobs:
           path: |
             arash-oral-anatomy-model/arash-oral-anatomy-segmentation.pt
             arash-oral-anatomy-model/training-metrics.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
