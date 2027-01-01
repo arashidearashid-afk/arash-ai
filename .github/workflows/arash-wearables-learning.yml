@@ -13,7 +13,7 @@ on:
       - "training/animation/test_train_wearables.py"
       - ".github/workflows/arash-wearables-learning.yml"
 permissions:
-  contents: read
+  contents: write
 jobs:
   train-wearables:
     runs-on: ubuntu-latest
@@ -40,3 +40,30 @@ jobs:
             arash-wearables-model/training-metrics.json
           if-no-files-found: error
           retention-days: 30
+
+      - name: Persist trained checkpoint on the learning branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/animation-learning-foundation'
+        run: |
+          set -euo pipefail
+          mkdir -p models/animation/wearables
+          cp arash-wearables-model/arash-wearables-segmentation.pt models/animation/wearables/
+          cp arash-wearables-model/training-metrics.json models/animation/wearables/
+          cat > models/animation/wearables/PROVENANCE.md <<'EOF'
+          # ARASH Stage 6 hair/clothing/shoes checkpoint
+          - Task: 2D semantic segmentation of synthetic front-view character drawings.
+          - Dataset: generated locally by training/animation/train_wearables.py.
+          - License: CC0-1.0 for generated training samples.
+          - Scope: synthetic grayscale baseline only; not validated on real photographs and not a 3D asset or garment generator.
+          - Training: PyTorch CPU; see training-metrics.json for held-out metrics.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/animation/wearables/
+          if git diff --cached --quiet; then
+            echo "No checkpoint changes to persist."
+          else
+            git commit -m "Persist ARASH stage 6 wearable checkpoint"
+            git fetch origin feature/animation-learning-foundation
+            git rebase FETCH_HEAD
+            git push origin HEAD:feature/animation-learning-foundation
+          fi
