@@ -95,6 +95,13 @@ jobs:
             --batch-size 32 \
             --history 16
 
+      - name: Train stage-3 rig bone-role mapping model on CPU
+        run: |
+          python training/animation/train_rig_mapping.py \
+            --dataset training/animation/100style-dataset \
+            --output-dir arash-rig-mapping-model \
+            --epochs 12
+
       - name: Persist trained checkpoint in the model vault
         if: github.event_name == 'push'
         run: |
@@ -104,6 +111,9 @@ jobs:
           mkdir -p models/animation/biomechanics
           cp arash-body-biomechanics-model/arash-body-biomechanics-gru.pt models/animation/biomechanics/
           cp arash-body-biomechanics-model/training-metrics.json models/animation/biomechanics/
+          mkdir -p models/animation/rigging
+          cp arash-rig-mapping-model/arash-rig-bone-role.pt models/animation/rigging/
+          cp arash-rig-mapping-model/training-metrics.json models/animation/rigging/
           cp 100style-dataset-validation.json models/animation/100style/
           cp training/animation/100style/download-manifest.json models/animation/100style/
           cp training/animation/100style-dataset/manifest.json models/animation/100style/dataset-manifest.json
@@ -120,7 +130,7 @@ jobs:
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add models/animation/100style
+          git add models/animation/100style models/animation/biomechanics models/animation/rigging
           if git diff --cached --quiet; then
             echo "No model-vault changes to persist."
           else
@@ -137,6 +147,8 @@ jobs:
             arash-100style-motion-model/training-metrics.json
             arash-body-biomechanics-model/arash-body-biomechanics-gru.pt
             arash-body-biomechanics-model/training-metrics.json
+            arash-rig-mapping-model/arash-rig-bone-role.pt
+            arash-rig-mapping-model/training-metrics.json
             100style-dataset-validation.json
             training/animation/100style/download-manifest.json
             training/animation/100style-dataset/manifest.json
