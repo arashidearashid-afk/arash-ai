@@ -1,0 +1,161 @@
+{
+  "stage": 6,
+  "task": "2D hair/clothing/shoes semantic segmentation",
+  "trained_from_scratch": true,
+  "device": "cpu",
+  "dataset": {
+    "kind": "locally generated synthetic front-view character drawings",
+    "samples": 1600,
+    "train": 1280,
+    "heldout": 320,
+    "license": "CC0-1.0 (generated locally)",
+    "limitations": "Synthetic grayscale drawings only; not evaluated on real photographs."
+  },
+  "classes": [
+    "background",
+    "skin",
+    "hair",
+    "upper_clothing",
+    "trousers",
+    "skirt",
+    "shoes"
+  ],
+  "epochs": 10,
+  "history": [
+    {
+      "epoch": 1,
+      "heldout_loss": 1.406973123550415,
+      "heldout_mean_iou_foreground": 0.05820259880924147,
+      "class_iou": {
+        "skin": 0.32181849331069823,
+        "hair": 0.0,
+        "upper_clothing": 0.02739709954475055,
+        "trousers": 0.0,
+        "skirt": 0.0,
+        "shoes": 0.0
+      }
+    },
+    {
+      "epoch": 2,
+      "heldout_loss": 0.8378197550773621,
+      "heldout_mean_iou_foreground": 0.33141725075267076,
+      "class_iou": {
+        "skin": 0.4819267282158353,
+        "hair": 0.46323829791276755,
+        "upper_clothing": 0.6356734530783756,
+        "trousers": 0.0,
+        "skirt": 0.0,
+        "shoes": 0.40766502530904586
+      }
+    },
+    {
+      "epoch": 3,
+      "heldout_loss": 0.49043652415275574,
+      "heldout_mean_iou_foreground": 0.5408540379846841,
+      "class_iou": {
+        "skin": 0.6627293454775519,
+        "hair": 0.5253010780962398,
+        "upper_clothing": 0.8118565063587657,
+        "trousers": 0.46581289935011744,
+        "skirt": 0.0,
+        "shoes": 0.7794243986254296
+      }
+    },
+    {
+      "epoch": 4,
+      "heldout_loss": 0.324576199054718,
+      "heldout_mean_iou_foreground": 0.724375759502668,
+      "class_iou": {
+        "skin": 0.8439296750455209,
+        "hair": 0.6844464539465185,
+        "upper_clothing": 0.8689275029360582,
+        "trousers": 0.5824938495403341,
+        "skirt": 0.49970179296976924,
+        "shoes": 0.8667552825778063
+      }
+    },
+    {
+      "epoch": 5,
+      "heldout_loss": 0.24962632358074188,
+      "heldout_mean_iou_foreground": 0.7843249284070977,
+      "class_iou": {
+        "skin": 0.8573852096690693,
+        "hair": 0.7836928362243749,
+        "upper_clothing": 0.8982918980089826,
+        "trousers": 0.7034175487393443,
+        "skirt": 0.5889247587952603,
+        "shoes": 0.874237319005555
+      }
+    },
+    {
+      "epoch": 6,
+      "heldout_loss": 0.19907501339912415,
+      "heldout_mean_iou_foreground": 0.8469623250030476,
+      "class_iou": {
+        "skin": 0.8873132166066476,
+        "hair": 0.83258945231449,
+        "upper_clothing": 0.9283555445579554,
+        "trousers": 0.7933134571770761,
+        "skirt": 0.71154448008763,
+        "shoes": 0.9286577992744861
+      }
+    },
+    {
+      "epoch": 7,
+      "heldout_loss": 0.1643596589565277,
+      "heldout_mean_iou_foreground": 0.8793710810213903,
+      "class_iou": {
+        "skin": 0.917268701934281,
+        "hair": 0.8493179783634516,
+        "upper_clothing": 0.9345806829372155,
+        "trousers": 0.8438786971171846,
+        "skirt": 0.7738131856864554,
+        "shoes": 0.9573672400897532
+      }
+    },
+    {
+      "epoch": 8,
+      "heldout_loss": 0.13988038897514343,
+      "heldout_mean_iou_foreground": 0.8873436754059326,
+      "class_iou": {
+        "skin": 0.9260062022741672,
+        "hair": 0.8633633401788058,
+        "upper_clothing": 0.9384684740429068,
+        "trousers": 0.8500474033498367,
+        "skirt": 0.777115914879286,
+        "shoes": 0.9690607177105941
+      }
+    },
+    {
+      "epoch": 9,
+      "heldout_loss": 0.11678476631641388,
+      "heldout_mean_iou_foreground": 0.9153243907410232,
+      "class_iou": {
+        "skin": 0.9397751786436565,
+        "hair": 0.87440780306549,
+        "upper_clothing": 0.9597238933569755,
+        "trousers": 0.906026172653347,
+        "skirt": 0.8258301337496308,
+        "shoes": 0.9861831629770405
+      }
+    },
+    {
+      "epoch": 10,
+      "heldout_loss": 0.09819004684686661,
+      "heldout_mean_iou_foreground": 0.9336222000236116,
+      "class_iou": {
+        "skin": 0.9558495323440721,
+        "hair": 0.8927149178255372,
+        "upper_clothing": 0.9642420897386017,
+        "trousers": 0.9329231110371972,
+        "skirt": 0.8647800076371505,
+        "shoes": 0.9912235415591121
+      }
+    }
+  ],
+  "limitations": [
+    "Does not generate hair strands, garment patterns, shoes, or 3D meshes.",
+    "Does not estimate body measurements, cloth fit, collisions, or physical simulation.",
+    "Requires licensed real-image/3D garment data and human-reviewed evaluation before real-world claims."
+  ]
+}
