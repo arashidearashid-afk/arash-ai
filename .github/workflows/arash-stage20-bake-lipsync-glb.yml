@@ -19,8 +19,9 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --version
+          blender --background --python-expr "import numpy; print('Blender NumPy:', numpy.__version__)"
       - name: Bake Stage 19 curves into facial shape keys
         run: |
           mkdir -p /tmp/arash-stage20
