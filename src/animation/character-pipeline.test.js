@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { classifyIntent } from "../core/brain.js";
 import { createCharacterBuildPlan, getCharacterAssemblyCapabilities } from "./character-pipeline.js";
+import { createAnimationPlan } from "./engine.js";
 
 test("brain routes character and animation creation to the animation workspace", () => {
   for (const prompt of ["یک شخصیت سه‌بعدی بساز", "یک کارتون بساز", "Create an anime character"]) {
