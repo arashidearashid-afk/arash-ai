@@ -3,7 +3,7 @@
 
 This is deterministic rig metadata, not neural training and not a bound Blender rig.
 """
-import argparse, json
+import argparse, json, copy
 from pathlib import Path
 
 BONES = {
