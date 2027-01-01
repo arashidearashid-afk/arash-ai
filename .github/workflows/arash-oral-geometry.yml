@@ -1,0 +1,55 @@
+name: ARASH Stage 11 3D Oral Anatomy
+
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - 'training/character/build_oral_blockout.py'
+      - 'training/character/validate_oral_glb.py'
+      - 'training/character/test_oral_blockout.py'
+      - 'training/character/STAGE11.md'
+      - '.github/workflows/arash-oral-geometry.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'training/character/build_oral_blockout.py'
+      - 'training/character/validate_oral_glb.py'
+      - 'training/character/test_oral_blockout.py'
+      - 'training/character/STAGE11.md'
+      - '.github/workflows/arash-oral-geometry.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  oral-geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Unit tests
+        run: python -m unittest discover -s training/character -p 'test_oral_blockout.py' -v
+      - name: Build and validate GLB
+        run: |
+          mkdir -p /tmp/arash-oral
+          python training/character/build_oral_blockout.py --output /tmp/arash-oral/arash-oral-anatomy.glb --report /tmp/arash-oral/geometry-report.json
+          python training/character/validate_oral_glb.py /tmp/arash-oral/arash-oral-anatomy.glb > /tmp/arash-oral/validation.json
+      - name: Permanently persist validated geometry
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p models/character/oral-geometry
+          cp /tmp/arash-oral/arash-oral-anatomy.glb models/character/oral-geometry/arash-oral-anatomy-blockout.glb
+          cp /tmp/arash-oral/geometry-report.json models/character/oral-geometry/geometry-report.json
+          cp /tmp/arash-oral/validation.json models/character/oral-geometry/GLB-VALIDATION.json
+          cat > models/character/oral-geometry/PROVENANCE.md <<'EOF'
+          # Stage 11 procedural oral anatomy blockout
+          Generated with Python standard library by training/character/build_oral_blockout.py.
+          This is a low-poly editable geometry blockout, not a neural checkpoint or production dental asset.
+          See training/character/STAGE11.md for limitations and next steps.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/oral-geometry
+          git diff --cached --quiet || (git commit -m "Persist Stage 11 oral anatomy GLB blockout" && git push)
