@@ -19,3 +19,6 @@ sudo apt-get install espeak-ng
 python -m pip install phonemizer
 python training/character/phoneme_timing.py --input stage16-alignment.json --output stage17-phonemes.json
 ```
+
+## CI
+The Stage 17 workflow runs unit tests and eSpeak NG smoke checks for both supported languages.
