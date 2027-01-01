@@ -77,3 +77,28 @@ A second pipeline samples a bounded, stratified subset from the public 100STYLE 
 - Workflow: **ARASH 100STYLE Motion Learning** runs automatically on relevant pull-request changes. It downloads clips, converts them with Blender, validates provenance and pose arrays, trains on CPU, and uploads a 30-day artifact.
 
 This stage is still motion prediction, not text-to-animation or image generation. It improves motion diversity and gives the engine a stronger movement foundation before retargeting and character/style learning.
+
+
+## Stage 3: biomechanics, rig semantics, and durable checkpoints
+
+The 100STYLE workflow trains three separate experimental components on CPU:
+
+1. **Motion predictor:** next-frame pose prediction from a temporal pose window.
+2. **Body biomechanics predictor:** root motion plus root-relative joint position/velocity prediction. This is not a physics simulator and does not yet enforce contact, torque, or anatomical joint limits.
+3. **Rig bone-role mapper:** classifies bone-name features into semantic roles (root, spine, head, arm, hand, leg, foot). This is not skin-weight generation, inverse kinematics, or arbitrary rig retargeting.
+
+### Durable model vault
+
+On a push to the dedicated learning branch, the workflow copies each trained checkpoint and its metrics into:
+
+- `models/animation/100style/`
+- `models/animation/biomechanics/`
+- `models/animation/rigging/`
+
+Before pushing the generated checkpoint commit, the workflow fetches and rebases onto the latest remote branch head to avoid the earlier non-fast-forward race. It uploads the training outputs as a workflow artifact even if persistence fails, so a failed vault write does not discard the run outputs.
+
+Pull-request runs validate and train but intentionally do not write checkpoint files into the branch. The model vault is therefore considered updated only after a successful **push-triggered** run and verification of the committed checkpoint files.
+
+### Evidence and limitations
+
+A successful training job proves only that the experiment trained and produced its checkpoint. It does not prove the model is integrated into the ARASH website or Worker, nor that it can generate professional characters, meshes, facial animation, or finished films. Runtime integration and visual/retargeting evaluation are separate later stages. No paid provider or paid GPU is used by this workflow.
