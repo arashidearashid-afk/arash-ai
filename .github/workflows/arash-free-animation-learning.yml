@@ -85,7 +85,7 @@ jobs:
             --output-dir arash-animation-model \
             --epochs "${{ inputs.epochs || '5' }}" \
             --batch-size 32 \
-            --history 16
+            --history 4
 
       - name: Upload trained model and metrics
         uses: actions/upload-artifact@v4
