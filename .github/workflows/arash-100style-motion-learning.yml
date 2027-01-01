@@ -86,12 +86,24 @@ jobs:
             --batch-size 32 \
             --history 16
 
+      - name: Train stage-2 body biomechanics model on CPU
+        run: |
+          python training/animation/train_body_biomechanics.py \
+            --dataset training/animation/100style-dataset \
+            --output-dir arash-body-biomechanics-model \
+            --epochs 8 \
+            --batch-size 32 \
+            --history 16
+
       - name: Persist trained checkpoint in the model vault
         if: github.event_name == 'push'
         run: |
           mkdir -p models/animation/100style
           cp arash-100style-motion-model/arash-motion-gru.pt models/animation/100style/
           cp arash-100style-motion-model/training-metrics.json models/animation/100style/
+          mkdir -p models/animation/biomechanics
+          cp arash-body-biomechanics-model/arash-body-biomechanics-gru.pt models/animation/biomechanics/
+          cp arash-body-biomechanics-model/training-metrics.json models/animation/biomechanics/
           cp 100style-dataset-validation.json models/animation/100style/
           cp training/animation/100style/download-manifest.json models/animation/100style/
           cp training/animation/100style-dataset/manifest.json models/animation/100style/dataset-manifest.json
@@ -123,6 +135,8 @@ jobs:
           path: |
             arash-100style-motion-model/arash-motion-gru.pt
             arash-100style-motion-model/training-metrics.json
+            arash-body-biomechanics-model/arash-body-biomechanics-gru.pt
+            arash-body-biomechanics-model/training-metrics.json
             100style-dataset-validation.json
             training/animation/100style/download-manifest.json
             training/animation/100style-dataset/manifest.json
