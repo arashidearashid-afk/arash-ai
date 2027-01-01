@@ -17,7 +17,7 @@ SOURCE_URL = "https://huggingface.co/datasets/Kinemiq/free-game-animations"
 LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 LICENSE_SPDX = "CC0-1.0"
 FPS = 30
-MIN_FRAMES = 17
+MIN_FRAMES = 5
 
 
 def safe_name(value: str) -> str:
@@ -46,6 +46,8 @@ def main():
         raise RuntimeError(f"No .glb files found under {source_dir}")
 
     sequence_records = []
+    skipped_short_actions = []
+    discovered_actions = 0
     canonical_joint_names = None
     root_index = 0
     scene = bpy.context.scene
@@ -64,6 +66,13 @@ def main():
             continue
         armature = max(armatures, key=lambda obj: len(obj.data.bones))
         actions = [action for action in bpy.data.actions if action not in before_actions]
+        # Blender's glTF importer may expose clips through NLA tracks as well as
+        # newly-created actions. Include those actions once, preserving order.
+        if armature.animation_data:
+            for track in armature.animation_data.nla_tracks:
+                for strip in track.strips:
+                    if strip.action is not None and strip.action not in actions:
+                        actions.append(strip.action)
         if not actions and armature.animation_data and armature.animation_data.action:
             actions = [armature.animation_data.action]
         joint_names = [bone.name for bone in armature.data.bones]
@@ -82,11 +91,14 @@ def main():
             )
 
         for action in actions:
+            discovered_actions += 1
             armature.animation_data_create()
             armature.animation_data.action = action
             start, end = (int(round(v)) for v in action.frame_range)
             frames = list(range(start, end + 1))
             if len(frames) < MIN_FRAMES:
+                skipped_short_actions.append({"file": glb_path.name, "action": action.name,
+                                              "frames": len(frames)})
                 continue
             poses = []
             for frame in frames:
@@ -124,7 +136,9 @@ def main():
 
     if len(sequence_records) < 2:
         raise RuntimeError(
-            f"Only {len(sequence_records)} usable clips found; at least 2 are required."
+            f"Only {len(sequence_records)} usable clips found from {discovered_actions} actions; "
+            f"{len(skipped_short_actions)} were shorter than {MIN_FRAMES} frames. "
+            "At least 2 clips are required. Check the diagnostic action ranges above."
         )
     sequence_records.sort(key=lambda item: item["id"])
     for index, record in enumerate(sequence_records):
@@ -157,6 +171,8 @@ def main():
     )
     print(json.dumps({
         "converted_sequences": len(sequence_records),
+        "discovered_actions": discovered_actions,
+        "skipped_short_actions": skipped_short_actions,
         "joint_count": len(canonical_joint_names),
         "train_sequences": sum(x["split"] == "train" for x in sequence_records),
         "evaluation_sequences": sum(x["split"] == "evaluation" for x in sequence_records),
