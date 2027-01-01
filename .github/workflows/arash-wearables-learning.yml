@@ -1,0 +1,42 @@
+name: ARASH Stage 6 Hair Clothing Shoes Learning
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/animation/train_wearables.py"
+      - "training/animation/test_train_wearables.py"
+      - ".github/workflows/arash-wearables-learning.yml"
+  pull_request:
+    paths:
+      - "training/animation/train_wearables.py"
+      - "training/animation/test_train_wearables.py"
+      - ".github/workflows/arash-wearables-learning.yml"
+permissions:
+  contents: read
+jobs:
+  train-wearables:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU training dependencies
+        run: python -m pip install --upgrade pip numpy pillow torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Test generated wearable dataset and model
+        working-directory: training/animation
+        run: python -m unittest -v test_train_wearables.py
+      - name: Train stage-6 wearable segmentation model
+        run: python training/animation/train_wearables.py --output-dir arash-wearables-model --samples 1600 --epochs 10
+      - name: Upload checkpoint and held-out metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-stage6-wearables-model
+          path: |
+            arash-wearables-model/arash-wearables-segmentation.pt
+            arash-wearables-model/training-metrics.json
+          if-no-files-found: error
+          retention-days: 30
