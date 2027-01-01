@@ -28,6 +28,11 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-dir", required=True)
     parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--dataset-name", default="KinemIQ Free Game Animations (CC0)")
+    parser.add_argument("--source-url", default=SOURCE_URL)
+    parser.add_argument("--license-spdx", default=LICENSE_SPDX)
+    parser.add_argument("--license-url", default=LICENSE_URL)
+    parser.add_argument("--attribution", default="Source: Universal Animation Library by Quaternius (CC0-1.0); retargeted, cleaned up and exported by KinemIQ.")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
@@ -192,11 +197,11 @@ def main():
             "root_index": root_index,
         },
         "dataset": {
-            "name": "KinemIQ Free Game Animations (CC0)",
-            "source_url": SOURCE_URL,
-            "license_spdx": LICENSE_SPDX,
-            "license_url": LICENSE_URL,
-            "attribution": "Source: Universal Animation Library by Quaternius (CC0-1.0); retargeted, cleaned up and exported by KinemIQ.",
+            "name": args.dataset_name,
+            "source_url": args.source_url,
+            "license_spdx": args.license_spdx,
+            "license_url": args.license_url,
+            "attribution": args.attribution,
             "rights_confirmed": True,
             "split_method": "disjoint-temporal-halves-of-one-action" if temporal_split else "clip-level",
         },
