@@ -114,3 +114,19 @@ These stages are separate from the completed experimental motion-learning stages
 7. **Character assembly:** bind face, body, hair, clothing and shoes to a rig; validate skinning, facial blendshapes, deformation, collisions and motion. This stage must be split into independently testable tasks before runtime integration.
 
 Every stage must record dataset source, SPDX license and attribution, split policy, metrics, held-out evaluation, artifacts and limitations. No paid generation service or paid GPU is part of this curriculum. Training remains isolated on this feature branch; no website, Worker, deployment or main-branch change is permitted.
+
+## Stage 5: facial-part semantic segmentation (synthetic baseline)
+
+The next CPU experiment trains a small pixel-wise classifier for seven facial
+regions (face, hair, eyes, eyebrows, nose, mouth and ears) plus background.
+The first dataset is generated procedurally and has explicit per-pixel labels.
+It is useful for validating the segmentation architecture and training loop,
+but it is **not** evidence of real-photo understanding. The held-out split is
+generated from different seeds, not from an independent real-world collection.
+
+Workflow: **ARASH Stage 5 Face Parts Learning**. It stores the checkpoint and
+metrics as a 30-day artifact. The model is not integrated into the website,
+Worker, or character generator. Next, replace synthetic-only evaluation with
+a properly licensed, diverse, human-reviewed real-face segmentation dataset;
+then separately study 3D facial topology, teeth geometry, eyelid/brow meshes,
+blendshapes and lip-sync.
