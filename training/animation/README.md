@@ -102,3 +102,15 @@ Pull-request runs validate and train but intentionally do not write checkpoint f
 ### Evidence and limitations
 
 A successful training job proves only that the experiment trained and produced its checkpoint. It does not prove the model is integrated into the ARASH website or Worker, nor that it can generate professional characters, meshes, facial animation, or finished films. Runtime integration and visual/retargeting evaluation are separate later stages. No paid provider or paid GPU is used by this workflow.
+
+
+## Next character-learning curriculum (Stages 4–7)
+
+These stages are separate from the completed experimental motion-learning stages.
+
+4. **Face and facial parts:** build a licensed dataset and train/evaluate facial landmark and semantic-part models for eyes, eyelids, brows, nose, mouth, lips, teeth and ears. Landmark/part recognition does not itself generate a 3D face mesh; mesh construction and blendshape authoring need a separate geometry pipeline.
+5. **Body and anatomy:** learn body/hand/foot segmentation, pose landmarks and proportion measurements from licensed data. These predictors do not generate a deformable 3D body by themselves.
+6. **Hair, clothing and shoes:** train garment/part recognition and fit measurements, then use Blender geometry, patterns and material workflows for actual hair, clothing, skirt, trousers and shoe assets. Classification is not garment generation.
+7. **Character assembly:** bind face, body, hair, clothing and shoes to a rig; validate skinning, facial blendshapes, deformation, collisions and motion. This stage must be split into independently testable tasks before runtime integration.
+
+Every stage must record dataset source, SPDX license and attribution, split policy, metrics, held-out evaluation, artifacts and limitations. No paid generation service or paid GPU is part of this curriculum. Training remains isolated on this feature branch; no website, Worker, deployment or main-branch change is permitted.
