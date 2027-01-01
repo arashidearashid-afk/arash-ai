@@ -13,5 +13,6 @@ test("seven learning stages are registered without falsely claiming they are tra
   const stages = getLearningCurriculum();
   assert.equal(stages.length, 7);
   assert.equal(stages[0].status, "foundation-trained; conditioning-not-trained");
-  assert.ok(stages.slice(1).some(stage => stage.status === "planned"));
+  assert.equal(stages[1].status, "training-pipeline-added; not-yet-trained");
+  assert.ok(stages.slice(2).some(stage => stage.status === "planned"));
 });
