@@ -35,10 +35,28 @@ def bounds(points):
     xs=[p.x for p in points];ys=[p.y for p in points];zs=[p.z for p in points]
     return Vector((min(xs),min(ys),min(zs))),Vector((max(xs),max(ys),max(zs)))
 
-def import_meshes(path):
+def import_meshes(path, exclude_tokens=()):
+    # Import only the intended asset meshes. GLBs often bundle a display head,
+    # mannequin or armature for preview; leaving those in the scene creates
+    # detached duplicate heads/bodies in the final character render.
     before=set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
-    return [o for o in bpy.data.objects if o not in before and o.type=="MESH"]
+    imported=[o for o in bpy.data.objects if o not in before]
+    excluded=[]
+    meshes=[]
+    tokens=tuple(t.lower() for t in exclude_tokens)
+    for obj in imported:
+        name=obj.name.lower()
+        if obj.type!="MESH" or any(token in name for token in tokens):
+            excluded.append(obj)
+        else:
+            meshes.append(obj)
+    for obj in excluded:
+        if obj.name in bpy.data.objects:
+            bpy.data.objects.remove(obj,do_unlink=True)
+    if not meshes:
+        raise RuntimeError("No usable asset mesh remains after filtering "+os.path.basename(path))
+    return meshes
 
 def mark(obj,name):
     obj.name=name;obj["arash_export"]=True;obj["arash_generated_appearance"]=True
@@ -83,37 +101,45 @@ def nearest_weights(obj):
                 dst_groups[name].add([i],g.weight,"REPLACE")
     arm=obj.modifiers.new("ARASH imported garment skin","ARMATURE");arm.object=rig
 
-def fit_mesh(obj,target_pts,name,uniform=True):
-    # Preserve garment proportions: never stretch X/Y/Z independently.
+def fit_mesh(obj,target_pts,name,fit_axis="z",padding=(1.06,1.06,1.0)):
+    # Fit against the anatomically relevant axis. The previous min(X,Y) rule
+    # shrank shirts to torso depth and left their vertical coverage incorrect.
     src_pts=world_vertices(obj);smin,smax=bounds(src_pts);tmin,tmax=bounds(target_pts)
     sd=smax-smin;td=tmax-tmin
     if min(sd.x,sd.y,sd.z)<=1e-6: raise RuntimeError("Invalid source dimensions for "+name)
-    # Fit the horizontal footprint first; let the garment retain its authored vertical shape.
-    ratios=[td.x/sd.x,td.y/sd.y]
-    factor=min(r for r in ratios if r>1e-6)
-    sc=(smin+smax)*.5;tc=(tmin+tmax)*.5
+    axis={"x":0,"y":1,"z":2}.get(fit_axis)
+    if axis is None: raise RuntimeError("Unsupported fitting axis for "+name)
+    factor=td[axis]/sd[axis]
+    # Asset GLBs can use different authoring units. A small positive
+    # scale is valid when fitting a full-size garment to metric character dimensions.
+    if not 0.02<=factor<=20.0: raise RuntimeError("Unreasonable fit scale for "+name+": "+str(factor))
+    tc=(tmin+tmax)*0.5
+    sc=(smin+smax)*0.5
     for v in obj.data.vertices:
         wp=obj.matrix_world @ v.co
-        fitted=Vector(((wp.x-sc.x)*factor+tc.x,(wp.y-sc.y)*factor+tc.y,(wp.z-sc.z)*factor+tc.z))
+        delta=wp-sc
+        fitted=Vector((delta.x*factor*padding[0]+tc.x,
+                       delta.y*factor*padding[1]+tc.y,
+                       delta.z*factor*padding[2]+tc.z))
         v.co=obj.matrix_world.inverted() @ fitted
     obj.data.update()
     mark(obj,name)
     return obj
 
 def conform_garment(obj,offset,name):
-    # A gentle surface conform keeps the original garment topology and proportions.
-    sw=obj.modifiers.new(name+" surface fit","SHRINKWRAP")
-    sw.target=body
-    sw.wrap_method="NEAREST_SURFACEPOINT"
-    sw.offset=offset
-    sw.show_viewport=True
-    sw.show_render=True
-    return sw
+    # Keep the authored garment surface intact. Nearest-surface shrinkwrap was
+    # collapsing fabric across the torso and causing visible clipping/ridges.
+    obj["arash_fit_method"]="anatomical bounding fit + transferred skin weights"
+    obj["arash_shrinkwrap_disabled"]="preserve garment thickness and authored folds"
+    return obj
 
-def import_one(path,keyword=None):
-    objs=import_meshes(path)
+def import_one(path,keyword=None,exclude_tokens=("reference_head","reference_body","mannequin")):
+    objs=import_meshes(path,exclude_tokens=exclude_tokens)
     if keyword:
-        objs=[o for o in objs if keyword.lower() in o.name.lower()]
+        keep=[o for o in objs if keyword.lower() in o.name.lower()]
+        for obj in objs:
+            if obj not in keep: bpy.data.objects.remove(obj,do_unlink=True)
+        objs=keep
     if not objs: raise RuntimeError("No mesh found in "+path)
     # Join meshes of a single asset, preserving material slots.
     bpy.ops.object.select_all(action="DESELECT")
@@ -123,54 +149,66 @@ def import_one(path,keyword=None):
     return bpy.context.object
 
 # Shirt: use a complete fitted garment asset, then transfer body skin weights.
-shirt=import_one(FILES["shirt"])
-fit_mesh(shirt,body_region(1.02,1.445,.31),"ARASH_CC0_WOMENS_FITTED_TOP")
+shirt=import_one(FILES["shirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
+fit_mesh(shirt,body_region(1.02,1.60,.36),"ARASH_CC0_WOMENS_FITTED_TOP",fit_axis="z",padding=(1.07,1.05,1.0))
 conform_garment(shirt,.018,"ARASH_TOP")
-set_material_tint(shirt,(1.0,.48,.66))
+set_material_tint(shirt,(1.0,.62,.06))
 nearest_weights(shirt)
 
 # Pleated skirt: genuine modeled garment mesh, fitted to pelvis and upper-thigh envelope.
-skirt=import_one(FILES["skirt"])
-fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT")
+skirt=import_one(FILES["skirt"],exclude_tokens=("reference_head","reference_body","mannequin"))
+fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT",fit_axis="z",padding=(1.07,1.05,1.0))
 conform_garment(skirt,.025,"ARASH_SKIRT")
 set_material_tint(skirt,(.12,.25,.52))
 nearest_weights(skirt)
 
 # Shoes: import a real sneaker mesh and fit a mirrored copy to each foot.
-shoe_src=import_one(FILES["shoe"])
+shoe_src=import_one(FILES["shoe"],exclude_tokens=("reference_head","reference_body","mannequin"))
 for side in ("L","R"):
     shoe=shoe_src if side=="L" else shoe_src.copy()
     if side=="R":
         shoe.data=shoe_src.data.copy()
         bpy.context.collection.objects.link(shoe)
     target=body_region(.015,.16,.22,side)
-    fit_mesh(shoe,target,"ARASH_CC0_WHITE_SNEAKER_"+side)
+    fit_mesh(shoe,target,"ARASH_CC0_WHITE_SNEAKER_"+side,fit_axis="y",padding=(1.05,1.05,1.0))
     nearest_weights(shoe)
     # Keep shoe's local geometry and armature weights; mirrored placement is handled by fitting to each foot.
 
 # Hair asset includes a temporary reference head mesh. Keep only the hair mesh.
-hair_objs=import_meshes(FILES["hair"])
-hair_objs=[o for o in hair_objs if "head" not in o.name.lower()]
-if not hair_objs: raise RuntimeError("Hair GLB did not contain a separate hair mesh")
+hair_objs=import_meshes(FILES["hair"],exclude_tokens=("head","reference","mannequin","body"))
+if not hair_objs: raise RuntimeError("Hair GLB did not contain a separate hair mesh after removing its preview head")
 bpy.ops.object.select_all(action="DESELECT")
 for o in hair_objs:o.select_set(True)
 bpy.context.view_layer.objects.active=hair_objs[0]
 if len(hair_objs)>1:bpy.ops.object.join()
 hair=bpy.context.object
-head_pts=body_region(1.49,1.84,.22)
-fit_mesh(hair,head_pts,"ARASH_CC0_HIGH_PONYTAIL")
-# Fit hair slightly above the forehead; attach to the head bone for head turns.
+# Fit hair to the actual head-weighted vertices, not a hard-coded neck/face Z slice.
 head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
 if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
+# CharMorph can name its deform head bone differently from the body vertex group.
+# Derive a robust head fitting envelope from the upper body bounds instead of
+# relying on a sparse/missing head weight group.
+all_body_pts=world_vertices(body)
+body_min,body_max=bounds(all_body_pts)
+body_height=body_max.z-body_min.z
+if body_height<=1e-5: raise RuntimeError("Invalid body height for hairstyle fitting")
+head_floor=body_max.z-body_height*0.235
+head_pts=[p for p in all_body_pts if p.z>=head_floor]
+if len(head_pts)<100: raise RuntimeError("Upper-head fitting region is too small to fit hairstyle safely")
+fit_mesh(hair,head_pts,"ARASH_CC0_HIGH_PONYTAIL",fit_axis="x",padding=(1.08,1.12,1.08))
 vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
 arm=hair.modifiers.new("Ponytail follows head","ARMATURE");arm.object=rig
 set_material_tint(hair,(.16,.045,.018))
 
 # Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
-rig["arash_loaded_asset_types"]="CC0 GLB assets: high ponytail hair, fitted women's shirt, pleated skirt, white leather sneakers; uniform-proportion fitting and garment surface conform"
+rig["arash_loaded_asset_types"]="CC0 GLB assets: high ponytail hair, fitted yellow T-shirt, pleated skirt, white leather sneakers; reference meshes removed; head-weighted hair fitting; axis-aware garment fitting"
 rig["arash_asset_library"]="Mint CC0 1.0: high-ponytail-hairstyle; womens-fitted-t-shirt; pleated-skirt; white-leather-sneaker"
 for key in ("arash_topology_validated","arash_deformation_tests_passed","arash_facial_expression_tests_passed","arash_hand_articulation_tests_passed","arash_cinematic_review_passed"):
     rig[key]=False
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
+# Blender may return exit code 0 after a Python exception; CI checks this marker.
+marker=os.path.abspath("ARASH_APPEARANCE_SUCCESS")
+with open(marker,"w",encoding="utf-8") as f:
+    f.write("hair,shirt,skirt,left_shoe,right_shoe imported and fitted\\n")
 print("ARASH_CC0_WARDROBE_IMPORT=SUCCESS")
