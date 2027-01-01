@@ -47,7 +47,12 @@ def main():
     area("Fill",(1.5,-1.2,0.5),500,1.8)
     area("Rim",(0.2,1.2,1.4),1100,1.2)
     scene.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items else "BLENDER_EEVEE"
-    scene.render.resolution_x=480; scene.render.resolution_y=480; scene.render.resolution_percentage=100
+    scene.render.resolution_x=320; scene.render.resolution_y=320; scene.render.resolution_percentage=100
+    # Bound Eevee CPU cost on GitHub-hosted runners; keep the full 210-frame timeline.
+    if hasattr(scene, "eevee"):
+        scene.eevee.taa_render_samples=8
+        if hasattr(scene.eevee, "use_raytracing"):
+            scene.eevee.use_raytracing=False
     scene.render.image_settings.file_format="PNG"
     scene.render.film_transparent=False
     if scene.world is None:
@@ -65,7 +70,7 @@ def main():
         scene.render.filepath=str(frames/f"frame_{frame:04d}.png")
         bpy.ops.render.render(write_still=True)
     report={"stage":21,"status":"rendered","input":src.name,"fps":30,"frame_count":210,
-            "still_frames":[1,50,100,150,210],"rendered_png_count":210,
+            "still_frames":[1,50,100,150,210],"rendered_png_count":210,"resolution":"320x320","eevee_render_samples":8,"raytracing":False,
             "video_encoding":"performed by workflow ffmpeg step",
             "visual_human_speech_accuracy_validated":False}
     (out/"RENDER-REPORT.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
