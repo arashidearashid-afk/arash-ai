@@ -1,0 +1,90 @@
+name: ARASH 100STYLE Motion Learning
+
+on:
+  pull_request:
+    paths:
+      - "training/animation/**"
+      - ".github/workflows/arash-100style-motion-learning.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  train-100style-motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender python3-numpy
+
+      - name: Test bounded dataset selection
+        working-directory: training/animation
+        run: python -m unittest -v test_download_100style_skeleton_clips.py
+
+      - name: Download stratified CC-BY 100STYLE source-skeleton clips
+        run: |
+          python training/animation/download_100style_skeleton_clips.py \
+            --output-dir training/animation/100style \
+            --per-movement 6
+
+      - name: Convert real motion clips with Blender
+        run: |
+          blender --background --factory-startup --python-exit-code 1 \
+            --python training/animation/convert_glb_animations.py -- \
+            --input-dir training/animation/100style/glb \
+            --output-dir training/animation/100style-dataset \
+            --dataset-name "100STYLE source skeleton motion clips" \
+            --source-url "https://huggingface.co/datasets/codepawl/100style-glb" \
+            --license-spdx "CC-BY-4.0" \
+            --license-url "https://creativecommons.org/licenses/by/4.0/" \
+            --attribution "100STYLE Dataset by Ian Mason; GLB packaging by CodePawl. Paper: Ian Mason, Sebastian Starke, and Taku Komura (2022), Real-Time Style Modelling of Human Locomotion via Feature-Wise Transformations and Local Motion Phases."
+
+      - name: Install CPU training dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install numpy
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+
+      - name: Pack Blender pose sequences
+        run: |
+          python training/animation/pack_motion_sequences.py \
+            --dataset training/animation/100style-dataset
+
+      - name: Validate licensed multi-clip dataset
+        run: |
+          python training/animation/validate_motion_dataset.py \
+            --dataset training/animation/100style-dataset \
+            --output 100style-dataset-validation.json
+
+      - name: Train motion predictor on CPU
+        run: |
+          python training/animation/train_motion_predictor.py \
+            --dataset training/animation/100style-dataset \
+            --output-dir arash-100style-motion-model \
+            --epochs 10 \
+            --batch-size 32 \
+            --history 16
+
+      - name: Upload model, dataset provenance, and metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-100style-motion-model
+          path: |
+            arash-100style-motion-model/arash-motion-gru.pt
+            arash-100style-motion-model/training-metrics.json
+            100style-dataset-validation.json
+            training/animation/100style/download-manifest.json
+            training/animation/100style-dataset/manifest.json
+          if-no-files-found: error
+          retention-days: 30
