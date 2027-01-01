@@ -14,7 +14,7 @@ on:
       - "training/animation/test_train_face_parts.py"
       - ".github/workflows/arash-face-parts-learning.yml"
 permissions:
-  contents: read
+  contents: write
 jobs:
   train-face-parts:
     runs-on: ubuntu-latest
@@ -42,3 +42,30 @@ jobs:
             arash-face-parts-model/training-metrics.json
           if-no-files-found: error
           retention-days: 30
+
+      - name: Persist trained checkpoint on the learning branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/animation-learning-foundation'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p models/animation/face-parts
+          cp arash-face-parts-model/arash-face-parts-segmentation.pt models/animation/face-parts/
+          cp arash-face-parts-model/training-metrics.json models/animation/face-parts/
+          cat > models/animation/face-parts/PROVENANCE.md <<'EOF'
+          # ARASH Stage 5 face-parts checkpoint
+          - Task: 2D facial-part semantic segmentation.
+          - Dataset: locally generated synthetic grayscale face drawings.
+          - License: CC0-1.0 for the generated dataset.
+          - Scope: synthetic-domain baseline only; not validated on real photographs and not a 3D face generator.
+          - Training: PyTorch CPU; see training-metrics.json for held-out metrics.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/animation/face-parts/
+          if git diff --cached --quiet; then
+            echo "No checkpoint changes to persist."
+          else
+            git commit -m "Persist ARASH stage 5 face-parts checkpoint"
+            git push origin HEAD:feature/animation-learning-foundation
+          fi
