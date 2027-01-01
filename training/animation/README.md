@@ -2,7 +2,7 @@
 
 This is the first **real, measurable animation-learning pipeline**. It learns short-term humanoid pose motion from a verified CC0 animation pack.
 
-The first model is a small GRU trained from scratch on CPU. It predicts the next 3D joint-position frame from the previous 16 frames. It is not text-to-video, a character generator, or a professional animation renderer.
+The first model is a small GRU trained from scratch on CPU. It predicts the next 3D joint-position frame from the previous 4 frames. It is not text-to-video, a character generator, or a professional animation renderer.
 
 ## Free source dataset
 
