@@ -1,5 +1,4 @@
 name: ARASH Stage 5 Face Parts Learning
-# Re-run after the shared eyebrow-geometry/mask alignment correction.
 on:
   workflow_dispatch:
   push:
@@ -8,11 +7,11 @@ on:
       - "training/animation/train_face_parts.py"
       - "training/animation/test_train_face_parts.py"
       - ".github/workflows/arash-face-parts-learning.yml"
-  pull_request:
-    paths:
-      - "training/animation/train_face_parts.py"
-      - "training/animation/test_train_face_parts.py"
-      - ".github/workflows/arash-face-parts-learning.yml"
+
+concurrency:
+  group: arash-stage5-face-parts-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 jobs:
@@ -31,8 +30,7 @@ jobs:
         working-directory: training/animation
         run: python -m unittest -v test_train_face_parts.py
       - name: Train stage-5 facial-part segmentation model
-        run: |
-          python training/animation/train_face_parts.py --output-dir arash-face-parts-model --samples 1400 --epochs 10
+        run: python training/animation/train_face_parts.py --output-dir arash-face-parts-model --samples 1400 --epochs 10
       - name: Upload checkpoint and held-out metrics
         uses: actions/upload-artifact@v4
         with:
@@ -42,11 +40,8 @@ jobs:
             arash-face-parts-model/training-metrics.json
           if-no-files-found: error
           retention-days: 30
-
       - name: Persist trained checkpoint on the learning branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/feature/animation-learning-foundation'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p models/animation/face-parts
@@ -54,20 +49,14 @@ jobs:
           cp arash-face-parts-model/training-metrics.json models/animation/face-parts/
           cat > models/animation/face-parts/PROVENANCE.md <<'EOF'
           # ARASH Stage 5 face-parts checkpoint
-          - Task: 2D facial-part semantic segmentation.
-          - Dataset: locally generated synthetic grayscale face drawings.
-          - License: CC0-1.0 for the generated dataset.
-          - Scope: synthetic-domain baseline only; not validated on real photographs and not a 3D face generator.
-          - Training: PyTorch CPU; see training-metrics.json for held-out metrics.
+          Synthetic grayscale facial-part segmentation baseline; not validated on real photographs or 3D faces.
+          Training: PyTorch CPU. See training-metrics.json for held-out metrics.
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add models/animation/face-parts/
-          if git diff --cached --quiet; then
-            echo "No checkpoint changes to persist."
-          else
-            git commit -m "Persist ARASH stage 5 face-parts checkpoint"
-            git fetch origin feature/animation-learning-foundation
-            git rebase FETCH_HEAD
-            git push origin HEAD:feature/animation-learning-foundation
-          fi
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Persist ARASH stage 5 face-parts checkpoint"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
