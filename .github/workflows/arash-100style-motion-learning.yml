@@ -64,7 +64,7 @@ jobs:
       - name: Install CPU training dependencies
         run: |
           python -m pip install --disable-pip-version-check --upgrade pip
-          python -m pip install numpy
+          python -m pip install numpy pillow
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
 
       - name: Pack Blender pose sequences
@@ -103,6 +103,14 @@ jobs:
             --output-dir arash-rig-mapping-model \
             --epochs 12
 
+      - name: Train stage-4 facial landmark model on CPU
+        run: |
+          python -m unittest -v training/animation/test_train_face_landmarks.py
+          python training/animation/train_face_landmarks.py \
+            --output-dir arash-face-landmark-model \
+            --samples 1200 \
+            --epochs 8
+
       - name: Persist trained checkpoint in the model vault
         if: github.event_name == 'push'
         run: |
@@ -115,6 +123,9 @@ jobs:
           mkdir -p models/animation/rigging
           cp arash-rig-mapping-model/arash-rig-bone-role.pt models/animation/rigging/
           cp arash-rig-mapping-model/training-metrics.json models/animation/rigging/
+          mkdir -p models/animation/facial
+          cp arash-face-landmark-model/arash-face-landmarks.pt models/animation/facial/
+          cp arash-face-landmark-model/training-metrics.json models/animation/facial/
           cp 100style-dataset-validation.json models/animation/100style/
           cp training/animation/100style/download-manifest.json models/animation/100style/
           cp training/animation/100style-dataset/manifest.json models/animation/100style/dataset-manifest.json
@@ -155,6 +166,8 @@ jobs:
             arash-body-biomechanics-model/training-metrics.json
             arash-rig-mapping-model/arash-rig-bone-role.pt
             arash-rig-mapping-model/training-metrics.json
+            arash-face-landmark-model/arash-face-landmarks.pt
+            arash-face-landmark-model/training-metrics.json
             100style-dataset-validation.json
             training/animation/100style/download-manifest.json
             training/animation/100style-dataset/manifest.json
