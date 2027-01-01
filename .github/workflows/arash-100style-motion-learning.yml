@@ -1,13 +1,19 @@
 name: ARASH 100STYLE Motion Learning
 
 on:
+  push:
+    branches:
+      - feature/animation-learning-foundation
+    paths:
+      - "training/animation/**"
+      - ".github/workflows/arash-100style-motion-learning.yml"
   pull_request:
     paths:
       - "training/animation/**"
       - ".github/workflows/arash-100style-motion-learning.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   train-100style-motion:
@@ -16,6 +22,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -76,6 +85,36 @@ jobs:
             --epochs 10 \
             --batch-size 32 \
             --history 16
+
+      - name: Persist trained checkpoint in the model vault
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p models/animation/100style
+          cp arash-100style-motion-model/arash-motion-gru.pt models/animation/100style/
+          cp arash-100style-motion-model/training-metrics.json models/animation/100style/
+          cp 100style-dataset-validation.json models/animation/100style/
+          cp training/animation/100style/download-manifest.json models/animation/100style/
+          cp training/animation/100style-dataset/manifest.json models/animation/100style/dataset-manifest.json
+          cat > models/animation/100style/README.md <<'EOF'
+          # ARASH 100STYLE Motion Predictor
+
+          This directory contains the persistent CPU-trained GRU checkpoint and provenance.
+          Source dataset: 100STYLE GLB skeleton clips.
+          License: CC-BY-4.0. Preserve attribution in downstream redistribution.
+          Task: next-frame 3D joint-position prediction from a 16-frame history.
+          This model is not a text-to-animation generator and is not yet connected to the
+          browser/Worker runtime. Runtime inference requires a compatible Python or ONNX
+          inference adapter and rig-retargeting validation.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/animation/100style
+          if git diff --cached --quiet; then
+            echo "No model-vault changes to persist."
+          else
+            git commit -m "Persist trained ARASH 100STYLE motion model"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload model, dataset provenance, and metrics
         uses: actions/upload-artifact@v4
