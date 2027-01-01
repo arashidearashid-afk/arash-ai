@@ -1,0 +1,79 @@
+name: ARASH Stage 13 Facial Blendshape Prototype
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/build_facial_blendshapes.py"
+      - "training/character/validate_facial_blendshapes.py"
+      - "training/character/test_facial_blendshape_validator.py"
+      - "training/character/STAGE13.md"
+      - ".github/workflows/arash-facial-blendshapes.yml"
+  pull_request:
+    paths:
+      - "training/character/build_facial_blendshapes.py"
+      - "training/character/validate_facial_blendshapes.py"
+      - "training/character/test_facial_blendshape_validator.py"
+      - "training/character/STAGE13.md"
+      - ".github/workflows/arash-facial-blendshapes.yml"
+permissions:
+  contents: write
+jobs:
+  build-facial-shapes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test GLB morph-target validator
+        working-directory: training/character
+        run: python -m unittest -v test_facial_blendshape_validator.py
+      - name: Install Blender
+        run: sudo apt-get update && sudo apt-get install -y blender && blender --version
+      - name: Build 25 facial shape keys on actual character
+        run: |
+          mkdir -p /tmp/arash-stage13
+          blender --background --python training/character/build_facial_blendshapes.py -- \
+            --input models/character/foundation/Athletic_woman.glb \
+            --output /tmp/arash-stage13/Athletic_woman_facial.glb \
+            --report /tmp/arash-stage13/BUILD-REPORT.json
+      - name: Validate exported GLB morph targets
+        run: |
+          python training/character/validate_facial_blendshapes.py \
+            --input /tmp/arash-stage13/Athletic_woman_facial.glb \
+            --report /tmp/arash-stage13/VALIDATION.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          b=json.loads(Path("/tmp/arash-stage13/BUILD-REPORT.json").read_text())
+          v=json.loads(Path("/tmp/arash-stage13/VALIDATION.json").read_text())
+          assert b["shape_count"] == 25 and v["morph_target_count"] >= 25 and v["status"] == "passed"
+          print("Stage 13 structural validation passed")
+          PY
+      - name: Permanently persist validated facial character asset
+        if: github.event_name == 'push' && success()
+        run: |
+          mkdir -p models/character/facial-blendshapes
+          cp /tmp/arash-stage13/Athletic_woman_facial.glb models/character/facial-blendshapes/
+          cp /tmp/arash-stage13/BUILD-REPORT.json models/character/facial-blendshapes/
+          cp /tmp/arash-stage13/VALIDATION.json models/character/facial-blendshapes/
+          cat > models/character/facial-blendshapes/PROVENANCE.md <<'EOF'
+          # Stage 13 facial blendshape prototype
+          Derived from the persisted Ara 3D Gen Athletic_woman.glb foundation.
+          Generator code is MIT; upstream MakeHuman assets are CC0-1.0.
+          The 25 shape keys are procedural spatial deformations, not neural training or hand-sculpted production expressions.
+          See BUILD-REPORT.json and VALIDATION.json for scope and checks.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/facial-blendshapes
+          git commit -m "Persist Stage 13 facial blendshape character prototype"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
+      - name: Upload diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-stage13-facial-blendshapes-diagnostics
+          path: /tmp/arash-stage13/
+          if-no-files-found: warn
+          retention-days: 30
