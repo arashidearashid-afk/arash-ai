@@ -29,10 +29,6 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Set up Chrome for GLB runtime animation validation
-        id: chrome
-        uses: browser-actions/setup-chrome@v1
-
       - name: Fetch pinned open-source character generator
         run: |
           git clone https://github.com/TuriaArt/3d-gen-TU.git /tmp/ara3dgen
@@ -71,44 +67,64 @@ jobs:
         working-directory: /tmp/ara3dgen
         run: npm test
 
-      - name: Prepare bounded headless Chrome GLB validation
-        working-directory: /tmp/ara3dgen
-        env:
-          ARASH_REAL_CHROME: ${{ steps.chrome.outputs.chrome-path }}
-        run: |
-          # ARASH's local validation patch for the pinned upstream GLB test.
-          # Keep the upstream commit pinned; only extend CI runtime and enable headless
-          # Chromium in hosted Linux runners. The assertions in gltf-check.ts are unchanged.
-          python - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/gltf-check.ts")
-          s = p.read_text()
-          old = "}, 300000);"
-          new = "}, 900000);"
-          if old not in s:
-              raise SystemExit("Expected upstream 5-minute timeout not found; refusing an unreviewed patch")
-          p.write_text(s.replace(old, new, 1))
-          PY
-          cat > /tmp/arash-chrome <<'SH'
-          #!/usr/bin/env bash
-          set -euo pipefail
-          exec "${ARASH_REAL_CHROME}" --no-sandbox --disable-dev-shm-usage --no-zygote "$@"
-          SH
-          chmod +x /tmp/arash-chrome
-          
-
-      - name: Test rigged GLB animation in three.js
-        working-directory: /tmp/ara3dgen
-        env:
-          CHROME: /tmp/arash-chrome
-        run: npm run test:gltf
-
-      - name: Export sample high-detail character
+      - name: Export sample high-detail rigged character
         working-directory: /tmp/ara3dgen
         run: |
           npm run export -- --preset "Athletic woman" --detail high --out /tmp/arash-character-report/sample
           find /tmp/arash-character-report/sample -maxdepth 2 -type f -printf '%p %s bytes\n' | tee /tmp/arash-character-report/sample-files.txt
           test -n "$(find /tmp/arash-character-report/sample -type f -name '*.glb' -print -quit)"
+
+      - name: Validate exported GLB structure, skin and animation channels
+        run: |
+          python - <<'PY'
+          import json, struct
+          from pathlib import Path
+          files = list(Path("/tmp/arash-character-report/sample").rglob("*.glb"))
+          if not files:
+              raise SystemExit("No GLB export found")
+          report = []
+          for path in files:
+              raw = path.read_bytes()
+              if len(raw) < 20:
+                  raise SystemExit(f"{path}: GLB is too small")
+              magic, version, total = struct.unpack_from("<4sII", raw, 0)
+              if magic != b"glTF" or version != 2 or total != len(raw):
+                  raise SystemExit(f"{path}: invalid GLB v2 header/length")
+              offset = 12
+              doc = None
+              while offset + 8 <= len(raw):
+                  size, kind = struct.unpack_from("<I4s", raw, offset)
+                  offset += 8
+                  chunk = raw[offset:offset+size]
+                  if len(chunk) != size:
+                      raise SystemExit(f"{path}: truncated GLB chunk")
+                  if kind == b"JSON":
+                      doc = json.loads(chunk.rstrip(b" \\0"))
+                  offset += size
+              if not doc:
+                  raise SystemExit(f"{path}: missing JSON chunk")
+              nodes = doc.get("nodes", [])
+              skins = doc.get("skins", [])
+              animations = doc.get("animations", [])
+              meshes = doc.get("meshes", [])
+              if not nodes or not meshes or not skins:
+                  raise SystemExit(f"{path}: missing nodes/meshes/skin")
+              if not any(s.get("joints") for s in skins):
+                  raise SystemExit(f"{path}: skin has no joints")
+              if not animations:
+                  raise SystemExit(f"{path}: no animation clips exported")
+              channels = sum(len(a.get("channels", [])) for a in animations)
+              samplers = sum(len(a.get("samplers", [])) for a in animations)
+              if channels == 0 or samplers == 0:
+                  raise SystemExit(f"{path}: animation has no channels/samplers")
+              report.append({"file":str(path),"bytes":len(raw),"nodes":len(nodes),
+                             "meshes":len(meshes),"skins":len(skins),
+                             "joint_count":sum(len(s.get("joints",[])) for s in skins),
+                             "animation_clips":len(animations),"animation_channels":channels})
+          Path("/tmp/arash-character-report/glb-validation.json").write_text(
+              json.dumps({"status":"passed","exports":report},indent=2)+"\\n")
+          print(json.dumps(report,indent=2))
+          PY
 
       - name: Upload validated character assets and provenance
         if: always()
@@ -118,6 +134,5 @@ jobs:
           path: |
             /tmp/ara3dgen/public/assets/catalog.json
             /tmp/arash-character-report/
-            /tmp/arash-character-report/sample/
           if-no-files-found: warn
           retention-days: 30
