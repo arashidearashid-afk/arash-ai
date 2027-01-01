@@ -97,7 +97,7 @@ On a push to the dedicated learning branch, the workflow copies each trained che
 
 Before pushing the generated checkpoint commit, the workflow fetches and rebases onto the latest remote branch head to avoid the earlier non-fast-forward race. It uploads the training outputs as a workflow artifact even if persistence fails, so a failed vault write does not discard the run outputs.
 
-Pull-request runs validate and train but intentionally do not write checkpoint files into the branch. The model vault is therefore considered updated only after a successful **push-triggered** run and verification of the committed checkpoint files.
+Pull-request runs validate and train but intentionally do not write checkpoint files into the branch. The model vault is therefore considered updated only after a successful **push-triggered** run and verification of the committed checkpoint files. The dedicated learning-branch push workflow is the durable-save step; its generated commit must be checked before calling the models permanently stored.
 
 ### Evidence and limitations
 
