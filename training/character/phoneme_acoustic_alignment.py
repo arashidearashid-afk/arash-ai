@@ -84,11 +84,11 @@ def align(audio_path: str, transcript: str, language: str, model_id: str=DEFAULT
     ids=[]
     vocab=tokenizer.get_vocab()
     for phone in phones:
-        # Tokenize each eSpeak IPA phone independently; reject any lossy/unknown mapping.
-        encoded=tokenizer(phone,add_special_tokens=False).input_ids
-        if len(encoded)!=1 or (tokenizer.unk_token_id is not None and encoded[0]==tokenizer.unk_token_id):
-            raise ValueError(f"eSpeak phone {phone!r} is not represented as one model token; language/model phone-set mismatch")
-        ids.append(int(encoded[0]))
+        # eSpeak has already produced IPA. Use exact vocabulary lookup rather than
+        # running the text tokenizer's G2P a second time on an IPA symbol.
+        if phone not in vocab:
+            raise ValueError(f"eSpeak phone {phone!r} is absent from the model vocabulary; language/model phone-set mismatch")
+        ids.append(int(vocab[phone]))
     blank=tokenizer.pad_token_id
     if blank is None: raise ValueError("phoneme model has no CTC blank/pad token")
     spans=ctc_viterbi_align(torch.log_softmax(logits,dim=-1),ids,int(blank))
