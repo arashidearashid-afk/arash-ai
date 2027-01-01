@@ -3,10 +3,6 @@ on:
   push:
     branches: [feature/animation-learning-foundation]
     paths:
-      - "training/character/bake_viseme_animation.py"
-      - "training/character/validate_stage20_animated_glb.py"
-      - "training/character/STAGE20.md"
-      - ".github/workflows/arash-stage20-bake-lipsync-glb.yml"
       - "models/character/visemes/STAGE19-VISEME-CURVES-FA.json"
   workflow_dispatch:
 permissions:
