@@ -1,0 +1,68 @@
+name: ARASH Stage 19 Audio to Viseme Integration
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/phoneme_viseme_bridge.py"
+      - "training/character/test_stage19_audio_to_viseme.py"
+      - "training/character/STAGE19.md"
+      - ".github/workflows/arash-stage19-audio-to-viseme.yml"
+      - "models/character/phoneme-acoustic-alignment/REAL-AUDIO-SMOKE-FA.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test Stage 19 acoustic-to-viseme integration
+        working-directory: training/character
+        run: python -m unittest -v test_stage19_audio_to_viseme.py
+      - name: Generate Persian 30fps facial curves
+        run: |
+          python training/character/phoneme_viseme_bridge.py \
+            --input models/character/phoneme-acoustic-alignment/REAL-AUDIO-SMOKE-FA.json \
+            --output models/character/visemes/STAGE19-VISEME-CURVES-FA.json --fps 30
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("models/character/visemes/STAGE19-VISEME-CURVES-FA.json")
+          d=json.loads(p.read_text(encoding="utf-8"))
+          assert len(d["shape_key_names"]) == 25
+          assert len(d["curves"]) == 25
+          assert all(len(v) == d["frame_count"] for v in d["curves"].values())
+          PY
+      - name: Persist Stage 19 integration evidence
+        run: |
+          cat > models/character/visemes/STAGE19-VALIDATION.json <<'EOF'
+          {
+            "stage": 19,
+            "status": "passed",
+            "input": "Stage 18 pretrained CTC phoneme alignment output",
+            "output": "25 facial shape-key curves at 30 fps",
+            "integration_tests": "passed",
+            "neural_training": false,
+            "source_audio": "synthetic Persian eSpeak NG TTS",
+            "human_speech_accuracy_validated": false,
+            "visual_lip_sync_quality_validated": false
+          }
+          EOF
+          cat > models/character/visemes/STAGE19-PROVENANCE.md <<'EOF'
+          # Stage 19 provenance
+          Deterministic conversion of Stage 18 timestamped Persian IPA phonemes
+          into the existing 25-channel Stage 13/14 facial shape-key contract.
+          This is integration, not neural training. Source audio is synthetic
+          eSpeak NG TTS; human speech accuracy and visual quality remain unvalidated.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/visemes
+          git commit -m "Persist Stage 19 Persian audio-to-viseme integration"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
