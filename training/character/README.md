@@ -50,3 +50,18 @@ tested characters. It does **not** prove ARASH runtime integration, photo-to-3D,
 text-to-3D, neural facial generation, clothing simulation, or production-quality
 results for arbitrary user prompts. Those require separate adapters, datasets,
 held-out tests and approval before integration.
+
+
+## ARASH integration contract
+
+The isolated ARASH branch also contains `src/animation/character-pipeline.js`.
+It validates a character assembly request, enumerates face/body/hair/clothing/
+shoe/rig components, records the pinned source and export requirements, and
+exposes capability boundaries. `src/core/brain.js` routes character-building
+and animation prompts to the animation workspace; `src/animation/engine.js`
+attaches the assembly contract to every animation plan.
+
+This is orchestration and validation, not neural mesh generation. The generated
+sample GLB is persisted by the character workflow only after successful export
+and structural validation. The workflow's persistence step runs only for pushes
+to the isolated feature branch; it never deploys to the website or Worker.
