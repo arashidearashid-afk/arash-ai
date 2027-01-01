@@ -65,3 +65,25 @@ This is orchestration and validation, not neural mesh generation. The generated
 sample GLB is persisted by the character workflow only after successful export
 and structural validation. The workflow's persistence step runs only for pushes
 to the isolated feature branch; it never deploys to the website or Worker.
+
+
+## Stage 8 — Real 3D geometry and topology QA
+
+The character export workflow now runs a separate geometry inspection against
+the actual generated GLB. It decodes vertex positions, triangle indices,
+JOINTS_0 and WEIGHTS_0; checks finite coordinates, index ranges, degenerate
+triangles, boundary/non-manifold edge counts and normalized skin weights; and
+reports morph-target count plus name-based head/face, torso, arms, hands,
+fingers, legs and feet bone coverage.
+
+Run locally with:
+
+\`python -m pip install numpy\`
+\`python -m unittest -v training/character/test_geometry_validator.py\`
+\`python training/character/validate_character_geometry.py --input path/to/character.glb --output geometry-qa.json\`
+
+The report is committed beside the validated character asset only after the
+pinned generator export and geometry checks succeed. This is static mesh QA,
+not a neural model training run, Blender deformation simulation, or human
+visual approval. Bone-name matches do not prove correct anatomical placement.
+The next substage must test posed deformation and hand/finger articulation.

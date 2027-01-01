@@ -29,6 +29,17 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Set up Python for geometry QA
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install geometry QA dependency
+        run: python -m pip install numpy
+
+      - name: Test geometry validator
+        run: python -m unittest -v training/character/test_geometry_validator.py
+
       - name: Fetch pinned open-source character generator
         run: |
           git clone https://github.com/TuriaArt/3d-gen-TU.git /tmp/ara3dgen
@@ -127,6 +138,12 @@ jobs:
           PY
 
 
+      - name: Validate real mesh geometry, skin weights and anatomical rig coverage
+        run: |
+          python training/character/validate_character_geometry.py \
+            --input /tmp/arash-character-report/sample/Athletic_woman.glb \
+            --output /tmp/arash-character-report/geometry-qa.json
+
       - name: Persist validated character foundation on the training branch
         if: github.event_name == 'push' && success()
         env:
@@ -137,6 +154,7 @@ jobs:
           test -n "$(find models/character/foundation -type f -name '*.glb' -print -quit)"
           cp /tmp/arash-character-report/provenance.txt models/character/foundation/PROVENANCE.txt
           cp /tmp/arash-character-report/glb-validation.json models/character/foundation/GLB-VALIDATION.json
+          cp /tmp/arash-character-report/geometry-qa.json models/character/foundation/GEOMETRY-QA.json
           cat > models/character/foundation/README.md <<'EOF'
           # ARASH validated 3D character foundation
 
