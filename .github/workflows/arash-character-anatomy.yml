@@ -1,0 +1,99 @@
+name: ARASH Real Character Anatomy and Animation Foundation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/animation-learning-foundation
+    paths:
+      - "training/character/**"
+      - ".github/workflows/arash-character-anatomy.yml"
+  pull_request:
+    paths:
+      - "training/character/**"
+      - ".github/workflows/arash-character-anatomy.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-validate-character-foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout ARASH training branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: /tmp/ara3dgen/package-lock.json
+
+      - name: Set up Chrome for GLB runtime animation validation
+        id: chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Fetch pinned open-source character generator
+        run: |
+          git clone https://github.com/TuriaArt/3d-gen-TU.git /tmp/ara3dgen
+          git -C /tmp/ara3dgen checkout 3d78dcad462feeeb64db7fe667a7c34105a10a45
+          test "$(git -C /tmp/ara3dgen rev-parse HEAD)" = "3d78dcad462feeeb64db7fe667a7c34105a10a45"
+
+      - name: Install pinned generator dependencies
+        working-directory: /tmp/ara3dgen
+        run: npm ci
+
+      - name: Download CC0 MakeHuman anatomy and appearance assets
+        working-directory: /tmp/ara3dgen
+        run: npm run setup-assets
+
+      - name: Verify source and asset provenance
+        working-directory: /tmp/ara3dgen
+        run: |
+          mkdir -p /tmp/arash-character-report
+          {
+            echo "generator_commit=$(git rev-parse HEAD)"
+            echo "makehuman_commit=$(git -C vendor/mh rev-parse HEAD)"
+            echo "makehuman_assets_license=CC0-1.0"
+            echo "generator_code_license=MIT"
+            echo "system_assets_archive_sha256=$(sha256sum vendor/dl/sys.zip | cut -d' ' -f1)"
+            echo "asset_catalog_bytes=$(wc -c < public/assets/catalog.json)"
+          } | tee /tmp/arash-character-report/provenance.txt
+          test -s public/assets/catalog.json
+          test -s scripts/ASSETS_LICENSE.txt
+          grep -q "CC0 1.0" scripts/ASSETS_LICENSE.txt
+
+      - name: Build real character asset library
+        working-directory: /tmp/ara3dgen
+        run: npm run build
+
+      - name: Test character anatomy and export integrity
+        working-directory: /tmp/ara3dgen
+        run: npm test
+
+      - name: Test rigged GLB animation in three.js
+        working-directory: /tmp/ara3dgen
+        env:
+          CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: npm run test:gltf
+
+      - name: Export sample high-detail character
+        working-directory: /tmp/ara3dgen
+        run: |
+          npm run export -- --preset "Athletic woman" --detail high --out /tmp/arash-character-report/sample
+          find /tmp/arash-character-report/sample -maxdepth 2 -type f -printf '%p %s bytes\n' | tee /tmp/arash-character-report/sample-files.txt
+          test -n "$(find /tmp/arash-character-report/sample -type f -name '*.glb' -print -quit)"
+
+      - name: Upload validated character assets and provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-real-character-anatomy-foundation
+          path: |
+            /tmp/ara3dgen/public/assets/catalog.json
+            /tmp/arash-character-report/
+            /tmp/arash-character-report/sample/
+          if-no-files-found: warn
+          retention-days: 30
