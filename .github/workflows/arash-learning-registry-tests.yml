@@ -1,0 +1,32 @@
+name: ARASH Learning Registry Tests
+
+on:
+  push:
+    branches:
+      - feature/animation-learning-foundation
+    paths:
+      - "src/core/learning-registry.js"
+      - "tests/core.test.js"
+      - "models/animation/**"
+      - ".github/workflows/arash-learning-registry-tests.yml"
+  pull_request:
+    paths:
+      - "src/core/learning-registry.js"
+      - "tests/core.test.js"
+      - "models/animation/**"
+      - ".github/workflows/arash-learning-registry-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-learning-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify checkpoints and run core regression suite
+        run: npm test
