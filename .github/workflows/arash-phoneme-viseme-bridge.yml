@@ -1,0 +1,62 @@
+name: ARASH Stage 14 Phoneme Viseme Bridge
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/phoneme_viseme_bridge.py"
+      - "training/character/test_phoneme_viseme_bridge.py"
+      - "training/character/STAGE14.md"
+      - ".github/workflows/arash-phoneme-viseme-bridge.yml"
+  pull_request:
+    paths:
+      - "training/character/phoneme_viseme_bridge.py"
+      - "training/character/test_phoneme_viseme_bridge.py"
+      - "training/character/STAGE14.md"
+permissions:
+  contents: write
+jobs:
+  validate-phoneme-viseme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Persian and English phoneme bridge tests
+        working-directory: training/character
+        run: python -m unittest -v test_phoneme_viseme_bridge.py
+      - name: Generate bilingual demonstration curves
+        run: |
+          mkdir -p /tmp/arash-stage14
+          cat > /tmp/arash-stage14/fa.json <<'EOF'
+          {"language":"fa","timing_is_estimated":true,"phonemes":[{"phoneme":"m","start":0.0,"end":0.08},{"phoneme":"ɑ","start":0.08,"end":0.22},{"phoneme":"u","start":0.22,"end":0.36},{"phoneme":"ʃ","start":0.36,"end":0.44}]}
+          EOF
+          cat > /tmp/arash-stage14/en.json <<'EOF'
+          {"language":"en","phonemes":[{"phoneme":"M","start":0.0,"end":0.08},{"phoneme":"AA","start":0.08,"end":0.22},{"phoneme":"F","start":0.22,"end":0.34}]}
+          EOF
+          python training/character/phoneme_viseme_bridge.py --input /tmp/arash-stage14/fa.json --output /tmp/arash-stage14/fa-curves.json
+          python training/character/phoneme_viseme_bridge.py --input /tmp/arash-stage14/en.json --output /tmp/arash-stage14/en-curves.json
+      - name: Permanently persist Stage 14 bridge and demo outputs
+        if: github.event_name == 'push' && success()
+        run: |
+          mkdir -p models/character/phoneme-viseme-bridge
+          cp /tmp/arash-stage14/fa-curves.json models/character/phoneme-viseme-bridge/
+          cp /tmp/arash-stage14/en-curves.json models/character/phoneme-viseme-bridge/
+          cat > models/character/phoneme-viseme-bridge/PROVENANCE.md <<'EOF'
+          # Stage 14 phoneme-to-viseme bridge
+          Deterministic CPU mapper; consumes timestamped ARPABET/IPA phonemes.
+          This is not ASR, forced alignment, or neural training. See training/character/STAGE14.md.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          git add models/character/phoneme-viseme-bridge
+          git commit -m "Persist Stage 14 bilingual phoneme viseme bridge outputs"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-stage14-phoneme-viseme-diagnostics
+          path: /tmp/arash-stage14/
+          if-no-files-found: warn
+          retention-days: 30
