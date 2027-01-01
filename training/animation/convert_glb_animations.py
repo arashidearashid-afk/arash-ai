@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Convert CC0 humanoid GLB clips to JSON pose sequences inside Blender.
-
-NumPy is deliberately not required in Blender's embedded Python. A separate
-system-Python step packs these JSON sequences into NPZ after Blender exits.
-"""
+"""Convert CC0 humanoid GLB clips to JSON pose sequences inside Blender."""
 from __future__ import annotations
 
 import json
@@ -35,6 +31,14 @@ def parse_args():
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
+def write_sequence(output_dir: Path, stem: str, poses: list, split: str) -> dict:
+    relative_file = f"raw_sequences/{stem}.json"
+    (output_dir / relative_file).write_text(
+        json.dumps({"poses": poses}, separators=(",", ":")), encoding="utf-8"
+    )
+    return {"id": stem, "file": relative_file, "fps": FPS, "split": split}
+
+
 def main():
     args = parse_args()
     source_dir = Path(args.input_dir).resolve()
@@ -48,6 +52,7 @@ def main():
     sequence_records = []
     skipped_short_actions = []
     discovered_actions = 0
+    imported_rigs = 0
     canonical_joint_names = None
     root_index = 0
     scene = bpy.context.scene
@@ -61,18 +66,29 @@ def main():
         imported_objects = [obj for obj in bpy.data.objects if obj not in before_objects]
         armatures = [obj for obj in imported_objects if obj.type == "ARMATURE"]
         if not armatures:
+            print(f"SKIP {glb_path.name}: importer produced no armature")
             for obj in imported_objects:
                 bpy.data.objects.remove(obj, do_unlink=True)
             continue
+
+        imported_rigs += 1
         armature = max(armatures, key=lambda obj: len(obj.data.bones))
         actions = [action for action in bpy.data.actions if action not in before_actions]
-        # Blender's glTF importer may expose clips through NLA tracks as well as
-        # newly-created actions. Include those actions once, preserving order.
-        if armature.animation_data:
-            for track in armature.animation_data.nla_tracks:
+
+        # Collect actions attached to imported objects as well. Blender 5's glTF
+        # importer can expose an action through animation_data/NLA even when it
+        # is not present in the newly-created action datablock diff.
+        for obj in imported_objects:
+            animation_data = obj.animation_data
+            if not animation_data:
+                continue
+            if animation_data.action and animation_data.action not in actions:
+                actions.append(animation_data.action)
+            for track in animation_data.nla_tracks:
                 for strip in track.strips:
-                    if strip.action is not None and strip.action not in actions:
+                    if strip.action and strip.action not in actions:
                         actions.append(strip.action)
+
         if not actions and armature.animation_data and armature.animation_data.action:
             actions = [armature.animation_data.action]
         joint_names = [bone.name for bone in armature.data.bones]
@@ -82,8 +98,7 @@ def main():
             canonical_joint_names = joint_names
             root_index = next(
                 (i for i, name in enumerate(joint_names)
-                 if name.lower() in {"root", "hips", "pelvis"}),
-                0,
+                 if name.lower() in {"root", "hips", "pelvis"}), 0
             )
         elif joint_names != canonical_joint_names:
             raise RuntimeError(
@@ -96,10 +111,13 @@ def main():
             armature.animation_data.action = action
             start, end = (int(round(v)) for v in action.frame_range)
             frames = list(range(start, end + 1))
+            print(f"ACTION {glb_path.name} :: {action.name} frames={start}..{end} count={len(frames)}")
             if len(frames) < MIN_FRAMES:
-                skipped_short_actions.append({"file": glb_path.name, "action": action.name,
-                                              "frames": len(frames)})
+                skipped_short_actions.append({
+                    "file": glb_path.name, "action": action.name, "frames": len(frames)
+                })
                 continue
+
             poses = []
             for frame in frames:
                 scene.frame_set(frame)
@@ -114,16 +132,7 @@ def main():
                 poses.append(frame_pose)
 
             stem = safe_name(glb_path.stem + "__" + action.name)
-            relative_file = f"raw_sequences/{stem}.json"
-            (output_dir / relative_file).write_text(
-                json.dumps({"poses": poses}, separators=(",", ":")), encoding="utf-8"
-            )
-            sequence_records.append({
-                "id": stem,
-                "file": relative_file,
-                "fps": FPS,
-                "split": "pending",
-            })
+            sequence_records.append(write_sequence(output_dir, stem, poses, "pending"))
 
         for obj in imported_objects:
             bpy.data.objects.remove(obj, do_unlink=True)
@@ -134,19 +143,45 @@ def main():
                 except (ReferenceError, RuntimeError):
                     pass
 
+    # A source pack can expose many GLBs but only one usable long action.
+    # Split that clip into disjoint chronological halves so training and
+    # evaluation windows do not overlap. This is explicitly recorded as a
+    # temporal split, not claimed as independent-clip generalization.
+    temporal_split = False
+    if len(sequence_records) == 1:
+        record = sequence_records[0]
+        raw_path = output_dir / record["file"]
+        poses = json.loads(raw_path.read_text(encoding="utf-8"))["poses"]
+        midpoint = len(poses) // 2
+        if midpoint < MIN_FRAMES or len(poses) - midpoint < MIN_FRAMES:
+            raise RuntimeError(
+                f"Only one usable action with {len(poses)} frames; cannot create two "
+                f"non-overlapping train/evaluation segments of at least {MIN_FRAMES} frames."
+            )
+        first = poses[:midpoint]
+        second = poses[midpoint:]
+        raw_path.unlink()
+        sequence_records = [
+            write_sequence(output_dir, record["id"] + "__train", first, "train"),
+            write_sequence(output_dir, record["id"] + "__evaluation", second, "evaluation"),
+        ]
+        temporal_split = True
+
     if len(sequence_records) < 2:
         raise RuntimeError(
-            f"Only {len(sequence_records)} usable clips found from {discovered_actions} actions; "
-            f"{len(skipped_short_actions)} were shorter than {MIN_FRAMES} frames. "
-            "At least 2 clips are required. Check the diagnostic action ranges above."
+            f"Only {len(sequence_records)} usable clips found from {discovered_actions} actions "
+            f"across {imported_rigs} rigs; {len(skipped_short_actions)} actions were shorter "
+            f"than {MIN_FRAMES} frames. See ACTION/SKIP diagnostics above."
         )
+
     sequence_records.sort(key=lambda item: item["id"])
-    for index, record in enumerate(sequence_records):
-        record["split"] = "evaluation" if index % 5 == 0 else "train"
-    if not any(item["split"] == "train" for item in sequence_records):
-        sequence_records[0]["split"] = "train"
-    if not any(item["split"] == "evaluation" for item in sequence_records):
-        sequence_records[-1]["split"] = "evaluation"
+    if not temporal_split:
+        for index, record in enumerate(sequence_records):
+            record["split"] = "evaluation" if index % 5 == 0 else "train"
+        if not any(item["split"] == "train" for item in sequence_records):
+            sequence_records[0]["split"] = "train"
+        if not any(item["split"] == "evaluation" for item in sequence_records):
+            sequence_records[-1]["split"] = "evaluation"
 
     manifest = {
         "schema_version": 1,
@@ -163,6 +198,7 @@ def main():
             "license_url": LICENSE_URL,
             "attribution": "Source: Universal Animation Library by Quaternius (CC0-1.0); retargeted, cleaned up and exported by KinemIQ.",
             "rights_confirmed": True,
+            "split_method": "disjoint-temporal-halves-of-one-action" if temporal_split else "clip-level",
         },
         "sequences": sequence_records,
     }
@@ -172,13 +208,14 @@ def main():
     print(json.dumps({
         "converted_sequences": len(sequence_records),
         "discovered_actions": discovered_actions,
+        "imported_rigs": imported_rigs,
         "skipped_short_actions": skipped_short_actions,
         "joint_count": len(canonical_joint_names),
         "train_sequences": sum(x["split"] == "train" for x in sequence_records),
         "evaluation_sequences": sum(x["split"] == "evaluation" for x in sequence_records),
+        "temporal_split": temporal_split,
         "output": str(output_dir),
         "license": LICENSE_SPDX,
-        "format": "JSON staging; packed to NPZ by host Python after Blender exits",
     }, indent=2))
 
 
