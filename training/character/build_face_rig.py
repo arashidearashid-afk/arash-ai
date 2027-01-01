@@ -39,16 +39,16 @@ def build_spec():
       "stage":12,
       "rig_type":"character_neutral_facial_control_specification",
       "coordinate_convention":{"up_axis":"Y","forward_axis":"-Z","rotation_unit":"radians","normalized_controls":True},
-      "required_bone_roles":BONES,
-      "controls":CONTROLS,
-      "viseme_channels":VISEMES,
+      "required_bone_roles":copy.deepcopy(BONES),
+      "controls":copy.deepcopy(CONTROLS),
+      "viseme_channels":list(VISEMES),
       "constraints":[
         {"name":"jaw_hinge","bone":"jaw","kind":"limited_rotation","axis":"X","min":-0.12,"max":0.72},
         {"name":"eye_aim","bones":["eye.L","eye.R"],"kind":"paired_rotation","horizontal_limit":0.65,"vertical_limit":0.45},
         {"name":"blink_clamp","bones":["lid_upper.L","lid_upper.R","lid_lower.L","lid_lower.R"],"kind":"normalized_clamp","min":0.0,"max":1.0},
         {"name":"bilateral_symmetry","pairs":[["eye.L","eye.R"],["lid_upper.L","lid_upper.R"],["brow_inner.L","brow_inner.R"],["mouth_corner.L","mouth_corner.R"]],"kind":"mirror_default"}
       ],
-      "viseme_retargeting":{"input_channels":VISEMES,"target_bones":["jaw","lip_upper","lip_lower","mouth_corner.L","mouth_corner.R"],"per_character_calibration_required":True},
+      "viseme_retargeting":{"input_channels":list(VISEMES),"target_bones":["jaw","lip_upper","lip_lower","mouth_corner.L","mouth_corner.R"],"per_character_calibration_required":True},
       "validation":{"all_control_bones_declared":True,"control_ranges_valid":True,"required_roles_count":len(BONES),"control_count":len(CONTROLS)},
       "limitations":[
         "This is a reusable rig specification, not a Blender armature bound to a character mesh.",
