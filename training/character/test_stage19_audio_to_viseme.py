@@ -5,7 +5,7 @@ from phoneme_viseme_bridge import build_curves
 
 class Stage19Tests(unittest.TestCase):
     def setUp(self):
-        self.source = json.loads(Path("models/character/phoneme-acoustic-alignment/REAL-AUDIO-SMOKE-FA.json").read_text(encoding="utf-8"))
+        self.source = json.loads(Path(__file__).resolve().parents[2] / "models/character/phoneme-acoustic-alignment/REAL-AUDIO-SMOKE-FA.json".read_text(encoding="utf-8"))
 
     def test_stage18_output_is_consumable(self):
         out = build_curves(self.source, fps=30)
