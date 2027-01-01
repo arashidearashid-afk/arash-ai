@@ -1,0 +1,345 @@
+{
+  "schema": "arash.phoneme-acoustic-alignment.v1",
+  "language": "fa",
+  "model": "facebook/wav2vec2-lv-60-espeak-cv-ft",
+  "transcript": "سلام آرش. امروز می‌خواهیم زمان‌بندی دقیق واج‌های گفتار را آزمایش کنیم.",
+  "phoneme_source": "eSpeak NG",
+  "phonemes": [
+    {
+      "phoneme": "s",
+      "start": 0.0401,
+      "end": 0.0602
+    },
+    {
+      "phoneme": "a",
+      "start": 0.1204,
+      "end": 0.1405
+    },
+    {
+      "phoneme": "l",
+      "start": 0.2408,
+      "end": 0.2608
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 0.301,
+      "end": 0.321
+    },
+    {
+      "phoneme": "m",
+      "start": 0.4816,
+      "end": 0.5016
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 0.5417,
+      "end": 0.5618
+    },
+    {
+      "phoneme": "r",
+      "start": 0.7424,
+      "end": 0.7625
+    },
+    {
+      "phoneme": "a",
+      "start": 0.8026,
+      "end": 0.8227
+    },
+    {
+      "phoneme": "ʃ",
+      "start": 0.943,
+      "end": 0.9631
+    },
+    {
+      "phoneme": "e",
+      "start": 1.5049,
+      "end": 1.5249
+    },
+    {
+      "phoneme": "m",
+      "start": 1.6252,
+      "end": 1.6453
+    },
+    {
+      "phoneme": "r",
+      "start": 1.7055,
+      "end": 1.7456
+    },
+    {
+      "phoneme": "u",
+      "start": 1.7858,
+      "end": 1.8058
+    },
+    {
+      "phoneme": "z",
+      "start": 1.9663,
+      "end": 1.9864
+    },
+    {
+      "phoneme": "m",
+      "start": 2.0867,
+      "end": 2.1068
+    },
+    {
+      "phoneme": "i",
+      "start": 2.1068,
+      "end": 2.1269
+    },
+    {
+      "phoneme": "x",
+      "start": 2.2472,
+      "end": 2.2673
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 2.3476,
+      "end": 2.3676
+    },
+    {
+      "phoneme": "h",
+      "start": 2.5081,
+      "end": 2.5282
+    },
+    {
+      "phoneme": "i",
+      "start": 2.5683,
+      "end": 2.5883
+    },
+    {
+      "phoneme": "m",
+      "start": 2.7087,
+      "end": 2.7288
+    },
+    {
+      "phoneme": "z",
+      "start": 2.8091,
+      "end": 2.8291
+    },
+    {
+      "phoneme": "a",
+      "start": 2.8693,
+      "end": 2.8893
+    },
+    {
+      "phoneme": "m",
+      "start": 2.9696,
+      "end": 2.9896
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 3.0298,
+      "end": 3.0498
+    },
+    {
+      "phoneme": "n",
+      "start": 3.1502,
+      "end": 3.1702
+    },
+    {
+      "phoneme": "b",
+      "start": 3.2505,
+      "end": 3.2705
+    },
+    {
+      "phoneme": "a",
+      "start": 3.3107,
+      "end": 3.3307
+    },
+    {
+      "phoneme": "n",
+      "start": 3.4511,
+      "end": 3.4712
+    },
+    {
+      "phoneme": "d",
+      "start": 3.5314,
+      "end": 3.5515
+    },
+    {
+      "phoneme": "i",
+      "start": 3.5715,
+      "end": 3.5916
+    },
+    {
+      "phoneme": "d",
+      "start": 3.732,
+      "end": 3.7521
+    },
+    {
+      "phoneme": "a",
+      "start": 3.7922,
+      "end": 3.8123
+    },
+    {
+      "phoneme": "q",
+      "start": 3.8524,
+      "end": 3.8725
+    },
+    {
+      "phoneme": "1",
+      "start": 3.9327,
+      "end": 3.9527
+    },
+    {
+      "phoneme": "i",
+      "start": 3.9728,
+      "end": 3.9929
+    },
+    {
+      "phoneme": "q",
+      "start": 4.1333,
+      "end": 4.1534
+    },
+    {
+      "phoneme": "1",
+      "start": 4.1534,
+      "end": 4.1735
+    },
+    {
+      "phoneme": "v",
+      "start": 4.2336,
+      "end": 4.2537
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 4.2938,
+      "end": 4.3139
+    },
+    {
+      "phoneme": "dʒ",
+      "start": 4.4945,
+      "end": 4.5146
+    },
+    {
+      "phoneme": "h",
+      "start": 4.6149,
+      "end": 4.6349
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 4.6751,
+      "end": 4.6951
+    },
+    {
+      "phoneme": "j",
+      "start": 4.8356,
+      "end": 4.8557
+    },
+    {
+      "phoneme": "e",
+      "start": 4.8757,
+      "end": 4.8958
+    },
+    {
+      "phoneme": "ɡ",
+      "start": 4.9961,
+      "end": 5.0162
+    },
+    {
+      "phoneme": "o",
+      "start": 5.0563,
+      "end": 5.0764
+    },
+    {
+      "phoneme": "f",
+      "start": 5.1968,
+      "end": 5.2168
+    },
+    {
+      "phoneme": "t",
+      "start": 5.277,
+      "end": 5.2971
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 5.3372,
+      "end": 5.3573
+    },
+    {
+      "phoneme": "r",
+      "start": 5.4576,
+      "end": 5.4777
+    },
+    {
+      "phoneme": "r",
+      "start": 5.578,
+      "end": 5.598
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 5.6382,
+      "end": 5.6582
+    },
+    {
+      "phoneme": "ʔ",
+      "start": 5.7786,
+      "end": 5.7987
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 5.8188,
+      "end": 5.8388
+    },
+    {
+      "phoneme": "z",
+      "start": 5.9391,
+      "end": 5.9592
+    },
+    {
+      "phoneme": "m",
+      "start": 6.0395,
+      "end": 6.0595
+    },
+    {
+      "phoneme": "ɑ",
+      "start": 6.0796,
+      "end": 6.0997
+    },
+    {
+      "phoneme": "j",
+      "start": 6.2201,
+      "end": 6.2401
+    },
+    {
+      "phoneme": "e",
+      "start": 6.2602,
+      "end": 6.2802
+    },
+    {
+      "phoneme": "ʃ",
+      "start": 6.3806,
+      "end": 6.4006
+    },
+    {
+      "phoneme": "k",
+      "start": 6.501,
+      "end": 6.521
+    },
+    {
+      "phoneme": "o",
+      "start": 6.5812,
+      "end": 6.6013
+    },
+    {
+      "phoneme": "n",
+      "start": 6.7217,
+      "end": 6.7417
+    },
+    {
+      "phoneme": "i",
+      "start": 6.7819,
+      "end": 6.8019
+    },
+    {
+      "phoneme": "m",
+      "start": 6.9624,
+      "end": 6.9825
+    }
+  ],
+  "sample_rate": 16000,
+  "timestamp_unit": "seconds",
+  "timing_is_estimated": false,
+  "method": "phoneme-CTC acoustic frame Viterbi",
+  "real_audio_accuracy_validated": false,
+  "validation_note": "CTC acoustic boundaries are model estimates; evaluate against manually annotated recordings."
+}
