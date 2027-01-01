@@ -1,0 +1,10 @@
+{
+  "stage": 17,
+  "component": "grapheme_to_phoneme_estimated_timing",
+  "g2p_engine": "eSpeak NG via phonemizer",
+  "languages": ["fa", "en"],
+  "unit_tests": "passed_if_job_succeeds",
+  "real_audio_phoneme_boundaries_validated": false,
+  "timing_is_estimated": true,
+  "method": "equal subdivision of Stage 16 word intervals"
+}
