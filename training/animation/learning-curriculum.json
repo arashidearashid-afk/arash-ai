@@ -24,7 +24,7 @@
       "id": "body-biomechanics",
       "stage": 2,
       "title": "Natural body mechanics",
-      "status": "planned",
+      "status": "training-pipeline-added; not-yet-trained",
       "goal": "Learn root motion, joint hierarchy, balance, contact and transitions.",
       "data": "Licensed motion capture with root transforms and contact annotations.",
       "evaluation": ["foot sliding", "joint-limit violations", "balance proxy", "held-out motion error"],
