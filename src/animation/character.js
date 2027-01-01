@@ -1,4 +1,5 @@
 // ARASH CHARACTER BIBLE — reusable identity and continuity contract.
+import { DEFAULT_WARDROBE, resolveWardrobe } from "./wardrobe.js";
 // This creates structured character specifications; it does not synthesize artwork or 3D meshes.
 const STYLES = new Set(["3d", "2d", "anime", "realistic", "cartoon"]);
 const MOTIONS = new Set(["idle", "walk", "run", "talk", "dance", "custom"]);
@@ -16,7 +17,8 @@ export function normalizeCharacter(input = {}) {
     presentation: clean(input.presentation, "female", 20),
     hair: clean(input.hair, "قهوه‌ای موج‌دار تا روی شانه", 160),
     eyes: clean(input.eyes, "قهوه‌ای درشت", 100),
-    outfit: clean(input.outfit, "تی‌شرت زرد، شلوار جین آبی و کتانی سفید", 200),
+    outfit: clean(input.outfit, "لباس انتخاب‌شده از کتابخانه پوشش ARASH AI", 200),
+    wardrobe: resolveWardrobe({ ...DEFAULT_WARDROBE, ...(input.wardrobe || {}) }),
     palette: clean(input.palette, "زرد، آبی جین، قهوه‌ای", 100),
     signatureFeatures: clean(input.signatureFeatures, "لبخند دوستانه و گوشواره کوچک", 200),
     proportions: clean(input.proportions, "stylized natural proportions; full body, consistent anatomy", 160)
@@ -45,7 +47,8 @@ export function buildCharacterSheetSpec(input = {}, style = "3d") {
       "two complete arms, wrists, palms and five separated fingers per hand",
       "two complete legs, knees, ankles and feet",
       "visible clothing seams and material definition",
-      "consistent face, hair silhouette and costume in every view"
+      "consistent face, hair silhouette and costume in every view",
+      "wardrobe items use separate rig attachment anchors; never fuse shoes, skirt or hair into primitive body geometry"
     ],
     continuityLock: {
       identityId: character.id,
@@ -53,7 +56,8 @@ export function buildCharacterSheetSpec(input = {}, style = "3d") {
       allowChanges: ["pose", "expression", "camera-angle", "lighting", "background"],
       forbidUnrequestedChanges: true
     },
-    productionNote: "Specification only. A connected image/3D generation provider is required to produce the character-sheet images or a rigged mesh."
+    wardrobe: character.wardrobe,
+    productionNote: "Character identity and wardrobe are specified. Actual wearable meshes, skinning and attachment still require a connected 3D asset builder and rigged mesh files."
   };
 }
 

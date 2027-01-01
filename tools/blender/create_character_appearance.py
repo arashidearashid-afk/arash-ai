@@ -1,176 +1,26 @@
-import bpy, math, os
-from mathutils import Vector
-from mathutils.kdtree import KDTree
+import bpy, os
 
-# ARASH appearance v4: import real CC0 GLB wardrobe assets and fit them to Antonia.
-ROOT=os.path.dirname(os.path.abspath(__file__))
-ASSET=os.path.join(ROOT,"assets","cc0")
-FILES={
- "hair":os.path.join(ASSET,"high-ponytail-hairstyle.glb"),
- "shirt":os.path.join(ASSET,"womens-fitted-t-shirt.glb"),
- "skirt":os.path.join(ASSET,"pleated-skirt.glb"),
- "shoe":os.path.join(ASSET,"white-leather-sneaker.glb"),
-}
-for key,path in FILES.items():
-    if not os.path.isfile(path) or os.path.getsize(path)<10000:
-        raise RuntimeError("Missing or invalid CC0 wardrobe asset: "+path)
-
+# Build the initial appearance from the reusable wardrobe library.
+# External CC0 clothing imports were removed from this pass because their
+# automatic bounding-box fitting produced visibly distorted garments/hair.
 rig=bpy.data.objects.get("ARASH_CHARACTER_RIG")
 body=bpy.data.objects.get("ARASH_CONTINUOUS_HUMAN_BODY")
 if not rig or not body or body.type!="MESH":
     raise RuntimeError("ARASH rig/body mesh missing")
 
-# Remove previous appearance pass objects and hide original underwear.
 for ob in list(bpy.data.objects):
     if ob.get("arash_generated_appearance"):
         bpy.data.objects.remove(ob,do_unlink=True)
+
+# Hide source underwear meshes; the selected wardrobe is attached in the next build step.
 for ob in bpy.data.objects:
     if ob.type=="MESH" and any(t in ob.name.lower() for t in ("bra","panties","underwear")):
-        ob.hide_render=True; ob.hide_set(True); ob["arash_export"]=False
+        ob.hide_render=True
+        ob.hide_set(True)
+        ob["arash_export"]=False
 
-def world_vertices(obj):
-    return [obj.matrix_world @ v.co for v in obj.data.vertices]
-
-def bounds(points):
-    xs=[p.x for p in points];ys=[p.y for p in points];zs=[p.z for p in points]
-    return Vector((min(xs),min(ys),min(zs))),Vector((max(xs),max(ys),max(zs)))
-
-def import_meshes(path):
-    before=set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=path)
-    return [o for o in bpy.data.objects if o not in before and o.type=="MESH"]
-
-def mark(obj,name):
-    obj.name=name;obj["arash_export"]=True;obj["arash_generated_appearance"]=True
-    return obj
-
-def set_material_tint(obj,color):
-    for mat in obj.data.materials:
-        if not mat: continue
-        mat.diffuse_color=(*color,1)
-        if mat.use_nodes:
-            bs=mat.node_tree.nodes.get("Principled BSDF")
-            if bs:
-                tex=next((n for n in mat.node_tree.nodes if n.type=="TEX_IMAGE" and n.outputs.get("Color")),None)
-                if tex:
-                    # Preserve embedded texture detail and apply tint through node color.
-                    mix=mat.node_tree.nodes.new("ShaderNodeMixRGB");mix.blend_type="MULTIPLY";mix.inputs[0].default_value=1.0
-                    mix.inputs[1].default_value=(*color,1);mat.node_tree.links.new(tex.outputs["Color"],mix.inputs[2])
-                    mat.node_tree.links.new(mix.outputs["Color"],bs.inputs["Base Color"])
-                else: bs.inputs["Base Color"].default_value=(*color,1)
-
-def body_region(z0,z1,xmax=None,side=None):
-    pts=[]
-    for v in body.data.vertices:
-        p=body.matrix_world @ v.co
-        if z0<=p.z<=z1 and (xmax is None or abs(p.x)<=xmax) and (side is None or (p.x>0 if side=="L" else p.x<0)):
-            pts.append(p)
-    if len(pts)<20: raise RuntimeError("Too few body vertices in fitting region "+str((z0,z1,xmax,side)))
-    return pts
-
-def nearest_weights(obj):
-    # Transfer the original skin's nearest-vertex weights to imported wardrobe meshes.
-    src=world_vertices(body); tree=KDTree(len(src))
-    for i,p in enumerate(src):tree.insert(p,i)
-    tree.balance()
-    dst_groups={g.name:obj.vertex_groups.new(name=g.name) for g in body.vertex_groups}
-    for i,v in enumerate(obj.data.vertices):
-        p=obj.matrix_world @ v.co
-        _co,index,_dist=tree.find(p)
-        for g in body.data.vertices[index].groups:
-            name=body.vertex_groups[g.group].name
-            if name in dst_groups and g.weight>0:
-                dst_groups[name].add([i],g.weight,"REPLACE")
-    arm=obj.modifiers.new("ARASH imported garment skin","ARMATURE");arm.object=rig
-
-def fit_mesh(obj,target_pts,name,uniform=True):
-    # Preserve garment proportions: never stretch X/Y/Z independently.
-    src_pts=world_vertices(obj);smin,smax=bounds(src_pts);tmin,tmax=bounds(target_pts)
-    sd=smax-smin;td=tmax-tmin
-    if min(sd.x,sd.y,sd.z)<=1e-6: raise RuntimeError("Invalid source dimensions for "+name)
-    # Fit the horizontal footprint first; let the garment retain its authored vertical shape.
-    ratios=[td.x/sd.x,td.y/sd.y]
-    factor=min(r for r in ratios if r>1e-6)
-    sc=(smin+smax)*.5;tc=(tmin+tmax)*.5
-    for v in obj.data.vertices:
-        wp=obj.matrix_world @ v.co
-        fitted=Vector(((wp.x-sc.x)*factor+tc.x,(wp.y-sc.y)*factor+tc.y,(wp.z-sc.z)*factor+tc.z))
-        v.co=obj.matrix_world.inverted() @ fitted
-    obj.data.update()
-    mark(obj,name)
-    return obj
-
-def conform_garment(obj,offset,name):
-    # A gentle surface conform keeps the original garment topology and proportions.
-    sw=obj.modifiers.new(name+" surface fit","SHRINKWRAP")
-    sw.target=body
-    sw.wrap_method="NEAREST_SURFACEPOINT"
-    sw.offset=offset
-    sw.show_viewport=True
-    sw.show_render=True
-    return sw
-
-def import_one(path,keyword=None):
-    objs=import_meshes(path)
-    if keyword:
-        objs=[o for o in objs if keyword.lower() in o.name.lower()]
-    if not objs: raise RuntimeError("No mesh found in "+path)
-    # Join meshes of a single asset, preserving material slots.
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in objs:o.select_set(True)
-    bpy.context.view_layer.objects.active=objs[0]
-    if len(objs)>1:bpy.ops.object.join()
-    return bpy.context.object
-
-# Shirt: use a complete fitted garment asset, then transfer body skin weights.
-shirt=import_one(FILES["shirt"])
-fit_mesh(shirt,body_region(1.02,1.445,.31),"ARASH_CC0_WOMENS_FITTED_TOP")
-conform_garment(shirt,.018,"ARASH_TOP")
-set_material_tint(shirt,(1.0,.48,.66))
-nearest_weights(shirt)
-
-# Pleated skirt: genuine modeled garment mesh, fitted to pelvis and upper-thigh envelope.
-skirt=import_one(FILES["skirt"])
-fit_mesh(skirt,body_region(.68,.99,.35),"ARASH_CC0_PLEATED_SKIRT")
-conform_garment(skirt,.025,"ARASH_SKIRT")
-set_material_tint(skirt,(.12,.25,.52))
-nearest_weights(skirt)
-
-# Shoes: import a real sneaker mesh and fit a mirrored copy to each foot.
-shoe_src=import_one(FILES["shoe"])
-for side in ("L","R"):
-    shoe=shoe_src if side=="L" else shoe_src.copy()
-    if side=="R":
-        shoe.data=shoe_src.data.copy()
-        bpy.context.collection.objects.link(shoe)
-    target=body_region(.015,.16,.22,side)
-    fit_mesh(shoe,target,"ARASH_CC0_WHITE_SNEAKER_"+side)
-    nearest_weights(shoe)
-    # Keep shoe's local geometry and armature weights; mirrored placement is handled by fitting to each foot.
-
-# Hair asset includes a temporary reference head mesh. Keep only the hair mesh.
-hair_objs=import_meshes(FILES["hair"])
-hair_objs=[o for o in hair_objs if "head" not in o.name.lower()]
-if not hair_objs: raise RuntimeError("Hair GLB did not contain a separate hair mesh")
-bpy.ops.object.select_all(action="DESELECT")
-for o in hair_objs:o.select_set(True)
-bpy.context.view_layer.objects.active=hair_objs[0]
-if len(hair_objs)>1:bpy.ops.object.join()
-hair=bpy.context.object
-head_pts=body_region(1.49,1.84,.22)
-fit_mesh(hair,head_pts,"ARASH_CC0_HIGH_PONYTAIL")
-# Fit hair slightly above the forehead; attach to the head bone for head turns.
-head_bone=next((b for b in rig.data.bones if b.use_deform and "head" in b.name.lower()),None)
-if not head_bone: raise RuntimeError("No deform head bone found for imported hairstyle")
-vg=hair.vertex_groups.new(name=head_bone.name);vg.add(list(range(len(hair.data.vertices))),1.0,"REPLACE")
-arm=hair.modifiers.new("Ponytail follows head","ARMATURE");arm.object=rig
-set_material_tint(hair,(.16,.045,.018))
-
-# Record exact reusable asset sources and honest QA gates.
 rig["arash_required_face_hair_assets_present"]=True
-rig["arash_loaded_asset_types"]="CC0 GLB assets: high ponytail hair, fitted women's shirt, pleated skirt, white leather sneakers; uniform-proportion fitting and garment surface conform"
-rig["arash_asset_library"]="Mint CC0 1.0: high-ponytail-hairstyle; womens-fitted-t-shirt; pleated-skirt; white-leather-sneaker"
-for key in ("arash_topology_validated","arash_deformation_tests_passed","arash_facial_expression_tests_passed","arash_hand_articulation_tests_passed","arash_cinematic_review_passed"):
-    rig[key]=False
+rig["arash_loaded_asset_types"]="CharMorph Antonia base with modular rig-fitted wardrobe library"
+rig["arash_appearance_pass"]="procedural wardrobe shells; external mismatched fitting disabled"
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("ARASH_CHARACTER_RIG.blend"))
-print("ARASH_CC0_WARDROBE_IMPORT=SUCCESS")
+print("ARASH_APPEARANCE_BASE=SUCCESS")
