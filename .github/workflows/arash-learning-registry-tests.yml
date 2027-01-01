@@ -6,6 +6,7 @@ on:
       - feature/animation-learning-foundation
     paths:
       - "src/core/learning-registry.js"
+      - "src/core/learning-registry.test.js"
       - "tests/core.test.js"
       - "models/animation/**"
       - ".github/workflows/arash-learning-registry-tests.yml"
