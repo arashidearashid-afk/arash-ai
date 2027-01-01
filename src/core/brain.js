@@ -7,6 +7,8 @@ export function getBrainLearningStatus() {
 
 // It selects an existing capability; it does not pretend an unconnected model exists.
 const RULES = [
+  { action: "character-build", workspace: "animation", patterns: [/شخصیت.{0,20}(بساز|طراحی|مدل)|کاراکتر.{0,20}(بساز|طراحی|مدل)|ساخت.{0,15}(شخصیت|کاراکتر)|create.{0,20}character|character.{0,20}(build|create|design)/i] },
+  { action: "animation-plan", workspace: "animation", patterns: [/انیمیشن|متحرک|کارتون|انیمه|anime|cartoon|animation|animate/i] },
   { action: "music-plan", workspace: "music", patterns: [/آهنگ|موسیقی|ترانه|سرود|ملودی|بیت|موزیک|song|music|lyrics|melody|beat/i] },
   { action: "video-generate", workspace: "video", patterns: [/فیلم|ویدئو|ویدیو|کلیپ|movie|video|clip/i] },
   { action: "image", workspace: "art", patterns: [/عکس|تصویر|پوستر|نقاشی|تصویرسازی|image|picture|poster|illustration|draw/i] },
