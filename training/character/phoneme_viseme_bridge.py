@@ -106,7 +106,7 @@ def main():
     data = json.loads(Path(a.input).read_text(encoding="utf-8"))
     result = build_curves(data, fps=a.fps)
     Path(a.output).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    Path(a.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status":"passed","frames":result["frame_count"],"language":result["language"],"shape_keys":len(result["shape_key_names"])}))
 
 if __name__ == "__main__":
