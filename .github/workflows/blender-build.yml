@@ -7,6 +7,10 @@ on:
     paths:
       - "tools/blender/**"
       - ".github/workflows/blender-build.yml"
+  pull_request:
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/blender-build.yml"
 
 permissions:
   contents: read
@@ -35,6 +39,15 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
         run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+      - name: Test MPFB2 and Hair Curves with the already-installed Blender
+        continue-on-error: true
+        run: |
+          git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git "$RUNNER_TEMP/mpfb2"
+          test -s "$RUNNER_TEMP/mpfb2/src/mpfb/__init__.py"
+          blender --background --factory-startup --python tools/blender/mpfb2_haircurves_integration.py -- "$RUNNER_TEMP/mpfb2/src"
+          test -s tools/blender/ARASH_MPFB2_HAIRCURVES.blend
+          test -s tools/blender/ARASH_MPFB2_HAIRCURVES_REPORT.json
+          cat tools/blender/ARASH_MPFB2_HAIRCURVES_REPORT.json
       - name: Download CharMorph and Antonia character database
         run: |
           git clone --recursive --depth 1 https://github.com/Upliner/CharMorph.git "$RUNNER_TEMP/CharMorph"
@@ -63,18 +76,41 @@ jobs:
       - name: Create dressed ARASH appearance
         working-directory: tools/blender
         run: |
+          rm -f ARASH_APPEARANCE_SUCCESS
           blender --background ARASH_CHARACTER_RIG.blend --python create_character_appearance.py
+          test -s ARASH_APPEARANCE_SUCCESS
           test -s ARASH_CHARACTER_RIG.blend
+          echo "Verified: hair, shirt, skirt and both shoes were fitted."
+      - name: Test wardrobe candidates one by one on the canonical character
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python wardrobe_candidate_tester.py
+          test -s ARASH_WARDROBE_CANDIDATE_REPORT.json
+          cat ARASH_WARDROBE_CANDIDATE_REPORT.json
       - name: Generate reusable wardrobe library from the current character body
         working-directory: tools/blender
         run: |
           blender --background ARASH_CHARACTER_RIG.blend --python create_wardrobe_library.py
           test -s ARASH_WARDROBE_LIBRARY.blend
+      - name: Generate reusable hair clothing trousers skirt and shoe tools
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python arash_asset_generators.py
+          test -s ARASH_CHARACTER_RIG.blend
+          test -s ARASH_GENERATED_ASSET_REPORT.json
+          cat ARASH_GENERATED_ASSET_REPORT.json
+      - name: Measure and automatically fit hair garments and shoes to anatomy
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python anatomical_auto_fit.py
+          test -s ARASH_CHARACTER_RIG.blend
+          test -s ARASH_ANATOMICAL_FIT_REPORT.json
+          cat ARASH_ANATOMICAL_FIT_REPORT.json
       - name: Audit character engine quality
         id: audit
         working-directory: tools/blender
         run: |
-          blender --background ARASH_CHARACTER_RIG.blend --python engine_v2.py
+          blender --background ARASH_CHARACTER_RIG.blend --python engine_v3.py
           ready=$(python -c "import json; print(str(json.load(open('ARASH_ENGINE_REPORT.json'))['production_ready']).lower())")
           echo "production_ready=$ready" >> "$GITHUB_OUTPUT"
       - name: Export GLB
@@ -83,6 +119,12 @@ jobs:
       - name: Render fast character review views
         working-directory: tools/blender
         run: blender --background ARASH_CHARACTER_RIG.blend --python render_character_review.py
+      - name: Measure appearance fit and pose-review coverage
+        working-directory: tools/blender
+        run: |
+          blender --background ARASH_CHARACTER_RIG.blend --python appearance_quality_gate.py
+          test -s ARASH_APPEARANCE_QA.json
+          cat ARASH_APPEARANCE_QA.json
       - name: Render cinematic animation preview only after production approval
         if: steps.audit.outputs.production_ready == 'true'
         working-directory: tools/blender
@@ -112,9 +154,13 @@ jobs:
           path: |
             tools/blender/ARASH_CHARACTER_RIG.blend
             tools/blender/ARASH_WARDROBE_LIBRARY.blend
+            tools/blender/ARASH_GENERATED_ASSET_REPORT.json
+            tools/blender/ARASH_WARDROBE_CANDIDATE_REPORT.json
             tools/blender/ARASH_CHARACTER.glb
             tools/blender/ARASH_ANIMATION_PREVIEW.mp4
             tools/blender/ARASH_ENGINE_REPORT.json
+            tools/blender/ARASH_APPEARANCE_QA.json
+            tools/blender/ARASH_ANATOMICAL_FIT_REPORT.json
             tools/blender/ARASH_CHARACTER_REVIEW/*.png
             tools/blender/ARASH_RENDER_FRAMES/*.png
           if-no-files-found: error
