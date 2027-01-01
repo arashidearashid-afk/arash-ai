@@ -1,4 +1,5 @@
 name: ARASH 100STYLE Motion Learning
+# Push-triggered training on this isolated branch persists the validated checkpoints in models/animation/.
 
 on:
   push:
