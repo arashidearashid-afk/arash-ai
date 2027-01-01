@@ -85,8 +85,10 @@ rig.data.name="ARASH_MPFB_HUMANOID_SKELETON"
 human.name="ARASH_CONTINUOUS_HUMAN_BODY"
 
 skin_file = asset_path("toigo_light_skin_female_freckles.mhmat", "skins")
-if skin_file:
-    HumanService.set_character_skin(skin_file,human,skin_type="GAMEENGINE")
+if not skin_file:
+    raise RuntimeError("Required natural female skin material is missing; refusing white/untextured character.")
+HumanService.set_character_skin(skin_file,human,skin_type="GAMEENGINE")
+print("ARASH_SKIN_APPLIED", os.path.basename(skin_file))
 
 # Load actual MPFB-fitted accessories and garments, using its documented service API.
 # Pick complete fitted assets from the registered library; never replace missing
@@ -97,7 +99,7 @@ asset_specs = [
     ("eyelashes", "eyelashes01.mhclo", "Eyelashes"),
     ("teeth", "teeth_base.mhclo", "Teeth"),
     ("clothes", "joepal_crude_t-shirt_female.mhclo", "Clothes"),
-    ("clothes", "frankyaye_mini_skirt_01.mhclo", "Clothes"),
+    ("clothes", "toigo_tiered_mini_skirt.mhclo", "Clothes"),
     ("clothes", "shoes02.mhclo", "Clothes"),
     ("hair/ponytail01", "ponytail01.mhclo", "Hair"),
 ]
@@ -120,6 +122,67 @@ for section, filename, asset_type in asset_specs:
     except Exception as exc:
         print("ARASH_ASSET_LOAD_FAILED", asset_type, filename, repr(exc))
 print("ARASH_LOADED_ASSETS", loaded_assets)
+
+# Art direction: make the outfit colors intentional and readable in the GLB.
+# These are local procedural materials; no external image service or paid asset is used.
+def arash_material(name, color, roughness=0.72):
+    mat=bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.diffuse_color=(*color,1.0)
+    mat.use_nodes=True
+    bs=mat.node_tree.nodes.get("Principled BSDF")
+    if bs:
+        bs.inputs["Base Color"].default_value=(*color,1.0)
+        bs.inputs["Roughness"].default_value=roughness
+    return mat
+
+shirt_mat=arash_material("ARASH_SUNFLOWER_YELLOW_SHIRT",(0.95,0.66,0.035))
+skirt_mat=arash_material("ARASH_BLUE_PLAID_SKIRT_BASE",(0.045,0.16,0.42))
+# A woven blue/sky-blue checker gives the skirt a visible plaid-like pattern.
+nodes=skirt_mat.node_tree.nodes; links=skirt_mat.node_tree.links
+tex=nodes.new("ShaderNodeTexChecker"); tex.inputs["Color1"].default_value=(0.025,0.09,0.28,1)
+tex.inputs["Color2"].default_value=(0.22,0.48,0.82,1); tex.inputs["Scale"].default_value=34
+coord=nodes.new("ShaderNodeTexCoord")
+links.new(coord.outputs["Generated"],tex.inputs["Vector"])
+links.new(tex.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
+shoe_white=arash_material("ARASH_SNEAKER_WHITE",(0.92,0.92,0.88))
+shoe_pink=arash_material("ARASH_SNEAKER_PINK_ACCENT",(0.95,0.24,0.48))
+# Resolve the exact MPFB-returned object names rather than relying on a global
+# scene scan; MPFB may link fitted assets through nested collections.
+def assign_material_to_loaded_asset(fragment, materials, label):
+    matches=[]
+    for object_name in loaded_assets:
+        if fragment in object_name.lower():
+            obj=bpy.data.objects.get(object_name)
+            if obj and obj.type=="MESH":
+                obj.data.materials.clear()
+                for material in materials:
+                    obj.data.materials.append(material)
+                matches.append(obj)
+                print("ARASH_MATERIAL_ASSIGNED",label,obj.name,"slots",len(obj.data.materials))
+    if not matches:
+        raise RuntimeError("Could not apply required outfit material to loaded asset: "+label+" / "+fragment)
+    return matches
+
+assign_material_to_loaded_asset("t-shirt_female",[shirt_mat],"yellow shirt")
+skirt_objects=assign_material_to_loaded_asset("toigo_tiered_mini_skirt",[skirt_mat],"blue plaid pleated skirt")
+for obj in skirt_objects:
+    if not any(m.type=="SOLIDIFY" for m in obj.modifiers):
+        solid=obj.modifiers.new("ARASH_SKIRT_LINING_THICKNESS","SOLIDIFY")
+        solid.thickness=0.008
+        solid.offset=0.0
+    if not any(m.type=="SUBSURF" for m in obj.modifiers):
+        smooth=obj.modifiers.new("ARASH_SKIRT_SOFT_FINISH","SUBSURF")
+        smooth.levels=1
+        smooth.render_levels=1
+shoe_objects=assign_material_to_loaded_asset("shoes02",[shoe_white,shoe_pink],"white/pink sneakers")
+for obj in shoe_objects:
+    zs=[v.co.z for v in obj.data.vertices]
+    zmin=min(zs); zmax=max(zs); cutoff=zmin+(zmax-zmin)*0.20
+    for poly in obj.data.polygons:
+        if poly.center.z<=cutoff: poly.material_index=1
+    print("ARASH_SHOE_MATERIAL_SPLIT",obj.name,"pink_polygons",sum(1 for p in obj.data.polygons if p.material_index==1))
+
+
 rig["arash_loaded_asset_types"] = ",".join(sorted(loaded_asset_types))
 rig["arash_required_face_hair_assets_present"] = {"Eyes", "Eyebrows", "Eyelashes", "Hair"}.issubset(loaded_asset_types)
 missing_required_types = sorted({"Eyes", "Eyebrows", "Eyelashes", "Hair"} - loaded_asset_types)
@@ -213,6 +276,51 @@ action("ARASH_IDLE_LOOP",[(1,0),(24,math.pi),(48,2*math.pi)],
        lambda f,p:(key(spine,f,(.018*math.sin(p),0,0)),key(head,f,(.01*math.sin(p),0,0))))
 
 
+# ARASH neutral presentation pose: front-facing, arms visible beside the torso,
+# hands slightly forward, and legs separated for a clean full-body review.
+# This is an editable NLA pose layer; it does not destructively alter the mesh.
+def add_presentation_pose():
+    pose_action=bpy.data.actions.new("ARASH_PRESENTATION_STAND")
+    ad=rig.animation_data_create()
+    ad.action=pose_action
+    for bn in (armL,armR,foreL,foreR,thL,thR,calL,calR):
+        if not bn: continue
+        bone=pb[bn]
+        bone.rotation_mode="XYZ"
+        bone.rotation_euler=(0.0,0.0,0.0)
+    # Shoulder swing brings both arms slightly toward the front plane;
+    # small outward rotation keeps elbows and hands from disappearing behind hips.
+    for bn,sign in ((armL,-1.0),(armR,1.0)):
+        if bn:
+            pb[bn].rotation_euler=( -0.30, 0.0, sign*0.22 )
+            pb[bn].keyframe_insert("rotation_euler",frame=1,group="ARASH presentation")
+    for bn in (foreL,foreR):
+        if bn:
+            pb[bn].rotation_euler=(-0.16,0.0,0.0)
+            pb[bn].keyframe_insert("rotation_euler",frame=1,group="ARASH presentation")
+    # Gentle symmetric hip abduction creates a visible natural stance.
+    for bn,sign in ((thL,-1.0),(thR,1.0)):
+        if bn:
+            pb[bn].rotation_euler=(0.0,sign*0.085,0.0)
+            pb[bn].keyframe_insert("rotation_euler",frame=1,group="ARASH presentation")
+    for bn in (calL,calR):
+        if bn:
+            pb[bn].rotation_euler=(0.0,0.0,0.0)
+            pb[bn].keyframe_insert("rotation_euler",frame=1,group="ARASH presentation")
+    for fc in pose_action.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation="CONSTANT"
+    ad.action=None
+    track=ad.nla_tracks.new()
+    track.name="ARASH_PRESENTATION_STAND"
+    strip=track.strips.new("ARASH_PRESENTATION_STAND",1,pose_action)
+    strip.blend_type="REPLACE"
+    strip.extrapolation="HOLD"
+    print("ARASH_PRESENTATION_POSE_READY",armL,armR,foreL,foreR,thL,thR)
+    return pose_action
+
+arash_presentation_pose=add_presentation_pose()
+
 # Add real animator-facing IK controls for elbows, wrists, knees and ankles.
 # Targets are placed at the current rest-pose endpoints, so the rig does not jump
 # when the constraints are enabled. The controls remain editable in Blender.
@@ -278,9 +386,9 @@ scene.view_settings.view_transform="AgX"
 world=scene.world or bpy.data.worlds.new("ARASH_WORLD"); scene.world=world
 world.use_nodes=True; world.node_tree.nodes["Background"].inputs["Color"].default_value=(.16,.22,.30,1)
 world.node_tree.nodes["Background"].inputs["Strength"].default_value=.55
-target=bpy.data.objects.new("ARASH_CAMERA_TARGET",None); scene.collection.objects.link(target); target.location=(0,0,1.05)
+target=bpy.data.objects.new("ARASH_CAMERA_TARGET",None); scene.collection.objects.link(target); target.location=(0,0,1.0)
 camd=bpy.data.cameras.new("ARASH_CINEMA_CAMERA_DATA"); cam=bpy.data.objects.new("ARASH_CINEMA_CAMERA",camd)
-scene.collection.objects.link(cam); cam.location=(2.7,-6.5,2.25); camd.type="ORTHO"; camd.ortho_scale=2.35
+scene.collection.objects.link(cam); cam.location=(0.0,-7.2,1.95); camd.type="ORTHO"; camd.ortho_scale=1.95
 cam.rotation_euler=(Vector(target.location)-cam.location).to_track_quat("-Z","Y").to_euler(); scene.camera=cam
 for name,loc,power,color,size in [
  ("ARASH_KEY",(-3,-4,4),900,(1,.82,.68),4),
