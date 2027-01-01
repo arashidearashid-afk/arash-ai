@@ -65,3 +65,15 @@ Validation MAE is the mean absolute error of predicted next-frame joint coordina
 - Add facial blendshape/phoneme sequences and lip-sync.
 - Add style-specific character design and scene composition.
 - Only after those stages should ARASH claim end-to-end 2D/3D animation generation.
+
+## Stage 2: diverse locomotion learning (100STYLE)
+
+A second pipeline samples a bounded, stratified subset from the public 100STYLE GLB dataset. It uses the dataset's source-skeleton clips rather than the separate preview/mesh files, so Blender can sample the original joint animation without importing a character mesh.
+
+- Source: https://huggingface.co/datasets/codepawl/100style-glb
+- License: CC BY 4.0. The training manifest records attribution to Ian Mason and the 100STYLE paper, plus CodePawl's GLB packaging.
+- Coverage: up to six clips from each available movement group (forward/backward walk, forward/backward run, sidestep walk/run, idle and transitions), bounded to keep free CPU CI practical.
+- Output: a separate 23-joint-or-source-skeleton pose dataset and GRU checkpoint; it does not overwrite the first CC0 experiment.
+- Workflow: **ARASH 100STYLE Motion Learning** runs automatically on relevant pull-request changes. It downloads clips, converts them with Blender, validates provenance and pose arrays, trains on CPU, and uploads a 30-day artifact.
+
+This stage is still motion prediction, not text-to-animation or image generation. It improves motion diversity and gives the engine a stronger movement foundation before retargeting and character/style learning.
