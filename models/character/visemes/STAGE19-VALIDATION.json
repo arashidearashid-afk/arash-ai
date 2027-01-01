@@ -1,0 +1,11 @@
+{
+  "stage": 19,
+  "status": "passed",
+  "input": "Stage 18 pretrained CTC phoneme alignment output",
+  "output": "25 facial shape-key curves at 30 fps",
+  "integration_tests": "passed",
+  "neural_training": false,
+  "source_audio": "synthetic Persian eSpeak NG TTS",
+  "human_speech_accuracy_validated": false,
+  "visual_lip_sync_quality_validated": false
+}
