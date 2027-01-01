@@ -1,0 +1,288 @@
+{
+  "schema": "arash.face-rig.v1",
+  "stage": 12,
+  "rig_type": "character_neutral_facial_control_specification",
+  "coordinate_convention": {
+    "up_axis": "Y",
+    "forward_axis": "-Z",
+    "rotation_unit": "radians",
+    "normalized_controls": true
+  },
+  "required_bone_roles": {
+    "head": "head",
+    "jaw": "jaw",
+    "eye.L": "eye.L",
+    "eye.R": "eye.R",
+    "lid_upper.L": "lid_upper.L",
+    "lid_upper.R": "lid_upper.R",
+    "lid_lower.L": "lid_lower.L",
+    "lid_lower.R": "lid_lower.R",
+    "brow_inner.L": "brow_inner.L",
+    "brow_inner.R": "brow_inner.R",
+    "brow_outer.L": "brow_outer.L",
+    "brow_outer.R": "brow_outer.R",
+    "lip_upper": "lip_upper",
+    "lip_lower": "lip_lower",
+    "mouth_corner.L": "mouth_corner.L",
+    "mouth_corner.R": "mouth_corner.R",
+    "cheek.L": "cheek.L",
+    "cheek.R": "cheek.R"
+  },
+  "controls": [
+    {
+      "name": "jaw_open",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "jaw"
+      ],
+      "channel": "rotation_x"
+    },
+    {
+      "name": "jaw_forward",
+      "type": "scalar",
+      "min": -1.0,
+      "max": 1.0,
+      "drives": [
+        "jaw"
+      ],
+      "channel": "translation_y"
+    },
+    {
+      "name": "eye_look_x",
+      "type": "scalar",
+      "min": -1.0,
+      "max": 1.0,
+      "drives": [
+        "eye.L",
+        "eye.R"
+      ],
+      "channel": "rotation_z"
+    },
+    {
+      "name": "eye_look_y",
+      "type": "scalar",
+      "min": -1.0,
+      "max": 1.0,
+      "drives": [
+        "eye.L",
+        "eye.R"
+      ],
+      "channel": "rotation_x"
+    },
+    {
+      "name": "blink_L",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "lid_upper.L",
+        "lid_lower.L"
+      ],
+      "channel": "rotation"
+    },
+    {
+      "name": "blink_R",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "lid_upper.R",
+        "lid_lower.R"
+      ],
+      "channel": "rotation"
+    },
+    {
+      "name": "brow_raise",
+      "type": "scalar",
+      "min": -1.0,
+      "max": 1.0,
+      "drives": [
+        "brow_inner.L",
+        "brow_inner.R",
+        "brow_outer.L",
+        "brow_outer.R"
+      ],
+      "channel": "translation_y"
+    },
+    {
+      "name": "brow_furrow",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "brow_inner.L",
+        "brow_inner.R"
+      ],
+      "channel": "translation_x"
+    },
+    {
+      "name": "smile",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "mouth_corner.L",
+        "mouth_corner.R"
+      ],
+      "channel": "translation"
+    },
+    {
+      "name": "frown",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "mouth_corner.L",
+        "mouth_corner.R"
+      ],
+      "channel": "translation"
+    },
+    {
+      "name": "mouth_wide",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "lip_upper",
+        "lip_lower",
+        "mouth_corner.L",
+        "mouth_corner.R"
+      ],
+      "channel": "translation"
+    },
+    {
+      "name": "pucker",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "lip_upper",
+        "lip_lower"
+      ],
+      "channel": "translation"
+    },
+    {
+      "name": "cheek_raise",
+      "type": "scalar",
+      "min": 0.0,
+      "max": 1.0,
+      "drives": [
+        "cheek.L",
+        "cheek.R"
+      ],
+      "channel": "translation"
+    }
+  ],
+  "viseme_channels": [
+    "sil",
+    "PP",
+    "FF",
+    "TH",
+    "DD",
+    "kk",
+    "CH",
+    "SS",
+    "nn",
+    "RR",
+    "aa",
+    "E",
+    "I",
+    "O",
+    "U"
+  ],
+  "constraints": [
+    {
+      "name": "jaw_hinge",
+      "bone": "jaw",
+      "kind": "limited_rotation",
+      "axis": "X",
+      "min": -0.12,
+      "max": 0.72
+    },
+    {
+      "name": "eye_aim",
+      "bones": [
+        "eye.L",
+        "eye.R"
+      ],
+      "kind": "paired_rotation",
+      "horizontal_limit": 0.65,
+      "vertical_limit": 0.45
+    },
+    {
+      "name": "blink_clamp",
+      "bones": [
+        "lid_upper.L",
+        "lid_upper.R",
+        "lid_lower.L",
+        "lid_lower.R"
+      ],
+      "kind": "normalized_clamp",
+      "min": 0.0,
+      "max": 1.0
+    },
+    {
+      "name": "bilateral_symmetry",
+      "pairs": [
+        [
+          "eye.L",
+          "eye.R"
+        ],
+        [
+          "lid_upper.L",
+          "lid_upper.R"
+        ],
+        [
+          "brow_inner.L",
+          "brow_inner.R"
+        ],
+        [
+          "mouth_corner.L",
+          "mouth_corner.R"
+        ]
+      ],
+      "kind": "mirror_default"
+    }
+  ],
+  "viseme_retargeting": {
+    "input_channels": [
+      "sil",
+      "PP",
+      "FF",
+      "TH",
+      "DD",
+      "kk",
+      "CH",
+      "SS",
+      "nn",
+      "RR",
+      "aa",
+      "E",
+      "I",
+      "O",
+      "U"
+    ],
+    "target_bones": [
+      "jaw",
+      "lip_upper",
+      "lip_lower",
+      "mouth_corner.L",
+      "mouth_corner.R"
+    ],
+    "per_character_calibration_required": true
+  },
+  "validation": {
+    "all_control_bones_declared": true,
+    "control_ranges_valid": true,
+    "required_roles_count": 18,
+    "control_count": 13
+  },
+  "limitations": [
+    "This is a reusable rig specification, not a Blender armature bound to a character mesh.",
+    "Character-specific bone-name mapping, rest-pose calibration and skin weights are still required.",
+    "No blendshape sculpting, eyelid surface deformation, corrective shapes or production deformation QA is included.",
+    "Stage 10 viseme curves still need retargeting and audio phoneme timestamps."
+  ]
+}\n
