@@ -44,6 +44,7 @@ jobs:
             --python training/animation/convert_glb_animations.py -- \
             --input-dir training/animation/100style/glb \
             --output-dir training/animation/100style-dataset \
+            --fps 60 \
             --dataset-name "100STYLE source skeleton motion clips" \
             --source-url "https://huggingface.co/datasets/codepawl/100style-glb" \
             --license-spdx "CC-BY-4.0" \
