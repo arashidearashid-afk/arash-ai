@@ -105,7 +105,9 @@ jobs:
 
       - name: Train stage-4 facial landmark model on CPU
         run: |
-          python -m unittest -v training/animation/test_train_face_landmarks.py
+          cd training/animation
+          python -m unittest -v test_train_face_landmarks.py
+          cd ../..
           python training/animation/train_face_landmarks.py \
             --output-dir arash-face-landmark-model \
             --samples 1200 \
@@ -142,7 +144,7 @@ jobs:
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add models/animation/100style models/animation/biomechanics models/animation/rigging
+          git add models/animation/100style models/animation/biomechanics models/animation/rigging models/animation/facial
           if git diff --cached --quiet; then
             echo "No model-vault changes to persist."
           else
