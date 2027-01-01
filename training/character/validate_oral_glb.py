@@ -21,7 +21,7 @@ def validate(path):
     bin_offset=20+length
     if bin_offset+8>len(data): raise ValueError("missing BIN chunk header")
     bin_len,bin_kind=struct.unpack_from("<I4s",data,bin_offset)
-    if bin_kind!=b"BIN\\x00" or bin_offset+8+bin_len>len(data): raise ValueError("invalid BIN chunk")
+    if bin_kind!=b"BIN\x00" or bin_offset+8+bin_len>len(data): raise ValueError("invalid BIN chunk")
     for acc in doc.get("accessors",[]):
         if acc.get("count",0)<=0: raise ValueError("empty accessor")
     return {"status":"passed","node_count":len(names),"mesh_count":len(doc["meshes"]),
