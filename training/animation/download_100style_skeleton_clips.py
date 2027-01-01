@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
-API = "https://huggingface.co/api/datasets/codepawl/100style-glb/tree/main/skeleton?recursive=true&expand=false"
+API = "https://huggingface.co/api/datasets/codepawl/100style-glb/tree/main/skeleton?recursive=true&expand=false&limit=1000"
 BASE = "https://huggingface.co/datasets/codepawl/100style-glb/resolve/main/"
 SOURCE = "https://huggingface.co/datasets/codepawl/100style-glb"
 LICENSE = "CC-BY-4.0"
