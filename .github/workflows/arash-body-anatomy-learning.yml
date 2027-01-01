@@ -1,16 +1,17 @@
 name: ARASH Stage 7 Body Anatomy Learning
 on:
+  workflow_dispatch:
   push:
     branches: [feature/animation-learning-foundation]
     paths:
       - "training/character/train_body_parts.py"
       - "training/character/test_train_body_parts.py"
       - ".github/workflows/arash-body-anatomy-learning.yml"
-  pull_request:
-    paths:
-      - "training/character/train_body_parts.py"
-      - "training/character/test_train_body_parts.py"
-      - ".github/workflows/arash-body-anatomy-learning.yml"
+
+concurrency:
+  group: arash-stage7-body-anatomy-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 jobs:
@@ -48,19 +49,13 @@ jobs:
           cp arash-body-anatomy-model/training-metrics.json models/animation/body-anatomy/
           cat > models/animation/body-anatomy/PROVENANCE.md <<'EOF'
           # ARASH Stage 7 body anatomy checkpoint
-          - Task: 2D semantic segmentation of synthetic articulated body-part drawings.
-          - Dataset: generated locally by training/character/train_body_parts.py.
-          - License: CC0-1.0 for generated training samples.
-          - Scope: grayscale synthetic baseline only; not validated on real photographs or 3D geometry.
-          - Training: PyTorch CPU; see training-metrics.json for held-out metrics.
+          Synthetic 2D semantic segmentation baseline; not validated on real photographs or 3D geometry.
+          Training: PyTorch CPU. See training-metrics.json for held-out metrics.
           EOF
-          git config user.name "github-actions[bot]"
+          git config user.name "41898282+github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add models/animation/body-anatomy/
-          if git diff --cached --quiet; then
-            echo "No checkpoint changes to persist."
-            exit 0
-          fi
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "Persist ARASH stage 7 body anatomy checkpoint"
           git fetch origin feature/animation-learning-foundation
           git rebase FETCH_HEAD
