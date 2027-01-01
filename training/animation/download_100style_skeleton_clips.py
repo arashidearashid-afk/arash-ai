@@ -48,7 +48,18 @@ def select_paths(paths, per_movement=6):
             buckets[movement].append(path)
     selected = []
     for movement in sorted(MOVEMENTS):
-        selected.extend(buckets[movement][:per_movement])
+        bucket = buckets[movement]
+        if len(bucket) <= per_movement:
+            selected.extend(bucket)
+            continue
+        # Spread picks across the sorted style list instead of taking only
+        # the first few alphabetically adjacent character styles.
+        if per_movement == 1:
+            indexes = [len(bucket) // 2]
+        else:
+            indexes = [round(i * (len(bucket) - 1) / (per_movement - 1))
+                       for i in range(per_movement)]
+        selected.extend(bucket[index] for index in indexes)
     if len(selected) < 2:
         raise ValueError(
             f"Expected at least two 100STYLE skeleton clips, found {len(selected)}"
