@@ -1,0 +1,56 @@
+name: ARASH Stage 18 Phoneme Acoustic Alignment
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/phoneme_acoustic_alignment.py"
+      - "training/character/test_phoneme_acoustic_alignment.py"
+      - "training/character/STAGE18.md"
+      - ".github/workflows/arash-stage18-phoneme-acoustic-alignment.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+      - name: Test phoneme CTC alignment
+        working-directory: training/character
+        run: python -m unittest -v test_phoneme_acoustic_alignment.py
+      - name: Persist Stage 18 validation record
+        if: success() && github.event_name == 'push'
+        run: |
+          mkdir -p models/character/phoneme-acoustic-alignment
+          cat > models/character/phoneme-acoustic-alignment/VALIDATION.json <<'EOF'
+          {
+            "stage": 18,
+            "component": "phoneme_level_ctc_acoustic_alignment",
+            "default_model": "facebook/wav2vec2-lv-60-espeak-cv-ft",
+            "algorithm_tests": "passed_if_job_succeeds",
+            "real_audio_inference_run": false,
+            "persian_phone_inventory_compatibility_validated": false,
+            "english_phone_inventory_compatibility_validated": false,
+            "real_audio_boundary_accuracy_validated": false,
+            "fine_tuning_performed": false
+          }
+          EOF
+          cat > models/character/phoneme-acoustic-alignment/PROVENANCE.md <<'EOF'
+          # Stage 18 validation
+          Code uses a pretrained multilingual phoneme CTC checkpoint at inference time.
+          CI tests synthetic CTC alignment only; it does not validate language coverage
+          or boundary accuracy on real speech. No model weights are committed.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/phoneme-acoustic-alignment
+          git commit -m "Persist Stage 18 phoneme acoustic alignment validation"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
