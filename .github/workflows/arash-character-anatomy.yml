@@ -14,7 +14,7 @@ on:
       - ".github/workflows/arash-character-anatomy.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-and-validate-character-foundation:
@@ -125,6 +125,39 @@ jobs:
               json.dumps({"status":"passed","exports":report},indent=2)+"\\n")
           print(json.dumps(report,indent=2))
           PY
+
+
+      - name: Persist validated character foundation on the training branch
+        if: github.event_name == 'push' && success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p models/character/foundation
+          find /tmp/arash-character-report/sample -type f -name '*.glb' -exec cp {} models/character/foundation/ \;
+          test -n "$(find models/character/foundation -type f -name '*.glb' -print -quit)"
+          cp /tmp/arash-character-report/provenance.txt models/character/foundation/PROVENANCE.txt
+          cp /tmp/arash-character-report/glb-validation.json models/character/foundation/GLB-VALIDATION.json
+          cat > models/character/foundation/README.md <<'EOF'
+          # ARASH validated 3D character foundation
+
+          This is a generated sample exported by the pinned Ara 3D Gen pipeline.
+          Generator code is MIT; upstream MakeHuman source assets are CC0-1.0.
+          See PROVENANCE.txt and GLB-VALIDATION.json for exact source and checks.
+
+          This is a reusable rigged character asset, not a neural text-to-3D model.
+          It is stored on the isolated feature branch and is not deployed to the site.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/foundation
+          if git diff --cached --quiet; then
+            echo "No new character foundation changes to persist."
+            exit 0
+          fi
+          git commit -m "Persist validated rigged character foundation asset"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
 
       - name: Upload validated character assets and provenance
         if: always()
