@@ -1,4 +1,10 @@
-// ARASH BRAIN: deterministic intent router.
+// ARASH BRAIN: deterministic intent router plus a truthful learned-model registry.
+import { getLearnedModelRegistry } from "./learning-registry.js";
+
+export function getBrainLearningStatus() {
+  return getLearnedModelRegistry();
+}
+
 // It selects an existing capability; it does not pretend an unconnected model exists.
 const RULES = [
   { action: "music-plan", workspace: "music", patterns: [/آهنگ|موسیقی|ترانه|سرود|ملودی|بیت|موزیک|song|music|lyrics|melody|beat/i] },
