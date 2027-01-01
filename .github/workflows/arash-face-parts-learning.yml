@@ -67,5 +67,7 @@ jobs:
             echo "No checkpoint changes to persist."
           else
             git commit -m "Persist ARASH stage 5 face-parts checkpoint"
+            git fetch origin feature/animation-learning-foundation
+            git rebase FETCH_HEAD
             git push origin HEAD:feature/animation-learning-foundation
           fi
