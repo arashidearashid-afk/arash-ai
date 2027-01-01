@@ -1,0 +1,365 @@
+{
+  "dataset": "100STYLE source skeleton motion clips",
+  "source_url": "https://huggingface.co/datasets/codepawl/100style-glb",
+  "license_spdx": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "100STYLE Dataset by Ian Mason; GLB packaging and retargeted variants by CodePawl. Paper: Ian Mason, Sebastian Starke, and Taku Komura, Real-Time Style Modelling of Human Locomotion via Feature-Wise Transformations and Local Motion Phases (2022).",
+  "rights_confirmed": true,
+  "selection": {
+    "strategy": "stratified-by-movement",
+    "per_movement": 6
+  },
+  "clip_count": 50,
+  "clips": [
+    {
+      "source_path": "skeleton/Aeroplane_BR/Aeroplane_BR_skeleton.glb",
+      "file": "glb/Aeroplane_BR/Aeroplane_BR_skeleton.glb",
+      "sha256": "a83e5412dccbaa9cfaffeb08d724c6943fd6c38d5c27b066e429b19d67780242",
+      "bytes": 2035676,
+      "movement": "BR"
+    },
+    {
+      "source_path": "skeleton/ArmsBySide_BR/ArmsBySide_BR_skeleton.glb",
+      "file": "glb/ArmsBySide_BR/ArmsBySide_BR_skeleton.glb",
+      "sha256": "e460014305c178083706af31432296ae3bd80cbed91b97bdc7a275177971e4f7",
+      "bytes": 1466584,
+      "movement": "BR"
+    },
+    {
+      "source_path": "skeleton/BentForward_BR/BentForward_BR_skeleton.glb",
+      "file": "glb/BentForward_BR/BentForward_BR_skeleton.glb",
+      "sha256": "13197b6b8a96f2617da2c23bf67ff73bc192a13e06275769dc500338bf23ff5c",
+      "bytes": 1490012,
+      "movement": "BR"
+    },
+    {
+      "source_path": "skeleton/Cat_BR/Cat_BR_skeleton.glb",
+      "file": "glb/Cat_BR/Cat_BR_skeleton.glb",
+      "sha256": "63871eb0a1125956b2512d1e072b2f6b4baf299efffdba55008f684315ea7887",
+      "bytes": 1769180,
+      "movement": "BR"
+    },
+    {
+      "source_path": "skeleton/CrowdAvoidance_BR/CrowdAvoidance_BR_skeleton.glb",
+      "file": "glb/CrowdAvoidance_BR/CrowdAvoidance_BR_skeleton.glb",
+      "sha256": "fe1624e2a0d9529f88188b759a0ae635ab17b194e22b7d5f0ded73e5a64035c1",
+      "bytes": 2026096,
+      "movement": "BR"
+    },
+    {
+      "source_path": "skeleton/Drunk_BR/Drunk_BR_skeleton.glb",
+      "file": "glb/Drunk_BR/Drunk_BR_skeleton.glb",
+      "sha256": "8f9f4e3b00d3ac7d60cd9aace41b24436995b1de01fbb15eb118326b069eb553",
+      "bytes": 1702364,
+      "movement": "BR"
+    },
+    {
+      "source_path": "skeleton/Aeroplane_BW/Aeroplane_BW_skeleton.glb",
+      "file": "glb/Aeroplane_BW/Aeroplane_BW_skeleton.glb",
+      "sha256": "bf87762ea94e62c07bd69ab33676383a10dc38c35cd0e411404dddffb07d1b58",
+      "bytes": 3388172,
+      "movement": "BW"
+    },
+    {
+      "source_path": "skeleton/ArmsBySide_BW/ArmsBySide_BW_skeleton.glb",
+      "file": "glb/ArmsBySide_BW/ArmsBySide_BW_skeleton.glb",
+      "sha256": "e7c66524ad42d740a7de3a43ebdc359dcada7c882b1b01a48973d3e26b11d977",
+      "bytes": 2566400,
+      "movement": "BW"
+    },
+    {
+      "source_path": "skeleton/BentForward_BW/BentForward_BW_skeleton.glb",
+      "file": "glb/BentForward_BW/BentForward_BW_skeleton.glb",
+      "sha256": "4ff8e9811be796fc2c89def6807716c4900385873da4f123fae2f04e10597465",
+      "bytes": 2347492,
+      "movement": "BW"
+    },
+    {
+      "source_path": "skeleton/Cat_BW/Cat_BW_skeleton.glb",
+      "file": "glb/Cat_BW/Cat_BW_skeleton.glb",
+      "sha256": "f4eccf7203d125d84c130b50c87c985eaa26b746635065ee7f78b25c69b3f242",
+      "bytes": 3264500,
+      "movement": "BW"
+    },
+    {
+      "source_path": "skeleton/CrowdAvoidance_BW/CrowdAvoidance_BW_skeleton.glb",
+      "file": "glb/CrowdAvoidance_BW/CrowdAvoidance_BW_skeleton.glb",
+      "sha256": "e22a2c536c79d181f83fb105dc795926ed391cb11dd4613603b0126392759dba",
+      "bytes": 3583248,
+      "movement": "BW"
+    },
+    {
+      "source_path": "skeleton/Drunk_BW/Drunk_BW_skeleton.glb",
+      "file": "glb/Drunk_BW/Drunk_BW_skeleton.glb",
+      "sha256": "43082d17da539a4e78cbbd3deb9f2b2c009b8685f7f492b065de5fd81e55bff2",
+      "bytes": 2406632,
+      "movement": "BW"
+    },
+    {
+      "source_path": "skeleton/Aeroplane_FR/Aeroplane_FR_skeleton.glb",
+      "file": "glb/Aeroplane_FR/Aeroplane_FR_skeleton.glb",
+      "sha256": "eda23f7a6d46aced305e49ef0de30af6b3016b101267925e7a60dc3880795e15",
+      "bytes": 1595620,
+      "movement": "FR"
+    },
+    {
+      "source_path": "skeleton/ArmsBySide_FR/ArmsBySide_FR_skeleton.glb",
+      "file": "glb/ArmsBySide_FR/ArmsBySide_FR_skeleton.glb",
+      "sha256": "1bab95d156ee6ba57e91e9226907f159464002e25e7286269ec7acff599782ad",
+      "bytes": 1359832,
+      "movement": "FR"
+    },
+    {
+      "source_path": "skeleton/BentForward_FR/BentForward_FR_skeleton.glb",
+      "file": "glb/BentForward_FR/BentForward_FR_skeleton.glb",
+      "sha256": "cecdf77251de8eb601c8f58be954776584111b5664173a94e0e43f7d93f86bf5",
+      "bytes": 1456996,
+      "movement": "FR"
+    },
+    {
+      "source_path": "skeleton/Cat_FR/Cat_FR_skeleton.glb",
+      "file": "glb/Cat_FR/Cat_FR_skeleton.glb",
+      "sha256": "9106cd2a2521f5811a976e1db2d942c99a299afe62187d497b83d28fa4ad4d0f",
+      "bytes": 1590612,
+      "movement": "FR"
+    },
+    {
+      "source_path": "skeleton/CrowdAvoidance_FR/CrowdAvoidance_FR_skeleton.glb",
+      "file": "glb/CrowdAvoidance_FR/CrowdAvoidance_FR_skeleton.glb",
+      "sha256": "7fb242664f5572bd2172e62f9619c6ac86c463c38a0738530e93f829e833b019",
+      "bytes": 1367920,
+      "movement": "FR"
+    },
+    {
+      "source_path": "skeleton/Drunk_FR/Drunk_FR_skeleton.glb",
+      "file": "glb/Drunk_FR/Drunk_FR_skeleton.glb",
+      "sha256": "9f20b73159d965b4ed84102830fe9e07478d80bf88bf67b6a056eec79669e9b6",
+      "bytes": 1392096,
+      "movement": "FR"
+    },
+    {
+      "source_path": "skeleton/Aeroplane_FW/Aeroplane_FW_skeleton.glb",
+      "file": "glb/Aeroplane_FW/Aeroplane_FW_skeleton.glb",
+      "sha256": "9ea7a01015f7fe5f36dc4a4d217a26de7ac35cb99531ef1577735e6d18f6ce98",
+      "bytes": 2721152,
+      "movement": "FW"
+    },
+    {
+      "source_path": "skeleton/ArmsBySide_FW/ArmsBySide_FW_skeleton.glb",
+      "file": "glb/ArmsBySide_FW/ArmsBySide_FW_skeleton.glb",
+      "sha256": "4873f4f36e6f8868021dc6c59acbd65a36af5f8b31c33f09800894d269a3580a",
+      "bytes": 2609792,
+      "movement": "FW"
+    },
+    {
+      "source_path": "skeleton/BentForward_FW/BentForward_FW_skeleton.glb",
+      "file": "glb/BentForward_FW/BentForward_FW_skeleton.glb",
+      "sha256": "2ff70c35300c72faf892e24624beb4a81a45c994b1d970ee8e83bddac9163190",
+      "bytes": 2459644,
+      "movement": "FW"
+    },
+    {
+      "source_path": "skeleton/Cat_FW/Cat_FW_skeleton.glb",
+      "file": "glb/Cat_FW/Cat_FW_skeleton.glb",
+      "sha256": "7cb5c5ef383630afa8377f5acd1d597264a6a40940e9618c5d44090a37fee1e5",
+      "bytes": 2635120,
+      "movement": "FW"
+    },
+    {
+      "source_path": "skeleton/CrowdAvoidance_FW/CrowdAvoidance_FW_skeleton.glb",
+      "file": "glb/CrowdAvoidance_FW/CrowdAvoidance_FW_skeleton.glb",
+      "sha256": "a2641d144feb2144a5336eb5a7f80c3846a1f7764e98df6f6d612f941122dff2",
+      "bytes": 2773004,
+      "movement": "FW"
+    },
+    {
+      "source_path": "skeleton/Drunk_FW/Drunk_FW_skeleton.glb",
+      "file": "glb/Drunk_FW/Drunk_FW_skeleton.glb",
+      "sha256": "3aa036c5e45cb72e95a7effc9d5ac6b2ed2206726e1b5cd9d95b77187e1457dd",
+      "bytes": 2663544,
+      "movement": "FW"
+    },
+    {
+      "source_path": "skeleton/Aeroplane_ID/Aeroplane_ID_skeleton.glb",
+      "file": "glb/Aeroplane_ID/Aeroplane_ID_skeleton.glb",
+      "sha256": "218e8d2cada88f328afa0a0b6d3f539cb9b81b6d80251685a41799dc90761fdb",
+      "bytes": 344120,
+      "movement": "ID"
+    },
+    {
+      "source_path": "skeleton/ArmsBehindBack_ID/ArmsBehindBack_ID_skeleton.glb",
+      "file": "glb/ArmsBehindBack_ID/ArmsBehindBack_ID_skeleton.glb",
+      "sha256": "e57c0968c3581add495b34f3dd9af02af11966dd0bfee36f2cb6decaa8d23179",
+      "bytes": 414804,
+      "movement": "ID"
+    },
+    {
+      "source_path": "skeleton/BentForward_ID/BentForward_ID_skeleton.glb",
+      "file": "glb/BentForward_ID/BentForward_ID_skeleton.glb",
+      "sha256": "ff529e36f0c75caf3dd0b19281673c4bbe8087b05dbbda2a32c82c18675f353f",
+      "bytes": 293048,
+      "movement": "ID"
+    },
+    {
+      "source_path": "skeleton/BouncyRight_ID/BouncyRight_ID_skeleton.glb",
+      "file": "glb/BouncyRight_ID/BouncyRight_ID_skeleton.glb",
+      "sha256": "9828bd7089470965c0e3e49c67f495cf9f541ea0f2a4c630c231c24151883118",
+      "bytes": 224292,
+      "movement": "ID"
+    },
+    {
+      "source_path": "skeleton/CrowdAvoidance_ID/CrowdAvoidance_ID_skeleton.glb",
+      "file": "glb/CrowdAvoidance_ID/CrowdAvoidance_ID_skeleton.glb",
+      "sha256": "ff3c7db738fb30a7029e4af2ed4cae299b61d57368abab5e649166f069a51ae9",
+      "bytes": 296896,
+      "movement": "ID"
+    },
+    {
+      "source_path": "skeleton/DragRightLeg_ID/DragRightLeg_ID_skeleton.glb",
+      "file": "glb/DragRightLeg_ID/DragRightLeg_ID_skeleton.glb",
+      "sha256": "fbce19cc2a128fa647ec69d92a8b23ed0b00f7de588fee2cdfa3eb28982989a8",
+      "bytes": 258876,
+      "movement": "ID"
+    },
+    {
+      "source_path": "skeleton/Aeroplane_SR/Aeroplane_SR_skeleton.glb",
+      "file": "glb/Aeroplane_SR/Aeroplane_SR_skeleton.glb",
+      "sha256": "91d6ea3cc58bfb64e99fced748b6704aec6d58d37de7e711f956100556ff1009",
+      "bytes": 976984,
+      "movement": "SR"
+    },
+    {
+      "source_path": "skeleton/ArmsBehindBack_SR/ArmsBehindBack_SR_skeleton.glb",
+      "file": "glb/ArmsBehindBack_SR/ArmsBehindBack_SR_skeleton.glb",
+      "sha256": "469b2aad0789e21abbee21ada4e16a4c3d61fab9043531f5a7cdfa6da7ee2713",
+      "bytes": 982360,
+      "movement": "SR"
+    },
+    {
+      "source_path": "skeleton/BentForward_SR/BentForward_SR_skeleton.glb",
+      "file": "glb/BentForward_SR/BentForward_SR_skeleton.glb",
+      "sha256": "1bc23343898e9f12f0c947ac41fc28d4477ab9b12a05f94845cbc88f9e8ce122",
+      "bytes": 926288,
+      "movement": "SR"
+    },
+    {
+      "source_path": "skeleton/BouncyRight_SR/BouncyRight_SR_skeleton.glb",
+      "file": "glb/BouncyRight_SR/BouncyRight_SR_skeleton.glb",
+      "sha256": "e47a1a18d4d067f49992d9c9f1b8045135f781d2413987277e5298c0a17202c6",
+      "bytes": 1028060,
+      "movement": "SR"
+    },
+    {
+      "source_path": "skeleton/CrowdAvoidance_SR/CrowdAvoidance_SR_skeleton.glb",
+      "file": "glb/CrowdAvoidance_SR/CrowdAvoidance_SR_skeleton.glb",
+      "sha256": "8640af0c9ee20ce5cb985e15e1f02ff1cf50a98fdafca4d7e4887930b6d15dd9",
+      "bytes": 929368,
+      "movement": "SR"
+    },
+    {
+      "source_path": "skeleton/DragRightLeg_SR/DragRightLeg_SR_skeleton.glb",
+      "file": "glb/DragRightLeg_SR/DragRightLeg_SR_skeleton.glb",
+      "sha256": "c2fea8bda791fe53228f69e3917675a3cf118c59fefd5d6d0643cdce8da384bc",
+      "bytes": 1030372,
+      "movement": "SR"
+    },
+    {
+      "source_path": "skeleton/Aeroplane_SW/Aeroplane_SW_skeleton.glb",
+      "file": "glb/Aeroplane_SW/Aeroplane_SW_skeleton.glb",
+      "sha256": "937e81c82944d405e77590dabb551771064e6d78208218b03653f7cd3477d2c5",
+      "bytes": 2092892,
+      "movement": "SW"
+    },
+    {
+      "source_path": "skeleton/ArmsBehindBack_SW/ArmsBehindBack_SW_skeleton.glb",
+      "file": "glb/ArmsBehindBack_SW/ArmsBehindBack_SW_skeleton.glb",
+      "sha256": "d4e02f7ab9448e4801de7ca21cc17bbe5f5117a39fe06b26e7588b124bd6bc99",
+      "bytes": 1769196,
+      "movement": "SW"
+    },
+    {
+      "source_path": "skeleton/BentForward_SW/BentForward_SW_skeleton.glb",
+      "file": "glb/BentForward_SW/BentForward_SW_skeleton.glb",
+      "sha256": "44714ce7a733997d3f1934bf8f99f586fe72d37096970668b081dbe7f1b8a5db",
+      "bytes": 1801828,
+      "movement": "SW"
+    },
+    {
+      "source_path": "skeleton/BouncyRight_SW/BouncyRight_SW_skeleton.glb",
+      "file": "glb/BouncyRight_SW/BouncyRight_SW_skeleton.glb",
+      "sha256": "739b9ea9d31c0141f21f11cc8ffdb44293e45d02c92d23d81a51b573f5989134",
+      "bytes": 1683548,
+      "movement": "SW"
+    },
+    {
+      "source_path": "skeleton/CrowdAvoidance_SW/CrowdAvoidance_SW_skeleton.glb",
+      "file": "glb/CrowdAvoidance_SW/CrowdAvoidance_SW_skeleton.glb",
+      "sha256": "7df6d86bf0297e1ec31e11dfa3902963a0f782536bdc49b83a58b6a5fe13a98a",
+      "bytes": 2518784,
+      "movement": "SW"
+    },
+    {
+      "source_path": "skeleton/DragRightLeg_SW/DragRightLeg_SW_skeleton.glb",
+      "file": "glb/DragRightLeg_SW/DragRightLeg_SW_skeleton.glb",
+      "sha256": "04568f5325861cefa551beb8cbd44c3f818a08c285d45387824a2aba956c086f",
+      "bytes": 2425476,
+      "movement": "SW"
+    },
+    {
+      "source_path": "skeleton/Aeroplane_TR1/Aeroplane_TR1_skeleton.glb",
+      "file": "glb/Aeroplane_TR1/Aeroplane_TR1_skeleton.glb",
+      "sha256": "f5cc16ddc222cef330d99b4907b960038f3d536ffa7d77cfd88ab72d4c387a3e",
+      "bytes": 2215016,
+      "movement": "TR1"
+    },
+    {
+      "source_path": "skeleton/ArmsBehindBack_TR1/ArmsBehindBack_TR1_skeleton.glb",
+      "file": "glb/ArmsBehindBack_TR1/ArmsBehindBack_TR1_skeleton.glb",
+      "sha256": "6d9890e84a60bf33813d78f1be68f3d3b5a6917462b9bc7e33a246069a764099",
+      "bytes": 1941608,
+      "movement": "TR1"
+    },
+    {
+      "source_path": "skeleton/BentForward_TR1/BentForward_TR1_skeleton.glb",
+      "file": "glb/BentForward_TR1/BentForward_TR1_skeleton.glb",
+      "sha256": "d40954c7e59c1cabecfd5ff3d12793245e7a9987cf8914de8bd9df96059b3155",
+      "bytes": 2706568,
+      "movement": "TR1"
+    },
+    {
+      "source_path": "skeleton/BouncyRight_TR1/BouncyRight_TR1_skeleton.glb",
+      "file": "glb/BouncyRight_TR1/BouncyRight_TR1_skeleton.glb",
+      "sha256": "fc9b482841322638bd5749af8de1638d8fc90b49d80a3665f43fc47b6726e7fd",
+      "bytes": 1117544,
+      "movement": "TR1"
+    },
+    {
+      "source_path": "skeleton/CrowdAvoidance_TR1/CrowdAvoidance_TR1_skeleton.glb",
+      "file": "glb/CrowdAvoidance_TR1/CrowdAvoidance_TR1_skeleton.glb",
+      "sha256": "a2810751d1c74c823cc09d836fd83fa6f8d338ffba15da83d382cabf51195961",
+      "bytes": 4071340,
+      "movement": "TR1"
+    },
+    {
+      "source_path": "skeleton/DragRightLeg_TR1/DragRightLeg_TR1_skeleton.glb",
+      "file": "glb/DragRightLeg_TR1/DragRightLeg_TR1_skeleton.glb",
+      "sha256": "deb2bd66af9d9ad67cbc2848fbb9778c5e72f71784b1f84e70ac22adf53769d0",
+      "bytes": 3388180,
+      "movement": "TR1"
+    },
+    {
+      "source_path": "skeleton/BouncyLeft_TR2/BouncyLeft_TR2_skeleton.glb",
+      "file": "glb/BouncyLeft_TR2/BouncyLeft_TR2_skeleton.glb",
+      "sha256": "f13728b960ae68b7697bec370ac84e3c413bf808e38544f193ef3c2481746361",
+      "bytes": 2424708,
+      "movement": "TR2"
+    },
+    {
+      "source_path": "skeleton/BouncyRight_TR2/BouncyRight_TR2_skeleton.glb",
+      "file": "glb/BouncyRight_TR2/BouncyRight_TR2_skeleton.glb",
+      "sha256": "1ec1e2cac68b3aa8ff96c86a587717291a97bc16f57118a26b24a0589ee04227",
+      "bytes": 2245732,
+      "movement": "TR2"
+    }
+  ]
+}

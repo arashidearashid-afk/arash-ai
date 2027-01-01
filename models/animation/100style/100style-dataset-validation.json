@@ -1,0 +1,14 @@
+{
+  "valid": true,
+  "sequence_count": 50,
+  "joint_count": 28,
+  "total_frames": 240300,
+  "split_counts": {
+    "train": 40,
+    "evaluation": 10,
+    "test": 0
+  },
+  "license_spdx": "CC-BY-4.0",
+  "dataset_name": "100STYLE source skeleton motion clips",
+  "status": "licensed-data-validated"
+}
