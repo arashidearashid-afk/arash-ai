@@ -34,7 +34,7 @@ def classify(phone):
     # Broad consonant fallbacks for ARPABET and IPA.
     if p in {"W", "Y", "R", "L", "N", "NG", "D", "T", "G", "K", "Z", "S", "SH", "CH", "JH", "TH", "DH"}:
         return "E"
-    if p in {"w", "j", "ɹ", "r", "l", "n", "ŋ", "d", "t", "ɡ", "g", "k", "z", "s", "ʃ", "tʃ", "dʒ", "θ", "ð"}:
+    if p in {"w", "j", "ɹ", "r", "l", "n", "ŋ", "d", "t", "ɡ", "g", "k", "q", "1", "z", "s", "ʃ", "tʃ", "dʒ", "θ", "ð"}:
         return "E"
     raise ValueError(f"Unsupported phoneme: {p}")
 
