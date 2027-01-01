@@ -1,13 +1,15 @@
-// Persistent registry of models trained for ARASH.
-// This metadata is part of the brain's knowledge; it does not claim runtime inference
-// until a compatible inference adapter has been installed and validated.
-export const LEARNED_MODELS = Object.freeze({
-  humanoidMotionNextFrame: Object.freeze({
+// ARASH persistent learning registry.
+// A stage is marked learned only when a real training/evaluation receipt exists.
+const freeze = (value) => Object.freeze(value);
+
+export const LEARNED_MODELS = freeze({
+  humanoidMotionNextFrame: freeze({
     id: "arash-100style-motion-gru-v1",
-    status: "trained-and-registered",
+    stage: 1,
+    status: "trained-experimental",
     task: "next-frame-pose-prediction",
     architecture: "PoseGRU",
-    training: Object.freeze({
+    training: freeze({
       dataset: "100STYLE source skeleton motion clips",
       license: "CC-BY-4.0",
       device: "cpu",
@@ -23,27 +25,25 @@ export const LEARNED_MODELS = Object.freeze({
     }),
     checkpoint: "models/animation/100style/arash-motion-gru.pt",
     provenance: "models/animation/100style/download-manifest.json",
-    runtime: Object.freeze({
-      integrated: false,
-      inferenceAdapter: null,
-      rigRetargetingValidated: false
-    }),
-    capabilities: Object.freeze([
-      "predict-next-3d-joint-position-frame-from-16-frame-history"
-    ]),
-    limitations: Object.freeze([
-      "not-text-to-animation",
-      "not-text-to-video",
-      "no-facial-expression-generation",
-      "no-hand-or-finger-performance",
-      "no-clothing-or-hair-simulation",
-      "no-rig-retargeting-validation",
-      "no-foot-contact-guarantee",
-      "no-scene-or-camera-generation"
-    ])
+    runtime: freeze({ integrated: false, inferenceAdapter: null, rigRetargetingValidated: false }),
+    limitations: freeze(["not-text-to-animation", "no-face-or-finger-performance", "no-rig-retargeting-validation", "no-foot-contact-guarantee"])
   })
 });
 
+export const LEARNING_CURRICULUM = freeze([
+  freeze({ id: "motion-conditioning", stage: 1, title: "حرکت‌های نام‌دار و دستور متنی", status: "foundation-trained; conditioning-not-trained", prerequisites: ["100STYLE motion sequences"], deliverables: ["action labels", "conditioned motion model", "held-out action evaluation"] }),
+  freeze({ id: "body-biomechanics", stage: 2, title: "حرکت طبیعی بدن و مفاصل", status: "planned", prerequisites: ["diverse licensed motion capture", "joint hierarchy", "contact annotations"], deliverables: ["root-relative pose model", "foot-contact evaluation", "motion smoothness tests"] }),
+  freeze({ id: "character-rigging", stage: 3, title: "شخصیت سه‌بعدی، اسکلت و ریگ", status: "prototype-tools-exist; learning-not-trained", prerequisites: ["licensed rigged character corpus", "retargeting pairs"], deliverables: ["rig compatibility model", "deformation QA", "retargeted Blender test"] }),
+  freeze({ id: "face-performance", stage: 4, title: "صورت، چشم، لب، مو و لباس", status: "planned", prerequisites: ["licensed facial blendshape and speech data", "phoneme timing labels", "hair and cloth simulation test assets"], deliverables: ["expression classifier", "phoneme-to-viseme model", "face and deformation QA"] }),
+  freeze({ id: "2d-cartoon-anime", stage: 5, title: "انیمیشن دوبعدی، کارتونی و انیمه", status: "planned", prerequisites: ["licensed frame sequences", "character identity labels", "style labels"], deliverables: ["2D pose and frame model", "identity consistency evaluation", "style consistency evaluation"] }),
+  freeze({ id: "vision-to-3d", stage: 6, title: "شناخت عکس و بازسازی سه‌بعدی", status: "segmentation-foundation-only; 3d-reconstruction-not-trained", prerequisites: ["real licensed images and masks", "multi-view or 3D ground truth", "camera and scale metadata"], deliverables: ["real-image segmentation evaluation", "multi-view reconstruction baseline", "mesh geometry QA"] }),
+  freeze({ id: "self-critique", stage: 7, title: "ارزیابی و اصلاح خودکار", status: "planned", prerequisites: ["verified outputs from stages 1-6", "human-approved QA labels"], deliverables: ["artifact defect detector", "repair loop", "regression suite and acceptance thresholds"] })
+]);
+
 export function getLearnedModelRegistry() {
   return LEARNED_MODELS;
+}
+
+export function getLearningCurriculum() {
+  return LEARNING_CURRICULUM;
 }
