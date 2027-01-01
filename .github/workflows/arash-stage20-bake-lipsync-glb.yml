@@ -1,0 +1,67 @@
+name: ARASH Stage 20 Bake Lip Sync into 3D Character
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/bake_viseme_animation.py"
+      - "training/character/validate_stage20_animated_glb.py"
+      - "training/character/STAGE20.md"
+      - ".github/workflows/arash-stage20-bake-lipsync-glb.yml"
+      - "models/character/visemes/STAGE19-VISEME-CURVES-FA.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Bake Stage 19 curves into facial shape keys
+        run: |
+          mkdir -p /tmp/arash-stage20
+          blender --background --python training/character/bake_viseme_animation.py -- \
+            --input models/character/facial-blendshapes/Athletic_woman_facial.glb \
+            --curves models/character/visemes/STAGE19-VISEME-CURVES-FA.json \
+            --output /tmp/arash-stage20/Athletic_woman_lipsync_fa.glb \
+            --report /tmp/arash-stage20/BUILD-REPORT.json
+      - name: Validate exported GLB contains morph-weight animation
+        run: |
+          python training/character/validate_stage20_animated_glb.py \
+            --input /tmp/arash-stage20/Athletic_woman_lipsync_fa.glb \
+            --output /tmp/arash-stage20/VALIDATION.json
+      - name: Persist animated character and evidence
+        if: github.event_name == 'push' && success()
+        run: |
+          mkdir -p models/character/lipsync-animation
+          cp /tmp/arash-stage20/Athletic_woman_lipsync_fa.glb models/character/lipsync-animation/
+          cp /tmp/arash-stage20/BUILD-REPORT.json models/character/lipsync-animation/
+          cp /tmp/arash-stage20/VALIDATION.json models/character/lipsync-animation/
+          cat > models/character/lipsync-animation/PROVENANCE.md <<'EOF'
+          # Stage 20 lip-sync animation prototype
+          Baked from Stage 19 acoustic-to-viseme curves into the Stage 13
+          procedural facial shape keys using Blender. This is a structural
+          animated-GLB prototype, not neural training or perceptual quality proof.
+          Source audio is synthetic Persian TTS; human-speech accuracy and
+          natural-looking lip motion remain unvalidated.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/lipsync-animation
+          git commit -m "Persist Stage 20 animated Persian lip-sync GLB"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-stage20-lipsync-diagnostics
+          path: /tmp/arash-stage20/
+          if-no-files-found: warn
+          retention-days: 30
