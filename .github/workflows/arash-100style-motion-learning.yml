@@ -1,17 +1,25 @@
 name: ARASH 100STYLE Motion Learning
-# Push-triggered training on this isolated branch persists the validated checkpoints in models/animation/.
-
+# Expensive CPU training is push/manual only and limited to its own inputs.
 on:
   push:
     branches:
       - feature/animation-learning-foundation
     paths:
-      - "training/animation/**"
+      - "training/animation/download_100style_skeleton_clips.py"
+      - "training/animation/test_download_100style_skeleton_clips.py"
+      - "training/animation/convert_glb_animations.py"
+      - "training/animation/pack_motion_sequences.py"
+      - "training/animation/validate_motion_dataset.py"
+      - "training/animation/train_motion_predictor.py"
+      - "training/animation/train_body_biomechanics.py"
+      - "training/animation/train_rig_mapping.py"
+      - "training/animation/train_face_landmarks.py"
       - ".github/workflows/arash-100style-motion-learning.yml"
-  pull_request:
-    paths:
-      - "training/animation/**"
-      - ".github/workflows/arash-100style-motion-learning.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: arash-100style-training-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -24,108 +32,64 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
-
       - name: Install Blender
         run: |
           sudo apt-get update
           sudo apt-get install --yes blender python3-numpy
-
       - name: Test bounded dataset selection
         working-directory: training/animation
         run: python -m unittest -v test_download_100style_skeleton_clips.py
-
       - name: Download stratified CC-BY 100STYLE source-skeleton clips
         run: |
           python training/animation/download_100style_skeleton_clips.py \
-            --output-dir training/animation/100style \
-            --per-movement 6
-
+            --output-dir training/animation/100style --per-movement 6
       - name: Convert real motion clips with Blender
         run: |
           blender --background --factory-startup --python-exit-code 1 \
             --python training/animation/convert_glb_animations.py -- \
             --input-dir training/animation/100style/glb \
             --output-dir training/animation/100style-dataset \
-            --fps 60 \
-            --dataset-name "100STYLE source skeleton motion clips" \
+            --fps 60 --dataset-name "100STYLE source skeleton motion clips" \
             --source-url "https://huggingface.co/datasets/codepawl/100style-glb" \
             --license-spdx "CC-BY-4.0" \
             --license-url "https://creativecommons.org/licenses/by/4.0/" \
-            --attribution "100STYLE Dataset by Ian Mason; GLB packaging by CodePawl. Paper: Ian Mason, Sebastian Starke, and Taku Komura (2022), Real-Time Style Modelling of Human Locomotion via Feature-Wise Transformations and Local Motion Phases."
-
+            --attribution "100STYLE Dataset by Ian Mason; GLB packaging by CodePawl."
       - name: Install CPU training dependencies
         run: |
           python -m pip install --disable-pip-version-check --upgrade pip
           python -m pip install numpy pillow
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-
       - name: Pack Blender pose sequences
-        run: |
-          python training/animation/pack_motion_sequences.py \
-            --dataset training/animation/100style-dataset
-
+        run: python training/animation/pack_motion_sequences.py --dataset training/animation/100style-dataset
       - name: Validate licensed multi-clip dataset
-        run: |
-          python training/animation/validate_motion_dataset.py \
-            --dataset training/animation/100style-dataset \
-            --output 100style-dataset-validation.json
-
+        run: python training/animation/validate_motion_dataset.py --dataset training/animation/100style-dataset --output 100style-dataset-validation.json
       - name: Train motion predictor on CPU
+        run: python training/animation/train_motion_predictor.py --dataset training/animation/100style-dataset --output-dir arash-100style-motion-model --epochs 10 --batch-size 32 --history 16
+      - name: Train body biomechanics model on CPU
+        run: python training/animation/train_body_biomechanics.py --dataset training/animation/100style-dataset --output-dir arash-body-biomechanics-model --epochs 8 --batch-size 32 --history 16
+      - name: Train rig bone-role mapping model on CPU
+        run: python training/animation/train_rig_mapping.py --dataset training/animation/100style-dataset --output-dir arash-rig-mapping-model --epochs 12
+      - name: Train facial landmark model on CPU
         run: |
-          python training/animation/train_motion_predictor.py \
-            --dataset training/animation/100style-dataset \
-            --output-dir arash-100style-motion-model \
-            --epochs 10 \
-            --batch-size 32 \
-            --history 16
-
-      - name: Train stage-2 body biomechanics model on CPU
+          python -m unittest -v training/animation/test_train_face_landmarks.py
+          python training/animation/train_face_landmarks.py --output-dir arash-face-landmark-model --samples 1200 --epochs 8
+      - name: Persist trained checkpoints
+        if: success()
         run: |
-          python training/animation/train_body_biomechanics.py \
-            --dataset training/animation/100style-dataset \
-            --output-dir arash-body-biomechanics-model \
-            --epochs 8 \
-            --batch-size 32 \
-            --history 16
-
-      - name: Train stage-3 rig bone-role mapping model on CPU
-        run: |
-          python training/animation/train_rig_mapping.py \
-            --dataset training/animation/100style-dataset \
-            --output-dir arash-rig-mapping-model \
-            --epochs 12
-
-      - name: Train stage-4 facial landmark model on CPU
-        run: |
-          cd training/animation
-          python -m unittest -v test_train_face_landmarks.py
-          cd ../..
-          python training/animation/train_face_landmarks.py \
-            --output-dir arash-face-landmark-model \
-            --samples 1200 \
-            --epochs 8
-
-      - name: Persist trained checkpoint in the model vault
-        if: github.event_name == 'push'
-        run: |
-          mkdir -p models/animation/100style
+          mkdir -p models/animation/100style models/animation/biomechanics models/animation/rigging models/animation/facial
           cp arash-100style-motion-model/arash-motion-gru.pt models/animation/100style/
           cp arash-100style-motion-model/training-metrics.json models/animation/100style/
-          mkdir -p models/animation/biomechanics
           cp arash-body-biomechanics-model/arash-body-biomechanics-gru.pt models/animation/biomechanics/
           cp arash-body-biomechanics-model/training-metrics.json models/animation/biomechanics/
-          mkdir -p models/animation/rigging
           cp arash-rig-mapping-model/arash-rig-bone-role.pt models/animation/rigging/
           cp arash-rig-mapping-model/training-metrics.json models/animation/rigging/
-          mkdir -p models/animation/facial
           cp arash-face-landmark-model/arash-face-landmarks.pt models/animation/facial/
           cp arash-face-landmark-model/training-metrics.json models/animation/facial/
           cp 100style-dataset-validation.json models/animation/100style/
@@ -133,45 +97,28 @@ jobs:
           cp training/animation/100style-dataset/manifest.json models/animation/100style/dataset-manifest.json
           cat > models/animation/100style/README.md <<'EOF'
           # ARASH 100STYLE Motion Predictor
-
-          This directory contains the persistent CPU-trained GRU checkpoint and provenance.
-          Source dataset: 100STYLE GLB skeleton clips.
-          License: CC-BY-4.0. Preserve attribution in downstream redistribution.
-          Task: next-frame 3D joint-position prediction from a 16-frame history.
-          This model is not a text-to-animation generator and is not yet connected to the
-          browser/Worker runtime. Runtime inference requires a compatible Python or ONNX
-          inference adapter and rig-retargeting validation.
+          Persistent CPU-trained GRU checkpoint from 100STYLE GLB skeleton clips.
+          License: CC-BY-4.0; preserve attribution. This is not text-to-animation.
+          Runtime inference and rig-retargeting still require integration and validation.
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add models/animation/100style models/animation/biomechanics models/animation/rigging models/animation/facial
-          if git diff --cached --quiet; then
-            echo "No model-vault changes to persist."
-          else
-            git commit -m "Persist trained ARASH 100STYLE motion model"
-            # The branch may receive commits while CPU training is running.
-            # Rebase the trained-model commit onto the latest remote head before pushing.
-            git fetch origin "${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
-
-      - name: Upload model, dataset provenance, and metrics
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Persist trained ARASH 100STYLE motion models"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Upload model and metrics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: arash-100style-motion-model
           path: |
-            arash-100style-motion-model/arash-motion-gru.pt
-            arash-100style-motion-model/training-metrics.json
-            arash-body-biomechanics-model/arash-body-biomechanics-gru.pt
-            arash-body-biomechanics-model/training-metrics.json
-            arash-rig-mapping-model/arash-rig-bone-role.pt
-            arash-rig-mapping-model/training-metrics.json
-            arash-face-landmark-model/arash-face-landmarks.pt
-            arash-face-landmark-model/training-metrics.json
+            arash-100style-motion-model/
+            arash-body-biomechanics-model/
+            arash-rig-mapping-model/
+            arash-face-landmark-model/
             100style-dataset-validation.json
-            training/animation/100style/download-manifest.json
-            training/animation/100style-dataset/manifest.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
