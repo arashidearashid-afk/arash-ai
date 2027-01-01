@@ -1,0 +1,67 @@
+name: ARASH Stage 9 Oral Anatomy Learning
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/train_oral_anatomy.py"
+      - "training/character/test_train_oral_anatomy.py"
+      - "training/character/STAGE9.md"
+      - ".github/workflows/arash-oral-anatomy-learning.yml"
+  pull_request:
+    paths:
+      - "training/character/train_oral_anatomy.py"
+      - "training/character/test_train_oral_anatomy.py"
+      - ".github/workflows/arash-oral-anatomy-learning.yml"
+permissions:
+  contents: write
+jobs:
+  train-oral-anatomy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check numpy pillow
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+      - name: Test oral anatomy trainer
+        working-directory: training/character
+        run: python -m unittest -v test_train_oral_anatomy.py
+      - name: Train Stage 9 oral anatomy segmentation on CPU
+        run: python training/character/train_oral_anatomy.py --output-dir arash-oral-anatomy-model --samples 1600 --epochs 10
+      - name: Permanently persist checkpoint, metrics and provenance
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/animation-learning-foundation'
+        run: |
+          set -euo pipefail
+          mkdir -p models/character/oral-anatomy
+          cp arash-oral-anatomy-model/arash-oral-anatomy-segmentation.pt models/character/oral-anatomy/
+          cp arash-oral-anatomy-model/training-metrics.json models/character/oral-anatomy/
+          cat > models/character/oral-anatomy/PROVENANCE.md <<'EOF'
+          # ARASH Stage 9 oral anatomy checkpoint
+          - Task: 2D semantic segmentation of synthetic oral-region illustrations.
+          - Dataset: generated locally by training/character/train_oral_anatomy.py.
+          - License: CC0-1.0 for generated samples.
+          - Training: PyTorch CPU from scratch; see training-metrics.json.
+          - Scope: synthetic baseline only; not a real-photo recognizer, 3D mesh generator, or lip-sync system.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/oral-anatomy/
+          if git diff --cached --quiet; then echo "No model changes"; exit 0; fi
+          git commit -m "Persist ARASH stage 9 oral anatomy checkpoint"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
+      - name: Upload training outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-stage9-oral-anatomy
+          path: |
+            arash-oral-anatomy-model/arash-oral-anatomy-segmentation.pt
+            arash-oral-anatomy-model/training-metrics.json
+          if-no-files-found: error
+          retention-days: 30
