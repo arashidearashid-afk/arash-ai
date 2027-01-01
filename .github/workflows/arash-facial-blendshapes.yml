@@ -26,8 +26,12 @@ jobs:
       - name: Test GLB morph-target validator
         working-directory: training/character
         run: python -m unittest -v test_facial_blendshape_validator.py
-      - name: Install Blender
-        run: sudo apt-get update && sudo apt-get install -y blender && blender --version
+      - name: Install Blender and its Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy
+          blender --version
+          blender --background --python-expr "import numpy; print('Blender NumPy:', numpy.__version__)"
       - name: Build 25 facial shape keys on actual character
         run: |
           mkdir -p /tmp/arash-stage13
@@ -63,7 +67,7 @@ jobs:
           See BUILD-REPORT.json and VALIDATION.json for scope and checks.
           EOF
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add models/character/facial-blendshapes
           git commit -m "Persist Stage 13 facial blendshape character prototype"
           git fetch origin feature/animation-learning-foundation
