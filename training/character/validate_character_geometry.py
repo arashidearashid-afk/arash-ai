@@ -57,7 +57,7 @@ def classify_bones(names):
     }
     return {k:[n for n in names if re.search(p,n,re.I)] for k,p in groups.items()}
 
-def validate(path: Path, min_vertices=1000):
+def validate(path: Path, min_vertices=1000, min_triangles=100):
     doc,binary=load_glb(path)
     nodes=doc.get("nodes",[]); skins=doc.get("skins",[]); meshes=doc.get("meshes",[])
     if not nodes or not skins or not meshes: raise ValueError("Missing nodes, skins or meshes")
@@ -111,7 +111,7 @@ def validate(path: Path, min_vertices=1000):
           "bounds_min":pos.min(axis=0).tolist(),"bounds_max":pos.max(axis=0).tolist()})
         weight_stats.append(weight_error)
     if total_vertices<min_vertices: raise ValueError(f"Too few mesh vertices: {total_vertices} < {min_vertices}")
-    if total_triangles<100: raise ValueError("Too few triangles for a character mesh")
+    if total_triangles<min_triangles: raise ValueError(f"Too few triangles for a character mesh: {total_triangles} < {min_triangles}")
     if not any(r["weighted_vertices"] for r in mesh_reports): raise ValueError("No skinned geometry")
     return {"status":"passed","scope":"static GLB geometry and skin-weight inspection",
       "file":path.name,"bytes":path.stat().st_size,"mesh_count":len(meshes),

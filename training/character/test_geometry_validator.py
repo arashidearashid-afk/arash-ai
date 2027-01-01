@@ -32,7 +32,7 @@ class GeometryValidatorTests(unittest.TestCase):
     def test_valid_skinned_mesh(self):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/"tiny.glb"; make_fixture(path)
-            r=validate(path,min_vertices=3)
+            r=validate(path,min_vertices=3,min_triangles=1)
             self.assertEqual(r["status"],"passed")
             self.assertEqual(r["vertex_count"],3)
             self.assertEqual(r["triangle_count"],1)
