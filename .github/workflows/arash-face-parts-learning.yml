@@ -1,4 +1,5 @@
 name: ARASH Stage 5 Face Parts Learning
+# Re-run after the shared eyebrow-geometry/mask alignment correction.
 on:
   workflow_dispatch:
   push:
