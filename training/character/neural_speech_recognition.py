@@ -65,7 +65,7 @@ def main() -> None:
     result = transcribe(args.audio, args.language, args.model, args.device)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "passed", "language": args.language,
                       "text_characters": len(result["text"]),
                       "phoneme_timestamps_available": False}))
