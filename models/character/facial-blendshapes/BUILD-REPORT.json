@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "stage": 13,
+  "method": "procedural_region_masked_blendshape_prototype",
+  "neural_training": false,
+  "shape_names": [
+    "jawOpen",
+    "mouthSmile_L",
+    "mouthSmile_R",
+    "mouthFrown_L",
+    "mouthFrown_R",
+    "mouthPucker",
+    "mouthWide",
+    "mouthFunnel",
+    "mouthClose",
+    "browRaise_L",
+    "browRaise_R",
+    "browDown_L",
+    "browDown_R",
+    "blink_L",
+    "blink_R",
+    "eyeWide_L",
+    "eyeWide_R",
+    "cheekRaise_L",
+    "cheekRaise_R",
+    "viseme_A",
+    "viseme_E",
+    "viseme_O",
+    "viseme_U",
+    "viseme_F",
+    "viseme_M"
+  ],
+  "shape_count": 25,
+  "objects": [
+    {
+      "object": "Athletic_woman",
+      "head_vertices": 22044,
+      "mouth_mask_vertices": 1371,
+      "eye_mask_vertices": 365,
+      "shape_key_count": 25
+    }
+  ],
+  "limitations": [
+    "Spatial heuristic masks, not hand-sculpted anatomy.",
+    "Only the sample character is covered; per-character calibration required.",
+    "Structural export validation does not prove visual quality.",
+    "No audio transcription or live lip-sync."
+  ]
+}
