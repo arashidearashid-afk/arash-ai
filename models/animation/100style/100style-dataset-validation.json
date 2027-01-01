@@ -4,9 +4,9 @@
   "joint_count": 28,
   "total_frames": 240300,
   "split_counts": {
+    "train": 40,
     "test": 0,
-    "evaluation": 10,
-    "train": 40
+    "evaluation": 10
   },
   "license_spdx": "CC-BY-4.0",
   "dataset_name": "100STYLE source skeleton motion clips",

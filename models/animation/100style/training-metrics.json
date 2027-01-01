@@ -10,8 +10,8 @@
     "total_frames": 240300,
     "split_counts": {
       "test": 0,
-      "train": 40,
-      "evaluation": 10
+      "evaluation": 10,
+      "train": 40
     },
     "license_spdx": "CC-BY-4.0",
     "dataset_name": "100STYLE source skeleton motion clips",
@@ -24,56 +24,56 @@
   "metrics": [
     {
       "epoch": 1,
-      "train_mae": 0.03367981728150559,
-      "evaluation_mae": 0.02221277542412281
+      "train_mae": 0.033782986127459086,
+      "evaluation_mae": 0.01924077235162258
     },
     {
       "epoch": 2,
-      "train_mae": 0.01793704575106546,
-      "evaluation_mae": 0.015162229537963867
+      "train_mae": 0.01788298352479963,
+      "evaluation_mae": 0.015455914661288261
     },
     {
       "epoch": 3,
-      "train_mae": 0.014977191216483537,
-      "evaluation_mae": 0.015319609083235264
+      "train_mae": 0.015050315641828248,
+      "evaluation_mae": 0.012885604985058308
     },
     {
       "epoch": 4,
-      "train_mae": 0.013423446038246903,
-      "evaluation_mae": 0.011862763203680515
+      "train_mae": 0.013413868211246046,
+      "evaluation_mae": 0.012569415383040905
     },
     {
       "epoch": 5,
-      "train_mae": 0.012180377486937831,
-      "evaluation_mae": 0.011741052381694317
+      "train_mae": 0.012175482720930109,
+      "evaluation_mae": 0.01275082491338253
     },
     {
       "epoch": 6,
-      "train_mae": 0.011290980638094415,
-      "evaluation_mae": 0.011087738908827305
+      "train_mae": 0.011338156279396947,
+      "evaluation_mae": 0.010992222465574741
     },
     {
       "epoch": 7,
-      "train_mae": 0.010569776928249399,
-      "evaluation_mae": 0.010655473917722702
+      "train_mae": 0.010488065318288158,
+      "evaluation_mae": 0.010021277703344822
     },
     {
       "epoch": 8,
-      "train_mae": 0.009815667579940396,
-      "evaluation_mae": 0.008814987726509571
+      "train_mae": 0.009864593579426432,
+      "evaluation_mae": 0.008280174806714058
     },
     {
       "epoch": 9,
-      "train_mae": 0.00936908234582412,
-      "evaluation_mae": 0.00870751217007637
+      "train_mae": 0.009442698867567434,
+      "evaluation_mae": 0.011132774874567986
     },
     {
       "epoch": 10,
-      "train_mae": 0.008878010020648348,
-      "evaluation_mae": 0.007259495556354523
+      "train_mae": 0.00885678646107524,
+      "evaluation_mae": 0.007929818704724312
     }
   ],
-  "final_evaluation_mae": 0.007259495556354523,
+  "final_evaluation_mae": 0.007929818704724312,
   "limitations": [
     "Not text-to-animation or text-to-video generation",
     "No facial expressions, hands, clothing, hair, camera, or scene generation",
