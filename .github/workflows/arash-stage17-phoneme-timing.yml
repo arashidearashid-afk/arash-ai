@@ -1,0 +1,71 @@
+name: ARASH Stage 17 Grapheme to Phoneme Timing
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/phoneme_timing.py"
+      - "training/character/test_phoneme_timing.py"
+      - "training/character/STAGE17.md"
+      - ".github/workflows/arash-stage17-phoneme-timing.yml"
+  workflow_dispatch:
+concurrency:
+  group: arash-stage17-phoneme-timing-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install eSpeak NG and phonemizer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng
+          python -m pip install phonemizer
+      - name: Test G2P and estimated timing bridge
+        working-directory: training/character
+        run: python -m unittest -v test_phoneme_timing.py
+      - name: Smoke-test real Persian and English G2P
+        working-directory: training/character
+        run: |
+          python - <<'PY'
+          from phoneme_timing import default_g2p
+          for lang, word in [('fa','سلام'),('en','hello')]:
+              phones=default_g2p(word,lang)
+              assert phones, (lang, word)
+              print(lang, word, phones)
+          PY
+      - name: Persist Stage 17 validation record
+        if: success() && github.event_name == 'push'
+        run: |
+          mkdir -p models/character/phoneme-timing
+          cat > models/character/phoneme-timing/VALIDATION.json <<'EOF'
+          {
+            "stage": 17,
+            "component": "grapheme_to_phoneme_estimated_timing",
+            "g2p_engine": "eSpeak NG via phonemizer",
+            "languages": ["fa", "en"],
+            "unit_tests": "passed_if_job_succeeds",
+            "real_audio_phoneme_boundaries_validated": false,
+            "timing_is_estimated": true,
+            "method": "equal subdivision of Stage 16 word intervals"
+          }
+          EOF
+          cat > models/character/phoneme-timing/PROVENANCE.md <<'EOF'
+          # Stage 17 validation
+          Uses open-source eSpeak NG through phonemizer for grapheme-to-phoneme conversion.
+          Timing is estimated from Stage 16 word intervals, not acoustically aligned.
+          This is not neural training or a validated precise phoneme aligner.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/phoneme-timing
+          git commit -m "Persist Stage 17 phoneme timing validation"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation

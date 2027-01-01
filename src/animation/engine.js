@@ -1,6 +1,7 @@
 // ARASH ANIMATION ENGINE — deterministic project planner.
 // This module prepares validated animation jobs; it does not claim to render media.
 import { buildCharacterSheetSpec, buildSceneContinuity } from "./character.js";
+import { createCharacterBuildPlan } from "./character-pipeline.js";
 const ALLOWED_RATIOS = new Set(["16:9", "9:16", "1:1"]);
 const ALLOWED_STYLES = new Set(["3d", "2d", "anime", "realistic", "cartoon"]);
 const ALLOWED_MOTIONS = new Set(["idle", "walk", "run", "talk", "dance", "custom"]);
@@ -49,6 +50,7 @@ export function createAnimationPlan(input = {}) {
   }));
 
   const characterSheet = buildCharacterSheetSpec(characterInput, style);
+  const characterBuild = createCharacterBuildPlan({ style, character: characterInput });
   const continuousScenes = buildSceneContinuity(characterSheet.character, scenes);
 
   return {
@@ -60,6 +62,7 @@ export function createAnimationPlan(input = {}) {
     input: { prompt, durationSeconds, aspectRatio, style, motion, quality },
     output: { width, height, fps, totalFrames, format: "mp4", codec: "h264" },
     character: characterSheet,
+    characterBuild,
     scenes: continuousScenes,
     render: {
       enabled: false,

@@ -1,0 +1,10 @@
+{
+  "stage": 15,
+  "component": "pretrained_multilingual_neural_asr_adapter",
+  "languages": ["fa", "en"],
+  "default_model": "openai/whisper-small",
+  "ci_scope": "mocked_adapter_contract",
+  "real_model_inference_run": false,
+  "fine_tuning_performed": false,
+  "phoneme_timestamps_available": false
+}

@@ -1,0 +1,171 @@
+{
+  "stage": 9,
+  "task": "2D oral-part semantic segmentation",
+  "trained_from_scratch": true,
+  "device": "cpu",
+  "dataset": {
+    "kind": "locally generated synthetic mouth illustrations",
+    "samples": 1600,
+    "train": 1280,
+    "heldout": 320,
+    "license": "CC0-1.0 generated locally"
+  },
+  "classes": [
+    "background",
+    "outer_lips",
+    "oral_cavity",
+    "upper_teeth",
+    "lower_teeth",
+    "tongue",
+    "gums",
+    "jaw_chin"
+  ],
+  "epochs": 10,
+  "history": [
+    {
+      "epoch": 1,
+      "heldout_loss": 0.9293602108955383,
+      "mean_foreground_iou": 0.12398764408809469,
+      "class_iou": {
+        "outer_lips": 0.616203825519219,
+        "oral_cavity": 0.0,
+        "upper_teeth": 0.0,
+        "lower_teeth": 0.0,
+        "tongue": 0.0,
+        "gums": 0.0,
+        "jaw_chin": 0.2517096830974438
+      }
+    },
+    {
+      "epoch": 2,
+      "heldout_loss": 0.5026012063026428,
+      "mean_foreground_iou": 0.20337578614726512,
+      "class_iou": {
+        "outer_lips": 0.7052907602082074,
+        "oral_cavity": 0.0015114913831495702,
+        "upper_teeth": 0.0,
+        "lower_teeth": 0.0,
+        "tongue": 0.0,
+        "gums": 0.0,
+        "jaw_chin": 0.7168282514394989
+      }
+    },
+    {
+      "epoch": 3,
+      "heldout_loss": 0.3488978147506714,
+      "mean_foreground_iou": 0.2578928229234094,
+      "class_iou": {
+        "outer_lips": 0.7241399188816372,
+        "oral_cavity": 0.3198721751793323,
+        "upper_teeth": 0.0,
+        "lower_teeth": 0.0,
+        "tongue": 0.0,
+        "gums": 0.0,
+        "jaw_chin": 0.7612376664028964
+      }
+    },
+    {
+      "epoch": 4,
+      "heldout_loss": 0.21336570382118225,
+      "mean_foreground_iou": 0.38033291305343614,
+      "class_iou": {
+        "outer_lips": 0.7730382364899503,
+        "oral_cavity": 0.7453746063810825,
+        "upper_teeth": 0.12745213897423777,
+        "lower_teeth": 0.023713621149373122,
+        "tongue": 0.0,
+        "gums": 0.1489882624036869,
+        "jaw_chin": 0.8437635259757225
+      }
+    },
+    {
+      "epoch": 5,
+      "heldout_loss": 0.1570352166891098,
+      "mean_foreground_iou": 0.5704657349729069,
+      "class_iou": {
+        "outer_lips": 0.8392617449664429,
+        "oral_cavity": 0.88378423492251,
+        "upper_teeth": 0.2879312152668554,
+        "lower_teeth": 0.5840087027468045,
+        "tongue": 0.049173032707854336,
+        "gums": 0.47934113087410896,
+        "jaw_chin": 0.8697600833257714
+      }
+    },
+    {
+      "epoch": 6,
+      "heldout_loss": 0.1313181072473526,
+      "mean_foreground_iou": 0.6026620259416724,
+      "class_iou": {
+        "outer_lips": 0.856019537200474,
+        "oral_cavity": 0.8690565098332088,
+        "upper_teeth": 0.3107315389924086,
+        "lower_teeth": 0.6912638263006964,
+        "tongue": 0.1128809367954033,
+        "gums": 0.503524086647268,
+        "jaw_chin": 0.8751577458222476
+      }
+    },
+    {
+      "epoch": 7,
+      "heldout_loss": 0.11595791578292847,
+      "mean_foreground_iou": 0.6256166968840027,
+      "class_iou": {
+        "outer_lips": 0.8589587373232125,
+        "oral_cavity": 0.9139538275894077,
+        "upper_teeth": 0.3090058183657981,
+        "lower_teeth": 0.6955454226587162,
+        "tongue": 0.17177019539224264,
+        "gums": 0.5452300493891344,
+        "jaw_chin": 0.8848528274695069
+      }
+    },
+    {
+      "epoch": 8,
+      "heldout_loss": 0.10507921129465103,
+      "mean_foreground_iou": 0.6415622556941528,
+      "class_iou": {
+        "outer_lips": 0.8765885575461928,
+        "oral_cavity": 0.939595264353765,
+        "upper_teeth": 0.36223684926290595,
+        "lower_teeth": 0.7116913170339069,
+        "tongue": 0.21000573394495411,
+        "gums": 0.49753246753246755,
+        "jaw_chin": 0.8932856001848781
+      }
+    },
+    {
+      "epoch": 9,
+      "heldout_loss": 0.1010097861289978,
+      "mean_foreground_iou": 0.684348916709862,
+      "class_iou": {
+        "outer_lips": 0.8924529236868186,
+        "oral_cavity": 0.9650823417545992,
+        "upper_teeth": 0.48900482441377763,
+        "lower_teeth": 0.7233052944087086,
+        "tongue": 0.23602102819690038,
+        "gums": 0.583016717325228,
+        "jaw_chin": 0.901559287183002
+      }
+    },
+    {
+      "epoch": 10,
+      "heldout_loss": 0.09253666549921036,
+      "mean_foreground_iou": 0.6841869352458766,
+      "class_iou": {
+        "outer_lips": 0.8797423085195244,
+        "oral_cavity": 0.9494933397080892,
+        "upper_teeth": 0.41936801961318443,
+        "lower_teeth": 0.7466529351184346,
+        "tongue": 0.2507529040585114,
+        "gums": 0.6360430703356211,
+        "jaw_chin": 0.9072559693677706
+      }
+    }
+  ],
+  "limitations": [
+    "Synthetic 2D grayscale-style samples only; not validated on real photos or scans.",
+    "Does not create 3D teeth, gums, tongue, lips, jaw meshes or facial blendshapes.",
+    "Does not learn speech audio alignment or lip-sync; separate viseme/audio stages are required."
+  ]
+}

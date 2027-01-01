@@ -1,0 +1,103 @@
+{
+  "model": "ARASH Rig Bone-Role Classifier",
+  "stage": 3,
+  "task": "semantic-bone-name-role-classification",
+  "trained_from_scratch": true,
+  "device": "cpu",
+  "source_joint_count": 28,
+  "synthetic_alias_examples": 151,
+  "train_examples": 120,
+  "evaluation_examples": 31,
+  "roles": [
+    "foot",
+    "forearm",
+    "hand",
+    "head",
+    "neck",
+    "root",
+    "shin",
+    "spine",
+    "upper_arm"
+  ],
+  "epochs": 12,
+  "final_evaluation_accuracy": 0.8709677457809448,
+  "metrics": [
+    {
+      "epoch": 1,
+      "train_loss": 2.1920451164245605,
+      "evaluation_loss": 2.16699481010437,
+      "evaluation_accuracy": 0.16129031777381897
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.1524113496144612,
+      "evaluation_loss": 2.1283390522003174,
+      "evaluation_accuracy": 0.4516128897666931
+    },
+    {
+      "epoch": 3,
+      "train_loss": 2.1077229658762615,
+      "evaluation_loss": 2.0784566402435303,
+      "evaluation_accuracy": 0.5806451439857483
+    },
+    {
+      "epoch": 4,
+      "train_loss": 2.0477904955546062,
+      "evaluation_loss": 2.015221118927002,
+      "evaluation_accuracy": 0.5806451439857483
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.9724242369333902,
+      "evaluation_loss": 1.932147741317749,
+      "evaluation_accuracy": 0.5806451439857483
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.8814969539642334,
+      "evaluation_loss": 1.8320996761322021,
+      "evaluation_accuracy": 0.5806451439857483
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.7687355279922485,
+      "evaluation_loss": 1.715136170387268,
+      "evaluation_accuracy": 0.5806451439857483
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.641635258992513,
+      "evaluation_loss": 1.5867456197738647,
+      "evaluation_accuracy": 0.6129032373428345
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.5042473713556925,
+      "evaluation_loss": 1.4534478187561035,
+      "evaluation_accuracy": 0.6451612710952759
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.3584489345550537,
+      "evaluation_loss": 1.3185845613479614,
+      "evaluation_accuracy": 0.6774193644523621
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.2309492349624633,
+      "evaluation_loss": 1.1844594478607178,
+      "evaluation_accuracy": 0.6774193644523621
+    },
+    {
+      "epoch": 12,
+      "train_loss": 1.1083918929100036,
+      "evaluation_loss": 1.0586334466934204,
+      "evaluation_accuracy": 0.8709677457809448
+    }
+  ],
+  "limitations": [
+    "Training examples are generated from source bone names and controlled aliases, not a diverse corpus of rigged meshes",
+    "Does not learn skin weights, mesh deformation, IK solving, or arbitrary skeleton retargeting",
+    "Requires licensed rigged-character pairs and Blender deformation review before production use"
+  ]
+}

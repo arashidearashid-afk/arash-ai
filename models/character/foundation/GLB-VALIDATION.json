@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "exports": [
+    {
+      "file": "/tmp/arash-character-report/sample/Athletic_woman.glb",
+      "bytes": 9658136,
+      "nodes": 68,
+      "meshes": 1,
+      "skins": 1,
+      "joint_count": 66,
+      "animation_clips": 48,
+      "animation_channels": 3216
+    }
+  ]
+}\n

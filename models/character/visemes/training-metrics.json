@@ -1,0 +1,9 @@
+{
+  "stage": 10,
+  "kind": "deterministic_phoneme_to_viseme_curves",
+  "phoneme_count": 5,
+  "frame_count": 23,
+  "reduced_keyframe_count": 20,
+  "viseme_channels": 15,
+  "validated": true
+}

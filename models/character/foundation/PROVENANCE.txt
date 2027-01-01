@@ -1,0 +1,6 @@
+generator_commit=3d78dcad462feeeb64db7fe667a7c34105a10a45
+makehuman_commit=a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+makehuman_assets_license=CC0-1.0
+generator_code_license=MIT
+system_assets_archive_sha256=b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107
+asset_catalog_bytes=65770

@@ -1,0 +1,44 @@
+name: ARASH Stage 21 Fast Visual Preview
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/render_stage21_fast_preview.py"
+      - ".github/workflows/arash-stage21-fast-preview.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and video tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy ffmpeg libegl1 libgl1 libgles2
+          blender --version
+          ldconfig -p | grep -E 'libEGL.so.1|libGL.so.1'
+          blender --background --python-expr "import numpy; print('NumPy:', numpy.__version__)"
+      - name: Render 30 preview frames
+        run: |
+          mkdir -p /tmp/arash-stage21-fast
+          blender --background --python training/character/render_stage21_fast_preview.py -- --input models/character/lipsync-animation/Athletic_woman_lipsync_fa.glb --output /tmp/arash-stage21-fast
+      - name: Encode 7-second preview
+        run: |
+          ffmpeg -y -framerate 30 -i /tmp/arash-stage21-fast/frames/frame_%04d.png -vf "setpts=7*PTS" -r 30 -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/arash-stage21-fast/ARASH-Stage21-Fast-Preview.mp4
+          test -s /tmp/arash-stage21-fast/ARASH-Stage21-Fast-Preview.mp4
+      - name: Create still samples
+        run: |
+          mkdir -p /tmp/arash-stage21-fast/stills
+          for f in 0001 0007 0013 0019 0030; do cp "/tmp/arash-stage21-fast/frames/frame_${f}.png" "/tmp/arash-stage21-fast/stills/frame_${f}.png"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARASH-Stage21-Fast-Preview
+          path: |
+            /tmp/arash-stage21-fast/ARASH-Stage21-Fast-Preview.mp4
+            /tmp/arash-stage21-fast/stills/
+            /tmp/arash-stage21-fast/RENDER-REPORT.json
+          if-no-files-found: error
+          retention-days: 30

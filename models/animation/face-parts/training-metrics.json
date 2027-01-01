@@ -1,0 +1,172 @@
+{
+  "stage": 5,
+  "task": "2D facial-part semantic segmentation",
+  "trained_from_scratch": true,
+  "device": "cpu",
+  "dataset": {
+    "kind": "procedurally-generated grayscale face drawings",
+    "samples": 1400,
+    "train": 1120,
+    "heldout": 280,
+    "license": "CC0-1.0 (generated locally)",
+    "limitations": "Synthetic drawings only; not evaluated on photographs or demographic variation."
+  },
+  "classes": [
+    "background",
+    "face",
+    "hair",
+    "eyes",
+    "eyebrows",
+    "nose",
+    "mouth",
+    "ears"
+  ],
+  "epochs": 10,
+  "history": [
+    {
+      "epoch": 1,
+      "heldout_loss": 1.2670093774795532,
+      "heldout_mean_iou_foreground": 0.2095368154807595,
+      "class_iou": {
+        "face": 0.7274330070128662,
+        "hair": 0.7393247013524504,
+        "eyes": 0.0,
+        "eyebrows": 0.0,
+        "nose": 0.0,
+        "mouth": 0.0,
+        "ears": 0.0
+      }
+    },
+    {
+      "epoch": 2,
+      "heldout_loss": 0.7595921754837036,
+      "heldout_mean_iou_foreground": 0.2206169089713176,
+      "class_iou": {
+        "face": 0.7400398406374502,
+        "hair": 0.7691653960556902,
+        "eyes": 0.02733988272028025,
+        "eyebrows": 0.0,
+        "nose": 0.0,
+        "mouth": 0.0,
+        "ears": 0.0077732433858027266
+      }
+    },
+    {
+      "epoch": 3,
+      "heldout_loss": 0.6393548846244812,
+      "heldout_mean_iou_foreground": 0.29586582892667934,
+      "class_iou": {
+        "face": 0.7629483108635677,
+        "hair": 0.8732098851775819,
+        "eyes": 0.25228472946905733,
+        "eyebrows": 0.04186260478429769,
+        "nose": 0.0,
+        "mouth": 0.0,
+        "ears": 0.1407552721922511
+      }
+    },
+    {
+      "epoch": 4,
+      "heldout_loss": 0.5197814106941223,
+      "heldout_mean_iou_foreground": 0.3678884146230708,
+      "class_iou": {
+        "face": 0.8273536208077825,
+        "hair": 0.9067804194135369,
+        "eyes": 0.4566757911432884,
+        "eyebrows": 0.2135086483525084,
+        "nose": 0.0,
+        "mouth": 0.0,
+        "ears": 0.17090042264437913
+      }
+    },
+    {
+      "epoch": 5,
+      "heldout_loss": 0.41012081503868103,
+      "heldout_mean_iou_foreground": 0.46885074160453594,
+      "class_iou": {
+        "face": 0.8170612600828429,
+        "hair": 0.9209840535689632,
+        "eyes": 0.5683943982223141,
+        "eyebrows": 0.3746350228344688,
+        "nose": 0.0,
+        "mouth": 0.40455531453362253,
+        "ears": 0.19632514198954057
+      }
+    },
+    {
+      "epoch": 6,
+      "heldout_loss": 0.32924363017082214,
+      "heldout_mean_iou_foreground": 0.5571511464085915,
+      "class_iou": {
+        "face": 0.8359576585383037,
+        "hair": 0.9407020269173216,
+        "eyes": 0.6588571262056706,
+        "eyebrows": 0.5223318097987331,
+        "nose": 0.0,
+        "mouth": 0.6552570395246706,
+        "ears": 0.2869523638754408
+      }
+    },
+    {
+      "epoch": 7,
+      "heldout_loss": 0.27102839946746826,
+      "heldout_mean_iou_foreground": 0.5942871277261323,
+      "class_iou": {
+        "face": 0.8666341751323509,
+        "hair": 0.9459026705552697,
+        "eyes": 0.8129034559007097,
+        "eyebrows": 0.5866363712867121,
+        "nose": 0.0,
+        "mouth": 0.5534043941701109,
+        "ears": 0.39452882703777337
+      }
+    },
+    {
+      "epoch": 8,
+      "heldout_loss": 0.2213127464056015,
+      "heldout_mean_iou_foreground": 0.6580535404494332,
+      "class_iou": {
+        "face": 0.919296825620575,
+        "hair": 0.9491169754093302,
+        "eyes": 0.8671277491125993,
+        "eyebrows": 0.6782010014306151,
+        "nose": 0.09297218155197658,
+        "mouth": 0.5988886602181519,
+        "ears": 0.5007713898027845
+      }
+    },
+    {
+      "epoch": 9,
+      "heldout_loss": 0.183017760515213,
+      "heldout_mean_iou_foreground": 0.7199338131263985,
+      "class_iou": {
+        "face": 0.9460685530250748,
+        "hair": 0.9542536080007444,
+        "eyes": 0.8826130208909031,
+        "eyebrows": 0.7054058973425555,
+        "nose": 0.3675925925925926,
+        "mouth": 0.6270967741935484,
+        "ears": 0.5565062458393704
+      }
+    },
+    {
+      "epoch": 10,
+      "heldout_loss": 0.15445278584957123,
+      "heldout_mean_iou_foreground": 0.7648527958005529,
+      "class_iou": {
+        "face": 0.9577909288498168,
+        "hair": 0.9593576650134896,
+        "eyes": 0.9011804384485667,
+        "eyebrows": 0.7422254839005595,
+        "nose": 0.5634657039711192,
+        "mouth": 0.6164650799843933,
+        "ears": 0.6134842704359247
+      }
+    }
+  ],
+  "limitations": [
+    "Learns only the synthetic drawing domain.",
+    "Does not produce 3D geometry, textures, teeth meshes, hair strands or facial expressions.",
+    "Needs licensed real-image segmentation data and human-reviewed evaluation before real-photo claims."
+  ]
+}

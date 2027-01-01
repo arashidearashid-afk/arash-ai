@@ -1,0 +1,162 @@
+{
+  "stage": 7,
+  "task": "2D body-part semantic segmentation",
+  "trained_from_scratch": true,
+  "device": "cpu",
+  "dataset": {
+    "kind": "locally generated synthetic front-view articulated stick/silhouette figures",
+    "samples": 1400,
+    "train": 1120,
+    "heldout": 280,
+    "license": "CC0-1.0 (generated locally)",
+    "limitations": "Synthetic grayscale figures only; no real photographs or scanned anatomy."
+  },
+  "classes": [
+    "background",
+    "head",
+    "neck",
+    "torso",
+    "upper_arm",
+    "forearm",
+    "hand",
+    "thigh",
+    "shin",
+    "foot"
+  ],
+  "epochs": 8,
+  "history": [
+    {
+      "epoch": 1,
+      "heldout_loss": 1.5242091417312622,
+      "heldout_mean_iou_foreground": 0.05402175761299371,
+      "class_iou": {
+        "head": 0.0,
+        "neck": 0.0,
+        "torso": 0.40798776992165103,
+        "upper_arm": 0.0,
+        "forearm": 0.0,
+        "hand": 0.0,
+        "thigh": 0.07820804859529233,
+        "shin": 0.0,
+        "foot": 0.0
+      }
+    },
+    {
+      "epoch": 2,
+      "heldout_loss": 1.0208537578582764,
+      "heldout_mean_iou_foreground": 0.20208911729723883,
+      "class_iou": {
+        "head": 0.27675382197456777,
+        "neck": 0.0,
+        "torso": 0.5715734522594444,
+        "upper_arm": 0.01878339362161086,
+        "forearm": 0.31640248989283193,
+        "hand": 0.2891880752850666,
+        "thigh": 0.20109300551505072,
+        "shin": 0.053412670633531674,
+        "foot": 0.09159514649304527
+      }
+    },
+    {
+      "epoch": 3,
+      "heldout_loss": 0.7149605751037598,
+      "heldout_mean_iou_foreground": 0.41906416404139957,
+      "class_iou": {
+        "head": 0.532641993237877,
+        "neck": 0.13445239858471159,
+        "torso": 0.7274298348906755,
+        "upper_arm": 0.3833063833063833,
+        "forearm": 0.5885199705954423,
+        "hand": 0.45657059110893994,
+        "thigh": 0.283445421624418,
+        "shin": 0.3312091864096659,
+        "foot": 0.3340016966144829
+      }
+    },
+    {
+      "epoch": 4,
+      "heldout_loss": 0.5194118022918701,
+      "heldout_mean_iou_foreground": 0.5843583441981974,
+      "class_iou": {
+        "head": 0.8066208453697248,
+        "neck": 0.28355222013758596,
+        "torso": 0.8302477084346773,
+        "upper_arm": 0.42766800102205943,
+        "forearm": 0.7548786783686112,
+        "hand": 0.6503194612329477,
+        "thigh": 0.5660688140556369,
+        "shin": 0.4177492887258767,
+        "foot": 0.5221200804366561
+      }
+    },
+    {
+      "epoch": 5,
+      "heldout_loss": 0.3989412188529968,
+      "heldout_mean_iou_foreground": 0.6809073994626582,
+      "class_iou": {
+        "head": 0.8992672637110503,
+        "neck": 0.6384752347037876,
+        "torso": 0.8547836702521364,
+        "upper_arm": 0.5051198305159553,
+        "forearm": 0.7978211210683536,
+        "hand": 0.7188245992952143,
+        "thigh": 0.6879088060235136,
+        "shin": 0.44917275875336665,
+        "foot": 0.5767933108405457
+      }
+    },
+    {
+      "epoch": 6,
+      "heldout_loss": 0.3255719244480133,
+      "heldout_mean_iou_foreground": 0.7350586570178897,
+      "class_iou": {
+        "head": 0.920939927989388,
+        "neck": 0.851987344275262,
+        "torso": 0.8751079164605341,
+        "upper_arm": 0.5652984147492919,
+        "forearm": 0.8233986435568953,
+        "hand": 0.7374140607673542,
+        "thigh": 0.7391294951590595,
+        "shin": 0.5034659154094229,
+        "foot": 0.5987861947937994
+      }
+    },
+    {
+      "epoch": 7,
+      "heldout_loss": 0.2808648347854614,
+      "heldout_mean_iou_foreground": 0.7725262824423129,
+      "class_iou": {
+        "head": 0.9268767165090022,
+        "neck": 0.9365252806198471,
+        "torso": 0.8989667954886033,
+        "upper_arm": 0.6220663158773908,
+        "forearm": 0.8350924443150386,
+        "hand": 0.7768861293345829,
+        "thigh": 0.7918209021389782,
+        "shin": 0.5471176577559557,
+        "foot": 0.6173842999414177
+      }
+    },
+    {
+      "epoch": 8,
+      "heldout_loss": 0.2506389915943146,
+      "heldout_mean_iou_foreground": 0.7958701250044321,
+      "class_iou": {
+        "head": 0.9437905450025249,
+        "neck": 0.9401692384270781,
+        "torso": 0.9128053499493978,
+        "upper_arm": 0.6573079617090825,
+        "forearm": 0.8428597549826293,
+        "hand": 0.8221549112938122,
+        "thigh": 0.8076037124007603,
+        "shin": 0.5825646260983702,
+        "foot": 0.6535750251762337
+      }
+    }
+  ],
+  "limitations": [
+    "This is a 2D part classifier, not a 3D body or mesh generator.",
+    "It does not learn real anatomical muscle/bone geometry, hand/finger topology, or skin deformation.",
+    "Synthetic held-out scores do not establish generalization to photos or production characters."
+  ]
+}

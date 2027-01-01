@@ -1,0 +1,12 @@
+{
+  "stage": 16,
+  "component": "ctc_neural_forced_alignment",
+  "models": {
+    "fa": "jonatasgrosman/wav2vec2-large-xlsr-53-persian",
+    "en": "facebook/wav2vec2-base-960h"
+  },
+  "ci_scope": "synthetic_ctc_logits_algorithm_tests",
+  "real_pretrained_inference_run": false,
+  "real_audio_accuracy_validated": false,
+  "phoneme_timestamps_available": false
+}

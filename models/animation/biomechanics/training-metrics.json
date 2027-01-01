@@ -1,0 +1,61 @@
+{
+  "model": "ARASH Body Biomechanics GRU",
+  "stage": 2,
+  "task": "root-motion-and-root-relative-pose-prediction",
+  "trained_from_scratch": true,
+  "device": "cpu",
+  "training_windows": 189965,
+  "evaluation_windows": 49485,
+  "epochs": 8,
+  "history_frames": 16,
+  "metrics": [
+    {
+      "epoch": 1,
+      "train_smooth_l1": 0.00037466408286568955,
+      "evaluation_smooth_l1": 3.20951767207589e-05
+    },
+    {
+      "epoch": 2,
+      "train_smooth_l1": 1.967856514328873e-05,
+      "evaluation_smooth_l1": 1.5107106264622416e-05
+    },
+    {
+      "epoch": 3,
+      "train_smooth_l1": 1.385283551299092e-05,
+      "evaluation_smooth_l1": 1.349204103462398e-05
+    },
+    {
+      "epoch": 4,
+      "train_smooth_l1": 1.1132842436318781e-05,
+      "evaluation_smooth_l1": 9.245213732356206e-06
+    },
+    {
+      "epoch": 5,
+      "train_smooth_l1": 9.456943886704735e-06,
+      "evaluation_smooth_l1": 9.17296620173147e-06
+    },
+    {
+      "epoch": 6,
+      "train_smooth_l1": 8.680036152517757e-06,
+      "evaluation_smooth_l1": 1.0111906703968998e-05
+    },
+    {
+      "epoch": 7,
+      "train_smooth_l1": 7.897282751623192e-06,
+      "evaluation_smooth_l1": 8.040288776101079e-06
+    },
+    {
+      "epoch": 8,
+      "train_smooth_l1": 7.413589775970116e-06,
+      "evaluation_smooth_l1": 5.868099833605811e-06
+    }
+  ],
+  "final_evaluation_smooth_l1": 5.868099833605811e-06,
+  "contact_labels": "not available in source; no contact classifier trained",
+  "limitations": [
+    "This is a motion-prediction baseline, not a complete biomechanical simulator",
+    "No verified ground-truth foot-contact or balance labels",
+    "No joint-limit or physical torque constraints",
+    "Requires held-out clip evaluation and Blender retargeting before runtime use"
+  ]
+}

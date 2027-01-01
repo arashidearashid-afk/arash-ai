@@ -215,3 +215,21 @@ test("ARASH unified learning architecture reports honest no-execution boundaries
   assert.equal(plan.steps.length, 7);
   assert.throws(() => createLearningPipelinePlan({ modality: "unknown" }), /حوزه/);
 });
+
+test("ARASH learning registry lists every persisted experimental animation model truthfully", async () => {
+  const { LEARNED_MODELS, getLearningCurriculum } = await import("../src/core/learning-registry.js");
+  const { existsSync } = await import("node:fs");
+  const models = Object.values(LEARNED_MODELS);
+  assert.equal(models.length, 6);
+  for (const entry of models) {
+    assert.equal(entry.status, "trained-experimental", entry.id);
+    assert.ok(existsSync(entry.checkpoint), "missing checkpoint: " + entry.checkpoint);
+    assert.ok(existsSync(entry.metrics), "missing metrics: " + entry.metrics);
+    assert.equal(entry.runtime.integrated, false, entry.id + " must not claim runtime integration");
+    assert.ok(entry.limitations.length > 0, entry.id + " must disclose limitations");
+  }
+  const curriculum = getLearningCurriculum();
+  assert.equal(curriculum.length, 10);
+  assert.equal(curriculum.find(item => item.id === "character-assembly").status,
+    "asset-pipeline-validation-in-progress; neural assembly-not-trained");
+});

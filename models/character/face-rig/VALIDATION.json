@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "schema": "arash.face-rig.v1",
+  "bone_role_count": 18,
+  "control_count": 13,
+  "viseme_channel_count": 15,
+  "constraint_count": 4,
+  "limitations": [
+    "This is a reusable rig specification, not a Blender armature bound to a character mesh.",
+    "Character-specific bone-name mapping, rest-pose calibration and skin weights are still required.",
+    "No blendshape sculpting, eyelid surface deformation, corrective shapes or production deformation QA is included.",
+    "Stage 10 viseme curves still need retargeting and audio phoneme timestamps."
+  ]
+}\n

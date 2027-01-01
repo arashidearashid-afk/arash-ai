@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "name": "ARASH seven-stage learning curriculum",
+  "policy": {
+    "free_only": true,
+    "no_paid_provider_or_gpu": true,
+    "no_production_deploy": true,
+    "model_is_learned_only_after_training_and_held_out_evaluation": true,
+    "weights_must_be_persisted_with_provenance": true,
+    "runtime_integration_requires_separate_validation": true
+  },
+  "stages": [
+    {
+      "id": "motion-conditioning",
+      "stage": 1,
+      "title": "Action-labelled and text-conditioned motion",
+      "status": "foundation-trained; conditioning-not-trained",
+      "goal": "Learn to select and predict a motion sequence from a named action rather than only extrapolating the next pose.",
+      "data": "100STYLE CC-BY-4.0 clips with filename-derived movement labels; verify labels and split by source clip.",
+      "evaluation": [
+        "held-out clip MAE",
+        "action classification accuracy",
+        "temporal smoothness",
+        "foot-contact checks"
+      ],
+      "persistent_outputs": [
+        "checkpoint",
+        "dataset manifest",
+        "label map",
+        "metrics",
+        "license attribution"
+      ]
+    },
+    {
+      "id": "body-biomechanics",
+      "stage": 2,
+      "title": "Natural body mechanics",
+      "status": "trained-experimental; persistence-pending",
+      "goal": "Learn root motion, joint hierarchy, balance, contact and transitions.",
+      "data": "Licensed motion capture with root transforms and contact annotations.",
+      "evaluation": [
+        "foot sliding",
+        "joint-limit violations",
+        "balance proxy",
+        "held-out motion error"
+      ],
+      "persistent_outputs": [
+        "checkpoint",
+        "dataset manifest",
+        "metrics",
+        "license attribution"
+      ]
+    },
+    {
+      "id": "character-rigging",
+      "stage": 3,
+      "title": "3D character and rig learning",
+      "status": "training-pipeline-added; not-yet-trained",
+      "goal": "Learn a narrow semantic bone-role naming baseline before licensed rig-pair retargeting and deformation QA.",
+      "data": "100STYLE source skeleton bone names plus controlled semantic aliases; no rigged mesh corpus yet.",
+      "evaluation": [
+        "held-out alias classification accuracy",
+        "bone-role coverage",
+        "Blender rig deformation review required"
+      ],
+      "persistent_outputs": [
+        "mapping model or rules",
+        "rig profiles",
+        "QA reports",
+        "source provenance"
+      ]
+    },
+    {
+      "id": "face-performance",
+      "stage": 4,
+      "title": "Face, eyes, lips, hair and clothing",
+      "status": "planned",
+      "goal": "Learn facial expressions and speech visemes; validate hair and cloth as simulation systems, not pretend they are learned from unrelated motion data.",
+      "data": "Licensed blendshape/phoneme sequences plus separately licensed hair and cloth test assets.",
+      "evaluation": [
+        "viseme timing error",
+        "expression classification",
+        "mesh collision and deformation checks"
+      ],
+      "persistent_outputs": [
+        "facial checkpoint",
+        "viseme map",
+        "simulation profiles",
+        "metrics",
+        "provenance"
+      ]
+    },
+    {
+      "id": "2d-cartoon-anime",
+      "stage": 5,
+      "title": "2D animation, cartoon and anime",
+      "status": "planned",
+      "goal": "Learn frame-to-frame character and style consistency.",
+      "data": "Licensed 2D animation sequences with identity and style labels.",
+      "evaluation": [
+        "identity consistency",
+        "temporal flicker",
+        "pose continuity",
+        "style consistency"
+      ],
+      "persistent_outputs": [
+        "model adapter or checkpoint",
+        "style labels",
+        "metrics",
+        "provenance"
+      ]
+    },
+    {
+      "id": "vision-to-3d",
+      "stage": 6,
+      "title": "Image understanding and 3D reconstruction",
+      "status": "segmentation-foundation-only; 3d-reconstruction-not-trained",
+      "goal": "Progress from segmentation to multi-view geometry and mesh reconstruction.",
+      "data": "Real licensed images and masks plus multi-view/3D ground truth.",
+      "evaluation": [
+        "real-image mIoU",
+        "reconstruction Chamfer distance",
+        "mesh validity",
+        "held-out subjects/scenes"
+      ],
+      "persistent_outputs": [
+        "vision checkpoint",
+        "reconstruction model",
+        "metrics",
+        "license provenance"
+      ]
+    },
+    {
+      "id": "self-critique",
+      "stage": 7,
+      "title": "Automatic evaluation and repair",
+      "status": "planned",
+      "goal": "Detect defects, propose repairs, rerun tests and retain only passing revisions.",
+      "data": "Human-approved QA labels and verified outputs from prior stages.",
+      "evaluation": [
+        "defect precision/recall",
+        "repair success rate",
+        "regression rate",
+        "human acceptance"
+      ],
+      "persistent_outputs": [
+        "QA model",
+        "repair policy",
+        "regression results",
+        "approval provenance"
+      ]
+    }
+  ]
+}

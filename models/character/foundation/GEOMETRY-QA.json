@@ -1,0 +1,318 @@
+{
+  "status": "passed",
+  "scope": "static GLB geometry and skin-weight inspection",
+  "file": "Athletic_woman.glb",
+  "bytes": 9658136,
+  "mesh_count": 1,
+  "vertex_count": 418782,
+  "triangle_count": 110688,
+  "degenerate_triangles": 0,
+  "boundary_edges": 9000,
+  "nonmanifold_edges": 0,
+  "morph_target_count": 0,
+  "skin_count": 1,
+  "joint_count": 66,
+  "anatomical_rig_coverage": {
+    "head_face": {
+      "count": 3,
+      "matched_names": [
+        "Neck",
+        "Head",
+        "HeadTop_End"
+      ]
+    },
+    "torso_pelvis": {
+      "count": 4,
+      "matched_names": [
+        "Hips",
+        "Spine",
+        "Spine1",
+        "Spine2"
+      ]
+    },
+    "arms": {
+      "count": 6,
+      "matched_names": [
+        "LeftShoulder",
+        "LeftArm",
+        "LeftForeArm",
+        "RightShoulder",
+        "RightArm",
+        "RightForeArm"
+      ]
+    },
+    "hands": {
+      "count": 42,
+      "matched_names": [
+        "LeftHand",
+        "LeftHandThumb1",
+        "LeftHandThumb2",
+        "LeftHandThumb3",
+        "LeftHandThumb4",
+        "LeftHandIndex1",
+        "LeftHandIndex2",
+        "LeftHandIndex3",
+        "LeftHandIndex4",
+        "LeftHandMiddle1",
+        "LeftHandMiddle2",
+        "LeftHandMiddle3",
+        "LeftHandMiddle4",
+        "LeftHandRing1",
+        "LeftHandRing2",
+        "LeftHandRing3",
+        "LeftHandRing4",
+        "LeftHandPinky1",
+        "LeftHandPinky2",
+        "LeftHandPinky3",
+        "LeftHandPinky4",
+        "RightHand",
+        "RightHandThumb1",
+        "RightHandThumb2",
+        "RightHandThumb3",
+        "RightHandThumb4",
+        "RightHandIndex1",
+        "RightHandIndex2",
+        "RightHandIndex3",
+        "RightHandIndex4",
+        "RightHandMiddle1",
+        "RightHandMiddle2",
+        "RightHandMiddle3",
+        "RightHandMiddle4",
+        "RightHandRing1",
+        "RightHandRing2",
+        "RightHandRing3",
+        "RightHandRing4",
+        "RightHandPinky1",
+        "RightHandPinky2",
+        "RightHandPinky3",
+        "RightHandPinky4"
+      ]
+    },
+    "fingers": {
+      "count": 40,
+      "matched_names": [
+        "LeftHandThumb1",
+        "LeftHandThumb2",
+        "LeftHandThumb3",
+        "LeftHandThumb4",
+        "LeftHandIndex1",
+        "LeftHandIndex2",
+        "LeftHandIndex3",
+        "LeftHandIndex4",
+        "LeftHandMiddle1",
+        "LeftHandMiddle2",
+        "LeftHandMiddle3",
+        "LeftHandMiddle4",
+        "LeftHandRing1",
+        "LeftHandRing2",
+        "LeftHandRing3",
+        "LeftHandRing4",
+        "LeftHandPinky1",
+        "LeftHandPinky2",
+        "LeftHandPinky3",
+        "LeftHandPinky4",
+        "RightHandThumb1",
+        "RightHandThumb2",
+        "RightHandThumb3",
+        "RightHandThumb4",
+        "RightHandIndex1",
+        "RightHandIndex2",
+        "RightHandIndex3",
+        "RightHandIndex4",
+        "RightHandMiddle1",
+        "RightHandMiddle2",
+        "RightHandMiddle3",
+        "RightHandMiddle4",
+        "RightHandRing1",
+        "RightHandRing2",
+        "RightHandRing3",
+        "RightHandRing4",
+        "RightHandPinky1",
+        "RightHandPinky2",
+        "RightHandPinky3",
+        "RightHandPinky4"
+      ]
+    },
+    "legs": {
+      "count": 4,
+      "matched_names": [
+        "LeftUpLeg",
+        "LeftLeg",
+        "RightUpLeg",
+        "RightLeg"
+      ]
+    },
+    "feet": {
+      "count": 6,
+      "matched_names": [
+        "LeftFoot",
+        "LeftToeBase",
+        "LeftToe_End",
+        "RightFoot",
+        "RightToeBase",
+        "RightToe_End"
+      ]
+    }
+  },
+  "mesh_primitives": [
+    {
+      "mesh_index": 0,
+      "primitive_index": 0,
+      "vertices": 59826,
+      "triangles": 72480,
+      "degenerate_triangles": 0,
+      "boundary_edges": 3212,
+      "nonmanifold_edges": 0,
+      "morph_targets": 0,
+      "weighted_vertices": 59826,
+      "mean_skin_weight_sum_error": 9.497411795614905e-09,
+      "bounds_min": [
+        -0.5106002688407898,
+        0.0006003379821777344,
+        -0.12210531532764435
+      ],
+      "bounds_max": [
+        0.5106002688407898,
+        1.7016795873641968,
+        0.30698907375335693
+      ]
+    },
+    {
+      "mesh_index": 0,
+      "primitive_index": 1,
+      "vertices": 59826,
+      "triangles": 2040,
+      "degenerate_triangles": 0,
+      "boundary_edges": 102,
+      "nonmanifold_edges": 0,
+      "morph_targets": 0,
+      "weighted_vertices": 59826,
+      "mean_skin_weight_sum_error": 9.497411795614905e-09,
+      "bounds_min": [
+        -0.5106002688407898,
+        0.0006003379821777344,
+        -0.12210531532764435
+      ],
+      "bounds_max": [
+        0.5106002688407898,
+        1.7016795873641968,
+        0.30698907375335693
+      ]
+    },
+    {
+      "mesh_index": 0,
+      "primitive_index": 2,
+      "vertices": 59826,
+      "triangles": 192,
+      "degenerate_triangles": 0,
+      "boundary_edges": 60,
+      "nonmanifold_edges": 0,
+      "morph_targets": 0,
+      "weighted_vertices": 59826,
+      "mean_skin_weight_sum_error": 9.497411795614905e-09,
+      "bounds_min": [
+        -0.5106002688407898,
+        0.0006003379821777344,
+        -0.12210531532764435
+      ],
+      "bounds_max": [
+        0.5106002688407898,
+        1.7016795873641968,
+        0.30698907375335693
+      ]
+    },
+    {
+      "mesh_index": 0,
+      "primitive_index": 3,
+      "vertices": 59826,
+      "triangles": 368,
+      "degenerate_triangles": 0,
+      "boundary_edges": 124,
+      "nonmanifold_edges": 0,
+      "morph_targets": 0,
+      "weighted_vertices": 59826,
+      "mean_skin_weight_sum_error": 9.497411795614905e-09,
+      "bounds_min": [
+        -0.5106002688407898,
+        0.0006003379821777344,
+        -0.12210531532764435
+      ],
+      "bounds_max": [
+        0.5106002688407898,
+        1.7016795873641968,
+        0.30698907375335693
+      ]
+    },
+    {
+      "mesh_index": 0,
+      "primitive_index": 4,
+      "vertices": 59826,
+      "triangles": 16512,
+      "degenerate_triangles": 0,
+      "boundary_edges": 1704,
+      "nonmanifold_edges": 0,
+      "morph_targets": 0,
+      "weighted_vertices": 59826,
+      "mean_skin_weight_sum_error": 9.497411795614905e-09,
+      "bounds_min": [
+        -0.5106002688407898,
+        0.0006003379821777344,
+        -0.12210531532764435
+      ],
+      "bounds_max": [
+        0.5106002688407898,
+        1.7016795873641968,
+        0.30698907375335693
+      ]
+    },
+    {
+      "mesh_index": 0,
+      "primitive_index": 5,
+      "vertices": 59826,
+      "triangles": 13744,
+      "degenerate_triangles": 0,
+      "boundary_edges": 932,
+      "nonmanifold_edges": 0,
+      "morph_targets": 0,
+      "weighted_vertices": 59826,
+      "mean_skin_weight_sum_error": 9.497411795614905e-09,
+      "bounds_min": [
+        -0.5106002688407898,
+        0.0006003379821777344,
+        -0.12210531532764435
+      ],
+      "bounds_max": [
+        0.5106002688407898,
+        1.7016795873641968,
+        0.30698907375335693
+      ]
+    },
+    {
+      "mesh_index": 0,
+      "primitive_index": 6,
+      "vertices": 59826,
+      "triangles": 5352,
+      "degenerate_triangles": 0,
+      "boundary_edges": 2866,
+      "nonmanifold_edges": 0,
+      "morph_targets": 0,
+      "weighted_vertices": 59826,
+      "mean_skin_weight_sum_error": 9.497411795614905e-09,
+      "bounds_min": [
+        -0.5106002688407898,
+        0.0006003379821777344,
+        -0.12210531532764435
+      ],
+      "bounds_max": [
+        0.5106002688407898,
+        1.7016795873641968,
+        0.30698907375335693
+      ]
+    }
+  ],
+  "limitations": [
+    "Static geometry QA only; no Blender deformation simulation or human visual review.",
+    "Bone coverage is name-based and cannot prove correct anatomical placement.",
+    "No neural text-to-3D model is trained by this validation step."
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "skeleton": {
+    "name": "kinemiq_cc0_humanoid",
+    "coordinate_system": "blender_world_xyz_meters_z_up",
+    "joint_names": [
+      "Hips",
+      "Chest",
+      "Chest2",
+      "Chest3",
+      "Chest4",
+      "Neck",
+      "Head",
+      "Head_end",
+      "RightCollar",
+      "RightShoulder",
+      "RightElbow",
+      "RightWrist",
+      "RightWrist_end",
+      "LeftCollar",
+      "LeftShoulder",
+      "LeftElbow",
+      "LeftWrist",
+      "LeftWrist_end",
+      "RightHip",
+      "RightKnee",
+      "RightAnkle",
+      "RightToe",
+      "RightToe_end",
+      "LeftHip",
+      "LeftKnee",
+      "LeftAnkle",
+      "LeftToe",
+      "LeftToe_end"
+    ],
+    "root_index": 0
+  },
+  "dataset": {
+    "name": "100STYLE source skeleton motion clips",
+    "source_url": "https://huggingface.co/datasets/codepawl/100style-glb",
+    "license_spdx": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "100STYLE Dataset by Ian Mason; GLB packaging by CodePawl. Paper: Ian Mason, Sebastian Starke, and Taku Komura (2022), Real-Time Style Modelling of Human Locomotion via Feature-Wise Transformations and Local Motion Phases.",
+    "rights_confirmed": true,
+    "split_method": "clip-level"
+  },
+  "sequences": [
+    {
+      "id": "Aeroplane_BR_skeleton__Aeroplane_BR",
+      "file": "sequences/Aeroplane_BR_skeleton__Aeroplane_BR.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "Aeroplane_BW_skeleton__Aeroplane_BW",
+      "file": "sequences/Aeroplane_BW_skeleton__Aeroplane_BW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Aeroplane_FR_skeleton__Aeroplane_FR",
+      "file": "sequences/Aeroplane_FR_skeleton__Aeroplane_FR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Aeroplane_FW_skeleton__Aeroplane_FW",
+      "file": "sequences/Aeroplane_FW_skeleton__Aeroplane_FW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Aeroplane_ID_skeleton__Aeroplane_ID",
+      "file": "sequences/Aeroplane_ID_skeleton__Aeroplane_ID.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Aeroplane_SR_skeleton__Aeroplane_SR",
+      "file": "sequences/Aeroplane_SR_skeleton__Aeroplane_SR.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "Aeroplane_SW_skeleton__Aeroplane_SW",
+      "file": "sequences/Aeroplane_SW_skeleton__Aeroplane_SW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Aeroplane_TR1_skeleton__Aeroplane_TR1",
+      "file": "sequences/Aeroplane_TR1_skeleton__Aeroplane_TR1.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "ArmsBehindBack_ID_skeleton__ArmsBehindBack_ID",
+      "file": "sequences/ArmsBehindBack_ID_skeleton__ArmsBehindBack_ID.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "ArmsBehindBack_SR_skeleton__ArmsBehindBack_SR",
+      "file": "sequences/ArmsBehindBack_SR_skeleton__ArmsBehindBack_SR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "ArmsBehindBack_SW_skeleton__ArmsBehindBack_SW",
+      "file": "sequences/ArmsBehindBack_SW_skeleton__ArmsBehindBack_SW.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "ArmsBehindBack_TR1_skeleton__ArmsBehindBack_TR1",
+      "file": "sequences/ArmsBehindBack_TR1_skeleton__ArmsBehindBack_TR1.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "ArmsBySide_BR_skeleton__ArmsBySide_BR",
+      "file": "sequences/ArmsBySide_BR_skeleton__ArmsBySide_BR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "ArmsBySide_BW_skeleton__ArmsBySide_BW",
+      "file": "sequences/ArmsBySide_BW_skeleton__ArmsBySide_BW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "ArmsBySide_FR_skeleton__ArmsBySide_FR",
+      "file": "sequences/ArmsBySide_FR_skeleton__ArmsBySide_FR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "ArmsBySide_FW_skeleton__ArmsBySide_FW",
+      "file": "sequences/ArmsBySide_FW_skeleton__ArmsBySide_FW.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "BentForward_BR_skeleton__BentForward_BR",
+      "file": "sequences/BentForward_BR_skeleton__BentForward_BR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BentForward_BW_skeleton__BentForward_BW",
+      "file": "sequences/BentForward_BW_skeleton__BentForward_BW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BentForward_FR_skeleton__BentForward_FR",
+      "file": "sequences/BentForward_FR_skeleton__BentForward_FR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BentForward_FW_skeleton__BentForward_FW",
+      "file": "sequences/BentForward_FW_skeleton__BentForward_FW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BentForward_ID_skeleton__BentForward_ID",
+      "file": "sequences/BentForward_ID_skeleton__BentForward_ID.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "BentForward_SR_skeleton__BentForward_SR",
+      "file": "sequences/BentForward_SR_skeleton__BentForward_SR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BentForward_SW_skeleton__BentForward_SW",
+      "file": "sequences/BentForward_SW_skeleton__BentForward_SW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BentForward_TR1_skeleton__BentForward_TR1",
+      "file": "sequences/BentForward_TR1_skeleton__BentForward_TR1.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BouncyLeft_TR2_skeleton__BouncyLeft_TR2",
+      "file": "sequences/BouncyLeft_TR2_skeleton__BouncyLeft_TR2.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BouncyRight_ID_skeleton__BouncyRight_ID",
+      "file": "sequences/BouncyRight_ID_skeleton__BouncyRight_ID.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "BouncyRight_SR_skeleton__BouncyRight_SR",
+      "file": "sequences/BouncyRight_SR_skeleton__BouncyRight_SR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BouncyRight_SW_skeleton__BouncyRight_SW",
+      "file": "sequences/BouncyRight_SW_skeleton__BouncyRight_SW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BouncyRight_TR1_skeleton__BouncyRight_TR1",
+      "file": "sequences/BouncyRight_TR1_skeleton__BouncyRight_TR1.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "BouncyRight_TR2_skeleton__BouncyRight_TR2",
+      "file": "sequences/BouncyRight_TR2_skeleton__BouncyRight_TR2.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Cat_BR_skeleton__Cat_BR",
+      "file": "sequences/Cat_BR_skeleton__Cat_BR.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "Cat_BW_skeleton__Cat_BW",
+      "file": "sequences/Cat_BW_skeleton__Cat_BW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Cat_FR_skeleton__Cat_FR",
+      "file": "sequences/Cat_FR_skeleton__Cat_FR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Cat_FW_skeleton__Cat_FW",
+      "file": "sequences/Cat_FW_skeleton__Cat_FW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "CrowdAvoidance_BR_skeleton__CrowdAvoidance_BR",
+      "file": "sequences/CrowdAvoidance_BR_skeleton__CrowdAvoidance_BR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "CrowdAvoidance_BW_skeleton__CrowdAvoidance_BW",
+      "file": "sequences/CrowdAvoidance_BW_skeleton__CrowdAvoidance_BW.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "CrowdAvoidance_FR_skeleton__CrowdAvoidance_FR",
+      "file": "sequences/CrowdAvoidance_FR_skeleton__CrowdAvoidance_FR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "CrowdAvoidance_FW_skeleton__CrowdAvoidance_FW",
+      "file": "sequences/CrowdAvoidance_FW_skeleton__CrowdAvoidance_FW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "CrowdAvoidance_ID_skeleton__CrowdAvoidance_ID",
+      "file": "sequences/CrowdAvoidance_ID_skeleton__CrowdAvoidance_ID.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "CrowdAvoidance_SR_skeleton__CrowdAvoidance_SR",
+      "file": "sequences/CrowdAvoidance_SR_skeleton__CrowdAvoidance_SR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "CrowdAvoidance_SW_skeleton__CrowdAvoidance_SW",
+      "file": "sequences/CrowdAvoidance_SW_skeleton__CrowdAvoidance_SW.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "CrowdAvoidance_TR1_skeleton__CrowdAvoidance_TR1",
+      "file": "sequences/CrowdAvoidance_TR1_skeleton__CrowdAvoidance_TR1.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "DragRightLeg_ID_skeleton__DragRightLeg_ID",
+      "file": "sequences/DragRightLeg_ID_skeleton__DragRightLeg_ID.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "DragRightLeg_SR_skeleton__DragRightLeg_SR",
+      "file": "sequences/DragRightLeg_SR_skeleton__DragRightLeg_SR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "DragRightLeg_SW_skeleton__DragRightLeg_SW",
+      "file": "sequences/DragRightLeg_SW_skeleton__DragRightLeg_SW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "DragRightLeg_TR1_skeleton__DragRightLeg_TR1",
+      "file": "sequences/DragRightLeg_TR1_skeleton__DragRightLeg_TR1.npz",
+      "fps": 60,
+      "split": "evaluation"
+    },
+    {
+      "id": "Drunk_BR_skeleton__Drunk_BR",
+      "file": "sequences/Drunk_BR_skeleton__Drunk_BR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Drunk_BW_skeleton__Drunk_BW",
+      "file": "sequences/Drunk_BW_skeleton__Drunk_BW.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Drunk_FR_skeleton__Drunk_FR",
+      "file": "sequences/Drunk_FR_skeleton__Drunk_FR.npz",
+      "fps": 60,
+      "split": "train"
+    },
+    {
+      "id": "Drunk_FW_skeleton__Drunk_FW",
+      "file": "sequences/Drunk_FW_skeleton__Drunk_FW.npz",
+      "fps": 60,
+      "split": "train"
+    }
+  ]
+}

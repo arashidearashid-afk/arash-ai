@@ -1,0 +1,79 @@
+name: ARASH Stage 18 Phoneme Acoustic Alignment
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/phoneme_acoustic_alignment.py"
+      - "training/character/test_phoneme_acoustic_alignment.py"
+      - "training/character/STAGE18.md"
+      - ".github/workflows/arash-stage18-phoneme-acoustic-alignment.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install eSpeak NG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install transformers soundfile librosa phonemizer
+      - name: Test phoneme CTC alignment algorithm
+        working-directory: training/character
+        run: python -m unittest -v test_phoneme_acoustic_alignment.py
+      - name: Generate exact-transcript Persian speech audio
+        run: |
+          mkdir -p /tmp/arash-stage18
+          printf '%s' 'سلام آرش. امروز می‌خواهیم زمان‌بندی دقیق واج‌های گفتار را آزمایش کنیم.' > /tmp/arash-stage18/transcript-fa.txt
+          espeak-ng -v fa -s 135 -w /tmp/arash-stage18/sample-fa.wav "$(cat /tmp/arash-stage18/transcript-fa.txt)"
+          test -s /tmp/arash-stage18/sample-fa.wav
+      - name: Run pretrained phoneme acoustic alignment on generated audio
+        run: |
+          python training/character/phoneme_acoustic_alignment.py \
+            --audio /tmp/arash-stage18/sample-fa.wav \
+            --transcript "$(cat /tmp/arash-stage18/transcript-fa.txt)" \
+            --language fa \
+            --output models/character/phoneme-acoustic-alignment/REAL-AUDIO-SMOKE-FA.json
+      - name: Persist Stage 18 inference evidence
+        if: success()
+        run: |
+          mkdir -p models/character/phoneme-acoustic-alignment
+          cat > models/character/phoneme-acoustic-alignment/VALIDATION.json <<'EOF'
+          {
+            "stage": 18,
+            "component": "phoneme_level_ctc_acoustic_alignment",
+            "default_model": "facebook/wav2vec2-lv-60-espeak-cv-ft",
+            "algorithm_tests": "passed",
+            "generated_audio_inference": "passed_if_workflow_succeeds",
+            "audio_source": "eSpeak NG synthetic Persian TTS; not a human recording",
+            "transcript": "سلام آرش. امروز می‌خواهیم زمان‌بندی دقیق واج‌های گفتار را آزمایش کنیم.",
+            "human_speech_accuracy_validated": false,
+            "human_annotated_boundary_accuracy_validated": false,
+            "fine_tuning_performed": false
+          }
+          EOF
+          cat > models/character/phoneme-acoustic-alignment/PROVENANCE.md <<'EOF'
+          # Stage 18 phoneme acoustic alignment validation
+          The workflow runs the pretrained multilingual phoneme CTC checkpoint on
+          Persian speech audio synthesized by eSpeak NG from the exact stored transcript.
+          This validates inference plumbing and phone-vocabulary compatibility for this
+          generated sample only. It does not validate human-speech accuracy, manually
+          annotated boundary error, or production quality. No model weights are committed.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/phoneme-acoustic-alignment
+          git commit -m "Persist Stage 18 Persian acoustic inference evidence"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation

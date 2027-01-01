@@ -1,0 +1,47 @@
+name: ARASH Stage 21 Visual Render and Short Film
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/render_stage21_visual_test.py"
+      - ".github/workflows/arash-stage21-visual-render.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and video tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy ffmpeg libegl1 libgl1 libgles2
+          blender --version
+          ldconfig -p | grep -E 'libEGL.so.1|libGL.so.1'
+          blender --background --python-expr "import numpy; print('NumPy:', numpy.__version__)"
+      - name: Render all frames from Stage 20 animated GLB
+        run: |
+          mkdir -p /tmp/arash-stage21
+          blender --background --python training/character/render_stage21_visual_test.py -- --input models/character/lipsync-animation/Athletic_woman_lipsync_fa.glb --output /tmp/arash-stage21
+      - name: Encode short MP4 film
+        run: |
+          ffmpeg -y -framerate 30 -i /tmp/arash-stage21/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/arash-stage21/ARASH-Stage21-LipSync-Test.mp4
+          test -s /tmp/arash-stage21/ARASH-Stage21-LipSync-Test.mp4
+      - name: Create five still-image samples
+        run: |
+          mkdir -p /tmp/arash-stage21/stills
+          for f in 0001 0050 0100 0150 0210; do
+            cp "/tmp/arash-stage21/frames/frame_${f}.png" "/tmp/arash-stage21/stills/frame_${f}.png"
+          done
+      - name: Upload film and still images
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARASH-Stage21-Visual-Test-Film-and-Frames
+          path: |
+            /tmp/arash-stage21/ARASH-Stage21-LipSync-Test.mp4
+            /tmp/arash-stage21/stills/
+            /tmp/arash-stage21/RENDER-REPORT.json
+          if-no-files-found: error
+          retention-days: 30

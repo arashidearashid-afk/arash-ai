@@ -1,0 +1,190 @@
+name: ARASH Real Character Anatomy and Animation Foundation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/animation-learning-foundation
+    paths:
+      - "training/character/**"
+      - ".github/workflows/arash-character-anatomy.yml"
+  pull_request:
+    paths:
+      - "training/character/**"
+      - ".github/workflows/arash-character-anatomy.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-validate-character-foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout ARASH training branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python for geometry QA
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install geometry QA dependency
+        run: python -m pip install numpy
+
+      - name: Test geometry validator
+        working-directory: training/character
+        run: python -m unittest -v test_geometry_validator.py
+
+      - name: Fetch pinned open-source character generator
+        run: |
+          git clone https://github.com/TuriaArt/3d-gen-TU.git /tmp/ara3dgen
+          git -C /tmp/ara3dgen checkout 3d78dcad462feeeb64db7fe667a7c34105a10a45
+          test "$(git -C /tmp/ara3dgen rev-parse HEAD)" = "3d78dcad462feeeb64db7fe667a7c34105a10a45"
+
+      - name: Install pinned generator dependencies
+        working-directory: /tmp/ara3dgen
+        run: npm ci
+
+      - name: Download CC0 MakeHuman anatomy and appearance assets
+        working-directory: /tmp/ara3dgen
+        run: npm run setup-assets
+
+      - name: Verify source and asset provenance
+        working-directory: /tmp/ara3dgen
+        run: |
+          mkdir -p /tmp/arash-character-report
+          {
+            echo "generator_commit=$(git rev-parse HEAD)"
+            echo "makehuman_commit=$(git -C vendor/mh rev-parse HEAD)"
+            echo "makehuman_assets_license=CC0-1.0"
+            echo "generator_code_license=MIT"
+            echo "system_assets_archive_sha256=$(sha256sum vendor/dl/sys.zip | cut -d' ' -f1)"
+            echo "asset_catalog_bytes=$(wc -c < public/assets/catalog.json)"
+          } | tee /tmp/arash-character-report/provenance.txt
+          test -s public/assets/catalog.json
+          test -s scripts/ASSETS_LICENSE.txt
+          grep -q "CC0 1.0" scripts/ASSETS_LICENSE.txt
+
+      - name: Build real character asset library
+        working-directory: /tmp/ara3dgen
+        run: npm run build
+
+      - name: Test character anatomy and export integrity
+        working-directory: /tmp/ara3dgen
+        run: npm test
+
+      - name: Export sample high-detail rigged character
+        working-directory: /tmp/ara3dgen
+        run: |
+          npm run export -- --preset "Athletic woman" --detail high --out /tmp/arash-character-report/sample
+          find /tmp/arash-character-report/sample -maxdepth 2 -type f -printf '%p %s bytes\n' | tee /tmp/arash-character-report/sample-files.txt
+          test -n "$(find /tmp/arash-character-report/sample -type f -name '*.glb' -print -quit)"
+
+      - name: Validate exported GLB structure, skin and animation channels
+        run: |
+          python - <<'PY'
+          import json, struct
+          from pathlib import Path
+          files = list(Path("/tmp/arash-character-report/sample").rglob("*.glb"))
+          if not files:
+              raise SystemExit("No GLB export found")
+          report = []
+          for path in files:
+              raw = path.read_bytes()
+              if len(raw) < 20:
+                  raise SystemExit(f"{path}: GLB is too small")
+              magic, version, total = struct.unpack_from("<4sII", raw, 0)
+              if magic != b"glTF" or version != 2 or total != len(raw):
+                  raise SystemExit(f"{path}: invalid GLB v2 header/length")
+              offset = 12
+              doc = None
+              while offset + 8 <= len(raw):
+                  size, kind = struct.unpack_from("<I4s", raw, offset)
+                  offset += 8
+                  chunk = raw[offset:offset+size]
+                  if len(chunk) != size:
+                      raise SystemExit(f"{path}: truncated GLB chunk")
+                  if kind == b"JSON":
+                      doc = json.loads(chunk.rstrip(b" \\0"))
+                  offset += size
+              if not doc:
+                  raise SystemExit(f"{path}: missing JSON chunk")
+              nodes = doc.get("nodes", [])
+              skins = doc.get("skins", [])
+              animations = doc.get("animations", [])
+              meshes = doc.get("meshes", [])
+              if not nodes or not meshes or not skins:
+                  raise SystemExit(f"{path}: missing nodes/meshes/skin")
+              if not any(s.get("joints") for s in skins):
+                  raise SystemExit(f"{path}: skin has no joints")
+              if not animations:
+                  raise SystemExit(f"{path}: no animation clips exported")
+              channels = sum(len(a.get("channels", [])) for a in animations)
+              samplers = sum(len(a.get("samplers", [])) for a in animations)
+              if channels == 0 or samplers == 0:
+                  raise SystemExit(f"{path}: animation has no channels/samplers")
+              report.append({"file":str(path),"bytes":len(raw),"nodes":len(nodes),
+                             "meshes":len(meshes),"skins":len(skins),
+                             "joint_count":sum(len(s.get("joints",[])) for s in skins),
+                             "animation_clips":len(animations),"animation_channels":channels})
+          Path("/tmp/arash-character-report/glb-validation.json").write_text(
+              json.dumps({"status":"passed","exports":report},indent=2)+"\\n")
+          print(json.dumps(report,indent=2))
+          PY
+
+
+      - name: Validate real mesh geometry, skin weights and anatomical rig coverage
+        run: |
+          python training/character/validate_character_geometry.py \
+            --input /tmp/arash-character-report/sample/Athletic_woman.glb \
+            --output /tmp/arash-character-report/geometry-qa.json
+
+      - name: Persist validated character foundation on the training branch
+        if: github.event_name == 'push' && success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p models/character/foundation
+          find /tmp/arash-character-report/sample -type f -name '*.glb' -exec cp {} models/character/foundation/ \;
+          test -n "$(find models/character/foundation -type f -name '*.glb' -print -quit)"
+          cp /tmp/arash-character-report/provenance.txt models/character/foundation/PROVENANCE.txt
+          cp /tmp/arash-character-report/glb-validation.json models/character/foundation/GLB-VALIDATION.json
+          cp /tmp/arash-character-report/geometry-qa.json models/character/foundation/GEOMETRY-QA.json
+          cat > models/character/foundation/README.md <<'EOF'
+          # ARASH validated 3D character foundation
+
+          This is a generated sample exported by the pinned Ara 3D Gen pipeline.
+          Generator code is MIT; upstream MakeHuman source assets are CC0-1.0.
+          See PROVENANCE.txt and GLB-VALIDATION.json for exact source and checks.
+
+          This is a reusable rigged character asset, not a neural text-to-3D model.
+          It is stored on the isolated feature branch and is not deployed to the site.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/character/foundation
+          if git diff --cached --quiet; then
+            echo "No new character foundation changes to persist."
+            exit 0
+          fi
+          git commit -m "Persist validated rigged character foundation asset"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
+
+      - name: Upload validated character assets and provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arash-real-character-anatomy-foundation
+          path: |
+            /tmp/ara3dgen/public/assets/catalog.json
+            /tmp/arash-character-report/
+          if-no-files-found: warn
+          retention-days: 30

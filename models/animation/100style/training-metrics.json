@@ -1,0 +1,83 @@
+{
+  "model": "ARASH Motion Predictor \u2014 GRU",
+  "task": "next-frame-pose-prediction",
+  "trained_from_scratch": true,
+  "device": "cpu",
+  "dataset": {
+    "valid": true,
+    "sequence_count": 50,
+    "joint_count": 28,
+    "total_frames": 240300,
+    "split_counts": {
+      "test": 0,
+      "evaluation": 10,
+      "train": 40
+    },
+    "license_spdx": "CC-BY-4.0",
+    "dataset_name": "100STYLE source skeleton motion clips",
+    "status": "licensed-data-validated"
+  },
+  "training_windows": 190005,
+  "evaluation_windows": 49495,
+  "epochs": 10,
+  "history_frames": 16,
+  "metrics": [
+    {
+      "epoch": 1,
+      "train_mae": 0.033782986127459086,
+      "evaluation_mae": 0.01924077235162258
+    },
+    {
+      "epoch": 2,
+      "train_mae": 0.01788298352479963,
+      "evaluation_mae": 0.015455914661288261
+    },
+    {
+      "epoch": 3,
+      "train_mae": 0.015050315641828248,
+      "evaluation_mae": 0.012885604985058308
+    },
+    {
+      "epoch": 4,
+      "train_mae": 0.013413868211246046,
+      "evaluation_mae": 0.012569415383040905
+    },
+    {
+      "epoch": 5,
+      "train_mae": 0.012175482720930109,
+      "evaluation_mae": 0.01275082491338253
+    },
+    {
+      "epoch": 6,
+      "train_mae": 0.011338156279396947,
+      "evaluation_mae": 0.010992222465574741
+    },
+    {
+      "epoch": 7,
+      "train_mae": 0.010488065318288158,
+      "evaluation_mae": 0.010021277703344822
+    },
+    {
+      "epoch": 8,
+      "train_mae": 0.009864593579426432,
+      "evaluation_mae": 0.008280174806714058
+    },
+    {
+      "epoch": 9,
+      "train_mae": 0.009442698867567434,
+      "evaluation_mae": 0.011132774874567986
+    },
+    {
+      "epoch": 10,
+      "train_mae": 0.00885678646107524,
+      "evaluation_mae": 0.007929818704724312
+    }
+  ],
+  "final_evaluation_mae": 0.007929818704724312,
+  "limitations": [
+    "Not text-to-animation or text-to-video generation",
+    "No facial expressions, hands, clothing, hair, camera, or scene generation",
+    "No Blender rig retargeting or foot-contact guarantee",
+    "Results depend on the quality, scale, and diversity of the licensed dataset"
+  ]
+}

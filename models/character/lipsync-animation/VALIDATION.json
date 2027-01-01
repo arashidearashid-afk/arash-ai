@@ -1,0 +1,11 @@
+{
+  "stage": 20,
+  "status": "passed",
+  "animations": 49,
+  "animation_channels": 9505,
+  "morph_weight_channels": 1,
+  "structural_animation_export_validated": true,
+  "visual_quality_validated": false,
+  "human_speech_accuracy_validated": false,
+  "neural_training": false
+}

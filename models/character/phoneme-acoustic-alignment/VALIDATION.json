@@ -1,0 +1,12 @@
+{
+  "stage": 18,
+  "component": "phoneme_level_ctc_acoustic_alignment",
+  "default_model": "facebook/wav2vec2-lv-60-espeak-cv-ft",
+  "algorithm_tests": "passed",
+  "generated_audio_inference": "passed_if_workflow_succeeds",
+  "audio_source": "eSpeak NG synthetic Persian TTS; not a human recording",
+  "transcript": "سلام آرش. امروز می‌خواهیم زمان‌بندی دقیق واج‌های گفتار را آزمایش کنیم.",
+  "human_speech_accuracy_validated": false,
+  "human_annotated_boundary_accuracy_validated": false,
+  "fine_tuning_performed": false
+}

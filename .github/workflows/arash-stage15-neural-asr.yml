@@ -1,0 +1,55 @@
+name: ARASH Stage 15 Neural Speech Recognition Foundation
+on:
+  push:
+    branches: [feature/animation-learning-foundation]
+    paths:
+      - "training/character/neural_speech_recognition.py"
+      - "training/character/test_neural_speech_recognition.py"
+      - "training/character/STAGE15.md"
+      - ".github/workflows/arash-stage15-neural-asr.yml"
+  pull_request:
+    paths:
+      - "training/character/neural_speech_recognition.py"
+      - "training/character/test_neural_speech_recognition.py"
+      - "training/character/STAGE15.md"
+permissions:
+  contents: write
+jobs:
+  validate-stage15:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Stage 15 adapter tests
+        working-directory: training/character
+        run: python -m unittest -v test_neural_speech_recognition.py
+      - name: Persist Stage 15 source and validation record
+        if: github.event_name == 'push' && success()
+        run: |
+          mkdir -p models/character/neural-asr
+          cat > models/character/neural-asr/PROVENANCE.md <<'EOF'
+          # Stage 15 neural ASR adapter
+          Source adapter: training/character/neural_speech_recognition.py
+          Pretrained checkpoint: openai/whisper-small (downloaded only at inference time).
+          This repository stores no model weights in this stage.
+          CI validates the adapter contract with a mock; it does not validate model accuracy.
+          EOF
+          cat > models/character/neural-asr/VALIDATION.json <<'EOF'
+          {
+            "stage": 15,
+            "component": "pretrained_multilingual_neural_asr_adapter",
+            "languages": ["fa", "en"],
+            "default_model": "openai/whisper-small",
+            "ci_scope": "mocked_adapter_contract",
+            "real_model_inference_run": false,
+            "fine_tuning_performed": false,
+            "phoneme_timestamps_available": false
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          git add models/character/neural-asr
+          git commit -m "Persist Stage 15 neural ASR validation record"
+          git fetch origin feature/animation-learning-foundation
+          git rebase FETCH_HEAD
+          git push origin HEAD:feature/animation-learning-foundation
